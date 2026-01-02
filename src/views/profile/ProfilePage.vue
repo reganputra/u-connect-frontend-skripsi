@@ -155,6 +155,17 @@
         </div>
       </div>
     </BaseCard>
+
+    <!-- Portfolio Section -->
+    <BaseCard>
+      <PortfolioManager
+        v-if="userStore.profile"
+        :user-id="userStore.profile.id || 0"
+        :portfolio="userStore.profile.portfolio"
+        :is-owner="true"
+        @updated="userStore.profile = { ...userStore.profile }"
+      />
+    </BaseCard>
   </div>
 </template>
 
@@ -162,6 +173,7 @@
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const userStore = useUserStore()
 </script>

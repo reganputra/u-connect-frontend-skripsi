@@ -201,11 +201,9 @@ const loading = ref(false)
 const showSuccess = ref(false)
 
 const refreshProfile = () => {
-  // Re-fetch user data to ensure portfolio is up to date
-  if (userStore.profile.id) {
-    // In a real app we'd fetch from API, but for now we rely on the store
-    // Trigger a reactivity update if needed
-  }
+  // Show success and redirect
+  alert('Project added successfully!')
+  router.push('/profile')
 }
 
 const formData = ref({
