@@ -234,28 +234,14 @@
           </div>
         </BaseCard>
 
-        <!-- Portfolio Section (Placeholder for future Task #9) -->
+        <!-- Portfolio Section -->
         <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-semibold">Portfolio</h2>
-          </template>
-
-          <div class="text-center py-8 text-gray-500">
-            <svg
-              class="w-12 h-12 mx-auto mb-3 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            <p>No portfolio items yet</p>
-          </div>
+          <PortfolioManager
+            :user-id="userProfile.id"
+            :portfolio="userProfile.portfolio"
+            :is-owner="authStore.user?.id === userProfile.id"
+            @updated="updatePortfolio"
+          />
         </BaseCard>
       </template>
     </div>
@@ -269,6 +255,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -307,6 +294,10 @@ const handleUnfollow = async () => {
     userProfile.value = userStore.getUserById(userProfile.value.id)
   }
   followLoading.value = false
+}
+
+const updatePortfolio = () => {
+  userProfile.value = userStore.getUserById(userProfile.value.id)
 }
 
 const roleBadgeClass = computed(() => {

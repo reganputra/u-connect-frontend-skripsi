@@ -27,6 +27,7 @@ export const useUserStore = defineStore('user', () => {
         employmentStatus: 'employed',
       },
     ],
+    portfolio: [],
   })
 
   // Mock Database of Users
@@ -49,6 +50,24 @@ export const useUserStore = defineStore('user', () => {
       bio: 'Passionate software developer with 5 years of experience.',
       followers: [2, 3],
       following: [],
+      portfolio: [
+        {
+          id: 1,
+          title: 'E-Commerce Dashboard',
+          description: 'A comprehensive analytics dashboard for online retailers.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop',
+          link: 'https://github.com/johndoe/dashboard',
+        },
+        {
+          id: 2,
+          title: 'University Alumni App',
+          description: 'Mobile application for connecting alumni worldwide.',
+          imageUrl:
+            'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&h=400&fit=crop',
+          link: 'https://github.com/johndoe/alumni-app',
+        },
+      ],
     },
     {
       id: 2,
@@ -68,6 +87,7 @@ export const useUserStore = defineStore('user', () => {
       bio: 'Data enthusiast helping companies make better decisions.',
       followers: [],
       following: [1],
+      portfolio: [],
     },
     {
       id: 3,
@@ -87,6 +107,7 @@ export const useUserStore = defineStore('user', () => {
       bio: 'CS Student interested in Full Stack Development.',
       followers: [],
       following: [1],
+      portfolio: [],
     },
     {
       id: 4,
@@ -106,6 +127,7 @@ export const useUserStore = defineStore('user', () => {
       bio: 'Building products that people love.',
       followers: [],
       following: [],
+      portfolio: [],
     },
     {
       id: 5,
@@ -125,6 +147,7 @@ export const useUserStore = defineStore('user', () => {
       bio: 'Accounting student preparing for CPA.',
       followers: [],
       following: [],
+      portfolio: [],
     },
   ])
 
@@ -179,6 +202,21 @@ export const useUserStore = defineStore('user', () => {
     return false
   }
 
+  const addPortfolioItem = (userId, item) => {
+    const user = getUserById(userId)
+    if (user) {
+      if (!user.portfolio) {
+        user.portfolio = []
+      }
+      user.portfolio.push({
+        id: Date.now(),
+        ...item,
+      })
+      return true
+    }
+    return false
+  }
+
   return {
     profile,
     users,
@@ -188,5 +226,6 @@ export const useUserStore = defineStore('user', () => {
     updateProfileImage,
     followUser,
     unfollowUser,
+    addPortfolioItem,
   }
 })

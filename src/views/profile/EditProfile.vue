@@ -146,6 +146,17 @@
           </div>
         </div>
 
+        <!-- Portfolio Section -->
+        <div>
+          <PortfolioManager
+            v-if="userStore.profile && userStore.profile.id"
+            :user-id="userStore.profile.id"
+            :portfolio="userStore.profile.portfolio"
+            :is-owner="true"
+            @updated="refreshProfile"
+          />
+        </div>
+
         <!-- Actions -->
         <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
           <router-link to="/profile">
@@ -179,6 +190,7 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
+import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -187,6 +199,11 @@ const fileInput = ref(null)
 const imagePreview = ref(null)
 const loading = ref(false)
 const showSuccess = ref(false)
+
+const refreshProfile = () => {
+  // Force reactivity update if needed (although userStore.profile should be reactive)
+  // might not strictly need logic here if using store directly
+}
 
 const formData = ref({
   name: userStore.profile.name,
