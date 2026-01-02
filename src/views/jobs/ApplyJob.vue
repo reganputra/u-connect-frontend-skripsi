@@ -1,0 +1,134 @@
+<template>
+  <div v-if="job" class="max-w-3xl mx-auto">
+    <BaseCard>
+      <template #header>
+        <div>
+          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.title }}</h2>
+          <p class="text-gray-600">{{ job.company }}</p>
+        </div>
+      </template>
+
+      <form @submit.prevent="handleSubmit" class="space-y-6">
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+          <h3 class="font-semibold text-gray-900 mb-2">Applicant Information</h3>
+          <p class="text-sm text-gray-600">Name: {{ authStore.user?.name }}</p>
+          <p class="text-sm text-gray-600">Email: {{ authStore.user?.email }}</p>
+        </div>
+
+        <div class="mb-4">
+          <label for="cv" class="block text-sm font-medium text-gray-700 mb-2">
+            Upload CV/Resume <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="cv"
+            type="file"
+            accept=".pdf"
+            @change="handleFileChange"
+            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            required
+          />
+          <p class="mt-1 text-sm text-gray-500">PDF format only, max 5MB</p>
+        </div>
+
+        <div class="mb-4">
+          <label for="coverLetter" class="block text-sm font-medium text-gray-700 mb-2">
+            Cover Letter <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            id="coverLetter"
+            v-model="form.coverLetter"
+            rows="8"
+            class="input"
+            placeholder="Tell us why you're a great fit for this position..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.id}`)">
+            Cancel
+          </BaseButton>
+          <BaseButton type="submit" variant="primary" :disabled="loading || !form.cvFile">
+            <LoadingSpinner v-if="loading" class="w-5 h-5" />
+            <span v-else>Submit Application</span>
+          </BaseButton>
+        </div>
+      </form>
+    </BaseCard>
+
+    <!-- Success Modal -->
+    <BaseModal :show="showSuccess" @close="$router.push('/jobs')">
+      <template #title>Application Submitted!</template>
+      <div class="text-center py-4">
+        <div
+          class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+        </div>
+        <p class="text-gray-700">
+          Your application has been successfully submitted. The employer will review it and contact
+          you if you're a good fit.
+        </p>
+      </div>
+      <template #footer>
+        <BaseButton variant="primary" @click="$router.push('/jobs')"> Back to Jobs </BaseButton>
+      </template>
+    </BaseModal>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useJobsStore } from '@/stores/jobs'
+import { useAuthStore } from '@/stores/auth'
+import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
+
+const route = useRoute()
+const router = useRouter()
+const jobsStore = useJobsStore()
+const authStore = useAuthStore()
+
+const job = computed(() => jobsStore.getJobById(route.params.id))
+
+const form = ref({
+  cvFile: null,
+  coverLetter: '',
+})
+
+const loading = ref(false)
+const showSuccess = ref(false)
+
+const handleFileChange = (event) => {
+  const file = event.target.files[0]
+  if (file && file.type === 'application/pdf') {
+    form.value.cvFile = file
+  }
+}
+
+const handleSubmit = async () => {
+  loading.value = true
+  try {
+    await jobsStore.applyForJob(parseInt(route.params.id), {
+      applicantId: authStore.user.id,
+      applicantName: authStore.user.name,
+      applicantEmail: authStore.user.email,
+      cvFileName: form.value.cvFile.name,
+      coverLetter: form.value.coverLetter,
+    })
+    showSuccess.value = true
+  } finally {
+    loading.value = false
+  }
+}
+</script>

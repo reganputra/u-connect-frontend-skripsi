@@ -1,0 +1,175 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/auth/LoginPage.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
+      path: '/',
+      component: () => import('@/layouts/DefaultLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: '',
+          name: 'dashboard',
+          component: () => import('@/views/Dashboard.vue'),
+        },
+        {
+          path: 'profile',
+          name: 'profile',
+          component: () => import('@/views/profile/ProfilePage.vue'),
+        },
+        {
+          path: 'profile/edit',
+          name: 'profile-edit',
+          component: () => import('@/views/profile/EditProfile.vue'),
+        },
+        {
+          path: 'profile/:userId',
+          name: 'user-profile',
+          component: () => import('@/views/profile/UserProfile.vue'),
+        },
+        {
+          path: 'forum',
+          name: 'forum',
+          component: () => import('@/views/forum/ForumList.vue'),
+        },
+        {
+          path: 'forum/create',
+          name: 'forum-create',
+          component: () => import('@/views/forum/CreateThread.vue'),
+        },
+        {
+          path: 'forum/:id',
+          name: 'forum-detail',
+          component: () => import('@/views/forum/ThreadDetail.vue'),
+        },
+        {
+          path: 'jobs',
+          name: 'jobs',
+          component: () => import('@/views/jobs/JobList.vue'),
+        },
+        {
+          path: 'jobs/post',
+          name: 'jobs-post',
+          component: () => import('@/views/jobs/PostJob.vue'),
+        },
+        {
+          path: 'jobs/:id',
+          name: 'jobs-detail',
+          component: () => import('@/views/jobs/JobDetail.vue'),
+        },
+        {
+          path: 'jobs/:id/apply',
+          name: 'jobs-apply',
+          component: () => import('@/views/jobs/ApplyJob.vue'),
+        },
+        {
+          path: 'events',
+          name: 'events',
+          component: () => import('@/views/events/EventList.vue'),
+        },
+        {
+          path: 'events/create',
+          name: 'events-create',
+          component: () => import('@/views/events/CreateEvent.vue'),
+        },
+        {
+          path: 'events/:id',
+          name: 'events-detail',
+          component: () => import('@/views/events/EventDetail.vue'),
+        },
+        {
+          path: 'mentoring',
+          name: 'mentoring',
+          component: () => import('@/views/mentoring/MentoringHub.vue'),
+        },
+        {
+          path: 'mentoring/mentors',
+          name: 'mentoring-mentors',
+          component: () => import('@/views/mentoring/MentorList.vue'),
+        },
+        {
+          path: 'mentoring/sessions/:id',
+          name: 'mentoring-session',
+          component: () => import('@/views/mentoring/SessionDetail.vue'),
+        },
+        {
+          path: 'notifications',
+          name: 'notifications',
+          component: () => import('@/views/NotificationsPage.vue'),
+        },
+      ],
+    },
+    {
+      path: '/admin',
+      component: () => import('@/layouts/AdminLayout.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+      children: [
+        {
+          path: '',
+          name: 'admin-dashboard',
+          component: () => import('@/views/admin/AdminDashboard.vue'),
+        },
+        {
+          path: 'users',
+          name: 'admin-users',
+          component: () => import('@/views/admin/users/UserList.vue'),
+        },
+        {
+          path: 'users/:id',
+          name: 'admin-user-detail',
+          component: () => import('@/views/admin/users/UserDetail.vue'),
+        },
+        {
+          path: 'tracer',
+          name: 'admin-tracer',
+          component: () => import('@/views/admin/tracer/TracerViewer.vue'),
+        },
+        {
+          path: 'forum-moderation',
+          name: 'admin-forum',
+          component: () => import('@/views/admin/forum/ForumModeration.vue'),
+        },
+        {
+          path: 'jobs',
+          name: 'admin-jobs',
+          component: () => import('@/views/admin/jobs/JobManagement.vue'),
+        },
+        {
+          path: 'events',
+          name: 'admin-events',
+          component: () => import('@/views/admin/events/EventManagement.vue'),
+        },
+        {
+          path: 'export',
+          name: 'admin-export',
+          component: () => import('@/views/admin/DataExport.vue'),
+        },
+      ],
+    },
+  ],
+})
+
+// Navigation guards
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next({ name: 'login' })
+  } else if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
+    next({ name: 'dashboard' })
+  } else if (to.name === 'login' && authStore.isAuthenticated) {
+    next({ name: 'dashboard' })
+  } else {
+    next()
+  }
+})
+
+export default router
