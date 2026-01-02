@@ -3,7 +3,13 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <h2 class="text-xl font-semibold text-gray-900">Portfolio</h2>
-      <BaseButton v-if="isOwner" variant="outline" size="sm" @click="showModal = true">
+      <BaseButton
+        v-if="isOwner"
+        variant="outline"
+        size="sm"
+        type="button"
+        @click="showModal = true"
+      >
         Add Project
       </BaseButton>
     </div>

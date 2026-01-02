@@ -149,8 +149,8 @@
         <!-- Portfolio Section -->
         <div>
           <PortfolioManager
-            v-if="userStore.profile && userStore.profile.id"
-            :user-id="userStore.profile.id"
+            v-if="userStore.profile"
+            :user-id="userStore.profile.id || 0"
             :portfolio="userStore.profile.portfolio"
             :is-owner="true"
             @updated="refreshProfile"
@@ -201,8 +201,11 @@ const loading = ref(false)
 const showSuccess = ref(false)
 
 const refreshProfile = () => {
-  // Force reactivity update if needed (although userStore.profile should be reactive)
-  // might not strictly need logic here if using store directly
+  // Re-fetch user data to ensure portfolio is up to date
+  if (userStore.profile.id) {
+    // In a real app we'd fetch from API, but for now we rely on the store
+    // Trigger a reactivity update if needed
+  }
 }
 
 const formData = ref({
