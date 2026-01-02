@@ -75,7 +75,6 @@
           </div>
         </div>
       </BaseCard>
-
       <BaseCard>
         <div class="flex items-center justify-between">
           <div>
@@ -93,7 +92,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
           </div>
@@ -149,28 +148,6 @@
             </svg>
           </div>
           <span class="text-sm font-medium text-gray-900">Tracer Study</span>
-        </router-link>
-
-        <router-link
-          to="/admin/forum-moderation"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-purple-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900">Moderate Forum</span>
         </router-link>
 
         <router-link
@@ -245,6 +222,7 @@
 import { useForumStore } from '@/stores/forum'
 import { useJobsStore } from '@/stores/jobs'
 import { useEventsStore } from '@/stores/events'
+
 import BaseCard from '@/components/ui/BaseCard.vue'
 
 const forumStore = useForumStore()

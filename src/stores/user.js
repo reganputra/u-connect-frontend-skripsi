@@ -29,6 +29,113 @@ export const useUserStore = defineStore('user', () => {
     ],
   })
 
+  // Mock Database of Users
+  const users = ref([
+    {
+      id: 1,
+      name: 'John Doe',
+      email: 'john.doe@university.edu',
+      role: 'alumni',
+      photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop',
+      major: 'Computer Science',
+      faculty: 'Engineering',
+      graduationYear: 2020,
+      employmentStatus: 'employed',
+      company: 'Tech Corp',
+      jobTitle: 'Software Engineer',
+      location: 'Jakarta',
+      skills: ['Vue.js', 'JavaScript', 'Python'],
+      profilePublic: true,
+      bio: 'Passionate software developer with 5 years of experience.',
+      followers: [2, 3],
+      following: [],
+    },
+    {
+      id: 2,
+      name: 'Jane Smith',
+      email: 'jane.smith@university.edu',
+      role: 'alumni',
+      photo: null,
+      major: 'Information Systems',
+      faculty: 'Engineering',
+      graduationYear: 2019,
+      employmentStatus: 'employed',
+      company: 'Data Analytics Inc',
+      jobTitle: 'Data Scientist',
+      location: 'Bandung',
+      skills: ['Python', 'Machine Learning', 'SQL'],
+      profilePublic: true,
+      bio: 'Data enthusiast helping companies make better decisions.',
+      followers: [],
+      following: [1],
+    },
+    {
+      id: 3,
+      name: 'Bob Johnson',
+      email: 'bob.johnson@university.edu',
+      role: 'student',
+      photo: null,
+      major: 'Computer Science',
+      faculty: 'Engineering',
+      graduationYear: 2025,
+      employmentStatus: 'student',
+      company: null,
+      jobTitle: null,
+      location: 'Jakarta',
+      skills: ['React', 'Node.js', 'MongoDB'],
+      profilePublic: false,
+      bio: 'CS Student interested in Full Stack Development.',
+      followers: [],
+      following: [1],
+    },
+    {
+      id: 4,
+      name: 'Alice Williams',
+      email: 'alice.williams@university.edu',
+      role: 'alumni',
+      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop',
+      major: 'Management',
+      faculty: 'Business',
+      graduationYear: 2018,
+      employmentStatus: 'employed',
+      company: 'Startup Hub',
+      jobTitle: 'Product Manager',
+      location: 'Surabaya',
+      skills: ['Product Management', 'Agile', 'JIRA'],
+      profilePublic: true,
+      bio: 'Building products that people love.',
+      followers: [],
+      following: [],
+    },
+    {
+      id: 5,
+      name: 'Charlie Brown',
+      email: 'charlie.brown@university.edu',
+      role: 'student',
+      photo: null,
+      major: 'Accounting',
+      faculty: 'Business',
+      graduationYear: 2024,
+      employmentStatus: 'student',
+      company: null,
+      jobTitle: null,
+      location: 'Jakarta',
+      skills: ['Financial Analysis', 'Excel', 'Accounting'],
+      profilePublic: true,
+      bio: 'Accounting student preparing for CPA.',
+      followers: [],
+      following: [],
+    },
+  ])
+
+  const getUserById = (id) => {
+    return users.value.find((u) => u.id === id)
+  }
+
+  const getAllUsers = () => {
+    return users.value
+  }
+
   const updateProfile = (updates) => {
     Object.assign(profile.value, updates)
   }
@@ -37,9 +144,49 @@ export const useUserStore = defineStore('user', () => {
     profile.value.profileImage = imageUrl
   }
 
+  const followUser = (targetUserId, currentUserId) => {
+    const targetUser = getUserById(targetUserId)
+    const currentUser = getUserById(currentUserId)
+
+    if (targetUser && currentUser) {
+      if (!targetUser.followers.includes(currentUserId)) {
+        targetUser.followers.push(currentUserId)
+      }
+      if (!currentUser.following.includes(targetUserId)) {
+        currentUser.following.push(targetUserId)
+      }
+      return true
+    }
+    return false
+  }
+
+  const unfollowUser = (targetUserId, currentUserId) => {
+    const targetUser = getUserById(targetUserId)
+    const currentUser = getUserById(currentUserId)
+
+    if (targetUser && currentUser) {
+      const followerIndex = targetUser.followers.indexOf(currentUserId)
+      if (followerIndex !== -1) {
+        targetUser.followers.splice(followerIndex, 1)
+      }
+
+      const followingIndex = currentUser.following.indexOf(targetUserId)
+      if (followingIndex !== -1) {
+        currentUser.following.splice(followingIndex, 1)
+      }
+      return true
+    }
+    return false
+  }
+
   return {
     profile,
+    users,
+    getUserById,
+    getAllUsers,
     updateProfile,
     updateProfileImage,
+    followUser,
+    unfollowUser,
   }
 })

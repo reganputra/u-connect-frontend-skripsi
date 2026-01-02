@@ -22,21 +22,11 @@
       <!-- Reply Actions -->
       <div class="flex items-center gap-4 ml-10">
         <!-- Reactions -->
-        <div class="flex items-center gap-2">
-          <button
-            v-for="(count, type) in reply.reactions"
-            :key="type"
-            @click="$emit('toggle-reaction', { replyId: reply.id, reactionType: type })"
-            :class="[
-              'px-2 py-1 rounded-full text-xs font-medium transition-all',
-              reply.userReaction === type
-                ? 'bg-blue-100 text-blue-700 ring-1 ring-blue-500'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
-            ]"
-          >
-            {{ getReactionEmoji(type) }} {{ count }}
-          </button>
-        </div>
+        <ReactionPicker
+          :reactions="reply.reactions"
+          :user-reaction="reply.userReaction"
+          @toggle="(type) => $emit('toggle-reaction', { replyId: reply.id, reactionType: type })"
+        />
 
         <!-- Reply Button -->
         <button
@@ -53,7 +43,32 @@
           </svg>
           Reply
         </button>
+
+        <!-- Report Button -->
+        <button
+          v-if="authStore.user?.id !== reply.author.id"
+          @click="showReportModal = true"
+          class="text-sm text-gray-500 hover:text-red-600 font-medium flex items-center gap-1"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          Report
+        </button>
       </div>
+
+      <!-- Report Modal -->
+      <ReportModal
+        :show="showReportModal"
+        :loading="reportingLoading"
+        @close="showReportModal = false"
+        @submit="handleReport"
+      />
 
       <!-- Nested Reply Form -->
       <div v-if="showReplyForm" class="mt-4 ml-10 p-3 bg-gray-50 rounded-lg">
@@ -91,6 +106,9 @@ import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import UserLink from '@/components/ui/UserLink.vue'
+import ReportModal from '@/components/common/ReportModal.vue'
+import ReactionPicker from '@/components/common/ReactionPicker.vue'
+import { useReportsStore } from '@/stores/reports'
 
 const props = defineProps({
   reply: {
@@ -110,8 +128,35 @@ const props = defineProps({
 const emit = defineEmits(['add-reply', 'toggle-reaction'])
 
 const authStore = useAuthStore()
+const reportsStore = useReportsStore()
 const showReplyForm = ref(false)
 const replyContent = ref('')
+
+const showReportModal = ref(false)
+const reportingLoading = ref(false)
+
+const handleReport = async (reportData) => {
+  reportingLoading.value = true
+  try {
+    const success = await reportsStore.submitReport({
+      type: 'comment',
+      contentId: props.reply.id,
+      contentTitle: `Reply by ${props.reply.author.name}`,
+      reporterId: authStore.user.id,
+      reporterName: authStore.user.name,
+      ...reportData,
+    })
+
+    if (success) {
+      alert('Report submitted successfully.')
+      showReportModal.value = false
+    }
+  } catch (error) {
+    alert('Failed to submit report.')
+  } finally {
+    reportingLoading.value = false
+  }
+}
 
 const submitReply = () => {
   if (!replyContent.value.trim()) return

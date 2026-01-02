@@ -19,6 +19,15 @@
             </span>
           </div>
           <p class="text-gray-700 text-lg">{{ event.description }}</p>
+
+          <!-- Reactions -->
+          <div class="flex items-center gap-3 mt-4">
+            <ReactionPicker
+              :reactions="event.reactions"
+              :user-reaction="event.userReaction"
+              @toggle="handleReactionToggle"
+            />
+          </div>
         </div>
       </div>
 
@@ -186,6 +195,27 @@
           Delete Event
         </BaseButton>
       </div>
+
+      <!-- Report Button (For non-creators) -->
+      <div
+        v-if="authStore.user?.id !== event.createdBy?.id"
+        class="flex justify-end pt-4 border-t border-gray-200 mt-4"
+      >
+        <button
+          @click="showReportModal = true"
+          class="text-sm text-gray-500 hover:text-red-600 flex items-center transition-colors"
+        >
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          Report Event
+        </button>
+      </div>
     </BaseCard>
 
     <!-- Event Agenda/Rundown -->
@@ -293,6 +323,14 @@
         <BaseButton variant="primary" @click="showError = false">OK</BaseButton>
       </template>
     </BaseModal>
+
+    <!-- Report Modal -->
+    <ReportModal
+      :show="showReportModal"
+      :loading="reportingLoading"
+      @close="showReportModal = false"
+      @submit="handleReport"
+    />
   </div>
 </template>
 
@@ -305,11 +343,16 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
+import ReportModal from '@/components/common/ReportModal.vue'
+import ReactionPicker from '@/components/common/ReactionPicker.vue'
+import { useReportsStore } from '@/stores/reports'
 
 const route = useRoute()
 const router = useRouter()
 const eventsStore = useEventsStore()
+
 const authStore = useAuthStore()
+const reportsStore = useReportsStore()
 
 const event = computed(() => eventsStore.getEventById(route.params.id))
 const remainingSeats = computed(() => eventsStore.getRemainingSeats(parseInt(route.params.id)))
@@ -347,7 +390,13 @@ const handleCancelRSVP = () => {
   eventsStore.cancelRSVP(parseInt(route.params.id), authStore.user.id)
 }
 
+const handleReactionToggle = (type) => {
+  eventsStore.toggleReaction(parseInt(route.params.id), type)
+}
+
 const showEditModal = ref(false)
+const showReportModal = ref(false)
+const reportingLoading = ref(false)
 const editForm = ref({
   title: '',
   description: '',
@@ -378,15 +427,6 @@ const handleUpdate = () => {
   }
 }
 
-const handleDelete = () => {
-  if (confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
-    const success = eventsStore.deleteEvent(parseInt(route.params.id))
-    if (success) {
-      router.push('/events')
-    }
-  }
-}
-
 const handleImageUpload = (event) => {
   const file = event.target.files[0]
   if (file) {
@@ -395,6 +435,38 @@ const handleImageUpload = (event) => {
       editForm.value.imageUrl = e.target.result
     }
     reader.readAsDataURL(file)
+  }
+}
+
+const handleReport = async (reportData) => {
+  reportingLoading.value = true
+  try {
+    const success = await reportsStore.submitReport({
+      type: 'event',
+      contentId: event.value.id,
+      contentTitle: event.value.title,
+      reporterId: authStore.user.id,
+      reporterName: authStore.user.name,
+      ...reportData,
+    })
+
+    if (success) {
+      alert('Report submitted successfully.')
+      showReportModal.value = false
+    }
+  } catch (error) {
+    alert('Failed to submit report.')
+  } finally {
+    reportingLoading.value = false
+  }
+}
+
+const handleDelete = () => {
+  if (confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
+    const success = eventsStore.deleteEvent(parseInt(route.params.id))
+    if (success) {
+      router.push('/events')
+    }
   }
 }
 

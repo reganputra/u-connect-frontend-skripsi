@@ -71,6 +71,27 @@
             Delete
           </BaseButton>
         </div>
+
+        <!-- Report Button (For non-posters) -->
+        <div
+          v-else-if="authStore.user?.id !== job.postedBy.id"
+          class="flex gap-2 pt-6 border-t border-gray-200"
+        >
+          <button
+            @click="showReportModal = true"
+            class="text-sm text-gray-500 hover:text-red-600 flex items-center transition-colors"
+          >
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            Report Job
+          </button>
+        </div>
       </div>
     </BaseCard>
 
@@ -138,6 +159,14 @@
         <BaseButton variant="primary" size="lg">Apply for this Position</BaseButton>
       </router-link>
     </div>
+
+    <!-- Report Modal -->
+    <ReportModal
+      :show="showReportModal"
+      :loading="reportingLoading"
+      @close="showReportModal = false"
+      @submit="handleReport"
+    />
   </div>
 
   <div v-else class="max-w-4xl mx-auto">
@@ -156,14 +185,19 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import UserLink from '@/components/ui/UserLink.vue'
+import ReportModal from '@/components/common/ReportModal.vue'
+import { useReportsStore } from '@/stores/reports'
 
 const route = useRoute()
 const router = useRouter()
 const jobsStore = useJobsStore()
 const authStore = useAuthStore()
+const reportsStore = useReportsStore()
 
 const job = computed(() => jobsStore.getJobById(route.params.id))
 const showEditModal = ref(false)
+const showReportModal = ref(false)
+const reportingLoading = ref(false)
 const editForm = ref({
   title: '',
   company: '',
@@ -189,6 +223,29 @@ const handleImageUpload = (event) => {
       editForm.value.imageUrl = e.target.result
     }
     reader.readAsDataURL(file)
+  }
+}
+
+const handleReport = async (reportData) => {
+  reportingLoading.value = true
+  try {
+    const success = await reportsStore.submitReport({
+      type: 'job',
+      contentId: job.value.id,
+      contentTitle: job.value.title,
+      reporterId: authStore.user.id,
+      reporterName: authStore.user.name,
+      ...reportData,
+    })
+
+    if (success) {
+      alert('Report submitted successfully.')
+      showReportModal.value = false
+    }
+  } catch (error) {
+    alert('Failed to submit report.')
+  } finally {
+    reportingLoading.value = false
   }
 }
 

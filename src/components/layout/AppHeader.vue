@@ -29,6 +29,9 @@
           <router-link to="/mentoring" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Mentoring</router-link
           >
+          <router-link to="/directory" class="text-gray-700 hover:text-blue-600 transition-colors"
+            >Directory</router-link
+          >
           <router-link
             v-if="authStore.isAdmin"
             to="/admin"

@@ -38,9 +38,45 @@
             <div class="flex items-start justify-between mb-4">
               <div>
                 <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ userProfile.name }}</h1>
-                <p class="text-lg text-gray-600">
+                <p class="text-lg text-gray-600 mb-4">
                   <span class="badge" :class="roleBadgeClass">{{ userProfile.role }}</span>
                 </p>
+
+                <!-- Follow Counts -->
+                <div class="flex items-center gap-6 mb-4">
+                  <div class="text-center">
+                    <span class="block font-bold text-gray-900">{{
+                      userProfile.followers?.length || 0
+                    }}</span>
+                    <span class="text-sm text-gray-500">Followers</span>
+                  </div>
+                  <div class="text-center">
+                    <span class="block font-bold text-gray-900">{{
+                      userProfile.following?.length || 0
+                    }}</span>
+                    <span class="text-sm text-gray-500">Following</span>
+                  </div>
+                </div>
+
+                <!-- Follow Button -->
+                <div v-if="authStore.user?.id !== userProfile.id">
+                  <BaseButton
+                    v-if="isFollowing"
+                    variant="secondary"
+                    :loading="followLoading"
+                    @click="handleUnfollow"
+                  >
+                    Unfollow
+                  </BaseButton>
+                  <BaseButton
+                    v-else
+                    variant="primary"
+                    :loading="followLoading"
+                    @click="handleFollow"
+                  >
+                    Follow
+                  </BaseButton>
+                </div>
               </div>
             </div>
 
@@ -230,13 +266,48 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
 
 const loading = ref(true)
 const userProfile = ref(null)
+const followLoading = ref(false)
+const userStore = useUserStore()
+
+const isFollowing = computed(() => {
+  if (!userProfile.value || !authStore.user) return false
+  return userProfile.value.followers?.includes(authStore.user.id)
+})
+
+const handleFollow = async () => {
+  if (!authStore.user) return
+  followLoading.value = true
+  // Simulate network delay
+  await new Promise((resolve) => setTimeout(resolve, 500))
+
+  const success = userStore.followUser(userProfile.value.id, authStore.user.id)
+  if (success) {
+    // Refresh local profile data to show updated counts
+    userProfile.value = userStore.getUserById(userProfile.value.id)
+  }
+  followLoading.value = false
+}
+
+const handleUnfollow = async () => {
+  if (!authStore.user) return
+  followLoading.value = true
+  await new Promise((resolve) => setTimeout(resolve, 500))
+
+  const success = userStore.unfollowUser(userProfile.value.id, authStore.user.id)
+  if (success) {
+    userProfile.value = userStore.getUserById(userProfile.value.id)
+  }
+  followLoading.value = false
+}
 
 const roleBadgeClass = computed(() => {
   const role = userProfile.value?.role
@@ -250,60 +321,11 @@ onMounted(async () => {
   setTimeout(() => {
     const userId = parseInt(route.params.userId)
 
-    // Mock user data - in real app, this would be an API call
-    // For now, we'll create mock profiles based on userId
-    const mockUsers = {
-      1: {
-        id: 1,
-        name: 'John Doe',
-        email: 'john.doe@university.edu',
-        role: 'alumni',
-        photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop',
-        major: 'Computer Science',
-        faculty: 'Engineering',
-        graduationYear: 2020,
-        employmentStatus: 'employed',
-        company: 'Tech Corp',
-        jobTitle: 'Software Engineer',
-        location: 'Jakarta',
-        skills: ['Vue.js', 'JavaScript', 'Python'],
-        profilePublic: true,
-      },
-      2: {
-        id: 2,
-        name: 'Jane Smith',
-        email: 'jane.smith@university.edu',
-        role: 'alumni',
-        photo: null,
-        major: 'Information Systems',
-        faculty: 'Engineering',
-        graduationYear: 2019,
-        employmentStatus: 'employed',
-        company: 'Data Analytics Inc',
-        jobTitle: 'Data Scientist',
-        location: 'Bandung',
-        skills: ['Python', 'Machine Learning', 'SQL'],
-        profilePublic: true,
-      },
-      3: {
-        id: 3,
-        name: 'Bob Johnson',
-        email: 'bob.johnson@university.edu',
-        role: 'student',
-        photo: null,
-        major: 'Computer Science',
-        faculty: 'Engineering',
-        graduationYear: 2025,
-        employmentStatus: 'student',
-        company: null,
-        jobTitle: null,
-        location: 'Jakarta',
-        skills: ['React', 'Node.js', 'MongoDB'],
-        profilePublic: false,
-      },
-    }
+    // Fetch from store instead of local mock
+    // In a real app, this might trigger a store action to fetch from API
+    const user = useUserStore().getUserById(userId)
 
-    userProfile.value = mockUsers[userId] || null
+    userProfile.value = user || null
     loading.value = false
   }, 500)
 })

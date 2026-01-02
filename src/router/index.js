@@ -105,6 +105,11 @@ const router = createRouter({
           name: 'notifications',
           component: () => import('@/views/NotificationsPage.vue'),
         },
+        {
+          path: 'directory',
+          name: 'user-directory',
+          component: () => import('@/views/users/UserDirectory.vue'),
+        },
       ],
     },
     {
@@ -132,20 +137,11 @@ const router = createRouter({
           name: 'admin-tracer',
           component: () => import('@/views/admin/tracer/TracerViewer.vue'),
         },
+
         {
-          path: 'forum-moderation',
-          name: 'admin-forum',
-          component: () => import('@/views/admin/forum/ForumModeration.vue'),
-        },
-        {
-          path: 'jobs',
-          name: 'admin-jobs',
-          component: () => import('@/views/admin/jobs/JobManagement.vue'),
-        },
-        {
-          path: 'events',
-          name: 'admin-events',
-          component: () => import('@/views/admin/events/EventManagement.vue'),
+          path: 'reports',
+          name: 'admin-reports',
+          component: () => import('@/views/admin/reports/ReportsList.vue'),
         },
         {
           path: 'export',

@@ -27,10 +27,16 @@ export const useEventsStore = defineStore('events', () => {
         { userId: 1, userName: 'John Doe' },
         { userId: 2, userName: 'Jane Smith' },
       ],
+      reactions: {
+        like: 5,
+        love: 2,
+        celebrate: 1,
+        insightful: 0,
+      },
+      userReaction: null,
     },
     {
       id: 2,
-      title: 'Career Workshop: Resume Building',
       description:
         'Learn how to craft a compelling resume that stands out to employers. Our expert career counselors will guide you through best practices, common mistakes to avoid, and how to tailor your resume for different industries.',
       date: '2024-02-20T14:00:00',
@@ -49,6 +55,13 @@ export const useEventsStore = defineStore('events', () => {
         { time: '15:45', activity: 'Q&A Session' },
       ],
       attendees: [{ userId: 3, userName: 'Bob Johnson' }],
+      reactions: {
+        like: 10,
+        love: 0,
+        celebrate: 0,
+        insightful: 5,
+      },
+      userReaction: null,
     },
     {
       id: 3,
@@ -71,6 +84,13 @@ export const useEventsStore = defineStore('events', () => {
         { time: '17:45', activity: 'Networking & Refreshments' },
       ],
       attendees: [],
+      reactions: {
+        like: 25,
+        love: 10,
+        celebrate: 5,
+        insightful: 20,
+      },
+      userReaction: null,
     },
     {
       id: 4,
@@ -98,6 +118,13 @@ export const useEventsStore = defineStore('events', () => {
         { userId: 2, userName: 'Jane Smith' },
         { userId: 3, userName: 'Bob Johnson' },
       ],
+      reactions: {
+        like: 45,
+        love: 30,
+        celebrate: 50,
+        insightful: 0,
+      },
+      userReaction: null,
     },
   ])
 
@@ -182,6 +209,13 @@ export const useEventsStore = defineStore('events', () => {
       ...eventData,
       createdBy: { id: authStore.user.id, name: authStore.user.name },
       attendees: [],
+      reactions: {
+        like: 0,
+        love: 0,
+        celebrate: 0,
+        insightful: 0,
+      },
+      userReaction: null,
     }
     events.value.unshift(newEvent)
 
@@ -221,6 +255,29 @@ export const useEventsStore = defineStore('events', () => {
     return false
   }
 
+  const toggleReaction = (eventId, reactionType) => {
+    const event = getEventById(eventId)
+    if (!event) return
+
+    // Remove previous reaction if exists
+    if (event.userReaction) {
+      if (event.reactions && event.reactions[event.userReaction]) {
+        event.reactions[event.userReaction]--
+      }
+    }
+
+    // Toggle reaction
+    if (event.userReaction === reactionType) {
+      event.userReaction = null
+    } else {
+      event.userReaction = reactionType
+      if (!event.reactions) {
+        event.reactions = { like: 0, love: 0, celebrate: 0, insightful: 0 }
+      }
+      event.reactions[reactionType]++
+    }
+  }
+
   return {
     events,
     upcomingEvents,
@@ -235,5 +292,6 @@ export const useEventsStore = defineStore('events', () => {
     createEvent,
     updateEvent,
     deleteEvent,
+    toggleReaction,
   }
 })

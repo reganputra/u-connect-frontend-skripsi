@@ -73,19 +73,11 @@
       <!-- Reactions -->
       <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
         <span class="text-sm text-gray-600 font-medium">React:</span>
-        <button
-          v-for="(count, type) in thread.reactions"
-          :key="type"
-          @click="handleReaction(type)"
-          :class="[
-            'px-3 py-1.5 rounded-full text-sm font-medium transition-all',
-            thread.userReaction === type
-              ? 'bg-blue-100 text-blue-700 ring-2 ring-blue-500'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-          ]"
-        >
-          {{ getReactionEmoji(type) }} {{ count }}
-        </button>
+        <ReactionPicker
+          :reactions="thread.reactions"
+          :user-reaction="thread.userReaction"
+          @toggle="handleReaction"
+        />
       </div>
 
       <!-- Edit/Delete Actions (Author Only) -->
@@ -105,7 +97,7 @@
           Edit
         </BaseButton>
         <BaseButton variant="danger" size="sm" @click="handleDelete">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -115,6 +107,27 @@
           </svg>
           Delete
         </BaseButton>
+      </div>
+
+      <!-- Report Button (For non-authors) -->
+      <div
+        v-else-if="authStore.user?.id !== thread.author.id"
+        class="flex justify-end pt-4 border-t border-gray-200 mt-4"
+      >
+        <button
+          @click="showReportModal = true"
+          class="text-sm text-gray-500 hover:text-red-600 flex items-center transition-colors"
+        >
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          Report Thread
+        </button>
       </div>
     </BaseCard>
 
@@ -198,6 +211,14 @@
         message="Be the first to reply to this thread"
       />
     </BaseCard>
+
+    <!-- Report Modal -->
+    <ReportModal
+      :show="showReportModal"
+      :loading="reportingLoading"
+      @close="showReportModal = false"
+      @submit="handleReport"
+    />
   </div>
 </template>
 
@@ -211,14 +232,20 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ReplyItem from '@/components/forum/ReplyItem.vue'
 import UserLink from '@/components/ui/UserLink.vue'
+import ReportModal from '@/components/common/ReportModal.vue'
+import ReactionPicker from '@/components/common/ReactionPicker.vue'
+import { useReportsStore } from '@/stores/reports'
 
 const route = useRoute()
 const forumStore = useForumStore()
 const authStore = useAuthStore()
+const reportsStore = useReportsStore()
 
 const thread = computed(() => forumStore.getThreadById(route.params.id))
 const newReply = ref('')
 const showEditModal = ref(false)
+const showReportModal = ref(false)
+const reportingLoading = ref(false)
 const editForm = ref({
   title: '',
   category: '',
@@ -293,14 +320,27 @@ const handleDelete = () => {
   }
 }
 
-const getReactionEmoji = (type) => {
-  const emojis = {
-    like: '👍',
-    love: '❤️',
-    celebrate: '🎉',
-    insightful: '💡',
+const handleReport = async (reportData) => {
+  reportingLoading.value = true
+  try {
+    const success = await reportsStore.submitReport({
+      type: 'thread',
+      contentId: thread.value.id,
+      contentTitle: thread.value.title,
+      reporterId: authStore.user.id,
+      reporterName: authStore.user.name,
+      ...reportData,
+    })
+
+    if (success) {
+      alert('Report submitted successfully. Administrators will review reporting.')
+      showReportModal.value = false
+    }
+  } catch (error) {
+    alert('Failed to submit report.')
+  } finally {
+    reportingLoading.value = false
   }
-  return emojis[type] || ''
 }
 
 const formatDate = (dateString) => {
