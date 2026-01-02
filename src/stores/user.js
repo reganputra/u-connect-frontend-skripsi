@@ -3,6 +3,7 @@ import { ref } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
   const profile = ref({
+    id: 1,
     name: 'John Doe',
     email: 'john.doe@university.edu',
     role: 'alumni',
@@ -208,10 +209,18 @@ export const useUserStore = defineStore('user', () => {
       if (!user.portfolio) {
         user.portfolio = []
       }
-      user.portfolio.push({
+      const newItem = {
         id: Date.now(),
         ...item,
-      })
+      }
+      user.portfolio.push(newItem)
+
+      // Sync with profile ref if IDs match
+      if (profile.value.id === userId) {
+        if (!profile.value.portfolio) profile.value.portfolio = []
+        profile.value.portfolio.push(newItem)
+      }
+
       return true
     }
     return false
