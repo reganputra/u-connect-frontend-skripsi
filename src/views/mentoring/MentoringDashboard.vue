@@ -8,33 +8,43 @@
 
     <!-- Student View -->
     <div v-if="authStore.user?.role === 'student'" class="space-y-6">
-      <div v-if="currentMentor" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- My Mentor Card -->
+      <div v-if="myMentors.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- My Mentors Card -->
         <BaseCard class="md:col-span-1">
           <template #header>
-            <h2 class="text-xl font-bold">My Mentor</h2>
+            <h2 class="text-xl font-bold">My Mentors</h2>
           </template>
-          <div class="text-center">
+          <div class="space-y-8">
             <div
-              class="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-3xl font-bold mx-auto mb-4"
+              v-for="mentor in myMentors"
+              :key="mentor.id"
+              class="text-center pb-6 border-b border-gray-100 last:border-0 last:pb-0"
             >
-              {{ currentMentor.name.charAt(0) }}
-            </div>
-            <h3 class="text-lg font-semibold">{{ currentMentor.name }}</h3>
-            <p class="text-gray-600 mb-1">
-              {{ currentMentor.jobTitle }} at {{ currentMentor.company }}
-            </p>
-            <div class="flex flex-wrap justify-center gap-2 mt-2">
-              <span
-                v-for="skill in currentMentor.expertise"
-                :key="skill"
-                class="badge badge-primary text-xs"
-                >{{ skill }}</span
+              <div
+                class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3"
               >
-            </div>
-            <div class="mt-6 flex justify-center gap-2">
-              <BaseButton size="sm" variant="secondary">Message</BaseButton>
-              <BaseButton size="sm" variant="primary">Schedule Session</BaseButton>
+                {{ mentor.name.charAt(0) }}
+              </div>
+              <h3 class="text-lg font-semibold">{{ mentor.name }}</h3>
+              <p class="text-gray-600 mb-1 text-sm">
+                {{ mentor.jobTitle }} at {{ mentor.company }}
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 mt-2">
+                <span
+                  v-for="skill in mentor.expertise"
+                  :key="skill"
+                  class="badge badge-primary text-xs"
+                  >{{ skill }}</span
+                >
+              </div>
+              <div class="mt-4 flex justify-center gap-2">
+                <router-link :to="`/profile/${mentor.userId}`">
+                  <BaseButton size="xs" variant="secondary">Profile</BaseButton>
+                </router-link>
+                <BaseButton size="xs" variant="primary" @click="openScheduleForMentor(mentor)"
+                  >Schedule</BaseButton
+                >
+              </div>
             </div>
           </div>
         </BaseCard>
@@ -52,7 +62,10 @@
             >
               <div>
                 <h4 class="font-semibold text-gray-900">{{ session.topic }}</h4>
-                <p class="text-sm text-gray-600">{{ new Date(session.date).toLocaleString() }}</p>
+                <p class="text-sm text-gray-600">
+                  With {{ getMentorName(session.mentorId) }} •
+                  {{ new Date(session.date).toLocaleString() }}
+                </p>
               </div>
               <a
                 :href="session.meetLink"
@@ -65,7 +78,7 @@
           <EmptyState
             v-else
             title="No upcoming sessions"
-            message="Schedule a session with your mentor!"
+            message="Schedule a session with one of your mentors!"
           />
         </BaseCard>
       </div>
@@ -132,6 +145,71 @@
             </div>
           </div>
         </BaseCard>
+
+        <!-- Ongoing Mentorships (My Mentees) -->
+        <BaseCard v-if="myMentees.length > 0">
+          <template #header>
+            <h2 class="text-xl font-bold">My Mentees</h2>
+          </template>
+          <div class="space-y-4">
+            <div
+              v-for="mentee in myMentees"
+              :key="mentee.id"
+              class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg shadow-sm"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold"
+                >
+                  {{ mentee.name.charAt(0) }}
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900">{{ mentee.name }}</h4>
+                  <p class="text-xs text-gray-500">{{ mentee.major || 'Student' }}</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <router-link :to="`/profile/${mentee.id}`">
+                  <BaseButton size="sm" variant="secondary">Profile</BaseButton>
+                </router-link>
+                <BaseButton size="sm" variant="primary" @click="openScheduleForMentee(mentee)"
+                  >Schedule</BaseButton
+                >
+                <BaseButton size="sm" variant="danger" @click="handleEndMentorship(mentee.id)"
+                  >End Mentorship</BaseButton
+                >
+              </div>
+            </div>
+          </div>
+        </BaseCard>
+
+        <!-- Upcoming Sessions (For Mentor) -->
+        <BaseCard v-if="sessions.length > 0">
+          <template #header>
+            <h2 class="text-xl font-bold">Upcoming Sessions</h2>
+          </template>
+          <div class="space-y-4">
+            <div
+              v-for="session in sessions"
+              :key="session.id"
+              class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
+            >
+              <div>
+                <h4 class="font-semibold text-gray-900">{{ session.topic }}</h4>
+                <p class="text-sm text-gray-600">
+                  With {{ getMenteeName(session.menteeId) }} •
+                  {{ new Date(session.date).toLocaleString() }}
+                </p>
+              </div>
+              <a
+                :href="session.meetLink"
+                target="_blank"
+                class="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                >Join Meeting</a
+              >
+            </div>
+          </div>
+        </BaseCard>
       </div>
 
       <!-- Apply to become mentor -->
@@ -162,24 +240,77 @@
         </router-link>
       </div>
     </div>
+
+    <!-- Schedule Session Modal -->
+    <BaseModal :show="showScheduleModal" @close="showScheduleModal = false">
+      <template #title>Schedule a Session</template>
+      <div class="space-y-4">
+        <div>
+          <p v-if="selectedMentorForSession" class="text-sm text-gray-500 mb-2">
+            With Mentor: <strong>{{ selectedMentorForSession.name }}</strong>
+          </p>
+          <p v-if="selectedMentee" class="text-sm text-gray-500 mb-2">
+            With Mentee: <strong>{{ selectedMentee.name }}</strong>
+          </p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Topic</label>
+          <input
+            v-model="sessionForm.topic"
+            type="text"
+            class="input"
+            placeholder="e.g. Code Review"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time</label>
+          <input v-model="sessionForm.date" type="datetime-local" class="input" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Meeting Link</label>
+          <input
+            v-model="sessionForm.meetLink"
+            type="text"
+            class="input"
+            placeholder="Google Meet / Zoom URL"
+          />
+        </div>
+      </div>
+      <template #footer>
+        <BaseButton variant="secondary" @click="showScheduleModal = false">Cancel</BaseButton>
+        <BaseButton variant="primary" @click="submitSession">Schedule</BaseButton>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMentoringStore } from '@/stores/mentoring'
+import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 
+const router = useRouter()
 const authStore = useAuthStore()
 const mentoringStore = useMentoringStore()
+const userStore = useUserStore()
 
-// For Students
-const currentMentor = computed(() => {
-  if (authStore.user?.role !== 'student') return null
-  return mentoringStore.getMyMentorship(authStore.user.id)
+const showScheduleModal = ref(false)
+const sessionForm = reactive({
+  topic: '',
+  date: '',
+  meetLink: '',
+})
+
+// For Students: Multiple Mentors
+const myMentors = computed(() => {
+  if (authStore.user?.role !== 'student') return []
+  return mentoringStore.getMyMentors(authStore.user.id)
 })
 
 // For Alumni/Mentors
@@ -191,6 +322,11 @@ const myMentorProfile = computed(() => {
 const pendingRequests = computed(() => {
   if (!myMentorProfile.value) return []
   return mentoringStore.getRequestsForMentor(myMentorProfile.value.id)
+})
+
+const myMentees = computed(() => {
+  if (!myMentorProfile.value) return []
+  return mentoringStore.getMenteesDetails(myMentorProfile.value.id, userStore)
 })
 
 const sessions = computed(() => {
@@ -208,5 +344,68 @@ const handleAccept = (requestId) => {
 
 const handleReject = (requestId) => {
   mentoringStore.respondToRequest(requestId, 'rejected')
+}
+
+const getMenteeName = (menteeId) => {
+  const user = userStore.getUserById(menteeId)
+  return user ? user.name : 'Unknown Student'
+}
+
+const getMentorName = (mentorId) => {
+  const mentor = mentoringStore.getMentorById(mentorId)
+  return mentor ? mentor.name : 'Unknown Mentor'
+}
+
+const selectedMentee = ref(null)
+const selectedMentorForSession = ref(null)
+
+const openScheduleForMentee = (mentee) => {
+  selectedMentee.value = mentee
+  selectedMentorForSession.value = null
+  showScheduleModal.value = true
+}
+
+const openScheduleForMentor = (mentor) => {
+  selectedMentorForSession.value = mentor
+  selectedMentee.value = null
+  showScheduleModal.value = true
+}
+
+const submitSession = () => {
+  let mentorId, menteeId
+
+  if (authStore.user.role === 'student' && selectedMentorForSession.value) {
+    mentorId = selectedMentorForSession.value.id
+    menteeId = authStore.user.id
+  } else if (authStore.user.role === 'alumni' && myMentorProfile.value) {
+    mentorId = myMentorProfile.value.id
+    menteeId = selectedMentee.value?.id
+  }
+
+  if (!mentorId || !menteeId) {
+    alert('Unable to schedule session. Please select a mentor/mentee first.')
+    return
+  }
+
+  mentoringStore.scheduleSession({
+    mentorId,
+    menteeId,
+    topic: sessionForm.topic,
+    date: sessionForm.date,
+    meetLink: sessionForm.meetLink,
+  })
+  showScheduleModal.value = false
+  sessionForm.topic = ''
+  sessionForm.date = ''
+  sessionForm.meetLink = ''
+  selectedMentee.value = null
+  selectedMentorForSession.value = null
+  alert('Session Scheduled!')
+}
+
+const handleEndMentorship = (menteeId) => {
+  if (confirm('Are you sure you want to end this mentorship?')) {
+    mentoringStore.endMentorship(myMentorProfile.value.id, menteeId)
+  }
 }
 </script>

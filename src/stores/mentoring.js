@@ -62,11 +62,17 @@ export const useMentoringStore = defineStore('mentoring', () => {
   const getRequestsForMentor = (mentorId) =>
     mentorshipRequests.value.filter((r) => r.mentorId === mentorId && r.status === 'pending')
 
-  const getMyMentorship = (studentId) => {
-    // specific logic: a student can have one active mentor for simplicty, or multiple.
-    // Let's assume 1:1 for now or check if they are in 'currentMentees' of any mentor
-    const mentor = mentors.value.find((m) => m.currentMentees.includes(studentId))
-    return mentor
+  const getMyMentors = (studentId) => {
+    return mentors.value.filter((m) => m.currentMentees.includes(studentId))
+  }
+
+  const getMenteesDetails = (mentorId, userStore) => {
+    const mentor = getMentorById(mentorId)
+    if (!mentor) return []
+    return mentor.currentMentees.map((menteeId) => {
+      const user = userStore.getUserById(menteeId)
+      return user || { id: menteeId, name: 'Unknown Student' }
+    })
   }
 
   // Actions
@@ -110,6 +116,13 @@ export const useMentoringStore = defineStore('mentoring', () => {
     }
   }
 
+  const endMentorship = (mentorId, menteeId) => {
+    const mentor = getMentorById(mentorId)
+    if (mentor) {
+      mentor.currentMentees = mentor.currentMentees.filter((id) => id !== menteeId)
+    }
+  }
+
   const scheduleSession = (sessionData) => {
     const newSession = {
       id: sessions.value.length + 1,
@@ -127,11 +140,13 @@ export const useMentoringStore = defineStore('mentoring', () => {
     getMentorByUserId,
     getMentorById,
     getRequestsForMentor,
-    getMyMentorship,
+    getMyMentors,
     applyToBecomeMentor,
     approveMentor,
     requestMentorship,
     respondToRequest,
     scheduleSession,
+    getMenteesDetails,
+    endMentorship,
   }
 })
