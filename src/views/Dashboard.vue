@@ -203,6 +203,138 @@
       </div>
     </BaseCard>
 
+    <!-- My Activity Section -->
+    <BaseCard>
+      <div class="border-b border-gray-200 mb-4">
+        <nav class="-mb-px flex space-x-8">
+          <button
+            v-for="tab in tabs"
+            :key="tab.id"
+            @click="activeTab = tab.id"
+            :class="[
+              activeTab === tab.id
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+              'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2',
+            ]"
+          >
+            {{ tab.label }}
+            <span class="bg-gray-100 text-gray-600 py-0.5 px-2 rounded-full text-xs">{{
+              tab.count
+            }}</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- My Applications -->
+      <div v-if="activeTab === 'applications'" class="space-y-4">
+        <div
+          v-for="job in myJobApplications"
+          :key="job.id"
+          class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/jobs/${job.id}`)"
+        >
+          <div>
+            <h3 class="font-medium text-gray-900">{{ job.title }}</h3>
+            <p class="text-sm text-gray-600">{{ job.company }}</p>
+          </div>
+          <div class="text-right">
+            <span
+              :class="[
+                'badge',
+                job.applicationStatus === 'hired' ? 'badge-success' : 'badge-primary',
+              ]"
+            >
+              {{ job.applicationStatus || 'Pending' }}
+            </span>
+            <p class="text-xs text-gray-500 mt-1">
+              Applied {{ new Date(job.appliedAt).toLocaleDateString() }}
+            </p>
+          </div>
+        </div>
+        <div v-if="myJobApplications.length === 0" class="text-center py-8 text-gray-500">
+          No active job applications.
+        </div>
+      </div>
+
+      <!-- My Job Postings -->
+      <div v-if="activeTab === 'jobs'" class="space-y-4">
+        <div
+          v-for="job in myJobPostings"
+          :key="job.id"
+          class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/jobs/${job.id}`)"
+        >
+          <div>
+            <h3 class="font-medium text-gray-900">{{ job.title }}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-xs text-gray-500">{{ job.location }}</span>
+              <span class="text-xs text-gray-400">•</span>
+              <span class="text-xs text-gray-500">{{ job.applicants.length }} applicants</span>
+            </div>
+          </div>
+          <router-link :to="`/jobs/${job.id}/applicants`" @click.stop>
+            <BaseButton size="sm" variant="secondary">Manage</BaseButton>
+          </router-link>
+        </div>
+        <div v-if="myJobPostings.length === 0" class="text-center py-8 text-gray-500">
+          You haven't posted any jobs yet.
+        </div>
+      </div>
+
+      <!-- My Threads -->
+      <div v-if="activeTab === 'threads'" class="space-y-4">
+        <div
+          v-for="thread in myThreads"
+          :key="thread.id"
+          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/forum/${thread.id}`)"
+        >
+          <h3 class="font-medium text-gray-900 mb-1">{{ thread.title }}</h3>
+          <div class="flex items-center gap-4 text-xs text-gray-500">
+            <span>{{ thread.category }}</span>
+            <span>{{ thread.votes }} votes</span>
+            <span>{{ thread.replyCount }} replies</span>
+          </div>
+        </div>
+        <div v-if="myThreads.length === 0" class="text-center py-8 text-gray-500">
+          You haven't created any discussion threads.
+        </div>
+      </div>
+
+      <!-- My Events -->
+      <div v-if="activeTab === 'events'" class="space-y-4">
+        <div
+          v-for="event in myEvents"
+          :key="event.id"
+          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/events/${event.id}`)"
+        >
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-medium text-gray-900 mb-1">{{ event.title }}</h3>
+              <p class="text-xs text-gray-600">
+                {{ new Date(event.date).toLocaleDateString() }} • {{ event.location }}
+              </p>
+            </div>
+            <span
+              :class="[
+                'badge',
+                eventsStore.getEventStatus(event) === 'upcoming'
+                  ? 'badge-primary'
+                  : 'badge-secondary',
+              ]"
+            >
+              {{ eventsStore.getEventStatus(event) }}
+            </span>
+          </div>
+        </div>
+        <div v-if="myEvents.length === 0" class="text-center py-8 text-gray-500">
+          You haven't created any events.
+        </div>
+      </div>
+    </BaseCard>
+
     <!-- Activity Feed -->
 
     <!-- Recent Activities - 3 Columns -->
@@ -328,7 +460,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useForumStore } from '@/stores/forum'
 import { useJobsStore } from '@/stores/jobs'
@@ -345,6 +477,45 @@ const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
 
 const currentUser = computed(() => userStore.getUserById(authStore.user?.id))
+
+const myJobApplications = computed(() => {
+  if (!authStore.user) return []
+  return jobsStore.jobs
+    .filter((job) => job.applicants.some((a) => a.applicantId === authStore.user.id))
+    .map((job) => {
+      const application = job.applicants.find((a) => a.applicantId === authStore.user.id)
+      return { ...job, applicationStatus: application.status, appliedAt: application.appliedAt }
+    })
+})
+
+const myJobPostings = computed(() => {
+  if (!authStore.user) return []
+  return jobsStore.jobs.filter((job) => job.postedBy.id === authStore.user.id)
+})
+
+const myThreads = computed(() => {
+  if (!authStore.user) return []
+  return forumStore.threads.filter((thread) => thread.author.id === authStore.user.id)
+})
+
+const myEvents = computed(() => {
+  if (!authStore.user) return []
+  return eventsStore.events.filter((event) => event.createdBy.id === authStore.user.id)
+})
+
+const activeTab = ref('applications')
+const tabs = computed(() => {
+  const t = []
+  if (!authStore.isCompanyEmployee) {
+    t.push({ id: 'applications', label: 'My Applications', count: myJobApplications.value.length })
+  }
+  if (authStore.user?.role === 'alumni' || authStore.isCompanyEmployee) {
+    t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value.length })
+  }
+  t.push({ id: 'threads', label: 'My Threads', count: myThreads.value.length })
+  t.push({ id: 'events', label: 'My Events', count: myEvents.value.length })
+  return t
+})
 
 const formatEventDate = (dateString) => {
   const date = new Date(dateString)
