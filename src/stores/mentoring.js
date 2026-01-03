@@ -123,6 +123,30 @@ export const useMentoringStore = defineStore('mentoring', () => {
     }
   }
 
+  const adminMentorshipRequests = ref([])
+
+  const submitAdminMentorshipRequest = (requestData) => {
+    const newRequest = {
+      id: adminMentorshipRequests.value.length + 1,
+      ...requestData,
+      status: 'pending', // pending, matched, rejected
+      createdAt: new Date().toISOString(),
+    }
+    adminMentorshipRequests.value.push(newRequest)
+    return newRequest
+  }
+
+  const matchStudentWithMentor = (requestId, mentorId) => {
+    const request = adminMentorshipRequests.value.find((r) => r.id === requestId)
+    if (request) {
+      request.status = 'matched'
+      const mentor = getMentorById(mentorId)
+      if (mentor && !mentor.currentMentees.includes(request.studentId)) {
+        mentor.currentMentees.push(request.studentId)
+      }
+    }
+  }
+
   const scheduleSession = (sessionData) => {
     const newSession = {
       id: sessions.value.length + 1,
@@ -148,5 +172,8 @@ export const useMentoringStore = defineStore('mentoring', () => {
     scheduleSession,
     getMenteesDetails,
     endMentorship,
+    adminMentorshipRequests,
+    submitAdminMentorshipRequest,
+    matchStudentWithMentor,
   }
 })

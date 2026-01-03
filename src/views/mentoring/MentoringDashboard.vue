@@ -92,6 +92,12 @@
         <router-link to="/mentoring/find">
           <BaseButton variant="primary" size="lg">Browse Mentors</BaseButton>
         </router-link>
+        <div class="mt-4">
+          <p class="text-sm text-gray-500 mb-2">Can't find what you're looking for?</p>
+          <router-link to="/mentoring/request">
+            <BaseButton variant="secondary" size="sm">Request a Match</BaseButton>
+          </router-link>
+        </div>
       </div>
     </div>
 

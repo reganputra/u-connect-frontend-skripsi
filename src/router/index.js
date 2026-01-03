@@ -107,9 +107,20 @@ const router = createRouter({
           component: () => import('@/views/mentoring/MentorList.vue'),
         },
         {
+          path: 'mentoring/request',
+          name: 'request-mentor',
+          component: () => import('@/views/mentoring/MentorshipRequestForm.vue'),
+        },
+        {
           path: 'mentoring/apply',
           name: 'apply-mentor',
           component: () => import('@/views/mentoring/MentorApplication.vue'),
+        },
+        // Admin Route (Protected in real app)
+        {
+          path: 'admin/mentoring',
+          name: 'admin-mentoring',
+          component: () => import('@/views/admin/MentoringAdmin.vue'),
         },
         {
           path: 'notifications',
