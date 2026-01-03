@@ -84,6 +84,7 @@
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseInput v-model="formData.major" label="Major" required />
+            <BaseInput v-model="formData.faculty" label="Faculty" required />
             <BaseInput
               v-model.number="formData.graduationYear"
               label="Graduation Year"
@@ -100,6 +101,11 @@
             <BaseInput v-model="formData.currentEmployer" label="Current Employer" />
             <BaseInput v-model="formData.currentPosition" label="Current Position" />
             <BaseInput v-model="formData.location" label="Location" />
+            <BaseInput
+              v-model.number="formData.salary"
+              label="Current Salary (Rp/Month)"
+              type="number"
+            />
           </div>
         </div>
 
@@ -212,8 +218,10 @@ const formData = ref({
   profileImage: userStore.profile.profileImage,
   graduationYear: userStore.profile.graduationYear,
   major: userStore.profile.major,
+  faculty: userStore.profile.faculty,
   currentEmployer: userStore.profile.currentEmployer,
   currentPosition: userStore.profile.currentPosition,
+  salary: userStore.profile.salary,
   location: userStore.profile.location,
   skills: userStore.profile.skills.join(', '),
   bio: userStore.profile.bio,

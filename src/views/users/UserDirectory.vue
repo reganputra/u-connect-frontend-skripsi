@@ -89,10 +89,22 @@
               {{ user.role }}
             </span>
             <p class="text-sm text-gray-600 truncate">
-              {{ user.major }} • {{ user.graduationYear }}
+              {{ user.major }} • {{ user.faculty }} • {{ user.graduationYear }}
             </p>
             <p v-if="user.role === 'alumni'" class="text-sm text-gray-500 truncate mt-1">
               {{ user.jobTitle }} at {{ user.company }}
+              <span
+                v-if="user.salary"
+                class="ml-1 px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-xs font-medium"
+              >
+                {{
+                  new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    maximumSignificantDigits: 3,
+                  }).format(user.salary)
+                }}
+              </span>
             </p>
           </div>
         </div>

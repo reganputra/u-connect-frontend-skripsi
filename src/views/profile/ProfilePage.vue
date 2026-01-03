@@ -133,6 +133,10 @@
           <p class="font-medium text-gray-900">{{ userStore.profile.major }}</p>
         </div>
         <div>
+          <p class="text-sm text-gray-600">Faculty</p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.faculty }}</p>
+        </div>
+        <div>
           <p class="text-sm text-gray-600">Graduation Year</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.graduationYear }}</p>
         </div>
@@ -152,6 +156,16 @@
         <div>
           <p class="text-sm text-gray-600">Position</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.currentPosition }}</p>
+        </div>
+        <div v-if="userStore.profile.salary">
+          <p class="text-sm text-gray-600">Salary</p>
+          <p class="font-medium text-gray-900">
+            {{
+              new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(
+                userStore.profile.salary,
+              )
+            }}
+          </p>
         </div>
       </div>
     </BaseCard>
