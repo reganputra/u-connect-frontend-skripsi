@@ -203,7 +203,11 @@ export const useEventsStore = defineStore('events', () => {
 
   const createEvent = async (eventData) => {
     const { useAuthStore } = await import('./auth')
+    const { useActivityStore } = await import('./activity')
+
     const authStore = useAuthStore()
+    const activityStore = useActivityStore()
+
     const newEvent = {
       id: events.value.length + 1,
       ...eventData,
@@ -218,6 +222,9 @@ export const useEventsStore = defineStore('events', () => {
       userReaction: null,
     }
     events.value.unshift(newEvent)
+
+    // Log Activity
+    activityStore.logActivity(newEvent.createdBy.id, 'event', newEvent)
 
     // Trigger notification
     const { useNotificationsStore } = await import('./notifications')

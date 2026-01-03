@@ -116,6 +116,16 @@ const router = createRouter({
           name: 'user-directory',
           component: () => import('@/views/users/UserDirectory.vue'),
         },
+        {
+          path: 'chat',
+          name: 'Chat',
+          component: () => import('@/views/chat/ChatLayout.vue'),
+        },
+        {
+          path: 'chat/:userId',
+          name: 'ChatWithUser',
+          component: () => import('@/views/chat/ChatLayout.vue'),
+        },
       ],
     },
     {

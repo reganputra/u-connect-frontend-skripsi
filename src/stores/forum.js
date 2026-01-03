@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useActivityStore } from './activity'
 
 export const useForumStore = defineStore('forum', () => {
   const categories = ['General', 'Career', 'Academic', 'Events', 'Technology']
+  const activityStore = useActivityStore()
 
   const threads = ref([
     {
@@ -121,6 +123,10 @@ export const useForumStore = defineStore('forum', () => {
       replies: [],
     }
     threads.value.unshift(newThread)
+
+    // Log Activity
+    activityStore.logActivity(threadData.author.id, 'thread', newThread)
+
     return newThread
   }
 

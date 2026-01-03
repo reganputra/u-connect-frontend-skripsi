@@ -76,6 +76,13 @@
                   >
                     Follow
                   </BaseButton>
+                  <BaseButton
+                    variant="outline"
+                    class="ml-2"
+                    @click="$router.push(`/chat/${userProfile.id}`)"
+                  >
+                    Message
+                  </BaseButton>
                 </div>
               </div>
             </div>
