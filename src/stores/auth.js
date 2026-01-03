@@ -14,27 +14,45 @@ export const useAuthStore = defineStore('auth', () => {
     return new Promise((resolve) => {
       setTimeout(() => {
         const role = credentials.role || 'student'
-        const mockUser = {
+
+        let mockName = 'John Doe'
+        if (role === 'student') mockName = 'Student User'
+        else if (role === 'alumni') mockName = 'Alumni User'
+        else if (role === 'company_employee') mockName = 'Company Employee'
+        else if (role === 'admin') mockName = 'Admin User'
+
+        let mockUser = {
           id: 1,
           email: credentials.email,
-          name:
-            role === 'admin'
-              ? 'Admin User'
-              : role === 'company_employee'
-                ? 'Recruiter Jane'
-                : 'John Doe',
+          name: mockName,
           role: role,
           photo: null,
-          major: role === 'company_employee' ? null : 'Computer Science',
-          faculty: role === 'company_employee' ? null : 'Engineering',
-          graduationYear: role === 'company_employee' ? null : 2020,
-          employmentStatus: role === 'company_employee' ? 'employed' : 'employed',
-          company: role === 'company_employee' ? 'Partner Tech Inc' : 'Tech Corp',
-          jobTitle: role === 'company_employee' ? 'HR Manager' : 'Software Engineer',
+          major: 'Computer Science',
+          faculty: 'Engineering',
+          graduationYear: 2020,
+          employmentStatus: 'employed',
+          company: 'Tech Corp',
+          jobTitle: 'Software Engineer',
           salary: 75000,
           location: 'Jakarta',
           skills: ['Vue.js', 'JavaScript', 'Python'],
           profilePublic: true,
+        }
+
+        // Mock different users for testing
+        if (credentials.email.includes('jane')) {
+          mockUser.id = 2
+          mockUser.name = 'Jane Smith'
+          if (role === 'alumni') {
+            mockUser.company = 'Tech Corp'
+            mockUser.jobTitle = 'Senior Dev'
+          }
+        } else if (credentials.email.includes('bob')) {
+          mockUser.id = 3
+          mockUser.name = 'Bob Johnson'
+        } else if (credentials.email.includes('alice')) {
+          mockUser.id = 4
+          mockUser.name = 'Alice Student'
         }
 
         user.value = mockUser

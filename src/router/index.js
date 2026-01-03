@@ -99,17 +99,17 @@ const router = createRouter({
         {
           path: 'mentoring',
           name: 'mentoring',
-          component: () => import('@/views/mentoring/MentoringHub.vue'),
+          component: () => import('@/views/mentoring/MentoringDashboard.vue'),
         },
         {
-          path: 'mentoring/mentors',
-          name: 'mentoring-mentors',
+          path: 'mentoring/find',
+          name: 'find-mentor',
           component: () => import('@/views/mentoring/MentorList.vue'),
         },
         {
-          path: 'mentoring/sessions/:id',
-          name: 'mentoring-session',
-          component: () => import('@/views/mentoring/SessionDetail.vue'),
+          path: 'mentoring/apply',
+          name: 'apply-mentor',
+          component: () => import('@/views/mentoring/MentorApplication.vue'),
         },
         {
           path: 'notifications',
