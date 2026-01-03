@@ -204,33 +204,6 @@
     </BaseCard>
 
     <!-- Activity Feed -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2">
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-semibold">Activity Feed</h2>
-          </template>
-          <ActivityFeed :activities="feedActivities" />
-        </BaseCard>
-      </div>
-
-      <!-- Discovery / Suggestions (Could be moved here or kept below) -->
-      <div class="lg:col-span-1 space-y-6">
-        <!-- We can move one of the quick stats or notifications here if we want, 
-               but for now let's just leave this empty or add a 'Who to Follow' later -->
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-semibold">Suggested for You</h2>
-          </template>
-          <div class="text-sm text-gray-500 text-center py-4">
-            Find more alumni to connect with in the directory!
-            <router-link to="/directory" class="block mt-2 text-blue-600 hover:underline"
-              >Browse Directory</router-link
-            >
-          </div>
-        </BaseCard>
-      </div>
-    </div>
 
     <!-- Recent Activities - 3 Columns -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -362,9 +335,7 @@ import { useJobsStore } from '@/stores/jobs'
 import { useEventsStore } from '@/stores/events'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
-import { useActivityStore } from '@/stores/activity'
 import BaseCard from '@/components/ui/BaseCard.vue'
-import ActivityFeed from '@/components/dashboard/ActivityFeed.vue'
 
 const authStore = useAuthStore()
 const forumStore = useForumStore()
@@ -372,14 +343,8 @@ const jobsStore = useJobsStore()
 const eventsStore = useEventsStore()
 const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
-const activityStore = useActivityStore()
 
 const currentUser = computed(() => userStore.getUserById(authStore.user?.id))
-
-const feedActivities = computed(() => {
-  if (!currentUser.value) return []
-  return activityStore.getFeedForUser(currentUser.value.id, currentUser.value.following || [])
-})
 
 const formatEventDate = (dateString) => {
   const date = new Date(dateString)

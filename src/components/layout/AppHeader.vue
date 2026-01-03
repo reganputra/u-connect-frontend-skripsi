@@ -17,6 +17,12 @@
           <router-link to="/" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Dashboard</router-link
           >
+          <router-link to="/feed" class="text-gray-700 hover:text-blue-600 transition-colors"
+            >Feed</router-link
+          >
+          <router-link to="/chat" class="text-gray-700 hover:text-blue-600 transition-colors"
+            >Messages</router-link
+          >
           <router-link to="/forum" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Forum</router-link
           >

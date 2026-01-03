@@ -117,6 +117,11 @@ const router = createRouter({
           component: () => import('@/views/users/UserDirectory.vue'),
         },
         {
+          path: 'feed',
+          name: 'feed',
+          component: () => import('@/views/FeedPage.vue'),
+        },
+        {
           path: 'chat',
           name: 'Chat',
           component: () => import('@/views/chat/ChatLayout.vue'),
