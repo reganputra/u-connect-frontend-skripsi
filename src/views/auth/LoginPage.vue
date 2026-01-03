@@ -53,6 +53,12 @@
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-600">
+          <p class="mb-2">
+            Don't have an account?
+            <router-link to="/register" class="text-blue-600 hover:text-blue-700 font-medium">
+              Create account
+            </router-link>
+          </p>
           <p>Demo credentials: Use any email with the role selector above</p>
         </div>
       </BaseCard>

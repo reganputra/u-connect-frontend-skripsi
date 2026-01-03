@@ -40,6 +40,35 @@ export const useAuthStore = defineStore('auth', () => {
     })
   }
 
+  function register(userData) {
+    // Mock registration - replace with actual API call
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const mockUser = {
+          id: Date.now(), // Generate a unique-ish ID
+          email: userData.email,
+          name: userData.name,
+          role: userData.role || 'student',
+          photo: null,
+          major: userData.major || 'Computer Science', // Default for now
+          faculty: 'Engineering',
+          graduationYear: userData.graduationYear || 2024,
+          employmentStatus: 'student',
+          location: 'Jakarta',
+          skills: [],
+          profilePublic: true,
+        }
+
+        user.value = mockUser
+        token.value = 'mock-jwt-token'
+        localStorage.setItem('token', token.value)
+        localStorage.setItem('user', JSON.stringify(mockUser))
+
+        resolve(mockUser)
+      }, 800)
+    })
+  }
+
   function logout() {
     user.value = null
     token.value = null
@@ -60,6 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     isAdmin,
     login,
+    register,
     logout,
     initAuth,
   }
