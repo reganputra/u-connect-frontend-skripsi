@@ -67,6 +67,11 @@ const router = createRouter({
           component: () => import('@/views/jobs/PostJob.vue'),
         },
         {
+          path: 'jobs/:id/applicants',
+          name: 'jobs-applicants',
+          component: () => import('@/views/jobs/JobApplicants.vue'),
+        },
+        {
           path: 'jobs/:id',
           name: 'jobs-detail',
           component: () => import('@/views/jobs/JobDetail.vue'),
@@ -181,6 +186,16 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'login' })
   } else if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
+    next({ name: 'dashboard' })
+  } else if (
+    (to.name === 'forum-create' ||
+      to.name === 'events-create' ||
+      to.name === 'feed' ||
+      to.name === 'Chat' ||
+      to.name === 'ChatWithUser' ||
+      to.name === 'mentoring') &&
+    authStore.isCompanyEmployee
+  ) {
     next({ name: 'dashboard' })
   } else if ((to.name === 'login' || to.name === 'register') && authStore.isAuthenticated) {
     next({ name: 'dashboard' })

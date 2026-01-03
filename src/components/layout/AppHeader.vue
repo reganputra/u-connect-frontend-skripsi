@@ -17,10 +17,16 @@
           <router-link to="/" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Dashboard</router-link
           >
-          <router-link to="/feed" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link
+            v-if="!authStore.isCompanyEmployee"
+            to="/feed"
+            class="text-gray-700 hover:text-blue-600 transition-colors"
             >Feed</router-link
           >
-          <router-link to="/chat" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link
+            v-if="!authStore.isCompanyEmployee"
+            to="/chat"
+            class="text-gray-700 hover:text-blue-600 transition-colors"
             >Messages</router-link
           >
           <router-link to="/forum" class="text-gray-700 hover:text-blue-600 transition-colors"
@@ -32,7 +38,10 @@
           <router-link to="/events" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Events</router-link
           >
-          <router-link to="/mentoring" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link
+            v-if="!authStore.isCompanyEmployee"
+            to="/mentoring"
+            class="text-gray-700 hover:text-blue-600 transition-colors"
             >Mentoring</router-link
           >
           <router-link to="/directory" class="text-gray-700 hover:text-blue-600 transition-colors"

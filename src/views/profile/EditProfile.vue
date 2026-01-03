@@ -80,7 +80,7 @@
         </div>
 
         <!-- Academic Information -->
-        <div>
+        <div v-if="!authStore.isCompanyEmployee">
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseInput v-model="formData.major" label="Major" required />
@@ -94,14 +94,28 @@
           </div>
         </div>
 
-        <!-- Employment Information -->
+        <!-- Company / Employment Information -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Employment Information</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            {{ authStore.isCompanyEmployee ? 'Company Details' : 'Employment Information' }}
+          </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput v-model="formData.currentEmployer" label="Current Employer" />
-            <BaseInput v-model="formData.currentPosition" label="Current Position" />
+            <BaseInput
+              v-model="formData.currentEmployer"
+              :label="authStore.isCompanyEmployee ? 'Company Name' : 'Current Employer'"
+            />
+            <BaseInput
+              v-if="authStore.isCompanyEmployee"
+              v-model="formData.industry"
+              label="Industry"
+            />
+            <BaseInput
+              v-model="formData.currentPosition"
+              :label="authStore.isCompanyEmployee ? 'Job Title' : 'Current Position'"
+            />
             <BaseInput v-model="formData.location" label="Location" />
             <BaseInput
+              v-if="!authStore.isCompanyEmployee"
               v-model.number="formData.salary"
               label="Current Salary (Rp/Month)"
               type="number"
@@ -111,7 +125,9 @@
 
         <!-- Bio -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">{{
+            authStore.isCompanyEmployee ? 'Company Description' : 'Bio'
+          }}</label>
           <textarea
             v-model="formData.bio"
             class="input min-h-24"
@@ -120,7 +136,7 @@
         </div>
 
         <!-- Skills -->
-        <div>
+        <div v-if="!authStore.isCompanyEmployee">
           <label class="block text-sm font-medium text-gray-700 mb-2"
             >Skills (comma-separated)</label
           >
@@ -134,7 +150,7 @@
         </div>
 
         <!-- Social Links -->
-        <div>
+        <div v-if="!authStore.isCompanyEmployee">
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Social Links</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseInput
@@ -153,7 +169,7 @@
         </div>
 
         <!-- Portfolio Section -->
-        <div>
+        <div v-if="!authStore.isCompanyEmployee">
           <PortfolioManager
             v-if="userStore.profile"
             :user-id="userStore.profile.id || 0"
@@ -191,6 +207,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -200,6 +217,7 @@ import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
+const authStore = useAuthStore()
 
 const fileInput = ref(null)
 const imagePreview = ref(null)
@@ -219,6 +237,7 @@ const formData = ref({
   graduationYear: userStore.profile.graduationYear,
   major: userStore.profile.major,
   faculty: userStore.profile.faculty,
+  industry: userStore.profile.industry || '',
   currentEmployer: userStore.profile.currentEmployer,
   currentPosition: userStore.profile.currentPosition,
   salary: userStore.profile.salary,

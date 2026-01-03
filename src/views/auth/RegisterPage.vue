@@ -60,10 +60,47 @@
             <select id="role" v-model="form.role" class="input">
               <option value="student">Student</option>
               <option value="alumni">Alumni</option>
+              <option value="company_employee">Company Recruiter / Partner</option>
             </select>
           </div>
 
-          <!-- Additional fields based on role could go here -->
+          <!-- Academic Info (Student/Alumni) -->
+          <div v-if="form.role !== 'company_employee'" class="grid grid-cols-2 gap-4">
+            <BaseInput
+              id="major"
+              v-model="form.major"
+              type="text"
+              label="Major"
+              placeholder="Computer Science"
+            />
+            <BaseInput
+              id="gradYear"
+              v-model="form.graduationYear"
+              type="number"
+              label="Graduation Year"
+              placeholder="2024"
+            />
+          </div>
+
+          <!-- Company Info (Recruiter) -->
+          <div v-if="form.role === 'company_employee'" class="space-y-4">
+            <BaseInput
+              id="company"
+              v-model="form.company"
+              type="text"
+              label="Company Name"
+              placeholder="Tech Corp"
+              required
+            />
+            <BaseInput
+              id="jobTitle"
+              v-model="form.jobTitle"
+              type="text"
+              label="Job Title"
+              placeholder="HR Manager"
+              required
+            />
+          </div>
 
           <BaseButton type="submit" variant="primary" class="w-full" :disabled="loading">
             <LoadingSpinner v-if="loading" class="w-5 h-5" />
@@ -102,6 +139,10 @@ const form = ref({
   password: '',
   confirmPassword: '',
   role: 'student',
+  major: '',
+  graduationYear: '',
+  company: '',
+  jobTitle: '',
 })
 
 const errors = ref({})
@@ -123,6 +164,10 @@ const handleRegister = async () => {
       email: form.value.email,
       password: form.value.password,
       role: form.value.role,
+      major: form.value.major,
+      graduationYear: form.value.graduationYear,
+      company: form.value.company,
+      jobTitle: form.value.jobTitle,
     })
     router.push('/')
   } catch (error) {

@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">Events</h1>
-      <router-link to="/events/create">
+      <router-link v-if="!authStore.isCompanyEmployee" to="/events/create">
         <BaseButton variant="primary">Create Event</BaseButton>
       </router-link>
     </div>
@@ -149,11 +149,13 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useEventsStore } from '@/stores/events'
+import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const eventsStore = useEventsStore()
+const authStore = useAuthStore()
 const searchQuery = ref('')
 const selectedStatus = ref('all')
 

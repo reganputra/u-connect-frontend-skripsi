@@ -63,9 +63,9 @@ export const useJobsStore = defineStore('jobs', () => {
   }
 
   const postJob = (jobData) => {
-    // Check if user is alumni (students cannot post jobs)
+    // Check if user is authorized (alumni or company_employee)
     if (jobData.postedBy?.role === 'student') {
-      throw new Error('Only alumni can post job listings')
+      throw new Error('Students cannot post job listings')
     }
 
     const newJob = {
@@ -117,6 +117,18 @@ export const useJobsStore = defineStore('jobs', () => {
     return true
   }
 
+  const updateApplicationStatus = (jobId, applicationId, newStatus) => {
+    const job = getJobById(jobId)
+    if (job) {
+      const application = job.applicants.find((a) => a.id === applicationId)
+      if (application) {
+        application.status = newStatus
+        return true
+      }
+    }
+    return false
+  }
+
   const deleteJob = (jobId) => {
     const index = jobs.value.findIndex((j) => j.id === jobId)
     if (index !== -1) {
@@ -133,5 +145,6 @@ export const useJobsStore = defineStore('jobs', () => {
     approveJob,
     updateJob,
     deleteJob,
+    updateApplicationStatus,
   }
 })

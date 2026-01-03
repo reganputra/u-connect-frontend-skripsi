@@ -40,7 +40,15 @@
         </div>
 
         <div v-if="job.applicants.length > 0" class="pt-6 border-t border-gray-200">
-          <p class="text-sm text-gray-600">{{ job.applicants.length }} applicants</p>
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-600">{{ job.applicants.length }} applicants</p>
+            <router-link
+              v-if="authStore.user?.id === job.postedBy.id"
+              :to="`/jobs/${job.id}/applicants`"
+            >
+              <BaseButton variant="secondary" size="sm">Manage Applicants</BaseButton>
+            </router-link>
+          </div>
         </div>
 
         <!-- Edit/Delete Actions (Poster Only) -->

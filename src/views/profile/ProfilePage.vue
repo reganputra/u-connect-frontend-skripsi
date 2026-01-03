@@ -54,7 +54,7 @@
               </svg>
               {{ userStore.profile.location }}
             </div>
-            <div class="flex items-center gap-1">
+            <div v-if="!authStore.isCompanyEmployee" class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -76,7 +76,7 @@
       </div>
 
       <!-- Skills -->
-      <div class="pt-6 border-t border-gray-200">
+      <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
         <h2 class="text-lg font-semibold text-gray-900 mb-3">Skills</h2>
         <div class="flex flex-wrap gap-2">
           <span v-for="skill in userStore.profile.skills" :key="skill" class="badge badge-primary">
@@ -84,7 +84,6 @@
           </span>
         </div>
       </div>
-
       <!-- Links -->
       <div
         v-if="userStore.profile.linkedIn || userStore.profile.github"
@@ -123,7 +122,7 @@
     </BaseCard>
 
     <!-- Academic Information -->
-    <BaseCard>
+    <BaseCard v-if="!authStore.isCompanyEmployee">
       <template #header>
         <h2 class="text-xl font-semibold">Academic Information</h2>
       </template>
@@ -143,21 +142,31 @@
       </div>
     </BaseCard>
 
-    <!-- Employment Information -->
+    <!-- Company / Employment Information -->
     <BaseCard>
       <template #header>
-        <h2 class="text-xl font-semibold">Employment Information</h2>
+        <h2 class="text-xl font-semibold">
+          {{ authStore.isCompanyEmployee ? 'Company Details' : 'Employment Information' }}
+        </h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p class="text-sm text-gray-600">Current Employer</p>
-          <p class="font-medium text-gray-900">{{ userStore.profile.currentEmployer }}</p>
+          <p class="text-sm text-gray-600">
+            {{ authStore.isCompanyEmployee ? 'Company Name' : 'Current Employer' }}
+          </p>
+          <p class="font-medium text-gray-900">
+            {{ userStore.profile.company || userStore.profile.currentEmployer }}
+          </p>
         </div>
         <div>
-          <p class="text-sm text-gray-600">Position</p>
-          <p class="font-medium text-gray-900">{{ userStore.profile.currentPosition }}</p>
+          <p class="text-sm text-gray-600">
+            {{ authStore.isCompanyEmployee ? 'Job Title' : 'Position' }}
+          </p>
+          <p class="font-medium text-gray-900">
+            {{ userStore.profile.jobTitle || userStore.profile.currentPosition }}
+          </p>
         </div>
-        <div v-if="userStore.profile.salary">
+        <div v-if="userStore.profile.salary && !authStore.isCompanyEmployee">
           <p class="text-sm text-gray-600">Salary</p>
           <p class="font-medium text-gray-900">
             {{
@@ -171,7 +180,7 @@
     </BaseCard>
 
     <!-- Portfolio Section -->
-    <BaseCard>
+    <BaseCard v-if="!authStore.isCompanyEmployee">
       <PortfolioManager
         v-if="userStore.profile"
         :user-id="userStore.profile.id || 0"
@@ -185,9 +194,11 @@
 
 <script setup>
 import { useUserStore } from '@/stores/user'
+import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const userStore = useUserStore()
+const authStore = useAuthStore()
 </script>

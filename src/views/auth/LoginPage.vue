@@ -42,6 +42,7 @@
             <select id="role" v-model="form.role" class="input">
               <option value="student">Student</option>
               <option value="alumni">Alumni</option>
+              <option value="company_employee">Company Employee</option>
               <option value="admin">Admin</option>
             </select>
           </div>

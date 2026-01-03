@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">Forum Discussions</h1>
-      <router-link to="/forum/create">
+      <router-link v-if="!authStore.isCompanyEmployee" to="/forum/create">
         <BaseButton variant="primary">Create Thread</BaseButton>
       </router-link>
     </div>
@@ -123,11 +123,13 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useForumStore } from '@/stores/forum'
+import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const forumStore = useForumStore()
+const authStore = useAuthStore()
 const searchQuery = ref('')
 const selectedCategory = ref('')
 
