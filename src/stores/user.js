@@ -240,6 +240,49 @@ export const useUserStore = defineStore('user', () => {
     return false
   }
 
+  const updatePortfolioItem = (userId, itemId, updates) => {
+    const user = getUserById(userId)
+    if (user && user.portfolio) {
+      const index = user.portfolio.findIndex((p) => p.id === itemId)
+      if (index !== -1) {
+        user.portfolio[index] = { ...user.portfolio[index], ...updates }
+
+        // Sync with profile ref if IDs match
+        if (profile.value.id === userId && profile.value.portfolio) {
+          const profileIndex = profile.value.portfolio.findIndex((p) => p.id === itemId)
+          if (profileIndex !== -1) {
+            profile.value.portfolio[profileIndex] = {
+              ...profile.value.portfolio[profileIndex],
+              ...updates,
+            }
+          }
+        }
+        return true
+      }
+    }
+    return false
+  }
+
+  const deletePortfolioItem = (userId, itemId) => {
+    const user = getUserById(userId)
+    if (user && user.portfolio) {
+      const index = user.portfolio.findIndex((p) => p.id === itemId)
+      if (index !== -1) {
+        user.portfolio.splice(index, 1)
+
+        // Sync with profile ref if IDs match
+        if (profile.value.id === userId && profile.value.portfolio) {
+          const profileIndex = profile.value.portfolio.findIndex((p) => p.id === itemId)
+          if (profileIndex !== -1) {
+            profile.value.portfolio.splice(profileIndex, 1)
+          }
+        }
+        return true
+      }
+    }
+    return false
+  }
+
   return {
     profile,
     users,
@@ -250,5 +293,7 @@ export const useUserStore = defineStore('user', () => {
     followUser,
     unfollowUser,
     addPortfolioItem,
+    updatePortfolioItem,
+    deletePortfolioItem,
   }
 })

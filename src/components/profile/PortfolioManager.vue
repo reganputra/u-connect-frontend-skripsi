@@ -58,12 +58,47 @@
         <div class="p-4 flex-1 flex flex-col">
           <div class="flex items-start justify-between mb-2">
             <h3 class="font-semibold text-gray-900">{{ item?.title || 'Untitled Project' }}</h3>
-            <span
-              v-if="item?.category"
-              class="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
-            >
-              {{ item.category }}
-            </span>
+            <div class="flex items-center gap-2">
+              <span
+                v-if="item?.category"
+                class="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
+              >
+                {{ item.category }}
+              </span>
+              <!-- Action Buttons -->
+              <div v-if="isOwner" class="flex items-center gap-1">
+                <button
+                  type="button"
+                  @click.stop="editItem(item)"
+                  class="p-1 text-gray-400 hover:text-blue-600 transition-colors"
+                  title="Edit Project"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  @click.stop="deleteItem(item)"
+                  class="p-1 text-gray-400 hover:text-red-600 transition-colors"
+                  title="Delete Project"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
 
           <p class="text-sm text-gray-600 mb-3 line-clamp-2">
@@ -147,8 +182,12 @@
       <p>No portfolio items yet</p>
     </div>
 
-    <!-- Add Project Modal -->
-    <BaseModal :show="showModal" title="Add Project" @close="closeModal">
+    <!-- Add/Edit Project Modal -->
+    <BaseModal
+      :show="showModal"
+      :title="isEditing ? 'Edit Project' : 'Add Project'"
+      @close="closeModal"
+    >
       <form @submit.prevent="submit" class="space-y-4">
         <!-- Title & Category -->
         <div class="grid grid-cols-2 gap-4">
@@ -273,7 +312,9 @@
 
         <div class="flex justify-end gap-3 pt-4">
           <BaseButton type="button" variant="ghost" @click="closeModal">Cancel</BaseButton>
-          <BaseButton type="submit" :loading="submitting">Add Project</BaseButton>
+          <BaseButton type="submit" :loading="submitting">
+            {{ isEditing ? 'Update Project' : 'Add Project' }}
+          </BaseButton>
         </div>
       </form>
     </BaseModal>
@@ -281,7 +322,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useUserStore } from '@/stores/user'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -308,6 +349,7 @@ const showModal = ref(false)
 const submitting = ref(false)
 
 const newItem = ref({
+  id: null,
   title: '',
   description: '',
   category: '',
@@ -318,6 +360,8 @@ const newItem = ref({
   fileType: '',
   link: '',
 })
+
+const isEditing = computed(() => !!newItem.value.id)
 
 const formatDate = (dateString) => {
   if (!dateString) return ''
@@ -341,9 +385,27 @@ const handleFileSelect = (event) => {
   }
 }
 
+const editItem = (item) => {
+  newItem.value = {
+    ...item,
+    tagsInput: item.tags ? item.tags.join(', ') : '',
+  }
+  showModal.value = true
+}
+
+const deleteItem = async (item) => {
+  if (confirm(`Are you sure you want to delete "${item.title}"?`)) {
+    const success = userStore.deletePortfolioItem(props.userId, item.id)
+    if (success) {
+      emit('updated')
+    }
+  }
+}
+
 const closeModal = () => {
   showModal.value = false
   newItem.value = {
+    id: null,
     title: '',
     description: '',
     category: '',
@@ -371,7 +433,15 @@ const submit = async () => {
   // Remove helper prop
   delete projectData.tagsInput
 
-  const success = userStore.addPortfolioItem(props.userId, projectData)
+  let success = false
+  if (isEditing.value) {
+    success = userStore.updatePortfolioItem(props.userId, projectData.id, projectData)
+  } else {
+    // Remove ID for new items so it gets generated
+    delete projectData.id
+    success = userStore.addPortfolioItem(props.userId, projectData)
+  }
+
   if (success) {
     emit('updated')
     closeModal()
