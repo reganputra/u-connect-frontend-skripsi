@@ -72,15 +72,20 @@ export const useAuthStore = defineStore('auth', () => {
         const mockUser = {
           id: Date.now(), // Generate a unique-ish ID
           email: userData.email,
-          name: userData.name,
+          name: userData.role === 'company_employee' ? userData.company : userData.name,
           role: userData.role || 'student',
           photo: null,
           major:
             userData.major || (userData.role === 'company_employee' ? null : 'Computer Science'),
           faculty:
             userData.faculty || (userData.role === 'company_employee' ? null : 'Engineering'),
+          enrollmentYear: userData.role === 'student' ? userData.enrollmentYear : null,
           graduationYear:
-            userData.graduationYear || (userData.role === 'company_employee' ? null : 2024),
+            userData.role === 'alumni'
+              ? userData.graduationYear
+              : userData.role === 'student'
+                ? null
+                : 2024,
           employmentStatus: userData.role === 'company_employee' ? 'employed' : 'student',
           company: userData.company || null,
           jobTitle: userData.jobTitle || null,

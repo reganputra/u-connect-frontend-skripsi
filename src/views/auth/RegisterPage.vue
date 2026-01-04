@@ -16,6 +16,7 @@
       <BaseCard>
         <form @submit.prevent="handleRegister" class="space-y-4">
           <BaseInput
+            v-if="form.role !== 'company_employee'"
             id="name"
             v-model="form.name"
             type="text"
@@ -65,39 +66,49 @@
           </div>
 
           <!-- Academic Info (Student/Alumni) -->
-          <div v-if="form.role !== 'company_employee'" class="grid grid-cols-2 gap-4">
+          <div v-if="form.role !== 'company_employee'" class="space-y-4">
             <BaseInput
-              id="major"
-              v-model="form.major"
+              id="faculty"
+              v-model="form.faculty"
               type="text"
-              label="Major"
-              placeholder="Computer Science"
+              label="Faculty"
+              placeholder="Engineering"
             />
-            <BaseInput
-              id="gradYear"
-              v-model="form.graduationYear"
-              type="number"
-              label="Graduation Year"
-              placeholder="2024"
-            />
+            <div class="grid grid-cols-2 gap-4">
+              <BaseInput
+                id="major"
+                v-model="form.major"
+                type="text"
+                label="Major"
+                placeholder="Computer Science"
+              />
+              <BaseInput
+                v-if="form.role === 'student'"
+                id="enrollmentYear"
+                v-model="form.enrollmentYear"
+                type="number"
+                label="Enrollment Year"
+                placeholder="2024"
+              />
+              <BaseInput
+                v-else
+                id="gradYear"
+                v-model="form.graduationYear"
+                type="number"
+                label="Graduation Year"
+                placeholder="2024"
+              />
+            </div>
           </div>
 
           <!-- Company Info (Recruiter) -->
-          <div v-if="form.role === 'company_employee'" class="space-y-4">
+          <div v-if="form.role === 'company_employee'">
             <BaseInput
               id="company"
               v-model="form.company"
               type="text"
               label="Company Name"
               placeholder="Tech Corp"
-              required
-            />
-            <BaseInput
-              id="jobTitle"
-              v-model="form.jobTitle"
-              type="text"
-              label="Job Title"
-              placeholder="HR Manager"
               required
             />
           </div>
@@ -139,7 +150,9 @@ const form = ref({
   password: '',
   confirmPassword: '',
   role: 'student',
+  faculty: '',
   major: '',
+  enrollmentYear: '',
   graduationYear: '',
   company: '',
   jobTitle: '',
@@ -164,7 +177,9 @@ const handleRegister = async () => {
       email: form.value.email,
       password: form.value.password,
       role: form.value.role,
+      faculty: form.value.faculty,
       major: form.value.major,
+      enrollmentYear: form.value.enrollmentYear,
       graduationYear: form.value.graduationYear,
       company: form.value.company,
       jobTitle: form.value.jobTitle,
