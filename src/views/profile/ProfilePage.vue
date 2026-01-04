@@ -142,31 +142,91 @@
       </div>
     </BaseCard>
 
-    <!-- Company / Employment Information -->
-    <BaseCard>
+    <!-- Company Profile (Company Employees Only) -->
+    <BaseCard v-if="authStore.isCompanyEmployee">
       <template #header>
-        <h2 class="text-xl font-semibold">
-          {{ authStore.isCompanyEmployee ? 'Company Details' : 'Employment Information' }}
-        </h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Company Profile</h2>
+          <router-link to="/profile/company/edit">
+            <BaseButton size="sm" variant="secondary">Edit Company Profile</BaseButton>
+          </router-link>
+        </div>
+      </template>
+
+      <div class="space-y-4">
+        <!-- Company Logo -->
+        <div v-if="authStore.user?.companyProfile?.logo" class="flex justify-center mb-4">
+          <img
+            :src="authStore.user.companyProfile.logo"
+            alt="Company Logo"
+            class="w-32 h-32 object-contain rounded-lg border border-gray-200"
+          />
+        </div>
+
+        <!-- Company Description -->
+        <div v-if="authStore.user?.companyProfile?.description">
+          <p class="text-gray-700">{{ authStore.user.companyProfile.description }}</p>
+        </div>
+
+        <!-- Company Details Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+          <div>
+            <p class="text-sm text-gray-600">Company Name</p>
+            <p class="font-semibold text-gray-900">{{ authStore.user?.name }}</p>
+          </div>
+          <div v-if="authStore.user?.companyProfile?.industry">
+            <p class="text-sm text-gray-600">Industry</p>
+            <p class="font-semibold text-gray-900">{{ authStore.user.companyProfile.industry }}</p>
+          </div>
+          <div v-if="authStore.user?.companyProfile?.companySize">
+            <p class="text-sm text-gray-600">Company Size</p>
+            <p class="font-semibold text-gray-900">
+              {{ authStore.user.companyProfile.companySize }} employees
+            </p>
+          </div>
+          <div v-if="authStore.user?.companyProfile?.foundedYear">
+            <p class="text-sm text-gray-600">Founded</p>
+            <p class="font-semibold text-gray-900">
+              {{ authStore.user.companyProfile.foundedYear }}
+            </p>
+          </div>
+          <div v-if="authStore.user?.companyProfile?.location">
+            <p class="text-sm text-gray-600">Location</p>
+            <p class="font-semibold text-gray-900">{{ authStore.user.companyProfile.location }}</p>
+          </div>
+          <div v-if="authStore.user?.companyProfile?.website">
+            <p class="text-sm text-gray-600">Website</p>
+            <a
+              :href="authStore.user.companyProfile.website"
+              target="_blank"
+              class="font-semibold text-blue-600 hover:text-blue-800"
+            >
+              {{ authStore.user.companyProfile.website }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </BaseCard>
+
+    <!-- Employment Information (Students/Alumni Only) -->
+    <BaseCard v-else>
+      <template #header>
+        <h2 class="text-xl font-semibold">Employment Information</h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p class="text-sm text-gray-600">
-            {{ authStore.isCompanyEmployee ? 'Company Name' : 'Current Employer' }}
-          </p>
+          <p class="text-sm text-gray-600">Current Employer</p>
           <p class="font-medium text-gray-900">
             {{ userStore.profile.company || userStore.profile.currentEmployer }}
           </p>
         </div>
         <div>
-          <p class="text-sm text-gray-600">
-            {{ authStore.isCompanyEmployee ? 'Job Title' : 'Position' }}
-          </p>
+          <p class="text-sm text-gray-600">Position</p>
           <p class="font-medium text-gray-900">
             {{ userStore.profile.jobTitle || userStore.profile.currentPosition }}
           </p>
         </div>
-        <div v-if="userStore.profile.salary && !authStore.isCompanyEmployee">
+        <div v-if="userStore.profile.salary">
           <p class="text-sm text-gray-600">Salary</p>
           <p class="font-medium text-gray-900">
             {{

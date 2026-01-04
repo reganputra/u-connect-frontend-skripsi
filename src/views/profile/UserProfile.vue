@@ -87,9 +87,9 @@
               </div>
             </div>
 
-            <!-- Academic Info -->
-            <div class="space-y-2 text-gray-700">
-              <div class="flex items-center gap-2">
+            <!-- Academic Info (Students/Alumni) -->
+            <div v-if="userProfile.role !== 'company_employee'" class="space-y-2 text-gray-700">
+              <div v-if="userProfile.major" class="flex items-center gap-2">
                 <svg
                   class="w-5 h-5 text-gray-400"
                   fill="none"
@@ -105,7 +105,7 @@
                 </svg>
                 <span>{{ userProfile.major }} - {{ userProfile.faculty }}</span>
               </div>
-              <div class="flex items-center gap-2">
+              <div v-if="userProfile.graduationYear" class="flex items-center gap-2">
                 <svg
                   class="w-5 h-5 text-gray-400"
                   fill="none"
@@ -121,6 +121,102 @@
                 </svg>
                 <span>Graduated {{ userProfile.graduationYear }}</span>
               </div>
+            </div>
+
+            <!-- Company Info (Company Employees) -->
+            <div v-else class="space-y-2 text-gray-700">
+              <div v-if="userProfile.companyProfile?.industry" class="flex items-center gap-2">
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                  />
+                </svg>
+                <span>{{ userProfile.companyProfile.industry }}</span>
+              </div>
+              <div v-if="userProfile.companyProfile?.location" class="flex items-center gap-2">
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                <span>{{ userProfile.companyProfile.location }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+
+      <!-- Company Profile Section (Company Employees Only) -->
+      <BaseCard v-if="userProfile.role === 'company_employee' && userProfile.companyProfile">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold">Company Profile</h2>
+            <router-link v-if="isOwnProfile" to="/profile/company/edit">
+              <BaseButton size="sm" variant="secondary">Edit Company Profile</BaseButton>
+            </router-link>
+          </div>
+        </template>
+
+        <div class="space-y-4">
+          <!-- Company Logo -->
+          <div v-if="userProfile.companyProfile.logo" class="flex justify-center mb-4">
+            <img
+              :src="userProfile.companyProfile.logo"
+              alt="Company Logo"
+              class="w-32 h-32 object-contain rounded-lg border border-gray-200"
+            />
+          </div>
+
+          <!-- Company Description -->
+          <div v-if="userProfile.companyProfile.description">
+            <p class="text-gray-700">{{ userProfile.companyProfile.description }}</p>
+          </div>
+
+          <!-- Company Details Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+            <div v-if="userProfile.companyProfile.companySize">
+              <p class="text-sm text-gray-500">Company Size</p>
+              <p class="font-semibold text-gray-900">
+                {{ userProfile.companyProfile.companySize }} employees
+              </p>
+            </div>
+            <div v-if="userProfile.companyProfile.foundedYear">
+              <p class="text-sm text-gray-500">Founded</p>
+              <p class="font-semibold text-gray-900">
+                {{ userProfile.companyProfile.foundedYear }}
+              </p>
+            </div>
+            <div v-if="userProfile.companyProfile.website">
+              <p class="text-sm text-gray-500">Website</p>
+              <a
+                :href="userProfile.companyProfile.website"
+                target="_blank"
+                class="font-semibold text-blue-600 hover:text-blue-800"
+              >
+                {{ userProfile.companyProfile.website }}
+              </a>
             </div>
           </div>
         </div>
@@ -332,6 +428,10 @@ const handleUnfollow = async () => {
 const updatePortfolio = () => {
   userProfile.value = userStore.getUserById(userProfile.value.id)
 }
+
+const isOwnProfile = computed(() => {
+  return authStore.user?.id === userProfile.value?.id
+})
 
 const roleBadgeClass = computed(() => {
   const role = userProfile.value?.role

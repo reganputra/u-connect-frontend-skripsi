@@ -283,6 +283,30 @@ export const useUserStore = defineStore('user', () => {
     return false
   }
 
+  const updateCompanyProfile = (userId, companyData) => {
+    const user = getUserById(userId)
+    if (user && user.role === 'company_employee') {
+      // Initialize companyProfile if it doesn't exist
+      if (!user.companyProfile) {
+        user.companyProfile = {}
+      }
+
+      // Update company profile fields
+      Object.assign(user.companyProfile, companyData)
+
+      // Sync with profile ref if IDs match
+      if (profile.value.id === userId) {
+        if (!profile.value.companyProfile) {
+          profile.value.companyProfile = {}
+        }
+        Object.assign(profile.value.companyProfile, companyData)
+      }
+
+      return true
+    }
+    return false
+  }
+
   return {
     profile,
     users,
@@ -295,5 +319,6 @@ export const useUserStore = defineStore('user', () => {
     addPortfolioItem,
     updatePortfolioItem,
     deletePortfolioItem,
+    updateCompanyProfile,
   }
 })

@@ -42,6 +42,11 @@ const router = createRouter({
           component: () => import('@/views/profile/UserProfile.vue'),
         },
         {
+          path: 'profile/company/edit',
+          name: 'company-profile-edit',
+          component: () => import('@/views/profile/CompanyProfileEdit.vue'),
+        },
+        {
           path: 'forum',
           name: 'forum',
           component: () => import('@/views/forum/ForumList.vue'),
