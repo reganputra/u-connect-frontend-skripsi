@@ -34,8 +34,7 @@ export const useAuthStore = defineStore('auth', () => {
           photo: null,
           major: 'Computer Science',
           faculty: 'Engineering',
-          enrollmentYear: role === 'student' ? 2024 : null,
-          graduationYear: role === 'alumni' ? 2020 : null,
+          classOf: role === 'student' ? 2026 : role === 'alumni' ? 2019 : null,
           employmentStatus:
             role === 'company_employee' ? 'employed' : role === 'alumni' ? 'employed' : 'student',
           company:
@@ -71,13 +70,7 @@ export const useAuthStore = defineStore('auth', () => {
             userData.major || (userData.role === 'company_employee' ? null : 'Computer Science'),
           faculty:
             userData.faculty || (userData.role === 'company_employee' ? null : 'Engineering'),
-          enrollmentYear: userData.role === 'student' ? userData.enrollmentYear : null,
-          graduationYear:
-            userData.role === 'alumni'
-              ? userData.graduationYear
-              : userData.role === 'student'
-                ? null
-                : 2024,
+          classOf: userData.role !== 'company_employee' ? userData.classOf : null,
           employmentStatus: userData.role === 'company_employee' ? 'employed' : 'student',
           company: userData.company || null,
           jobTitle: userData.jobTitle || null,

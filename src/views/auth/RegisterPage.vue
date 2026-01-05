@@ -83,19 +83,10 @@
                 placeholder="Computer Science"
               />
               <BaseInput
-                v-if="form.role === 'student'"
-                id="enrollmentYear"
-                v-model="form.enrollmentYear"
+                id="classOf"
+                v-model="form.classOf"
                 type="number"
-                label="Enrollment Year"
-                placeholder="2024"
-              />
-              <BaseInput
-                v-else
-                id="gradYear"
-                v-model="form.graduationYear"
-                type="number"
-                label="Graduation Year"
+                label="Class of"
                 placeholder="2024"
               />
             </div>
@@ -152,8 +143,7 @@ const form = ref({
   role: 'student',
   faculty: '',
   major: '',
-  enrollmentYear: '',
-  graduationYear: '',
+  classOf: '',
   company: '',
   jobTitle: '',
 })
@@ -179,8 +169,7 @@ const handleRegister = async () => {
       role: form.value.role,
       faculty: form.value.faculty,
       major: form.value.major,
-      enrollmentYear: form.value.enrollmentYear,
-      graduationYear: form.value.graduationYear,
+      classOf: form.value.classOf,
       company: form.value.company,
       jobTitle: form.value.jobTitle,
     })

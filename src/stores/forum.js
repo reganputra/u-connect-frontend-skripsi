@@ -1,10 +1,13 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useActivityStore } from './activity'
+import { useCategoriesStore } from './categories'
 
 export const useForumStore = defineStore('forum', () => {
-  const categories = ['General', 'Career', 'Academic', 'Events', 'Technology']
   const activityStore = useActivityStore()
+  const categoriesStore = useCategoriesStore()
+
+  const categories = computed(() => categoriesStore.forumCategories.map((c) => c.name))
 
   const threads = ref([
     {

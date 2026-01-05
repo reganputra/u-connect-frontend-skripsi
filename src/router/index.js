@@ -179,7 +179,6 @@ const router = createRouter({
           name: 'admin-tracer',
           component: () => import('@/views/admin/tracer/TracerViewer.vue'),
         },
-
         {
           path: 'reports',
           name: 'admin-reports',
@@ -189,6 +188,11 @@ const router = createRouter({
           path: 'export',
           name: 'admin-export',
           component: () => import('@/views/admin/DataExport.vue'),
+        },
+        {
+          path: 'categories',
+          name: 'admin-categories',
+          component: () => import('@/views/admin/CategoryManagement.vue'),
         },
       ],
     },
