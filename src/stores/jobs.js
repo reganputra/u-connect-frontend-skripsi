@@ -129,6 +129,16 @@ export const useJobsStore = defineStore('jobs', () => {
     return false
   }
 
+  const toggleJobStatus = (jobId) => {
+    const job = getJobById(jobId)
+    if (job) {
+      // Toggle between 'active' and 'closed'
+      job.status = job.status === 'active' ? 'closed' : 'active'
+      return job.status
+    }
+    return null
+  }
+
   const deleteJob = (jobId) => {
     const index = jobs.value.findIndex((j) => j.id === jobId)
     if (index !== -1) {
@@ -145,6 +155,7 @@ export const useJobsStore = defineStore('jobs', () => {
     approveJob,
     updateJob,
     deleteJob,
+    toggleJobStatus,
     updateApplicationStatus,
   }
 })

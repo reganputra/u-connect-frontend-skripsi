@@ -121,6 +121,20 @@
               type="number"
             />
           </div>
+
+          <!-- Salary Privacy Toggle (Alumni Only) -->
+          <div v-if="authStore.user?.role === 'alumni' && formData.salary" class="mt-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                v-model="formData.hideSalary"
+                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              />
+              <span class="text-sm text-gray-700">
+                Hide salary from public view (visible to admins and for tracer study)
+              </span>
+            </label>
+          </div>
         </div>
 
         <!-- Bio -->
@@ -241,6 +255,7 @@ const formData = ref({
   currentEmployer: userStore.profile.currentEmployer,
   currentPosition: userStore.profile.currentPosition,
   salary: userStore.profile.salary,
+  hideSalary: userStore.profile.hideSalary || false,
   location: userStore.profile.location,
   skills: userStore.profile.skills.join(', '),
   bio: userStore.profile.bio,

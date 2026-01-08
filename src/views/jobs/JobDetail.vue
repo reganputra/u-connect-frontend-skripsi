@@ -16,6 +16,9 @@
           <div class="flex flex-wrap items-center gap-3">
             <span class="badge badge-success">{{ job.jobType }}</span>
             <span class="badge badge-primary">{{ job.location }}</span>
+            <span :class="['badge', job.status === 'active' ? 'badge-success' : 'badge-secondary']">
+              {{ job.status === 'active' ? 'Open' : 'Closed' }}
+            </span>
             <span class="text-sm text-gray-500">
               Posted by
               <UserLink :user-id="job.postedBy.id" :user-name="job.postedBy.name" color="gray" />
@@ -23,9 +26,14 @@
             <span class="text-sm text-gray-500">{{ formatDate(job.postedAt) }}</span>
           </div>
         </div>
-        <router-link :to="`/jobs/${job.id}/apply`">
-          <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
-        </router-link>
+        <div v-if="job.status === 'active'">
+          <router-link :to="`/jobs/${job.id}/apply`">
+            <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
+          </router-link>
+        </div>
+        <div v-else>
+          <BaseButton variant="secondary" size="lg" disabled> Position Closed </BaseButton>
+        </div>
       </div>
 
       <div class="space-y-6 mt-6">
@@ -56,6 +64,29 @@
           v-if="authStore.user?.id === job.postedBy.id"
           class="flex gap-2 pt-6 border-t border-gray-200"
         >
+          <BaseButton
+            :variant="job.status === 'active' ? 'secondary' : 'primary'"
+            size="sm"
+            @click="handleToggleStatus"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                v-if="job.status === 'active'"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+              />
+              <path
+                v-else
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            {{ job.status === 'active' ? 'Close Job' : 'Reopen Job' }}
+          </BaseButton>
           <BaseButton variant="secondary" size="sm" @click="showEditModal = true">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -231,6 +262,14 @@ const handleImageUpload = (event) => {
       editForm.value.imageUrl = e.target.result
     }
     reader.readAsDataURL(file)
+  }
+}
+
+const handleToggleStatus = () => {
+  const newStatus = jobsStore.toggleJobStatus(parseInt(route.params.id))
+  if (newStatus) {
+    const statusText = newStatus === 'active' ? 'opened' : 'closed'
+    alert(`Job successfully ${statusText}!`)
   }
 }
 

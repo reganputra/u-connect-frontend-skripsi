@@ -102,6 +102,7 @@ export const useUserStore = defineStore('user', () => {
       location: 'Bandung, Indonesia',
       skills: ['Vue.js', 'Node.js', 'AWS', 'Docker', 'Python', 'PostgreSQL'],
       profilePublic: true,
+      hideSalary: false, // Privacy setting: hide salary from public view
       bio: 'Full-stack developer with 5 years of experience. Passionate about mentoring students and giving back to the community.',
       followers: [100, 201],
       following: [201, 202],
@@ -210,6 +211,7 @@ export const useUserStore = defineStore('user', () => {
       location: 'Surabaya, Indonesia',
       skills: ['Python', 'Machine Learning', 'SQL', 'Tableau'],
       profilePublic: true,
+      hideSalary: false,
       bio: 'Data scientist passionate about turning data into actionable insights.',
       followers: [100, 200],
       following: [200],
