@@ -287,6 +287,31 @@
         <BaseButton variant="primary" @click="submitSession">Schedule</BaseButton>
       </template>
     </BaseModal>
+
+    <!-- Decline Request Modal -->
+    <BaseModal :show="showDeclineModal" @close="showDeclineModal = false">
+      <template #title>Decline Mentorship Request</template>
+      <div class="space-y-4">
+        <p v-if="selectedRequest" class="text-sm text-gray-600">
+          Declining request from <strong>{{ selectedRequest.menteeName }}</strong>
+        </p>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Declining</label>
+          <textarea
+            v-model="declineReason"
+            rows="4"
+            class="input"
+            placeholder="Please provide a brief explanation (e.g., schedule conflicts, capacity full, expertise mismatch, etc.)"
+            required
+          ></textarea>
+          <p class="text-xs text-gray-500 mt-1">This message will be sent to the student</p>
+        </div>
+      </div>
+      <template #footer>
+        <BaseButton variant="secondary" @click="showDeclineModal = false">Cancel</BaseButton>
+        <BaseButton variant="danger" @click="submitDecline">Confirm Decline</BaseButton>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -307,6 +332,10 @@ const mentoringStore = useMentoringStore()
 const userStore = useUserStore()
 
 const showScheduleModal = ref(false)
+const showDeclineModal = ref(false)
+const selectedRequest = ref(null)
+const declineReason = ref('')
+
 const sessionForm = reactive({
   topic: '',
   date: '',
@@ -346,10 +375,29 @@ const sessions = computed(() => {
 
 const handleAccept = (requestId) => {
   mentoringStore.respondToRequest(requestId, 'accepted')
+  alert('Request accepted! Student has been notified.')
 }
 
 const handleReject = (requestId) => {
-  mentoringStore.respondToRequest(requestId, 'rejected')
+  // Find the request to show student name in modal
+  const request = mentoringStore.mentorshipRequests.find((r) => r.id === requestId)
+  if (request) {
+    selectedRequest.value = request
+    declineReason.value = ''
+    showDeclineModal.value = true
+  }
+}
+
+const submitDecline = () => {
+  if (selectedRequest.value && declineReason.value.trim()) {
+    mentoringStore.respondToRequest(selectedRequest.value.id, 'rejected', declineReason.value)
+    alert('Request declined. Student will be notified with your message.')
+    showDeclineModal.value = false
+    selectedRequest.value = null
+    declineReason.value = ''
+  } else {
+    alert('Please provide a reason for declining')
+  }
 }
 
 const getMenteeName = (menteeId) => {

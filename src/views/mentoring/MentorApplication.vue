@@ -8,20 +8,16 @@
     </div>
 
     <BaseCard>
+      <template #header>
+        <p class="text-sm text-gray-600">
+          Your profile information (job title, company, skills) will be automatically used for your
+          mentor profile.
+        </p>
+      </template>
       <form @submit.prevent="submitApplication" class="space-y-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
-          <input v-model="form.jobTitle" type="text" class="input" required />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Company</label>
-          <input v-model="form.company" type="text" class="input" required />
-        </div>
-
-        <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Max Mentees</label>
-          <select v-model.number="form.maxMentees" class="input">
+          <select v-model.number="form.maxMentees" class="input" required>
             <option value="1">1 Mentee</option>
             <option value="2">2 Mentees</option>
             <option value="3">3 Mentees</option>
@@ -31,27 +27,17 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1"
-            >Areas of Expertise (comma-separated)</label
-          >
-          <input
-            v-model="form.expertiseInput"
-            type="text"
-            class="input"
-            placeholder="e.g. Frontend Development, Career Coaching, Python"
-            required
-          />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Mentoring Bio</label>
           <textarea
             v-model="form.bio"
             rows="4"
             class="input"
-            placeholder="Briefly describe your experience and mentoring style..."
+            placeholder="Describe your mentoring approach, what you can help with, and what mentees can expect from working with you..."
             required
           ></textarea>
+          <p class="text-xs text-gray-500 mt-1">
+            This will be shown to students when they browse mentors
+          </p>
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
@@ -78,24 +64,19 @@ const authStore = useAuthStore()
 const mentoringStore = useMentoringStore()
 
 const form = ref({
-  jobTitle: authStore.user?.jobTitle || '',
-  company: authStore.user?.company || '',
   maxMentees: 2,
-  expertiseInput: '',
   bio: '',
 })
 
 const submitApplication = () => {
+  // Pull data from user profile automatically
   mentoringStore.applyToBecomeMentor({
     userId: authStore.user.id,
     name: authStore.user.name,
-    jobTitle: form.value.jobTitle,
-    company: form.value.company,
+    jobTitle: authStore.user.jobTitle || authStore.user.currentPosition || 'Not specified',
+    company: authStore.user.company || authStore.user.currentEmployer || 'Not specified',
     maxMentees: form.value.maxMentees,
-    expertise: form.value.expertiseInput
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s),
+    expertise: authStore.user.skills || [], // Use skills from profile
     bio: form.value.bio,
   })
   alert('Application submitted successfully! You are now a mentor.')

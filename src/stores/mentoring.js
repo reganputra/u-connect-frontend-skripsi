@@ -103,11 +103,14 @@ export const useMentoringStore = defineStore('mentoring', () => {
     return newRequest
   }
 
-  const respondToRequest = (requestId, status) => {
+  const respondToRequest = (requestId, status, declineReason = '') => {
     const request = mentorshipRequests.value.find((r) => r.id === requestId)
     if (!request) return
 
     request.status = status
+    if (status === 'rejected' && declineReason) {
+      request.declineReason = declineReason
+    }
     if (status === 'accepted') {
       const mentor = getMentorById(request.mentorId)
       if (mentor) {
@@ -147,6 +150,16 @@ export const useMentoringStore = defineStore('mentoring', () => {
     }
   }
 
+  const rejectAdminRequest = (requestId, rejectionReason = '') => {
+    const request = adminMentorshipRequests.value.find((r) => r.id === requestId)
+    if (request) {
+      request.status = 'rejected'
+      if (rejectionReason) {
+        request.rejectionReason = rejectionReason
+      }
+    }
+  }
+
   const scheduleSession = (sessionData) => {
     const newSession = {
       id: sessions.value.length + 1,
@@ -175,5 +188,6 @@ export const useMentoringStore = defineStore('mentoring', () => {
     adminMentorshipRequests,
     submitAdminMentorshipRequest,
     matchStudentWithMentor,
+    rejectAdminRequest,
   }
 })

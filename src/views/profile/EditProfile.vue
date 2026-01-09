@@ -94,36 +94,109 @@
           </div>
         </div>
 
-        <!-- Company / Employment Information -->
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">
-            {{ authStore.isCompanyEmployee ? 'Company Details' : 'Employment Information' }}
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="formData.currentEmployer"
-              :label="authStore.isCompanyEmployee ? 'Company Name' : 'Current Employer'"
-            />
-            <BaseInput
-              v-if="authStore.isCompanyEmployee"
-              v-model="formData.industry"
-              label="Industry"
-            />
-            <BaseInput
-              v-model="formData.currentPosition"
-              :label="authStore.isCompanyEmployee ? 'Job Title' : 'Current Position'"
-            />
-            <BaseInput v-model="formData.location" label="Location" />
-            <BaseInput
-              v-if="!authStore.isCompanyEmployee"
-              v-model.number="formData.salary"
-              label="Current Salary (Rp/Month)"
-              type="number"
-            />
+        <!-- Employment Information (Alumni Only) -->
+        <div v-if="authStore.user?.role === 'alumni'">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Employment Information</h3>
+
+          <!-- Employment Status Dropdown -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Employment Status</label>
+            <select v-model="formData.employmentStatus" class="input" required>
+              <option value="employed">Employed</option>
+              <option value="self-employed">Self-Employed / Entrepreneur</option>
+              <option value="studying">Continuing Education</option>
+              <option value="job-seeking">Job Seeking</option>
+              <option value="freelancer">Freelancer</option>
+              <option value="other">Other</option>
+            </select>
           </div>
 
-          <!-- Salary Privacy Toggle (Alumni Only) -->
-          <div v-if="authStore.user?.role === 'alumni' && formData.salary" class="mt-4">
+          <!-- Conditional Fields Based on Employment Status -->
+
+          <!-- Employed Fields -->
+          <div
+            v-if="formData.employmentStatus === 'employed'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <BaseInput v-model="formData.company" label="Company Name" required />
+            <BaseInput v-model="formData.jobTitle" label="Job Title" required />
+            <BaseInput v-model="formData.location" label="Location" />
+            <BaseInput v-model.number="formData.salary" label="Salary (Rp/Month)" type="number" />
+          </div>
+
+          <!-- Self-Employed Fields -->
+          <div
+            v-if="formData.employmentStatus === 'self-employed'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <BaseInput v-model="formData.businessName" label="Business Name" required />
+            <BaseInput v-model="formData.businessType" label="Business Type/Industry" required />
+            <BaseInput v-model.number="formData.foundedYear" label="Founded Year" type="number" />
+            <BaseInput v-model="formData.location" label="Location" />
+          </div>
+
+          <!-- Studying Fields -->
+          <div
+            v-if="formData.employmentStatus === 'studying'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <BaseInput v-model="formData.institution" label="Institution Name" required />
+            <BaseInput v-model="formData.degree" label="Degree/Program" required />
+            <BaseInput
+              v-model.number="formData.expectedGraduation"
+              label="Expected Graduation Year"
+              type="number"
+            />
+            <BaseInput v-model="formData.location" label="Location" />
+          </div>
+
+          <!-- Job Seeking Fields -->
+          <div
+            v-if="formData.employmentStatus === 'job-seeking'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <BaseInput v-model="formData.targetRole" label="Target Role" required />
+            <BaseInput v-model="formData.targetIndustry" label="Target Industry" />
+            <BaseInput v-model="formData.availableFrom" label="Available From" type="date" />
+            <BaseInput v-model="formData.location" label="Preferred Location" />
+          </div>
+
+          <!-- Freelancer Fields -->
+          <div
+            v-if="formData.employmentStatus === 'freelancer'"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Services Offered</label>
+              <input
+                v-model="formData.freelanceServices"
+                type="text"
+                class="input"
+                placeholder="e.g., Web Development, Consulting, Design"
+                required
+              />
+              <p class="text-xs text-gray-500 mt-1">Separate services with commas</p>
+            </div>
+            <BaseInput v-model="formData.location" label="Location" />
+          </div>
+
+          <!-- Other Fields -->
+          <div v-if="formData.employmentStatus === 'other'" class="grid grid-cols-1 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Current Status</label>
+              <textarea
+                v-model="formData.customStatus"
+                rows="2"
+                class="input"
+                placeholder="Describe your current situation..."
+                required
+              ></textarea>
+            </div>
+            <BaseInput v-model="formData.location" label="Location" />
+          </div>
+
+          <!-- Salary Privacy Toggle (Only for Employed) -->
+          <div v-if="formData.employmentStatus === 'employed' && formData.salary" class="mt-4">
             <label class="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -134,6 +207,17 @@
                 Hide salary from public view (visible to admins and for tracer study)
               </span>
             </label>
+          </div>
+        </div>
+
+        <!-- Company Employee Information -->
+        <div v-if="authStore.isCompanyEmployee">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Company Details</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <BaseInput v-model="formData.currentEmployer" label="Company Name" />
+            <BaseInput v-model="formData.industry" label="Industry" />
+            <BaseInput v-model="formData.currentPosition" label="Job Title" />
+            <BaseInput v-model="formData.location" label="Location" />
           </div>
         </div>
 
@@ -251,11 +335,43 @@ const formData = ref({
   graduationYear: userStore.profile.graduationYear,
   major: userStore.profile.major,
   faculty: userStore.profile.faculty,
+
+  // Employment Status
+  employmentStatus: userStore.profile.employmentStatus || 'employed',
+
+  // Employed fields
+  company: userStore.profile.company,
+  jobTitle: userStore.profile.jobTitle,
+  salary: userStore.profile.salary,
+  hideSalary: userStore.profile.hideSalary || false,
+
+  // Self-employed fields
+  businessName: userStore.profile.businessName || '',
+  businessType: userStore.profile.businessType || '',
+  foundedYear: userStore.profile.foundedYear || null,
+
+  // Studying fields
+  institution: userStore.profile.institution || '',
+  degree: userStore.profile.degree || '',
+  expectedGraduation: userStore.profile.expectedGraduation || null,
+
+  // Job seeking fields
+  targetRole: userStore.profile.targetRole || '',
+  targetIndustry: userStore.profile.targetIndustry || '',
+  availableFrom: userStore.profile.availableFrom || '',
+
+  // Freelancer fields
+  freelanceServices: userStore.profile.freelanceServices || '',
+
+  // Other fields
+  customStatus: userStore.profile.customStatus || '',
+
+  // Company employee fields
   industry: userStore.profile.industry || '',
   currentEmployer: userStore.profile.currentEmployer,
   currentPosition: userStore.profile.currentPosition,
-  salary: userStore.profile.salary,
-  hideSalary: userStore.profile.hideSalary || false,
+
+  // Common fields
   location: userStore.profile.location,
   skills: userStore.profile.skills.join(', '),
   bio: userStore.profile.bio,

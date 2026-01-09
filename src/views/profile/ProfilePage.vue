@@ -208,49 +208,153 @@
       </div>
     </BaseCard>
 
-    <!-- Employment Information (Students/Alumni Only) -->
-    <BaseCard v-else>
+    <!-- Employment Information -->
+    <BaseCard v-if="userStore.profile.role === 'alumni'">
       <template #header>
         <h2 class="text-xl font-semibold">Employment Information</h2>
       </template>
+
+      <!-- Employment Status Badge -->
+      <div class="mb-4">
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+        >
+          {{ getEmploymentStatusLabel(userStore.profile.employmentStatus) }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Employed -->
+        <template v-if="userStore.profile.employmentStatus === 'employed'">
+          <div>
+            <p class="text-sm text-gray-600">Company</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.company }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-600">Position</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.jobTitle }}</p>
+          </div>
+          <div v-if="userStore.profile.salary">
+            <p class="text-sm text-gray-600">Salary</p>
+            <div v-if="userStore.profile.hideSalary" class="flex items-center gap-2">
+              <p class="font-medium text-gray-500 italic">Hidden from public view</p>
+              <svg
+                class="w-4 h-4 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                />
+              </svg>
+            </div>
+            <p v-else class="font-medium text-gray-900">
+              {{
+                new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(
+                  userStore.profile.salary,
+                )
+              }}
+            </p>
+          </div>
+        </template>
+
+        <!-- Self-Employed -->
+        <template v-if="userStore.profile.employmentStatus === 'self-employed'">
+          <div>
+            <p class="text-sm text-gray-600">Business Name</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.businessName }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-600">Business Type</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.businessType }}</p>
+          </div>
+          <div v-if="userStore.profile.foundedYear">
+            <p class="text-sm text-gray-600">Founded</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.foundedYear }}</p>
+          </div>
+        </template>
+
+        <!-- Studying -->
+        <template v-if="userStore.profile.employmentStatus === 'studying'">
+          <div>
+            <p class="text-sm text-gray-600">Institution</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.institution }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-600">Program</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.degree }}</p>
+          </div>
+          <div v-if="userStore.profile.expectedGraduation">
+            <p class="text-sm text-gray-600">Expected Graduation</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.expectedGraduation }}</p>
+          </div>
+        </template>
+
+        <!-- Job Seeking -->
+        <template v-if="userStore.profile.employmentStatus === 'job-seeking'">
+          <div>
+            <p class="text-sm text-gray-600">Status</p>
+            <p class="font-medium text-green-600">Actively seeking opportunities</p>
+          </div>
+          <div v-if="userStore.profile.targetRole">
+            <p class="text-sm text-gray-600">Target Role</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.targetRole }}</p>
+          </div>
+          <div v-if="userStore.profile.targetIndustry">
+            <p class="text-sm text-gray-600">Target Industry</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.targetIndustry }}</p>
+          </div>
+        </template>
+
+        <!-- Freelancer -->
+        <template v-if="userStore.profile.employmentStatus === 'freelancer'">
+          <div class="md:col-span-2">
+            <p class="text-sm text-gray-600">Services Offered</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.freelanceServices }}</p>
+          </div>
+        </template>
+
+        <!-- Other -->
+        <template v-if="userStore.profile.employmentStatus === 'other'">
+          <div class="md:col-span-2">
+            <p class="text-sm text-gray-600">Current Status</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.customStatus }}</p>
+          </div>
+        </template>
+
+        <!-- Location (Common for all) -->
+        <div v-if="userStore.profile.location">
+          <p class="text-sm text-gray-600">Location</p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.location }}</p>
+        </div>
+      </div>
+    </BaseCard>
+
+    <!-- Company Employee Information -->
+    <BaseCard v-if="userStore.profile.role === 'company_employee'">
+      <template #header>
+        <h2 class="text-xl font-semibold">Company Information</h2>
+      </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p class="text-sm text-gray-600">Current Employer</p>
-          <p class="font-medium text-gray-900">
-            {{ userStore.profile.company || userStore.profile.currentEmployer }}
-          </p>
+          <p class="text-sm text-gray-600">Company</p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.currentEmployer }}</p>
         </div>
         <div>
           <p class="text-sm text-gray-600">Position</p>
-          <p class="font-medium text-gray-900">
-            {{ userStore.profile.jobTitle || userStore.profile.currentPosition }}
-          </p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.currentPosition }}</p>
         </div>
-        <div v-if="userStore.profile.salary">
-          <p class="text-sm text-gray-600">Salary</p>
-          <div v-if="userStore.profile.hideSalary" class="flex items-center gap-2">
-            <p class="font-medium text-gray-500 italic">Hidden from public view</p>
-            <svg
-              class="w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
-              />
-            </svg>
-          </div>
-          <p v-else class="font-medium text-gray-900">
-            {{
-              new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(
-                userStore.profile.salary,
-              )
-            }}
-          </p>
+        <div v-if="userStore.profile.industry">
+          <p class="text-sm text-gray-600">Industry</p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.industry }}</p>
+        </div>
+        <div v-if="userStore.profile.location">
+          <p class="text-sm text-gray-600">Location</p>
+          <p class="font-medium text-gray-900">{{ userStore.profile.location }}</p>
         </div>
       </div>
     </BaseCard>
@@ -277,4 +381,16 @@ import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
+
+const getEmploymentStatusLabel = (status) => {
+  const labels = {
+    employed: 'Employed',
+    'self-employed': 'Self-Employed / Entrepreneur',
+    studying: 'Continuing Education',
+    'job-seeking': 'Job Seeking',
+    freelancer: 'Freelancer',
+    other: 'Other',
+  }
+  return labels[status] || 'Not Specified'
+}
 </script>
