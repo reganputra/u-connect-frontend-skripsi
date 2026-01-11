@@ -8,6 +8,69 @@
 
     <!-- Student View -->
     <div v-if="authStore.user?.role === 'student'" class="space-y-6">
+      <!-- Navigation Tabs -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <nav class="flex space-x-1 p-2" aria-label="Mentoring navigation">
+          <router-link
+            to="/mentoring"
+            class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            :class="
+              $route.path === '/mentoring'
+                ? 'bg-purple-100 text-purple-700'
+                : 'text-gray-600 hover:bg-gray-100'
+            "
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
+            </svg>
+            Dashboard
+          </router-link>
+          <router-link
+            to="/mentoring/find"
+            class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            :class="
+              $route.path === '/mentoring/find'
+                ? 'bg-purple-100 text-purple-700'
+                : 'text-gray-600 hover:bg-gray-100'
+            "
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            Browse Mentors
+          </router-link>
+          <router-link
+            to="/mentoring/request"
+            class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            :class="
+              $route.path === '/mentoring/request'
+                ? 'bg-purple-100 text-purple-700'
+                : 'text-gray-600 hover:bg-gray-100'
+            "
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Request Match
+          </router-link>
+        </nav>
+      </div>
+
       <div v-if="myMentors.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- My Mentors Card -->
         <BaseCard class="md:col-span-1">
@@ -83,21 +146,40 @@
         </BaseCard>
       </div>
 
-      <div v-else class="text-center py-12">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Find a Mentor</h2>
-        <p class="text-gray-600 mb-8 max-w-lg mx-auto">
-          Browse our directory of experienced alumni who are ready to guide you in your career
-          journey.
-        </p>
-        <router-link to="/mentoring/find">
-          <BaseButton variant="primary" size="lg">Browse Mentors</BaseButton>
-        </router-link>
-        <div class="mt-4">
-          <p class="text-sm text-gray-500 mb-2">Can't find what you're looking for?</p>
-          <router-link to="/mentoring/request">
-            <BaseButton variant="secondary" size="sm">Request a Match</BaseButton>
-          </router-link>
-        </div>
+      <!-- Students Without Mentors - Empty Dashboard -->
+      <div v-else class="space-y-6">
+        <!-- My Mentors - Empty State -->
+        <BaseCard>
+          <template #header>
+            <h2 class="text-xl font-bold">My Mentors</h2>
+          </template>
+          <EmptyState
+            title="No mentors yet"
+            message="Browse our directory to find a mentor or request admin assistance for a personalized match."
+          >
+            <template #actions>
+              <div class="flex gap-3 justify-center">
+                <router-link to="/mentoring/find">
+                  <BaseButton variant="primary">Browse Mentors</BaseButton>
+                </router-link>
+                <router-link to="/mentoring/request">
+                  <BaseButton variant="secondary">Request Match</BaseButton>
+                </router-link>
+              </div>
+            </template>
+          </EmptyState>
+        </BaseCard>
+
+        <!-- Upcoming Sessions - Empty State -->
+        <BaseCard>
+          <template #header>
+            <h2 class="text-xl font-bold">Upcoming Sessions</h2>
+          </template>
+          <EmptyState
+            title="No upcoming sessions"
+            message="Once you're matched with a mentor, you can schedule sessions here."
+          />
+        </BaseCard>
       </div>
     </div>
 
@@ -371,6 +453,11 @@ const sessions = computed(() => {
       (authStore.user?.role === 'student' && s.menteeId === authStore.user.id) ||
       (authStore.user?.role === 'alumni' && s.mentorId === myMentorProfile.value?.id),
   )
+})
+
+const featuredMentors = computed(() => {
+  // Show first 3 approved mentors for students without mentors
+  return mentoringStore.mentors.filter((m) => m.status === 'approved').slice(0, 3)
 })
 
 const handleAccept = (requestId) => {
