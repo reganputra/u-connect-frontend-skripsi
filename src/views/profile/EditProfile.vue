@@ -204,7 +204,7 @@
                 class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
               <span class="text-sm text-gray-700">
-                Hide salary from public view (visible to admins and for tracer study)
+                Hide salary from public view (visible to admins only)
               </span>
             </label>
           </div>

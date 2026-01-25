@@ -25,40 +25,9 @@
         </div>
       </div>
     </BaseCard>
-
-    <BaseCard>
-      <template #header>
-        <h2 class="text-xl font-semibold">Tracer Study History</h2>
-      </template>
-      <div class="space-y-4">
-        <div v-for="snapshot in mockSnapshots" :key="snapshot.id" class="p-4 bg-gray-50 rounded-lg">
-          <div class="flex items-center justify-between mb-2">
-            <p class="font-medium text-gray-900">Employment Update</p>
-            <span class="text-sm text-gray-500">{{ snapshot.date }}</span>
-          </div>
-          <div class="text-sm text-gray-700">
-            <p><strong>Company:</strong> {{ snapshot.company }}</p>
-            <p><strong>Position:</strong> {{ snapshot.position }}</p>
-            <p><strong>Salary:</strong> ${{ snapshot.salary.toLocaleString() }}</p>
-          </div>
-        </div>
-      </div>
-    </BaseCard>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
-
-const mockSnapshots = ref([
-  { id: 1, date: '2024-01-15', company: 'Tech Corp', position: 'Software Engineer', salary: 75000 },
-  {
-    id: 2,
-    date: '2023-06-20',
-    company: 'Startup Inc',
-    position: 'Junior Developer',
-    salary: 55000,
-  },
-])
 </script>
