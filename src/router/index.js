@@ -47,19 +47,14 @@ const router = createRouter({
           component: () => import('@/views/profile/CompanyProfileEdit.vue'),
         },
         {
-          path: 'forum',
-          name: 'forum',
-          component: () => import('@/views/forum/ForumList.vue'),
+          path: 'groups',
+          name: 'groups',
+          component: () => import('@/views/groups/GroupList.vue'),
         },
         {
-          path: 'forum/create',
-          name: 'forum-create',
-          component: () => import('@/views/forum/CreateThread.vue'),
-        },
-        {
-          path: 'forum/:id',
-          name: 'forum-detail',
-          component: () => import('@/views/forum/ThreadDetail.vue'),
+          path: 'groups/:groupId',
+          name: 'group-detail',
+          component: () => import('@/views/groups/GroupDetail.vue'),
         },
         {
           path: 'jobs',

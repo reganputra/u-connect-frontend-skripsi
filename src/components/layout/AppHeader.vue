@@ -29,8 +29,11 @@
             class="text-gray-700 hover:text-blue-600 transition-colors"
             >Messages</router-link
           >
-          <router-link to="/forum" class="text-gray-700 hover:text-blue-600 transition-colors"
-            >Forum</router-link
+          <router-link
+            to="/groups"
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
+            >Groups</router-link
           >
           <router-link to="/jobs" class="text-gray-700 hover:text-blue-600 transition-colors"
             >Jobs</router-link
