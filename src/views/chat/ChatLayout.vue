@@ -101,6 +101,40 @@
         </div>
       </div>
 
+      <!-- Follow Requirement Error State -->
+      <div v-else-if="followError" class="flex-1 flex items-center justify-center text-gray-500">
+        <div class="text-center max-w-md p-6">
+          <div
+            class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"
+          >
+            <svg
+              class="w-8 h-8 text-blue-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Follow Required</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            You need to follow <span class="font-medium">{{ followError.userName }}</span> before
+            you can send them a message.
+          </p>
+          <div class="flex gap-3 justify-center">
+            <BaseButton variant="secondary" @click="followError = null">Cancel</BaseButton>
+            <BaseButton variant="primary" @click="handleFollowAndMessage">
+              Follow & Message
+            </BaseButton>
+          </div>
+        </div>
+      </div>
+
       <div v-else class="flex-1 flex items-center justify-center text-gray-500">
         <div class="text-center">
           <p class="text-lg font-medium mb-1">Select a conversation</p>
@@ -128,6 +162,7 @@ const selectedConversationId = ref(null)
 const newMessage = ref('')
 const sending = ref(false)
 const messagesContainer = ref(null)
+const followError = ref(null)
 
 const conversations = computed(() => {
   return messagesStore.getConversationsForUser(authStore.user?.id)
@@ -182,12 +217,42 @@ onMounted(() => {
     const targetUserId = parseInt(route.params.userId)
     if (targetUserId === authStore.user?.id) return // Can't chat with self
 
-    // Check if conversation exists
-    let conv = messagesStore.createConversation(authStore.user.id, targetUserId)
+    // Check if conversation exists or can be created
+    const result = messagesStore.createConversation(authStore.user.id, targetUserId, userStore)
 
-    selectedConversationId.value = conv.id
+    if (result.success) {
+      selectedConversationId.value = result.conversation.id
+      followError.value = null
+    } else if (result.needsFollow) {
+      // Show follow requirement error
+      const targetUser = userStore.getUserById(targetUserId)
+      followError.value = {
+        userId: targetUserId,
+        userName: targetUser?.name || 'this user',
+        message: result.error,
+      }
+    }
   }
 })
+
+const handleFollowAndMessage = async () => {
+  if (!followError.value) return
+
+  // Follow the user
+  await userStore.followUser(authStore.user.id, followError.value.userId)
+
+  // Try creating conversation again
+  const result = messagesStore.createConversation(
+    authStore.user.id,
+    followError.value.userId,
+    userStore,
+  )
+
+  if (result.success) {
+    selectedConversationId.value = result.conversation.id
+    followError.value = null
+  }
+}
 
 watch(
   () => selectedConversation.value?.messages.length,

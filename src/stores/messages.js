@@ -81,9 +81,39 @@ export const useMessagesStore = defineStore('messages', () => {
     )
   }
 
-  const createConversation = (senderId, receiverId) => {
+  const canStartConversation = (senderId, receiverId, userStore) => {
+    // Check if sender follows receiver
+    const sender = userStore.getUserById(senderId)
+    if (!sender) return { allowed: false, reason: 'User not found' }
+
+    // User must follow the person they want to message
+    const isFollowing = sender.following && sender.following.includes(receiverId)
+
+    if (!isFollowing) {
+      return {
+        allowed: false,
+        reason: 'You must follow this user before sending a message',
+      }
+    }
+
+    return { allowed: true }
+  }
+
+  const createConversation = (senderId, receiverId, userStore = null) => {
     const existing = getConversationByParticipants(senderId, receiverId)
-    if (existing) return existing
+    if (existing) return { success: true, conversation: existing }
+
+    // If userStore is provided, check follow requirement
+    if (userStore) {
+      const canStart = canStartConversation(senderId, receiverId, userStore)
+      if (!canStart.allowed) {
+        return {
+          success: false,
+          error: canStart.reason,
+          needsFollow: true,
+        }
+      }
+    }
 
     const newConv = {
       id: Date.now(),
@@ -93,7 +123,7 @@ export const useMessagesStore = defineStore('messages', () => {
       unreadCount: 0,
     }
     conversations.value.unshift(newConv)
-    return newConv
+    return { success: true, conversation: newConv }
   }
 
   const sendMessage = (conversationId, senderId, text) => {
@@ -130,6 +160,7 @@ export const useMessagesStore = defineStore('messages', () => {
     getConversationsForUser,
     getConversation,
     createConversation,
+    canStartConversation,
     sendMessage,
     markAsRead,
   }

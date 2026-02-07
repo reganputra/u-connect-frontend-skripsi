@@ -76,11 +76,7 @@
                   >
                     Follow
                   </BaseButton>
-                  <BaseButton
-                    variant="outline"
-                    class="ml-2"
-                    @click="$router.push(`/chat/${userProfile.id}`)"
-                  >
+                  <BaseButton variant="outline" class="ml-2" @click="handleMessage">
                     Message
                   </BaseButton>
                 </div>
@@ -379,7 +375,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -387,12 +383,13 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
+const userStore = useUserStore()
 
 const loading = ref(true)
 const userProfile = ref(null)
 const followLoading = ref(false)
-const userStore = useUserStore()
 
 const isFollowing = computed(() => {
   if (!userProfile.value || !authStore.user) return false
@@ -423,6 +420,31 @@ const handleUnfollow = async () => {
     userProfile.value = userStore.getUserById(userProfile.value.id)
   }
   followLoading.value = false
+}
+
+const handleMessage = () => {
+  if (!authStore.user) return
+
+  // Check if current user follows the profile user
+  const currentUser = userStore.getUserById(authStore.user.id)
+  const isFollowing = currentUser?.following?.includes(userProfile.value.id)
+
+  if (!isFollowing) {
+    // Show alert and offer to follow
+    if (
+      confirm(
+        `You need to follow ${userProfile.value.name} before sending a message. Would you like to follow them now?`,
+      )
+    ) {
+      handleFollow().then(() => {
+        // After following, navigate to chat
+        router.push(`/chat/${userProfile.value.id}`)
+      })
+    }
+  } else {
+    // Already following, go to chat
+    router.push(`/chat/${userProfile.value.id}`)
+  }
 }
 
 const updatePortfolio = () => {
