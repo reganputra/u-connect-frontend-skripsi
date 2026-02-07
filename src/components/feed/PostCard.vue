@@ -100,20 +100,33 @@
     </div>
 
     <!-- Post Content -->
-    <div class="mb-3">
+    <div class="mb-3 cursor-pointer" @click="$router.push(`/feed/${post.id}`)">
       <p class="text-gray-900 whitespace-pre-wrap text-sm leading-relaxed">{{ post.content }}</p>
     </div>
 
     <!-- Post Images -->
-    <div v-if="post.images && post.images.length > 0" class="mb-3 -mx-6">
+    <div
+      v-if="post.images && post.images.length > 0"
+      class="mb-3 cursor-pointer"
+      @click="$router.push(`/feed/${post.id}`)"
+    >
       <div v-if="post.images.length === 1" class="w-full">
-        <img :src="post.images[0]" alt="Post image" class="w-full max-h-[500px] object-cover" />
+        <img :src="post.images[0]" alt="Post image" class="w-full rounded-lg" />
+      </div>
+      <div v-else-if="post.images.length === 2" class="grid grid-cols-2 gap-2">
+        <img
+          v-for="(image, index) in post.images"
+          :key="index"
+          :src="image"
+          alt="Post image"
+          class="w-full h-64 object-cover rounded-lg"
+        />
       </div>
       <div
         v-else
         class="grid gap-0.5"
         :class="{
-          'grid-cols-2': post.images.length === 2 || post.images.length === 4,
+          'grid-cols-2': post.images.length === 4,
           'grid-cols-3': post.images.length === 3 || post.images.length > 4,
         }"
       >

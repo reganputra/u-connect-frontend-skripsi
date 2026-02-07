@@ -138,15 +138,54 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
             <input
-              type="text"
-              v-model="newArticle.imageUrl"
-              class="input w-full"
-              placeholder="Image URL (https://...)"
+              ref="articleImageInput"
+              type="file"
+              accept="image/*"
+              @change="handleArticleImageUpload"
+              class="hidden"
             />
+            <button
+              type="button"
+              @click="$refs.articleImageInput.click()"
+              class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+            >
+              <svg
+                class="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+              <span class="text-sm text-gray-600">
+                {{ newArticle.imageUrl ? 'Change image' : 'Upload image' }}
+              </span>
+            </button>
+
+            <!-- Image Preview -->
+            <div v-if="newArticle.imageUrl" class="mt-2 relative">
+              <img
+                :src="newArticle.imageUrl"
+                alt="Article preview"
+                class="w-full h-32 object-cover rounded-lg"
+              />
+              <button
+                type="button"
+                @click="removeArticleImage"
+                class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
+              >
+                ×
+              </button>
+            </div>
           </div>
 
           <div class="flex gap-2 justify-end">
-            <BaseButton variant="secondary" @click="showCreateArticle = false">Cancel</BaseButton>
+            <BaseButton variant="secondary" @click="cancelCreateArticle">Cancel</BaseButton>
             <BaseButton variant="primary" type="submit" :loading="publishing"
               >Publish Article</BaseButton
             >
@@ -421,6 +460,7 @@ const publishing = ref(false)
 const showCreateArticle = ref(false)
 const showSettingsModal = ref(false)
 const editCoverImageInput = ref(null)
+const articleImageInput = ref(null)
 
 const newArticle = ref({
   title: '',
@@ -489,6 +529,32 @@ const handleLeaveGroup = async () => {
   }
 }
 
+const handleArticleImageUpload = (event) => {
+  const file = event.target.files[0]
+  if (file) {
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      newArticle.value.imageUrl = e.target.result
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+const removeArticleImage = () => {
+  newArticle.value.imageUrl = ''
+  if (articleImageInput.value) {
+    articleImageInput.value.value = ''
+  }
+}
+
+const cancelCreateArticle = () => {
+  showCreateArticle.value = false
+  newArticle.value = { title: '', content: '', imageUrl: '' }
+  if (articleImageInput.value) {
+    articleImageInput.value.value = ''
+  }
+}
+
 const handleCreateArticle = async () => {
   if (!authStore.user) return
   if (!newArticle.value.title || !newArticle.value.content) return
@@ -508,6 +574,9 @@ const handleCreateArticle = async () => {
   publishing.value = false
   showCreateArticle.value = false
   newArticle.value = { title: '', content: '', imageUrl: '' }
+  if (articleImageInput.value) {
+    articleImageInput.value.value = ''
+  }
 
   // Refresh group data
   group.value = groupsStore.getGroupById(group.value.id)
