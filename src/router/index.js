@@ -23,8 +23,13 @@ const router = createRouter({
       children: [
         {
           path: '',
-          name: 'dashboard',
+          name: 'my-activity',
           component: () => import('@/views/Dashboard.vue'),
+        },
+        {
+          path: 'feed',
+          name: 'feed',
+          component: () => import('@/views/FeedPage.vue'),
         },
         {
           path: 'profile',

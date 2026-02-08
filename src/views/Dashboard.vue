@@ -2,19 +2,17 @@
   <div class="space-y-6">
     <!-- Welcome Section -->
     <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-8 text-white">
-      <h1 class="text-3xl font-bold mb-2">Welcome back, {{ authStore.user?.name }}!</h1>
-      <p class="text-blue-100">Here's what's happening in your community today</p>
+      <h1 class="text-3xl font-bold mb-2">My Activity</h1>
+      <p class="text-blue-100">Track your applications, posts, and engagement</p>
     </div>
 
     <!-- Quick Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-      <BaseCard hover>
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm text-gray-600 mb-1">Forum Threads</p>
-            <p class="text-2xl font-bold text-gray-900">{{ forumStore.threads.length }}</p>
-          </div>
-          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <BaseCard hover class="text-center">
+        <div class="p-4">
+          <div
+            class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3"
+          >
             <svg
               class="w-6 h-6 text-blue-600"
               fill="none"
@@ -29,18 +27,16 @@
               />
             </svg>
           </div>
+          <p class="text-2xl font-bold text-gray-900 mb-1">{{ forumStore.threads.length }}</p>
+          <p class="text-sm text-gray-600">Forum Threads</p>
         </div>
       </BaseCard>
 
-      <BaseCard hover>
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm text-gray-600 mb-1">Job Postings</p>
-            <p class="text-2xl font-bold text-gray-900">
-              {{ jobsStore.jobs.filter((j) => j.status === 'active').length }}
-            </p>
-          </div>
-          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+      <BaseCard hover class="text-center">
+        <div class="p-4">
+          <div
+            class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3"
+          >
             <svg
               class="w-6 h-6 text-green-600"
               fill="none"
@@ -55,16 +51,18 @@
               />
             </svg>
           </div>
+          <p class="text-2xl font-bold text-gray-900 mb-1">
+            {{ jobsStore.jobs.filter((j) => j.status === 'active').length }}
+          </p>
+          <p class="text-sm text-gray-600">Job Postings</p>
         </div>
       </BaseCard>
 
-      <BaseCard hover>
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm text-gray-600 mb-1">Upcoming Events</p>
-            <p class="text-2xl font-bold text-gray-900">{{ eventsStore.upcomingEvents.length }}</p>
-          </div>
-          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+      <BaseCard hover class="text-center">
+        <div class="p-4">
+          <div
+            class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3"
+          >
             <svg
               class="w-6 h-6 text-purple-600"
               fill="none"
@@ -79,16 +77,18 @@
               />
             </svg>
           </div>
+          <p class="text-2xl font-bold text-gray-900 mb-1">
+            {{ eventsStore.upcomingEvents.length }}
+          </p>
+          <p class="text-sm text-gray-600">Upcoming Events</p>
         </div>
       </BaseCard>
 
-      <BaseCard hover>
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm text-gray-600 mb-1">Notifications</p>
-            <p class="text-2xl font-bold text-gray-900">{{ notificationsStore.unreadCount }}</p>
-          </div>
-          <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+      <BaseCard hover class="text-center">
+        <div class="p-4">
+          <div
+            class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3"
+          >
             <svg
               class="w-6 h-6 text-orange-600"
               fill="none"
@@ -103,139 +103,11 @@
               />
             </svg>
           </div>
+          <p class="text-2xl font-bold text-gray-900 mb-1">{{ notificationsStore.unreadCount }}</p>
+          <p class="text-sm text-gray-600">Notifications</p>
         </div>
       </BaseCard>
     </div>
-
-    <!-- Quick Actions -->
-    <BaseCard>
-      <template #header>
-        <h2 class="text-xl font-semibold">Quick Actions</h2>
-      </template>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <router-link
-          to="/profile/edit"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-blue-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900">Edit Profile</span>
-        </router-link>
-
-        <router-link
-          to="/forum/create"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-green-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900">Create Thread</span>
-        </router-link>
-
-        <router-link
-          to="/jobs"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-purple-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900">Browse Jobs</span>
-        </router-link>
-
-        <router-link
-          to="/events"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-orange-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900">RSVP Events</span>
-        </router-link>
-
-        <a
-          href="https://tracerstudy.upnjatim.ac.id/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-2">
-            <svg
-              class="w-6 h-6 text-teal-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-          </div>
-          <span class="text-sm font-medium text-gray-900 flex items-center gap-1">
-            Tracer Study
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-              />
-            </svg>
-          </span>
-        </a>
-      </div>
-    </BaseCard>
 
     <!-- My Activity Section -->
     <BaseCard>

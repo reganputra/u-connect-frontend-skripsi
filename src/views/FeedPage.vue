@@ -1,9 +1,14 @@
 <template>
   <div class="space-y-4">
-    <!-- Main Content -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Main Content with 3 Columns -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left Sidebar - User Profile (hidden on mobile) -->
+      <div class="hidden lg:block lg:col-span-3">
+        <UserProfileSidebar />
+      </div>
+
       <!-- Feed Column -->
-      <div class="lg:col-span-2 space-y-4">
+      <div class="lg:col-span-6 space-y-4">
         <!-- Post Creator -->
         <PostCreator />
 
@@ -53,81 +58,9 @@
         </BaseCard>
       </div>
 
-      <!-- Sidebar -->
-      <div class="lg:col-span-1 space-y-4">
-        <!-- Stats Card (moved to top) -->
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-semibold">Community Stats</h2>
-          </template>
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600">Total Posts</span>
-              <span class="font-semibold text-gray-900">{{ postsStore.posts.length }}</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600">Total Comments</span>
-              <span class="font-semibold text-gray-900">{{ postsStore.comments.length }}</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600">Active Today</span>
-              <span class="font-semibold text-gray-900">{{ activeTodayCount }}</span>
-            </div>
-          </div>
-        </BaseCard>
-
-        <!-- Categories Card -->
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-semibold">Categories</h2>
-          </template>
-          <div class="space-y-2">
-            <button
-              @click="selectedCategory = null"
-              class="w-full text-left px-3 py-2 rounded-lg transition-colors"
-              :class="
-                selectedCategory === null
-                  ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'hover:bg-gray-100 text-gray-700'
-              "
-            >
-              All Posts
-            </button>
-            <button
-              v-for="cat in postsStore.categories"
-              :key="cat"
-              @click="selectedCategory = cat"
-              class="w-full text-left px-3 py-2 rounded-lg transition-colors"
-              :class="
-                selectedCategory === cat
-                  ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'hover:bg-gray-100 text-gray-700'
-              "
-            >
-              {{ cat }}
-            </button>
-          </div>
-        </BaseCard>
-
-        <!-- Tips Card -->
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            Community Guidelines
-          </h3>
-          <ul class="text-sm text-blue-800 space-y-1">
-            <li>• Be respectful and professional</li>
-            <li>• Share valuable insights</li>
-            <li>• Comments are permanent</li>
-            <li>• Use categories to organize posts</li>
-          </ul>
-        </div>
+      <!-- Right Sidebar - Activity Widgets (hidden on mobile) -->
+      <div class="hidden lg:block lg:col-span-3">
+        <ActivityWidgets />
       </div>
     </div>
   </div>
@@ -140,6 +73,8 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PostCreator from '@/components/feed/PostCreator.vue'
 import PostCard from '@/components/feed/PostCard.vue'
+import UserProfileSidebar from '@/components/feed/UserProfileSidebar.vue'
+import ActivityWidgets from '@/components/feed/ActivityWidgets.vue'
 
 const postsStore = usePostsStore()
 

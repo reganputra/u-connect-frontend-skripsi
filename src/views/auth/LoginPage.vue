@@ -94,7 +94,7 @@ const handleLogin = async () => {
 
   try {
     await authStore.login(form.value)
-    router.push('/')
+    router.push('/feed')
   } catch (error) {
     errors.value.email = 'Invalid credentials'
   } finally {

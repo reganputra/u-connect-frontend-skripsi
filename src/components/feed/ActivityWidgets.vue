@@ -1,0 +1,175 @@
+<template>
+  <div class="space-y-4">
+    <!-- Upcoming Events Widget -->
+    <BaseCard>
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-gray-900">Upcoming Events</h3>
+          <router-link to="/events" class="text-xs text-blue-600 hover:text-blue-700">
+            View all
+          </router-link>
+        </div>
+      </template>
+      <div v-if="upcomingEvents.length > 0" class="space-y-3">
+        <div
+          v-for="event in upcomingEvents.slice(0, 3)"
+          :key="event.id"
+          class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
+          @click="$router.push(`/events/${event.id}`)"
+        >
+          <h4 class="text-sm font-medium text-gray-900">{{ event.title }}</h4>
+          <p class="text-xs text-gray-600 mt-1">
+            {{ formatDate(event.date) }}
+          </p>
+          <p class="text-xs text-gray-500">{{ event.location }}</p>
+        </div>
+      </div>
+      <p v-else class="text-sm text-gray-500 text-center py-4">No upcoming events</p>
+    </BaseCard>
+
+    <!-- Latest Jobs Widget -->
+    <BaseCard>
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-gray-900">Latest Jobs</h3>
+          <router-link to="/jobs" class="text-xs text-blue-600 hover:text-blue-700">
+            View all
+          </router-link>
+        </div>
+      </template>
+      <div v-if="latestJobs.length > 0" class="space-y-3">
+        <div
+          v-for="job in latestJobs.slice(0, 3)"
+          :key="job.id"
+          class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
+          @click="$router.push(`/jobs/${job.id}`)"
+        >
+          <h4 class="text-sm font-medium text-gray-900">{{ job.title }}</h4>
+          <p class="text-xs text-gray-600 mt-1">{{ job.company }}</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-xs text-gray-500">{{ job.location }}</span>
+            <span class="text-xs text-gray-400">•</span>
+            <span class="text-xs text-gray-500">{{ job.jobType }}</span>
+          </div>
+        </div>
+      </div>
+      <p v-else class="text-sm text-gray-500 text-center py-4">No job postings</p>
+    </BaseCard>
+
+    <!-- Discussion Groups Widget -->
+    <BaseCard>
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-gray-900">Suggested Groups</h3>
+          <router-link to="/groups" class="text-xs text-blue-600 hover:text-blue-700">
+            View all
+          </router-link>
+        </div>
+      </template>
+      <div v-if="suggestedGroups.length > 0" class="space-y-3">
+        <div
+          v-for="group in suggestedGroups.slice(0, 3)"
+          :key="group.id"
+          class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
+          @click="$router.push(`/groups/${group.id}`)"
+        >
+          <h4 class="text-sm font-medium text-gray-900">{{ group.name }}</h4>
+          <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ group.description }}</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-xs text-gray-500">{{ group.memberIds.length }} members</span>
+            <span class="text-xs text-gray-400">•</span>
+            <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
+              {{ group.category }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <p v-else class="text-sm text-gray-500 text-center py-4">No groups available</p>
+    </BaseCard>
+
+    <!-- Recent Notifications Widget -->
+    <BaseCard>
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-gray-900">Notifications</h3>
+          <router-link to="/notifications" class="text-xs text-blue-600 hover:text-blue-700">
+            View all
+          </router-link>
+        </div>
+      </template>
+      <div v-if="recentNotifications.length > 0" class="space-y-2">
+        <div
+          v-for="notification in recentNotifications.slice(0, 5)"
+          :key="notification.id"
+          class="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+          :class="{ 'bg-blue-50': !notification.read }"
+        >
+          <div
+            class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
+            :class="notification.read ? 'bg-gray-300' : 'bg-blue-600'"
+          ></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-gray-900">{{ notification.message }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ formatTime(notification.timestamp) }}</p>
+          </div>
+        </div>
+      </div>
+      <p v-else class="text-sm text-gray-500 text-center py-4">No notifications</p>
+    </BaseCard>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useEventsStore } from '@/stores/events'
+import { useJobsStore } from '@/stores/jobs'
+import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
+import { useNotificationsStore } from '@/stores/notifications'
+import { useAuthStore } from '@/stores/auth'
+import BaseCard from '@/components/ui/BaseCard.vue'
+
+const eventsStore = useEventsStore()
+const jobsStore = useJobsStore()
+const groupsStore = useDiscussionGroupsStore()
+const notificationsStore = useNotificationsStore()
+const authStore = useAuthStore()
+
+const upcomingEvents = computed(() => eventsStore.upcomingEvents)
+
+const latestJobs = computed(() => {
+  return jobsStore.jobs
+    .filter((j) => j.status === 'active')
+    .sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt))
+})
+
+const suggestedGroups = computed(() => {
+  // Show groups user is not a member of
+  return groupsStore.groups.filter((g) => !g.memberIds.includes(authStore.user?.id))
+})
+
+const recentNotifications = computed(() => {
+  return notificationsStore.notifications.sort(
+    (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
+  )
+})
+
+const formatDate = (dateString) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+const formatTime = (timestamp) => {
+  const date = new Date(timestamp)
+  const now = new Date()
+  const diffMs = now - date
+  const diffMins = Math.floor(diffMs / 60000)
+  const diffHours = Math.floor(diffMs / 3600000)
+  const diffDays = Math.floor(diffMs / 86400000)
+
+  if (diffMins < 1) return 'Just now'
+  if (diffMins < 60) return `${diffMins}m ago`
+  if (diffHours < 24) return `${diffHours}h ago`
+  if (diffDays < 7) return `${diffDays}d ago`
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+</script>

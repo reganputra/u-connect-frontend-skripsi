@@ -14,9 +14,6 @@
 
         <!-- Navigation -->
         <nav class="hidden md:flex items-center gap-6">
-          <router-link to="/" class="text-gray-700 hover:text-blue-600 transition-colors"
-            >Dashboard</router-link
-          >
           <router-link
             v-if="!authStore.isCompanyEmployee"
             to="/feed"
@@ -123,6 +120,13 @@
                   @click="showUserMenu = false"
                 >
                   View Profile
+                </router-link>
+                <router-link
+                  to="/"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  @click="showUserMenu = false"
+                >
+                  My Activity
                 </router-link>
                 <router-link
                   to="/profile/edit"
