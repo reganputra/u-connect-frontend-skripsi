@@ -21,22 +21,80 @@
 
     <!-- Search and Filter -->
     <BaseCard>
-      <div class="flex gap-4">
-        <div class="flex-1">
+      <div class="flex flex-col sm:flex-row gap-4">
+        <!-- Search Input -->
+        <div class="flex-1 relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg
+              class="w-5 h-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Search groups..."
-            class="input w-full"
+            placeholder="Search groups by name or description..."
+            class="input w-full pl-10"
           />
         </div>
-        <select v-model="selectedCategory" class="input">
-          <option value="">All Categories</option>
-          <option value="Career">Career</option>
-          <option value="Technology">Technology</option>
-          <option value="Education">Education</option>
-          <option value="General">General</option>
-        </select>
+
+        <!-- Category Filter -->
+        <div class="sm:w-64">
+          <select v-model="selectedCategory" class="input w-full">
+            <option value="">All Categories</option>
+            <option value="Career">Career</option>
+            <option value="Technology">Technology</option>
+            <option value="Education">Education</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Filters Display -->
+      <div v-if="searchQuery || selectedCategory" class="mt-3 flex items-center gap-2">
+        <span class="text-sm text-gray-600">Active filters:</span>
+        <span
+          v-if="searchQuery"
+          class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-sm rounded"
+        >
+          Search: "{{ searchQuery }}"
+          <button @click="searchQuery = ''" class="hover:text-blue-900">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </span>
+        <span
+          v-if="selectedCategory"
+          class="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 text-sm rounded"
+        >
+          Category: {{ selectedCategory }}
+          <button @click="selectedCategory = ''" class="hover:text-purple-900">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </span>
+        <button @click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900 underline">
+          Clear all
+        </button>
       </div>
     </BaseCard>
 
@@ -263,6 +321,11 @@ const filteredGroups = computed(() => {
 
   return groups
 })
+
+const clearFilters = () => {
+  searchQuery.value = ''
+  selectedCategory.value = ''
+}
 
 const handleCoverImageUpload = (event) => {
   const file = event.target.files[0]

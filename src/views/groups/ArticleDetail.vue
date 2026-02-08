@@ -1,20 +1,71 @@
 <template>
   <div v-if="article && group" class="max-w-4xl mx-auto space-y-4">
-    <!-- Back Button -->
-    <button
-      @click="$router.push(`/groups/${group.id}`)"
-      class="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-    >
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M10 19l-7-7m0 0l7-7m-7 7h18"
-        />
-      </svg>
-      Back to {{ group.name }}
-    </button>
+    <!-- Header with Back Button and Menu -->
+    <div class="flex items-center justify-between">
+      <button
+        @click="$router.push(`/groups/${group.id}`)"
+        class="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Back to {{ group.name }}
+      </button>
+
+      <!-- Article Menu (for creator only) -->
+      <div v-if="isArticleCreator" class="relative">
+        <button
+          @click="showArticleMenu = !showArticleMenu"
+          class="p-2 hover:bg-gray-100 rounded-full transition-colors"
+        >
+          <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+            <path
+              d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"
+            />
+          </svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div
+          v-if="showArticleMenu"
+          class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10"
+        >
+          <button
+            @click="openEditModal"
+            class="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              />
+            </svg>
+            Edit Article
+          </button>
+          <button
+            @click="handleDeleteArticle"
+            class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+            Delete Article
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Article Card -->
     <BaseCard>
@@ -146,6 +197,85 @@
   <div v-else class="flex items-center justify-center h-64">
     <div class="text-gray-500">Loading article...</div>
   </div>
+
+  <!-- Edit Article Modal -->
+  <BaseModal v-model="showEditModal" title="Edit Article" @close="closeEditModal">
+    <form @submit.prevent="handleUpdateArticle" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+        <input
+          v-model="editArticle.title"
+          type="text"
+          class="input w-full"
+          placeholder="Article title..."
+          required
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+        <textarea
+          v-model="editArticle.content"
+          class="input w-full"
+          rows="8"
+          placeholder="Write your article content..."
+          required
+        ></textarea>
+      </div>
+
+      <!-- Image Upload -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
+        <input
+          ref="editImageInput"
+          type="file"
+          accept="image/*"
+          @change="handleEditImageUpload"
+          class="hidden"
+        />
+        <button
+          type="button"
+          @click="$refs.editImageInput.click()"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+        >
+          <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+          <span class="text-sm text-gray-600">
+            {{ editArticle.imageUrl ? 'Change image' : 'Upload image' }}
+          </span>
+        </button>
+
+        <!-- Image Preview -->
+        <div v-if="editArticle.imageUrl" class="mt-2 relative">
+          <img
+            :src="editArticle.imageUrl"
+            alt="Article preview"
+            class="w-full h-48 object-cover rounded-lg"
+          />
+          <button
+            type="button"
+            @click="removeEditImage"
+            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <template #actions>
+      <BaseButton variant="secondary" @click="closeEditModal">Cancel</BaseButton>
+      <BaseButton variant="primary" @click="handleUpdateArticle" :loading="updating">
+        Update Article
+      </BaseButton>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
@@ -156,6 +286,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import ArticleComment from '@/components/groups/ArticleComment.vue'
 
 const route = useRoute()
@@ -167,6 +298,15 @@ const userStore = useUserStore()
 const article = ref(null)
 const group = ref(null)
 const newComment = ref('')
+const showArticleMenu = ref(false)
+const showEditModal = ref(false)
+const updating = ref(false)
+const editImageInput = ref(null)
+const editArticle = ref({
+  title: '',
+  content: '',
+  imageUrl: '',
+})
 
 const comments = computed(() => {
   if (!article.value) return []
@@ -175,6 +315,11 @@ const comments = computed(() => {
 
 const topLevelComments = computed(() => {
   return comments.value.filter((c) => !c.parentCommentId)
+})
+
+const isArticleCreator = computed(() => {
+  if (!article.value || !authStore.user) return false
+  return article.value.authorId === authStore.user.id
 })
 
 const getAuthorName = (userId) => {
@@ -226,6 +371,72 @@ const handleAddReply = (parentCommentId, replyText) => {
 
   // Refresh article
   article.value = groupsStore.getArticleById(article.value.id)
+}
+
+const openEditModal = () => {
+  showArticleMenu.value = false
+  editArticle.value = {
+    title: article.value.title,
+    content: article.value.content,
+    imageUrl: article.value.images?.[0] || '',
+  }
+  showEditModal.value = true
+}
+
+const closeEditModal = () => {
+  showEditModal.value = false
+  editArticle.value = { title: '', content: '', imageUrl: '' }
+  if (editImageInput.value) {
+    editImageInput.value.value = ''
+  }
+}
+
+const handleEditImageUpload = (event) => {
+  const file = event.target.files[0]
+  if (file) {
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      editArticle.value.imageUrl = e.target.result
+    }
+    reader.readAsDataURL(file)
+  }
+}
+
+const removeEditImage = () => {
+  editArticle.value.imageUrl = ''
+  if (editImageInput.value) {
+    editImageInput.value.value = ''
+  }
+}
+
+const handleUpdateArticle = async () => {
+  if (!authStore.user || !article.value) return
+  if (!editArticle.value.title || !editArticle.value.content) return
+
+  updating.value = true
+  await new Promise((r) => setTimeout(r, 500))
+
+  const images = editArticle.value.imageUrl ? [editArticle.value.imageUrl] : []
+  groupsStore.updateArticle(article.value.id, authStore.user.id, {
+    title: editArticle.value.title,
+    content: editArticle.value.content,
+    images,
+  })
+
+  updating.value = false
+  showEditModal.value = false
+
+  // Refresh article
+  article.value = groupsStore.getArticleById(article.value.id)
+}
+
+const handleDeleteArticle = () => {
+  showArticleMenu.value = false
+
+  if (confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+    groupsStore.deleteArticle(article.value.id, authStore.user.id)
+    router.push(`/groups/${group.value.id}`)
+  }
 }
 
 onMounted(() => {

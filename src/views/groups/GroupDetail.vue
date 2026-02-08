@@ -186,9 +186,9 @@
 
           <div class="flex gap-2 justify-end">
             <BaseButton variant="secondary" @click="cancelCreateArticle">Cancel</BaseButton>
-            <BaseButton variant="primary" type="submit" :loading="publishing"
-              >Publish Article</BaseButton
-            >
+            <BaseButton variant="primary" type="submit" :loading="publishing">
+              {{ isEditMode ? 'Update Article' : 'Publish Article' }}
+            </BaseButton>
           </div>
         </form>
       </div>
@@ -468,6 +468,9 @@ const newArticle = ref({
   imageUrl: '',
 })
 
+const editingArticleId = ref(null)
+const isEditMode = computed(() => editingArticleId.value !== null)
+
 const editGroup = ref({
   name: '',
   description: '',
@@ -549,6 +552,7 @@ const removeArticleImage = () => {
 
 const cancelCreateArticle = () => {
   showCreateArticle.value = false
+  editingArticleId.value = null
   newArticle.value = { title: '', content: '', imageUrl: '' }
   if (articleImageInput.value) {
     articleImageInput.value.value = ''
@@ -563,16 +567,28 @@ const handleCreateArticle = async () => {
   await new Promise((r) => setTimeout(r, 500))
 
   const images = newArticle.value.imageUrl ? [newArticle.value.imageUrl] : []
-  const article = groupsStore.createArticle(
-    group.value.id,
-    newArticle.value.title,
-    newArticle.value.content,
-    authStore.user.id,
-    images,
-  )
+
+  if (isEditMode.value) {
+    // Update existing article
+    groupsStore.updateArticle(editingArticleId.value, authStore.user.id, {
+      title: newArticle.value.title,
+      content: newArticle.value.content,
+      images,
+    })
+  } else {
+    // Create new article
+    groupsStore.createArticle(
+      group.value.id,
+      newArticle.value.title,
+      newArticle.value.content,
+      authStore.user.id,
+      images,
+    )
+  }
 
   publishing.value = false
   showCreateArticle.value = false
+  editingArticleId.value = null
   newArticle.value = { title: '', content: '', imageUrl: '' }
   if (articleImageInput.value) {
     articleImageInput.value.value = ''
@@ -641,6 +657,25 @@ onMounted(() => {
       category: group.value.category,
       coverImage: group.value.coverImage || '',
       rules: group.value.rules || '',
+    }
+  }
+
+  // Check for edit article query parameter
+  if (route.query.editArticle) {
+    const articleId = parseInt(route.query.editArticle)
+    const article = groupsStore.getArticleById(articleId)
+
+    if (article && article.authorId === authStore.user?.id) {
+      editingArticleId.value = articleId
+      newArticle.value = {
+        title: article.title,
+        content: article.content,
+        imageUrl: article.images?.[0] || '',
+      }
+      showCreateArticle.value = true
+
+      // Clear the query parameter
+      router.replace({ query: {} })
     }
   }
 })

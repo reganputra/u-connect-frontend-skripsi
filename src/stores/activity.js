@@ -55,9 +55,22 @@ export const useActivityStore = defineStore('activity', () => {
     return activities.value.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
   }
 
+  const addActivity = (activityData) => {
+    const newActivity = {
+      id: Date.now(),
+      userId: activityData.userId,
+      type: activityData.type,
+      description: activityData.description,
+      relatedId: activityData.relatedId,
+      timestamp: new Date().toISOString(),
+    }
+    activities.value.unshift(newActivity)
+  }
+
   return {
     activities,
     logActivity,
+    addActivity,
     getFeedForUser,
     getAllActivities,
   }
