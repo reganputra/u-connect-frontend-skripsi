@@ -143,6 +143,11 @@ const router = createRouter({
           component: () => import('@/views/users/UserDirectory.vue'),
         },
         {
+          path: 'profile/:userId',
+          name: 'user-profile',
+          component: () => import('@/views/profile/UserProfile.vue'),
+        },
+        {
           path: 'feed',
           name: 'feed',
           component: () => import('@/views/FeedPage.vue'),
@@ -216,7 +221,7 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'login' })
   } else if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
-    next({ name: 'dashboard' })
+    next({ name: 'my-activity' })
   } else if (
     (to.name === 'forum-create' ||
       to.name === 'events-create' ||
@@ -226,9 +231,9 @@ router.beforeEach((to, from, next) => {
       to.name === 'mentoring') &&
     authStore.isCompanyEmployee
   ) {
-    next({ name: 'dashboard' })
+    next({ name: 'my-activity' })
   } else if ((to.name === 'login' || to.name === 'register') && authStore.isAuthenticated) {
-    next({ name: 'dashboard' })
+    next({ name: 'my-activity' })
   } else {
     next()
   }

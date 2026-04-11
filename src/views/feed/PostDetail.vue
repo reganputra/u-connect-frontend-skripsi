@@ -23,10 +23,10 @@
         <div
           class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
         >
-          {{ getAuthorName(post.userId)?.charAt(0) }}
+          {{ (post.author?.name || getAuthorName(post.authorId))?.charAt(0) || 'U' }}
         </div>
         <div>
-          <p class="font-medium text-gray-900">{{ getAuthorName(post.userId) }}</p>
+          <p class="font-medium text-gray-900">{{ post.author?.name || getAuthorName(post.authorId) }}</p>
           <p class="text-sm text-gray-500">{{ formatDate(post.createdAt) }}</p>
         </div>
       </div>
@@ -51,12 +51,12 @@
       <div class="border-t border-gray-200 pt-4">
         <div class="flex items-center gap-4 mb-4">
           <div v-if="post.reactions && post.reactions.length > 0" class="flex items-center gap-2">
-            <div class="flex gap-1">
-              <span v-for="emoji in uniqueReactionEmojis" :key="emoji" class="text-2xl">
-                {{ emoji }}
-              </span>
+            <div class="flex gap-2">
+              <div v-for="[emoji, count] in aggregatedReactions" :key="emoji" class="flex items-center gap-1">
+                <span class="text-2xl">{{ postsStore.getReactionEmoji(emoji) }}</span>
+                <span class="text-sm font-semibold text-gray-500">{{ count }}</span>
+              </div>
             </div>
-            <span class="text-sm text-gray-600">{{ post.reactions.length }}</span>
           </div>
           <div class="text-sm text-gray-600">{{ comments.length }} comments</div>
         </div>
@@ -107,15 +107,15 @@
         <!-- Reaction Buttons -->
         <div class="flex gap-2 mb-6">
           <button
-            v-for="emoji in ['👍', '❤️', '😂', '😮', '💡', '🎉']"
-            :key="emoji"
-            @click="handleReaction(emoji)"
+            v-for="(emojiIcon, emojiStr) in postsStore.reactionEmojiMap"
+            :key="emojiStr"
+            @click="handleReaction(emojiIcon)"
             :class="[
               'px-3 py-2 text-2xl rounded-lg transition-colors',
-              hasUserReacted(emoji) ? 'bg-blue-100' : 'hover:bg-gray-100',
+              hasUserReacted(emojiStr) ? 'bg-blue-100' : 'hover:bg-gray-100',
             ]"
           >
-            {{ emoji }}
+            {{ emojiIcon }}
           </button>
         </div>
       </div>
@@ -192,22 +192,25 @@ const postsStore = usePostsStore()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 
-const post = ref(null)
+const post = computed(() => postsStore.posts.find(p => p.id === parseInt(route.params.postId)))
 const newComment = ref('')
 
 const comments = computed(() => {
   if (!post.value) return []
-  return postsStore.getCommentsByPostId(post.value.id)
+  return post.value.comments || []
 })
 
 const topLevelComments = computed(() => {
   return comments.value.filter((c) => !c.parentCommentId)
 })
 
-const uniqueReactionEmojis = computed(() => {
+const aggregatedReactions = computed(() => {
   if (!post.value || !post.value.reactions) return []
-  const emojis = new Set(post.value.reactions.map((r) => r.emoji))
-  return Array.from(emojis)
+  const counts = {}
+  post.value.reactions.forEach(r => {
+    counts[r.emoji] = (counts[r.emoji] || 0) + 1
+  })
+  return Object.entries(counts) // returns [ ['like', 2], ['haha', 1] ]
 })
 
 const hasUserReacted = (emoji) => {
@@ -236,8 +239,11 @@ const hasDownvoted = computed(() => {
 })
 
 const getAuthorName = (userId) => {
+  if (!userId) return 'Unknown User'
   const user = userStore.getUserById(userId)
-  return user?.name || 'Unknown User'
+  // userStore.getUserById returns a promise if not cached, so this is optimistic UI logic
+  // but if the post has the author obj, we use it directly instead.
+  return typeof user === 'object' && user?.name ? user.name : 'Unknown User'
 }
 
 const formatDate = (isoString) => {
@@ -251,40 +257,31 @@ const formatDate = (isoString) => {
   })
 }
 
-const handleReaction = (emoji) => {
+const handleReaction = async (emoji) => {
   if (!authStore.user || !post.value) return
-  postsStore.addReaction(post.value.id, emoji)
-  // Refresh post
-  post.value = postsStore.getPostById(post.value.id)
+  await postsStore.addReaction(post.value.id, emoji)
 }
 
-const handleUpvote = () => {
+const handleUpvote = async () => {
   if (!authStore.user || !post.value) return
-  postsStore.upvotePost(post.value.id)
-  // Refresh post
-  post.value = postsStore.getPostById(post.value.id)
+  await postsStore.upvotePost(post.value.id)
 }
 
-const handleDownvote = () => {
+const handleDownvote = async () => {
   if (!authStore.user || !post.value) return
-  postsStore.downvotePost(post.value.id)
-  // Refresh post
-  post.value = postsStore.getPostById(post.value.id)
+  await postsStore.downvotePost(post.value.id)
 }
 
-const handleAddComment = () => {
+const handleAddComment = async () => {
   if (!authStore.user || !post.value || !newComment.value.trim()) return
 
-  postsStore.addComment(post.value.id, newComment.value, authStore.user.id)
+  await postsStore.addComment(post.value.id, newComment.value, null)
   newComment.value = ''
-
-  // Refresh post
-  post.value = postsStore.getPostById(post.value.id)
 }
 
-onMounted(() => {
+onMounted(async () => {
   const postId = parseInt(route.params.postId)
-  post.value = postsStore.getPostById(postId)
+  await postsStore.getPostById(postId)
 
   if (!post.value) {
     router.push('/feed')

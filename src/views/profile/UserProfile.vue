@@ -85,7 +85,7 @@
 
             <!-- Academic Info (Students/Alumni) -->
             <div v-if="userProfile.role !== 'company_employee'" class="space-y-2 text-gray-700">
-              <div v-if="userProfile.major" class="flex items-center gap-2">
+              <div v-if="userProfile.major || userProfile.Major" class="flex items-center gap-2">
                 <svg
                   class="w-5 h-5 text-gray-400"
                   fill="none"
@@ -99,9 +99,9 @@
                     d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                   />
                 </svg>
-                <span>{{ userProfile.major }} - {{ userProfile.faculty }}</span>
+                <span>{{ userProfile.major || userProfile.Major }} - {{ userProfile.faculty || userProfile.Faculty }}</span>
               </div>
-              <div v-if="userProfile.graduationYear" class="flex items-center gap-2">
+              <div v-if="userProfile.graduationYear || userProfile.EnrollmentYear" class="flex items-center gap-2">
                 <svg
                   class="w-5 h-5 text-gray-400"
                   fill="none"
@@ -115,7 +115,7 @@
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <span>Graduated {{ userProfile.graduationYear }}</span>
+                <span>{{ (userProfile.role || userProfile.Role) === 'alumni' ? 'Class of' : 'Enrolled' }} {{ userProfile.graduationYear || userProfile.EnrollmentYear }}</span>
               </div>
             </div>
 
@@ -218,127 +218,85 @@
         </div>
       </BaseCard>
 
-      <!-- Private Profile Notice -->
-      <BaseCard v-if="!userProfile.profilePublic">
-        <div class="text-center py-8">
-          <svg
-            class="w-16 h-16 text-gray-400 mx-auto mb-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
-          <h3 class="text-xl font-semibold text-gray-900 mb-2">Private Profile</h3>
-          <p class="text-gray-600">This user has set their profile to private.</p>
-        </div>
-      </BaseCard>
 
-      <!-- Public Profile Content -->
-      <template v-else>
-        <!-- Employment Information -->
-        <BaseCard v-if="userProfile.employmentStatus === 'employed'">
+        <!-- Bio & Location -->
+        <BaseCard v-if="userProfile.bio || userProfile.location">
           <template #header>
-            <h2 class="text-xl font-semibold">Employment Information</h2>
+            <h2 class="text-xl font-semibold">About</h2>
           </template>
-
-          <div class="space-y-4">
-            <div class="flex items-start gap-3">
-              <svg
-                class="w-6 h-6 text-gray-400 mt-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                />
+          <div class="space-y-3">
+            <p v-if="userProfile.bio" class="text-gray-700 leading-relaxed">{{ userProfile.bio }}</p>
+            <div v-if="userProfile.location" class="flex items-center gap-2 text-gray-600">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <div>
-                <p class="text-sm text-gray-500">Position</p>
-                <p class="font-semibold text-gray-900">{{ userProfile.jobTitle }}</p>
-              </div>
+              <span>{{ userProfile.location }}</span>
             </div>
+          </div>
+        </BaseCard>
 
-            <div v-if="userProfile.salary" class="flex items-start gap-3">
-              <svg
-                class="w-6 h-6 text-gray-400 mt-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
+        <!-- Employment Information -->
+        <BaseCard v-if="userProfile.jobStatus === 'employed'">
+          <template #header>
+            <h2 class="text-xl font-semibold">Employment</h2>
+          </template>
+          <div class="space-y-3">
+            <div v-if="userProfile.currentPosition" class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              <div>
-                <p class="text-sm text-gray-500">Salary</p>
-                <p class="font-semibold text-gray-900">
-                  {{
-                    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(
-                      userProfile.salary,
-                    )
-                  }}
-                </p>
-              </div>
+              <span class="font-medium">{{ userProfile.currentPosition }}</span>
+              <span v-if="userProfile.currentEmployer" class="text-gray-500">at {{ userProfile.currentEmployer }}</span>
             </div>
+            <div v-if="userProfile.companyLocation" class="flex items-center gap-2 text-gray-600">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>{{ userProfile.companyLocation }}</span>
+            </div>
+          </div>
+        </BaseCard>
 
-            <div class="flex items-start gap-3">
-              <svg
-                class="w-6 h-6 text-gray-400 mt-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                />
+        <!-- Entrepreneur / Business -->
+        <BaseCard v-if="userProfile.jobStatus === 'entrepreneur'">
+          <template #header>
+            <h2 class="text-xl font-semibold">Business</h2>
+          </template>
+          <div class="space-y-3">
+            <div v-if="userProfile.industryName" class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
-              <div>
-                <p class="text-sm text-gray-500">Company</p>
-                <p class="font-semibold text-gray-900">{{ userProfile.company }}</p>
-              </div>
+              <span class="font-medium">{{ userProfile.industryName }}</span>
+              <span v-if="userProfile.industryType" class="badge badge-secondary ml-1">{{ userProfile.industryType }}</span>
             </div>
+            <p v-if="userProfile.companySize" class="text-gray-600 text-sm">Company size: {{ userProfile.companySize }} employees</p>
+          </div>
+        </BaseCard>
 
-            <div class="flex items-start gap-3">
-              <svg
-                class="w-6 h-6 text-gray-400 mt-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-              <div>
-                <p class="text-sm text-gray-500">Location</p>
-                <p class="font-semibold text-gray-900">{{ userProfile.location }}</p>
-              </div>
-            </div>
+        <!-- Continuing Study -->
+        <BaseCard v-if="userProfile.jobStatus === 'continuing_study'">
+          <template #header>
+            <h2 class="text-xl font-semibold">Education</h2>
+          </template>
+          <div class="space-y-2 text-gray-700">
+            <p v-if="userProfile.institutionName" class="font-medium">{{ userProfile.institutionName }}</p>
+            <p v-if="userProfile.advancedStudyProgram">{{ userProfile.advancedStudyProgram }}</p>
+            <p v-if="userProfile.educationalLevel" class="text-sm text-gray-500">{{ userProfile.educationalLevel }}</p>
+            <p v-if="userProfile.expectedGraduationYear" class="text-sm text-gray-500">Expected graduation: {{ userProfile.expectedGraduationYear }}</p>
+          </div>
+        </BaseCard>
+
+        <!-- Status (Unemployed / Freelance) -->
+        <BaseCard v-if="userProfile.jobStatus === 'unemployed' || userProfile.jobStatus === 'freelance'">
+          <template #header>
+            <h2 class="text-xl font-semibold">Current Status</h2>
+          </template>
+          <div class="flex items-center gap-3">
+            <span class="badge badge-secondary capitalize">{{ userProfile.jobStatus }}</span>
+            <p v-if="userProfile.statusDescription" class="text-gray-600">{{ userProfile.statusDescription }}</p>
           </div>
         </BaseCard>
 
@@ -347,28 +305,69 @@
           <template #header>
             <h2 class="text-xl font-semibold">Skills</h2>
           </template>
-
           <div class="flex flex-wrap gap-2">
-            <span
-              v-for="skill in userProfile.skills"
-              :key="skill"
-              class="badge badge-primary text-sm"
-            >
-              {{ skill }}
-            </span>
+            <span v-for="skill in userProfile.skills" :key="skill" class="badge badge-primary text-sm">{{ skill }}</span>
           </div>
         </BaseCard>
 
-        <!-- Portfolio Section -->
-        <BaseCard>
-          <PortfolioManager
-            :user-id="userProfile.id"
-            :portfolio="userProfile.portfolio"
-            :is-owner="authStore.user?.id === userProfile.id"
-            @updated="updatePortfolio"
-          />
+        <!-- Interests -->
+        <BaseCard v-if="userProfile.interests && userProfile.interests.length > 0">
+          <template #header>
+            <h2 class="text-xl font-semibold">Interests</h2>
+          </template>
+          <div class="flex flex-wrap gap-2">
+            <span v-for="interest in userProfile.interests" :key="interest" class="badge badge-secondary text-sm">{{ interest }}</span>
+          </div>
         </BaseCard>
-      </template>
+
+        <!-- Mentor Info -->
+        <BaseCard v-if="userProfile.mentorDescription">
+          <template #header>
+            <h2 class="text-xl font-semibold">Mentoring</h2>
+          </template>
+          <div class="space-y-2">
+            <p class="text-gray-700">{{ userProfile.mentorDescription }}</p>
+            <p v-if="userProfile.mentorQuota" class="text-sm text-gray-500">Accepts up to {{ userProfile.mentorQuota }} mentee(s)</p>
+          </div>
+        </BaseCard>
+
+        <!-- Experience -->
+        <BaseCard v-if="userProfile.experiences && userProfile.experiences.length > 0">
+          <template #header>
+            <h2 class="text-xl font-semibold">Experience</h2>
+          </template>
+          <div class="space-y-4">
+            <div v-for="exp in userProfile.experiences" :key="exp.ID || exp.id" class="border-l-2 border-blue-200 pl-4">
+              <p class="font-semibold text-gray-900">{{ exp.Position || exp.position }}</p>
+              <p class="text-gray-600">{{ exp.CompanyName || exp.company_name }}</p>
+              <p class="text-sm text-gray-500">
+                {{ exp.StartYear || exp.start_year }} –
+                {{ exp.EndYear || exp.end_year || 'Present' }}
+              </p>
+              <p v-if="exp.Description || exp.description" class="text-sm text-gray-600 mt-1">{{ exp.Description || exp.description }}</p>
+            </div>
+          </div>
+        </BaseCard>
+
+        <!-- Portfolio -->
+        <BaseCard v-if="userProfile.portfolio && userProfile.portfolio.length > 0">
+          <template #header>
+            <h2 class="text-xl font-semibold">Portfolio</h2>
+          </template>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-for="item in userProfile.portfolio" :key="item.ID || item.id" class="border border-gray-200 rounded-lg overflow-hidden">
+              <img v-if="item.MediaURL || item.media_url" :src="item.MediaURL || item.media_url" :alt="item.Title || item.title" class="w-full h-40 object-cover" />
+              <div class="p-3">
+                <p class="font-semibold text-gray-900">{{ item.Title || item.title }}</p>
+                <p v-if="item.Category || item.category" class="text-xs text-gray-500 mb-1">{{ item.Category || item.category }}</p>
+                <p v-if="item.Description || item.description" class="text-sm text-gray-600 line-clamp-2">{{ item.Description || item.description }}</p>
+                <a v-if="item.Link || item.link" :href="item.Link || item.link" target="_blank" class="text-blue-600 text-sm hover:underline mt-2 inline-block">View Project →</a>
+              </div>
+            </div>
+          </div>
+        </BaseCard>
+
+
     </div>
   </div>
 </template>
@@ -378,6 +377,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
+import { useDirectoryStore } from '@/stores/directory'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
@@ -393,19 +393,17 @@ const followLoading = ref(false)
 
 const isFollowing = computed(() => {
   if (!userProfile.value || !authStore.user) return false
-  return userProfile.value.followers?.includes(authStore.user.id)
+  return userProfile.value.followers?.some(f => f.ID === authStore.user.id || f.id === authStore.user.id)
 })
 
 const handleFollow = async () => {
   if (!authStore.user) return
   followLoading.value = true
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 500))
 
-  const success = userStore.followUser(userProfile.value.id, authStore.user.id)
+  const success = await userStore.followUser(userProfile.value.id)
   if (success) {
     // Refresh local profile data to show updated counts
-    userProfile.value = userStore.getUserById(userProfile.value.id)
+    userProfile.value = await userStore.getUserById(userProfile.value.id)
   }
   followLoading.value = false
 }
@@ -413,23 +411,22 @@ const handleFollow = async () => {
 const handleUnfollow = async () => {
   if (!authStore.user) return
   followLoading.value = true
-  await new Promise((resolve) => setTimeout(resolve, 500))
 
-  const success = userStore.unfollowUser(userProfile.value.id, authStore.user.id)
+  const success = await userStore.unfollowUser(userProfile.value.id)
   if (success) {
-    userProfile.value = userStore.getUserById(userProfile.value.id)
+    userProfile.value = await userStore.getUserById(userProfile.value.id)
   }
   followLoading.value = false
 }
 
-const handleMessage = () => {
+const handleMessage = async () => {
   if (!authStore.user) return
 
-  // Check if current user follows the profile user
-  const currentUser = userStore.getUserById(authStore.user.id)
-  const isFollowing = currentUser?.following?.includes(userProfile.value.id)
+  // Check if current user follows the profile user - using the real WS endpoint fallback will handle it natively,
+  // but we can locally infer it from userProfile's follower array too.
+  const isFollowingLocally = userProfile.value.followers?.some(f => f.ID === authStore.user.id || f.id === authStore.user.id)
 
-  if (!isFollowing) {
+  if (!isFollowingLocally) {
     // Show alert and offer to follow
     if (
       confirm(
@@ -463,16 +460,69 @@ const roleBadgeClass = computed(() => {
 })
 
 onMounted(async () => {
-  // Simulate API call to fetch user profile
-  setTimeout(() => {
-    const userId = parseInt(route.params.userId)
+  const userId = parseInt(route.params.userId)
+  const directoryStore = useDirectoryStore()
 
-    // Fetch from store instead of local mock
-    // In a real app, this might trigger a store action to fetch from API
-    const user = useUserStore().getUserById(userId)
+  console.log('[UserProfile] Loading profile for userId:', userId)
 
-    userProfile.value = user || null
-    loading.value = false
-  }, 500)
+  // Fetch profile and portfolio in parallel
+  const [raw, portfolio] = await Promise.all([
+    directoryStore.fetchUserById(userId),
+    directoryStore.fetchUserPortfolio(userId),
+  ])
+
+  console.log('[UserProfile] raw profile response:', raw)
+  console.log('[UserProfile] portfolio response:', portfolio)
+
+  if (raw) {
+    // Flat shape — same as GET /api/profile response
+    const u = raw.User || {}
+    console.log('[UserProfile] User sub-object:', u)
+
+    userProfile.value = {
+      id: raw.UserID || raw.ID,
+      name: u.Name || u.name,
+      email: u.Email || u.email,
+      role: u.Role || u.role,
+      photo: raw.ProfilePicture || raw.PictureURL || null,
+      bio: raw.Bio || null,
+      location: raw.Location || null,
+      // Academic
+      faculty: u.Faculty || null,
+      major: u.Major || null,
+      enrollmentYear: u.YearEnroll || null,
+      // Employment
+      jobStatus: raw.JobStatus || null,
+      currentPosition: raw.Position || null,
+      currentEmployer: raw.CompanyName || null,
+      companyLocation: raw.CompanyLocation || null,
+      companySize: raw.CompanySize || null,
+      industryName: raw.IndustryName || null,
+      industryType: raw.IndustryType || null,
+      salary: raw.Salary || null,
+      // Study
+      educationalLevel: raw.EducationalLevel || null,
+      advancedStudyProgram: raw.AdvancedStudyProgram || null,
+      institutionName: raw.InstitutionName || null,
+      expectedGraduationYear: raw.ExpectedGraduationYear || null,
+      // Skills & Interests
+      skills: raw.Skills ? raw.Skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+      interests: raw.Interests ? raw.Interests.split(',').map(s => s.trim()).filter(Boolean) : [],
+      // Mentoring
+      mentorQuota: raw.MentorQuota || null,
+      mentorDescription: raw.MentorDescription || null,
+      statusDescription: raw.StatusDescription || null,
+      // Experiences from profile + Portfolio from separate endpoint
+      experiences: raw.Experiences || [],
+      portfolio: portfolio,
+    }
+
+    console.log('[UserProfile] mapped userProfile:', userProfile.value)
+  } else {
+    console.warn('[UserProfile] No profile data returned — showing null state')
+    userProfile.value = null
+  }
+
+  loading.value = false
 })
 </script>

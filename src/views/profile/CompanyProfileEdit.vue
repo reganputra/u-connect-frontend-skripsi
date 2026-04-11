@@ -9,17 +9,27 @@
 
     <BaseCard>
       <form @submit.prevent="handleSubmit" class="space-y-6">
-        <!-- Company Name (Read-only) -->
+        <!-- Company Name -->
         <div>
           <label class="label">Company Name</label>
+          <div v-if="hasCompanyName" class="flex gap-2 items-center">
+            <input
+              :value="userStore.companyProfile?.CompanyName || userStore.companyProfile?.company_name || userStore.companyProfile?.Name || userStore.companyProfile?.name || authStore.user?.companyName || authStore.user?.company_name"
+              type="text"
+              class="input bg-gray-50 text-gray-500 w-full"
+              disabled
+              readonly
+            />
+            <BaseButton type="button" variant="secondary" @click="showAffiliationModal = true">Change</BaseButton>
+          </div>
           <input
-            :value="authStore.user?.name"
+            v-else
+            v-model="form.companyName"
             type="text"
-            class="input bg-gray-50"
-            disabled
-            readonly
+            class="input focus:ring-blue-500 focus:border-blue-500"
+            placeholder="e.g. Acme Corp"
+            required
           />
-          <p class="text-xs text-gray-500 mt-1">Company name cannot be changed</p>
         </div>
 
         <!-- Company Description -->
@@ -44,31 +54,16 @@
           />
         </div>
 
-        <!-- Company Size & Founded Year -->
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="label">Company Size</label>
-            <select v-model="form.companySize" class="input">
-              <option value="">Select size</option>
-              <option value="1-10">1-10 employees</option>
-              <option value="11-50">11-50 employees</option>
-              <option value="51-200">51-200 employees</option>
-              <option value="201-500">201-500 employees</option>
-              <option value="501-1000">501-1000 employees</option>
-              <option value="1000+">1000+ employees</option>
-            </select>
-          </div>
-          <div>
-            <label class="label">Founded Year</label>
-            <input
-              v-model.number="form.foundedYear"
-              type="number"
-              class="input"
-              placeholder="e.g., 2010"
-              min="1800"
-              :max="new Date().getFullYear()"
-            />
-          </div>
+        <!-- Company Size -->
+        <div>
+          <label class="label">Company Size (Employees)</label>
+          <input
+            v-model.number="form.companySize"
+            type="number"
+            class="input"
+            placeholder="e.g. 150"
+            min="1"
+          />
         </div>
 
         <!-- Website -->
@@ -93,42 +88,86 @@
           />
         </div>
 
-        <!-- Company Logo -->
-        <div>
-          <label class="label">Company Logo</label>
-          <input
-            type="file"
-            accept="image/*"
-            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            @change="handleLogoUpload"
-          />
-          <div v-if="form.logo" class="mt-3">
-            <img :src="form.logo" alt="Company Logo" class="w-32 h-32 object-cover rounded-lg" />
-          </div>
-        </div>
+
 
         <!-- Actions -->
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
-          <router-link to="/profile">
-            <BaseButton variant="secondary">Cancel</BaseButton>
-          </router-link>
-          <BaseButton type="submit" variant="primary" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Save Changes</span>
+        <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+          <BaseButton type="button" variant="danger" @click="showDeleteModal = true" :disabled="loading">
+            Delete Profile
           </BaseButton>
+          <div class="flex gap-3">
+            <router-link to="/profile">
+              <BaseButton variant="secondary">Cancel</BaseButton>
+            </router-link>
+            <BaseButton type="submit" variant="primary" :disabled="loading">
+              <LoadingSpinner v-if="loading" class="w-5 h-5" />
+              <span v-else>Save Changes</span>
+            </BaseButton>
+          </div>
         </div>
       </form>
     </BaseCard>
+
+    <!-- Delete Confirmation Modal -->
+    <BaseModal v-model="showDeleteModal" @close="showDeleteModal = false">
+      <template #title> Delete Company Profile </template>
+      <div class="py-4">
+        <p class="text-gray-600">
+          Are you sure you want to delete this company profile? This action cannot be undone.
+        </p>
+      </div>
+      <div class="flex justify-end gap-3">
+        <BaseButton variant="secondary" @click="showDeleteModal = false" :disabled="loading">
+          Cancel
+        </BaseButton>
+        <BaseButton variant="danger" @click="handleDelete" :disabled="loading">
+          <template v-if="loading">Deleting...</template>
+          <template v-else>Confirm Delete</template>
+        </BaseButton>
+      </div>
+    </BaseModal>
+
+    <!-- Change Affiliation Modal -->
+    <BaseModal v-model="showAffiliationModal" @close="showAffiliationModal = false">
+      <template #title> Change Company Affiliation </template>
+      <form @submit.prevent="handleChangeAffiliation">
+        <div class="py-4 space-y-4">
+          <p class="text-gray-600 text-sm">
+            Changing your affiliation links your partner account to a different company profile. If the target company doesn't exist, a pristine profile will be securely initialized.
+          </p>
+          <div>
+            <label class="label">New Company Name</label>
+            <input
+              v-model="targetCompanyName"
+              type="text"
+              class="input"
+              placeholder="e.g. PT Baru Nusantara"
+              required
+            />
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <BaseButton type="button" variant="secondary" @click="showAffiliationModal = false" :disabled="affiliationLoading">
+            Cancel
+          </BaseButton>
+          <BaseButton type="submit" variant="primary" :disabled="affiliationLoading">
+            <template v-if="affiliationLoading">Switching...</template>
+            <template v-else>Confirm Changes</template>
+          </BaseButton>
+        </div>
+      </form>
+    </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
@@ -136,57 +175,113 @@ const authStore = useAuthStore()
 const userStore = useUserStore()
 
 const loading = ref(false)
+const affiliationLoading = ref(false)
+const showDeleteModal = ref(false)
+const showAffiliationModal = ref(false)
+const targetCompanyName = ref('')
+
+const hasCompanyName = computed(() => {
+  return !!(userStore.companyProfile?.CompanyName || userStore.companyProfile?.company_name || userStore.companyProfile?.Name || userStore.companyProfile?.name || authStore.user?.companyName || authStore.user?.company_name)
+})
+
 const form = ref({
+  companyName: '',
   description: '',
   industry: '',
   companySize: '',
   website: '',
   location: '',
-  foundedYear: null,
-  logo: null,
 })
 
-onMounted(() => {
-  // Redirect if not company employee
-  if (authStore.user?.role !== 'company_employee') {
+onMounted(async () => {
+  if (authStore.user?.role !== 'partner') {
     router.push('/profile')
     return
   }
 
-  // Load existing company profile data
-  const user = userStore.getUserById(authStore.user.id)
-  if (user?.companyProfile) {
-    form.value = { ...form.value, ...user.companyProfile }
+  const cp = await userStore.fetchCompanyProfile()
+  if (cp) {
+    form.value = {
+      ...form.value,
+      companyName: cp.CompanyName || cp.company_name || cp.Name || cp.name || authStore.user?.company_name || authStore.user?.companyName || '',
+      description: cp.Description || cp.description || '',
+      industry: cp.IndustryType || cp.industry_type || '',
+      companySize: cp.EmployeeSize || cp.employee_size || '',
+      website: cp.WebsiteURL || cp.WebsiteUrl || cp.website_url || '',
+      location: cp.Location || cp.location || '',
+    }
   }
 })
 
-const handleLogoUpload = (event) => {
-  const file = event.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      form.value.logo = e.target.result
-    }
-    reader.readAsDataURL(file)
-  }
-}
 
 const handleSubmit = async () => {
   loading.value = true
-
   try {
-    const success = userStore.updateCompanyProfile(authStore.user.id, form.value)
-
-    if (success) {
-      alert('Company profile updated successfully!')
-      router.push('/profile')
-    } else {
-      alert('Failed to update company profile')
+    const payload = {
+      description: form.value.description,
+      industry_type: form.value.industry,
+      location: form.value.location,
+      employee_size: parseInt(form.value.companySize) || null,
+      website_url: form.value.website,
     }
+
+    if (!hasCompanyName.value && form.value.companyName) {
+      payload.company_name = form.value.companyName
+    }
+    
+    await userStore.updateCompanyProfile(payload)
+    alert('Company profile updated successfully!')
+    router.push('/profile')
   } catch (error) {
+    console.error(error)
     alert('An error occurred while updating the profile')
   } finally {
     loading.value = false
+  }
+}
+
+const handleDelete = async () => {
+  loading.value = true
+  try {
+    await userStore.deleteCompanyProfile()
+    alert('Company profile deleted successfully!')
+    showDeleteModal.value = false
+    router.push('/profile')
+  } catch (error) {
+    console.error(error)
+    alert('An error occurred while deleting the profile')
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleChangeAffiliation = async () => {
+  if (!targetCompanyName.value) return
+  affiliationLoading.value = true
+  try {
+    const res = await userStore.changeCompanyAffiliation(targetCompanyName.value)
+    alert(`Successfully affiliated with ${targetCompanyName.value}`)
+    showAffiliationModal.value = false
+    targetCompanyName.value = ''
+    
+    // dynamically drop the updated keys locally into form bindings
+    const cp = userStore.companyProfile
+    if (cp) {
+      form.value = {
+        ...form.value,
+        companyName: cp.CompanyName || cp.company_name || cp.Name || cp.name || '',
+        description: cp.Description || cp.description || '',
+        industry: cp.IndustryType || cp.industry_type || '',
+        companySize: cp.EmployeeSize || cp.employee_size || '',
+        website: cp.WebsiteURL || cp.WebsiteUrl || cp.website_url || '',
+        location: cp.Location || cp.location || '',
+      }
+    }
+  } catch (error) {
+    console.error(error)
+    alert('An error occurred while attempting to completely switch company affiliations')
+  } finally {
+    affiliationLoading.value = false
   }
 }
 </script>

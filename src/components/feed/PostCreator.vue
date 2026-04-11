@@ -155,6 +155,8 @@ const showModal = ref(false)
 const content = ref('')
 const selectedCategory = ref(null)
 const images = ref([])
+const selectedFile = ref(null)
+const submitting = ref(false)
 const maxLength = 5000
 
 const canPost = computed(() => {
@@ -162,25 +164,26 @@ const canPost = computed(() => {
 })
 
 const handleImageUpload = (event) => {
-  const files = Array.from(event.target.files)
-  files.forEach((file) => {
+  const file = event.target.files[0]
+  if (file) {
+    selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
-      images.value.push(e.target.result)
+      images.value = [e.target.result]
     }
     reader.readAsDataURL(file)
-  })
+  }
 }
 
 const removeImage = (index) => {
   images.value.splice(index, 1)
 }
 
-const handleSubmit = () => {
-  if (!canPost.value) return
-
-  const newPost = postsStore.createPost(content.value, images.value, selectedCategory.value)
-  console.log('Post created:', newPost)
+const handleSubmit = async () => {
+  if (!canPost.value || submitting.value) return
+  submitting.value = true
+  await postsStore.createPost(content.value, selectedFile.value, selectedCategory.value)
+  submitting.value = false
   closeModal()
 }
 
@@ -189,5 +192,6 @@ const closeModal = () => {
   content.value = ''
   selectedCategory.value = null
   images.value = []
+  selectedFile.value = null
 }
 </script>

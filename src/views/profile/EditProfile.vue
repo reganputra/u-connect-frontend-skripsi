@@ -25,7 +25,7 @@
                 v-else
                 class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-gray-200"
               >
-                {{ formData.name.charAt(0) }}
+                {{ (formData.name || '?').charAt(0).toUpperCase() }}
               </div>
             </div>
 
@@ -76,6 +76,7 @@
               disabled
               hint="Email cannot be changed"
             />
+            <BaseInput v-model="formData.location" label="User Location" placeholder="e.g. Jakarta, Indonesia" />
           </div>
         </div>
 
@@ -83,13 +84,14 @@
         <div v-if="!authStore.isCompanyEmployee">
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput v-model="formData.major" label="Major" required />
-            <BaseInput v-model="formData.faculty" label="Faculty" required />
+            <BaseInput v-model="formData.major" label="Major" disabled hint="Contact admin to change" />
+            <BaseInput v-model="formData.faculty" label="Faculty" disabled hint="Contact admin to change" />
             <BaseInput
-              v-model.number="formData.graduationYear"
-              label="Graduation Year"
+              v-model.number="formData.enrollmentYear"
+              label="Enrollment Year"
               type="number"
-              required
+              disabled
+              hint="Contact admin to change"
             />
           </div>
         </div>
@@ -103,11 +105,10 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">Employment Status</label>
             <select v-model="formData.employmentStatus" class="input" required>
               <option value="employed">Employed</option>
-              <option value="self-employed">Self-Employed / Entrepreneur</option>
-              <option value="studying">Continuing Education</option>
-              <option value="job-seeking">Job Seeking</option>
-              <option value="freelancer">Freelancer</option>
-              <option value="other">Other</option>
+              <option value="entrepreneur">Self-Employed / Entrepreneur</option>
+              <option value="continuing_study">Continuing Education</option>
+              <option value="unemployed">Unemployed / Job Seeking</option>
+              <option value="freelance">Freelancer</option>
             </select>
           </div>
 
@@ -120,50 +121,55 @@
           >
             <BaseInput v-model="formData.company" label="Company Name" required />
             <BaseInput v-model="formData.jobTitle" label="Job Title" required />
-            <BaseInput v-model="formData.location" label="Location" />
+            <BaseInput v-model="formData.companyLocation" label="Company Location" />
             <BaseInput v-model.number="formData.salary" label="Salary (Rp/Month)" type="number" />
           </div>
 
-          <!-- Self-Employed Fields -->
+          <!-- Entrepreneur / Self-Employed Fields -->
           <div
-            v-if="formData.employmentStatus === 'self-employed'"
+            v-if="formData.employmentStatus === 'entrepreneur'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <BaseInput v-model="formData.businessName" label="Business Name" required />
             <BaseInput v-model="formData.businessType" label="Business Type/Industry" required />
+            <BaseInput v-model.number="formData.companySize" label="Company Size (Employees)" type="number" />
             <BaseInput v-model.number="formData.foundedYear" label="Founded Year" type="number" />
-            <BaseInput v-model="formData.location" label="Location" />
           </div>
 
           <!-- Studying Fields -->
           <div
-            v-if="formData.employmentStatus === 'studying'"
+            v-if="formData.employmentStatus === 'continuing_study'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <BaseInput v-model="formData.institution" label="Institution Name" required />
-            <BaseInput v-model="formData.degree" label="Degree/Program" required />
+            <BaseInput v-model="formData.degree" label="Degree" required />
             <BaseInput
               v-model.number="formData.expectedGraduation"
               label="Expected Graduation Year"
               type="number"
             />
-            <BaseInput v-model="formData.location" label="Location" />
           </div>
 
-          <!-- Job Seeking Fields -->
+          <!-- Unemployed Fields -->
           <div
-            v-if="formData.employmentStatus === 'job-seeking'"
+            v-if="formData.employmentStatus === 'unemployed'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <BaseInput v-model="formData.targetRole" label="Target Role" required />
-            <BaseInput v-model="formData.targetIndustry" label="Target Industry" />
-            <BaseInput v-model="formData.availableFrom" label="Available From" type="date" />
-            <BaseInput v-model="formData.location" label="Preferred Location" />
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Status Description</label>
+              <input
+                v-model="formData.customStatus"
+                type="text"
+                class="input"
+                placeholder="e.g., Actively seeking Backend Roles"
+                required
+              />
+            </div>
           </div>
 
           <!-- Freelancer Fields -->
           <div
-            v-if="formData.employmentStatus === 'freelancer'"
+            v-if="formData.employmentStatus === 'freelance'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <div class="md:col-span-2">
@@ -177,22 +183,6 @@
               />
               <p class="text-xs text-gray-500 mt-1">Separate services with commas</p>
             </div>
-            <BaseInput v-model="formData.location" label="Location" />
-          </div>
-
-          <!-- Other Fields -->
-          <div v-if="formData.employmentStatus === 'other'" class="grid grid-cols-1 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Current Status</label>
-              <textarea
-                v-model="formData.customStatus"
-                rows="2"
-                class="input"
-                placeholder="Describe your current situation..."
-                required
-              ></textarea>
-            </div>
-            <BaseInput v-model="formData.location" label="Location" />
           </div>
 
           <!-- Salary Privacy Toggle (Only for Employed) -->
@@ -247,27 +237,19 @@
           <p class="text-xs text-gray-500 mt-1">Separate skills with commas</p>
         </div>
 
-        <!-- Social Links -->
-        <div v-if="!authStore.isCompanyEmployee">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Social Links</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="formData.linkedIn"
-              label="LinkedIn URL"
-              type="url"
-              placeholder="https://linkedin.com/in/..."
-            />
-            <BaseInput
-              v-model="formData.github"
-              label="GitHub URL"
-              type="url"
-              placeholder="https://github.com/..."
-            />
-          </div>
+        <!-- Experience Section -->
+        <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200 mt-6">
+          <ExperienceManager
+            v-if="userStore.profile"
+            :user-id="userStore.profile.id || 0"
+            :experiences="userStore.profile.experiences"
+            :is-owner="true"
+            @updated="refreshProfile"
+          />
         </div>
 
         <!-- Portfolio Section -->
-        <div v-if="!authStore.isCompanyEmployee">
+        <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200 mt-6">
           <PortfolioManager
             v-if="userStore.profile"
             :user-id="userStore.profile.id || 0"
@@ -302,7 +284,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAuthStore } from '@/stores/auth'
@@ -312,6 +294,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
+import ExperienceManager from '@/components/profile/ExperienceManager.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -319,81 +302,80 @@ const authStore = useAuthStore()
 
 const fileInput = ref(null)
 const imagePreview = ref(null)
+const selectedFile = ref(null)
 const loading = ref(false)
 const showSuccess = ref(false)
+const isDataLoaded = ref(false)
 
 const refreshProfile = () => {
-  // Show success and redirect
   alert('Project added successfully!')
   router.push('/profile')
 }
 
-const formData = ref({
-  name: userStore.profile.name,
-  email: userStore.profile.email,
-  profileImage: userStore.profile.profileImage,
-  graduationYear: userStore.profile.graduationYear,
-  major: userStore.profile.major,
-  faculty: userStore.profile.faculty,
+const formData = ref({})
 
-  // Employment Status
-  employmentStatus: userStore.profile.employmentStatus || 'employed',
+onMounted(async () => {
+  const prof = await userStore.fetchMyProfile(authStore.user?.role)
+  if (prof || authStore.user) {
+    const user = authStore.user || {}
+    const p = prof || {}
+    formData.value = {
+      name: p.name || user.name || '',
+      email: p.email || user.email || '',
+      profileImage: p.profileImage || user.photo || '',
+      
+      employmentStatus: p.employmentStatus || '',
+      
+      major: user.major || p.major || '',
+      faculty: user.faculty || p.faculty || '',
+      enrollmentYear: user.enrollmentYear || user.year_enroll || p.graduationYear || '',
+      
+      companyLocation: p.companyLocation || '',
+      company: p.currentEmployer || p.company || '',
+      jobTitle: p.currentPosition || p.jobTitle || '',
+      salary: p.salary || null,
+      hideSalary: p.hideSalary || false,
+      businessType: p.businessType || p.industry || '',
+      companySize: p.companySize || null,
+      foundedYear: p.foundedYear || '',
 
-  // Employed fields
-  company: userStore.profile.company,
-  jobTitle: userStore.profile.jobTitle,
-  salary: userStore.profile.salary,
-  hideSalary: userStore.profile.hideSalary || false,
+      institution: p.institution || '',
+      degree: p.degree || '',
+      expectedGraduation: p.expectedGraduation || '',
 
-  // Self-employed fields
-  businessName: userStore.profile.businessName || '',
-  businessType: userStore.profile.businessType || '',
-  foundedYear: userStore.profile.foundedYear || null,
+      targetRole: p.targetRole || '',
+      targetIndustry: p.targetIndustry || '',
+      availableFrom: p.availableFrom || '',
 
-  // Studying fields
-  institution: userStore.profile.institution || '',
-  degree: userStore.profile.degree || '',
-  expectedGraduation: userStore.profile.expectedGraduation || null,
+      freelanceServices: p.freelanceServices || '',
+      customStatus: p.customStatus || '',
 
-  // Job seeking fields
-  targetRole: userStore.profile.targetRole || '',
-  targetIndustry: userStore.profile.targetIndustry || '',
-  availableFrom: userStore.profile.availableFrom || '',
+      industry: p.industry || '',
+      currentEmployer: p.currentEmployer || '',
+      currentPosition: p.currentPosition || '',
 
-  // Freelancer fields
-  freelanceServices: userStore.profile.freelanceServices || '',
-
-  // Other fields
-  customStatus: userStore.profile.customStatus || '',
-
-  // Company employee fields
-  industry: userStore.profile.industry || '',
-  currentEmployer: userStore.profile.currentEmployer,
-  currentPosition: userStore.profile.currentPosition,
-
-  // Common fields
-  location: userStore.profile.location,
-  skills: userStore.profile.skills.join(', '),
-  bio: userStore.profile.bio,
-  linkedIn: userStore.profile.linkedIn,
-  github: userStore.profile.github,
+      location: p.location || '',
+      skills: (p.skills || []).join(', '),
+      bio: p.bio || '',
+      linkedIn: p.linkedIn || '',
+      github: p.github || ''
+    }
+  }
+  isDataLoaded.value = true
 })
 
 const handleImageSelect = (event) => {
   const file = event.target.files[0]
   if (file) {
-    // Check file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
       alert('File size must be less than 5MB')
       return
     }
 
+    selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
       imagePreview.value = e.target.result
-      // In production, upload to server here
-      formData.value.profileImage =
-        'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop'
     }
     reader.readAsDataURL(file)
   }
@@ -401,6 +383,7 @@ const handleImageSelect = (event) => {
 
 const removeImage = () => {
   imagePreview.value = null
+  selectedFile.value = null
   formData.value.profileImage = ''
   if (fileInput.value) {
     fileInput.value.value = ''
@@ -411,23 +394,44 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    const updates = {
-      ...formData.value,
-      skills: formData.value.skills
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
+    const fd = new FormData()
+    
+    fd.append('job_status', formData.value.employmentStatus || 'student')
+    
+    if (formData.value.bio) fd.append('bio', formData.value.bio)
+    
+    // File uploaded
+    if (selectedFile.value) {
+      fd.append('picture', selectedFile.value)
+    }
+    
+    if (formData.value.skills) fd.append('skills', formData.value.skills)
+    if (formData.value.location) fd.append('location', formData.value.location)
+
+    if (formData.value.employmentStatus === 'employed') {
+      fd.append('position', formData.value.jobTitle || '')
+      fd.append('company_name', formData.value.company || '')
+      if (formData.value.companyLocation) fd.append('company_location', formData.value.companyLocation)
+      if (formData.value.salary) fd.append('salary', formData.value.salary.toString())
+    } else if (formData.value.employmentStatus === 'entrepreneur') {
+      fd.append('industry_name', formData.value.businessType || formData.value.businessName || 'Other')
+      if (formData.value.businessName) fd.append('company_name', formData.value.businessName) // Sometimes backend might accept this depending on strict clear logic, so we send it but don't depend on it
+      if (formData.value.companySize) fd.append('company_size', formData.value.companySize.toString())
+      if (formData.value.foundedYear) fd.append('year_founding', formData.value.foundedYear.toString())
+    } else if (formData.value.employmentStatus === 'continuing_study') {
+      fd.append('educational_level', formData.value.degree || 'Degree Program')
+      fd.append('advanced_study_program', formData.value.degree || 'Degree Program')
+      fd.append('institution_name', formData.value.institution || 'University')
+      if (formData.value.expectedGraduation) fd.append('expected_graduation_year', formData.value.expectedGraduation.toString())
+    } else if (formData.value.employmentStatus === 'unemployed' || formData.value.employmentStatus === 'freelance') {
+      fd.append('status_description', formData.value.freelanceServices || formData.value.customStatus || 'Seeking opportunities')
     }
 
-    userStore.updateProfile(updates)
-
-    // Update profile image separately if changed
-    if (imagePreview.value) {
-      userStore.updateProfileImage(formData.value.profileImage)
-    }
+    // Automatically resolve whether the profile exists for HTTP method
+    const isEditing = !!(userStore.profile && userStore.profile.id)
+    await userStore.updateProfile(fd, isEditing)
 
     showSuccess.value = true
-
     setTimeout(() => {
       router.push('/profile')
     }, 1500)

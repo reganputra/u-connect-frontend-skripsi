@@ -1,92 +1,86 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref(null)
+  const getLocalUser = () => {
+    try {
+      const item = localStorage.getItem('user')
+      if (!item || item === 'undefined') return null
+      return JSON.parse(item)
+    } catch(e) { return null }
+  }
+  const user = ref(getLocalUser())
   const token = ref(localStorage.getItem('token') || null)
 
-  const isAuthenticated = computed(() => !!user.value)
+  const isAuthenticated = computed(() => !!user.value && !!token.value)
   const isAdmin = computed(() => user.value?.role === 'admin')
-  const isCompanyEmployee = computed(() => user.value?.role === 'company_employee')
+  const isCompanyEmployee = computed(() => user.value?.role === 'partner')
 
-  function login(credentials) {
-    // Mock login - replace with actual API call
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const role = credentials.role || 'student'
+  async function login(credentials) {
+    try {
+      const response = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(credentials)
+      })
+      
+      const payload = response.data || response // Fallback if no data wrapper
+      
+      const rawToken = payload.token || payload.Token
+      token.value = rawToken
 
-        // Generate unique ID based on email
-        const emailHash = credentials.email
-          .split('')
-          .reduce((acc, char) => acc + char.charCodeAt(0), 0)
-        const userId = (emailHash % 1000) + 1 // Generate ID between 1-1000
-
-        // Generate name from email
-        const emailName = credentials.email.split('@')[0]
-        const displayName =
-          emailName.charAt(0).toUpperCase() + emailName.slice(1).replace(/[._-]/g, ' ')
-
-        let mockUser = {
-          id: userId,
-          email: credentials.email,
-          name: displayName,
-          role: role,
-          photo: null,
-          major: 'Computer Science',
-          faculty: 'Engineering',
-          classOf: role === 'student' ? 2026 : role === 'alumni' ? 2019 : null,
-          employmentStatus:
-            role === 'company_employee' ? 'employed' : role === 'alumni' ? 'employed' : 'student',
-          company:
-            role === 'company_employee' ? 'Tech Corp' : role === 'alumni' ? 'Tech Corp' : null,
-          jobTitle: role === 'alumni' ? 'Software Engineer' : null,
-          salary: role === 'alumni' ? 75000 : null,
-          location: 'Jakarta',
-          skills: ['Vue.js', 'JavaScript', 'Python'],
-          profilePublic: true,
-        }
-
-        user.value = mockUser
-        token.value = 'mock-jwt-token'
+      if (token.value) {
         localStorage.setItem('token', token.value)
-        localStorage.setItem('user', JSON.stringify(mockUser))
-
-        resolve(mockUser)
-      }, 500)
-    })
+        // Immediately fetch the user profile so we have full details 
+        await fetchCurrentUser()
+      }
+      
+      return user.value
+    } catch (error) {
+      console.error("Login failed:", error)
+      throw error
+    }
   }
 
-  function register(userData) {
-    // Mock registration - replace with actual API call
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const mockUser = {
-          id: Date.now(), // Generate a unique-ish ID
-          email: userData.email,
-          name: userData.role === 'company_employee' ? userData.company : userData.name,
-          role: userData.role || 'student',
-          photo: null,
-          major:
-            userData.major || (userData.role === 'company_employee' ? null : 'Computer Science'),
-          faculty:
-            userData.faculty || (userData.role === 'company_employee' ? null : 'Engineering'),
-          classOf: userData.role !== 'company_employee' ? userData.classOf : null,
-          employmentStatus: userData.role === 'company_employee' ? 'employed' : 'student',
-          company: userData.company || null,
-          jobTitle: userData.jobTitle || null,
-          location: 'Jakarta',
-          skills: [],
-          profilePublic: true,
-        }
+  async function register(userData) {
+    try {
+      const response = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(userData)
+      })
+      
+      return response.data
+    } catch (error) {
+      console.error("Register failed:", error)
+      throw error
+    }
+  }
 
-        user.value = mockUser
-        token.value = 'mock-jwt-token'
-        localStorage.setItem('token', token.value)
-        localStorage.setItem('user', JSON.stringify(mockUser))
-
-        resolve(mockUser)
-      }, 800)
-    })
+  async function fetchCurrentUser() {
+     try {
+       const response = await apiFetch('/api/me')
+       // The new backend returns data.user directly inside /api/me
+       const rawMe = response.data?.user || response.data
+       if (rawMe) {
+          const mappedMe = {
+            id: rawMe.id || rawMe.ID || user.value?.id,
+            name: rawMe.name || rawMe.Name || user.value?.name,
+            email: rawMe.email || rawMe.Email || user.value?.email,
+            role: rawMe.role || rawMe.Role || user.value?.role,
+            isActive: rawMe.is_active !== undefined ? rawMe.is_active : (rawMe.IsActive !== undefined ? rawMe.IsActive : user.value?.isActive),
+            photo: rawMe.picture_url || rawMe.PictureURL || user.value?.photo,
+            major: rawMe.major || rawMe.Major || user.value?.major,
+            faculty: rawMe.faculty || rawMe.Faculty || user.value?.faculty,
+            enrollmentYear: rawMe.year_enroll || rawMe.YearEnroll || user.value?.enrollmentYear,
+            nim: rawMe.nim || rawMe.NIM || user.value?.nim
+          }
+          user.value = { ...user.value, ...mappedMe }
+          localStorage.setItem('user', JSON.stringify(user.value))
+       }
+     } catch (error) {
+         console.warn("Session expired or invalid", error)
+         logout()
+     }
   }
 
   function logout() {
@@ -97,9 +91,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function initAuth() {
-    const savedUser = localStorage.getItem('user')
-    if (savedUser && token.value) {
-      user.value = JSON.parse(savedUser)
+    if (token.value) {
+      fetchCurrentUser()
     }
   }
 
@@ -113,5 +106,6 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     logout,
     initAuth,
+    fetchCurrentUser
   }
 })

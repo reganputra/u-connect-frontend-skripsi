@@ -16,7 +16,6 @@
       <BaseCard>
         <form @submit.prevent="handleRegister" class="space-y-4">
           <BaseInput
-            v-if="form.role !== 'company_employee'"
             id="name"
             v-model="form.name"
             type="text"
@@ -61,12 +60,12 @@
             <select id="role" v-model="form.role" class="input">
               <option value="student">Student</option>
               <option value="alumni">Alumni</option>
-              <option value="company_employee">Company Recruiter / Partner</option>
+              <option value="partner">Company Recruiter / Partner</option>
             </select>
           </div>
 
           <!-- Academic Info (Student/Alumni) -->
-          <div v-if="form.role !== 'company_employee'" class="space-y-4">
+          <div v-if="form.role !== 'partner'" class="space-y-4">
             <BaseInput
               id="faculty"
               v-model="form.faculty"
@@ -83,24 +82,23 @@
                 placeholder="Computer Science"
               />
               <BaseInput
-                id="classOf"
-                v-model="form.classOf"
+                id="year_enroll"
+                v-model="form.year_enroll"
                 type="number"
-                label="Class of"
-                placeholder="2024"
+                label="Year Enrolled"
+                placeholder="2020"
               />
             </div>
           </div>
 
-          <!-- Company Info (Recruiter) -->
-          <div v-if="form.role === 'company_employee'">
+          <!-- Company Info (Partner) -->
+          <div v-if="form.role === 'partner'">
             <BaseInput
-              id="company"
-              v-model="form.company"
+              id="company_name"
+              v-model="form.company_name"
               type="text"
-              label="Company Name"
+              label="Company Name (Optional)"
               placeholder="Tech Corp"
-              required
             />
           </div>
 
@@ -143,9 +141,8 @@ const form = ref({
   role: 'student',
   faculty: '',
   major: '',
-  classOf: '',
-  company: '',
-  jobTitle: '',
+  year_enroll: '',
+  company_name: '',
 })
 
 const errors = ref({})
@@ -167,13 +164,13 @@ const handleRegister = async () => {
       email: form.value.email,
       password: form.value.password,
       role: form.value.role,
-      faculty: form.value.faculty,
-      major: form.value.major,
-      classOf: form.value.classOf,
-      company: form.value.company,
-      jobTitle: form.value.jobTitle,
+      faculty: form.value.role !== 'partner' ? form.value.faculty : undefined,
+      major: form.value.role !== 'partner' ? form.value.major : undefined,
+      year_enroll: form.value.role !== 'partner' ? parseInt(form.value.year_enroll) : undefined,
+      company_name: form.value.role === 'partner' ? form.value.company_name : undefined,
     })
-    router.push('/')
+    // After successful registration, usually redirect to login to sign in
+    router.push('/login')
   } catch (error) {
     errors.value.email = 'Registration failed. Please try again.'
   } finally {

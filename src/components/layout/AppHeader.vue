@@ -17,13 +17,15 @@
           <router-link
             v-if="!authStore.isCompanyEmployee"
             to="/feed"
-            class="text-gray-700 hover:text-blue-600 transition-colors"
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Feed</router-link
           >
           <router-link
             v-if="!authStore.isCompanyEmployee"
             to="/chat"
-            class="text-gray-700 hover:text-blue-600 transition-colors"
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Messages</router-link
           >
           <router-link
@@ -32,25 +34,36 @@
             active-class="bg-blue-100 text-blue-700"
             >Groups</router-link
           >
-          <router-link to="/jobs" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link 
+            to="/jobs" 
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Jobs</router-link
           >
-          <router-link to="/events" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link 
+            to="/events" 
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Events</router-link
           >
           <router-link
             v-if="!authStore.isCompanyEmployee"
             to="/mentoring"
-            class="text-gray-700 hover:text-blue-600 transition-colors"
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Mentoring</router-link
           >
-          <router-link to="/directory" class="text-gray-700 hover:text-blue-600 transition-colors"
+          <router-link 
+            to="/directory" 
+            class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Directory</router-link
           >
           <router-link
             v-if="authStore.isAdmin"
             to="/admin"
-            class="text-purple-600 hover:text-purple-700 transition-colors font-medium"
+            class="px-3 py-2 rounded-md text-sm font-medium text-purple-600 hover:bg-purple-50 transition-colors"
+            active-class="bg-purple-100"
             >Admin</router-link
           >
         </nav>

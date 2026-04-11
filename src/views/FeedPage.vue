@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { usePostsStore } from '@/stores/posts'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -80,6 +80,10 @@ const postsStore = usePostsStore()
 
 const sortBy = ref('recent')
 const selectedCategory = ref(null)
+
+onMounted(async () => {
+  await postsStore.fetchFeed(1, 100) // fetch initially
+})
 
 const filteredPosts = computed(() => {
   let posts = postsStore.allPosts

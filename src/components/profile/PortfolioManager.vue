@@ -22,16 +22,16 @@
         class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col h-full"
       >
         <!-- Image Preview (if image) -->
-        <div v-if="item?.fileType === 'image' && item?.fileUrl" class="h-48 overflow-hidden">
+        <div v-if="(item?.fileUrl || item?.MediaURL) && ((item?.fileType === 'image') || (item?.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i)))" class="h-48 overflow-hidden">
           <img
-            :src="item.fileUrl"
-            :alt="item.title || 'Project Image'"
+            :src="item.fileUrl || item.MediaURL"
+            :alt="item.title || item.Title || 'Project Image'"
             class="w-full h-full object-cover"
           />
         </div>
         <!-- Generic File Icon (if not image but has file) -->
         <div
-          v-else-if="item?.fileUrl"
+          v-else-if="item?.fileUrl || item?.MediaURL"
           class="h-48 bg-gray-100 flex items-center justify-center text-gray-400"
         >
           <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,13 +57,13 @@
 
         <div class="p-4 flex-1 flex flex-col">
           <div class="flex items-start justify-between mb-2">
-            <h3 class="font-semibold text-gray-900">{{ item?.title || 'Untitled Project' }}</h3>
+            <h3 class="font-semibold text-gray-900">{{ item?.title || item?.Title || 'Untitled Project' }}</h3>
             <div class="flex items-center gap-2">
               <span
-                v-if="item?.category"
+                v-if="item?.category || item?.Category"
                 class="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
               >
-                {{ item.category }}
+                {{ item.category || item.Category }}
               </span>
               <!-- Action Buttons -->
               <div v-if="isOwner" class="flex items-center gap-1">
@@ -102,17 +102,17 @@
           </div>
 
           <p class="text-sm text-gray-600 mb-3 line-clamp-2">
-            {{ item?.description || 'No description available.' }}
+            {{ item?.description || item?.Description || 'No description available.' }}
           </p>
 
-          <!-- Tags -->
-          <div v-if="item?.tags && item.tags.length" class="flex flex-wrap gap-1 mb-3">
+          <!-- Tags (array or comma-string) -->
+          <div v-if="(item?.tags && item.tags.length) || item?.Tags" class="flex flex-wrap gap-1 mb-3">
             <span
-              v-for="tag in item.tags"
+              v-for="tag in (Array.isArray(item.tags) ? item.tags : (item?.Tags ? item.Tags.split(',') : []))"
               :key="tag"
               class="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600"
             >
-              #{{ tag }}
+              #{{ tag.trim() }}
             </span>
           </div>
 
@@ -121,9 +121,9 @@
           >
             <!-- Dates -->
             <div class="text-gray-500 text-xs">
-              <span v-if="item?.startDate">
-                {{ formatDate(item.startDate) }}
-                <span v-if="item?.endDate"> - {{ formatDate(item.endDate) }}</span>
+              <span v-if="item?.startDate || item?.StartDate">
+                {{ formatDate(item?.startDate || item?.StartDate) }}
+                <span v-if="item?.endDate || item?.EndDate"> - {{ formatDate(item?.endDate || item?.EndDate) }}</span>
                 <span v-else> - Present</span>
               </span>
             </div>
@@ -131,8 +131,8 @@
             <!-- Links/Actions -->
             <div class="flex gap-3">
               <a
-                v-if="item?.fileUrl"
-                :href="item.fileUrl"
+                v-if="item?.fileUrl || item?.MediaURL"
+                :href="item?.fileUrl || item?.MediaURL"
                 target="_blank"
                 class="text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
                 :download="item.fileType !== 'image'"
@@ -140,8 +140,8 @@
                 {{ item.fileType === 'image' ? 'View Image' : 'Download File' }}
               </a>
               <a
-                v-if="item?.link"
-                :href="item.link"
+                v-if="item?.link || item?.Link"
+                :href="item.link || item.Link"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-gray-600 hover:text-gray-900 flex items-center gap-1"
@@ -184,7 +184,7 @@
 
     <!-- Add/Edit Project Modal -->
     <BaseModal
-      :show="showModal"
+      v-model="showModal"
       :title="isEditing ? 'Edit Project' : 'Add Project'"
       @close="closeModal"
     >
@@ -318,6 +318,27 @@
         </div>
       </form>
     </BaseModal>
+
+    <!-- Delete Confirmation Modal -->
+    <BaseModal v-model="showDeleteModal" @close="closeDeleteModal">
+      <template #title> Delete Project </template>
+      <div class="py-4">
+        <p class="text-gray-600">
+          Are you sure you want to delete
+          <span class="font-semibold text-gray-900">{{ itemToDelete?.title || itemToDelete?.Title }}</span>? This
+          action cannot be undone.
+        </p>
+      </div>
+      <div class="flex justify-end gap-3">
+        <BaseButton variant="secondary" @click="closeDeleteModal" :disabled="submitting">
+          Cancel
+        </BaseButton>
+        <BaseButton variant="danger" @click="confirmDelete" :disabled="submitting">
+          <template v-if="submitting">Deleting...</template>
+          <template v-else>Delete</template>
+        </BaseButton>
+      </div>
+    </BaseModal>
   </div>
 </template>
 
@@ -346,7 +367,10 @@ const emit = defineEmits(['updated'])
 const userStore = useUserStore()
 
 const showModal = ref(false)
+const showDeleteModal = ref(false)
 const submitting = ref(false)
+const selectedFile = ref(null)
+const itemToDelete = ref(null)
 
 const newItem = ref({
   id: null,
@@ -376,6 +400,7 @@ const handleFileSelect = (event) => {
       return
     }
 
+    selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
       newItem.value.fileUrl = e.target.result
@@ -386,19 +411,51 @@ const handleFileSelect = (event) => {
 }
 
 const editItem = (item) => {
+  let tagsStr = ''
+  if (Array.isArray(item.tags)) tagsStr = item.tags.join(', ')
+  else if (item.Tags) tagsStr = item.Tags
+
   newItem.value = {
-    ...item,
-    tagsInput: item.tags ? item.tags.join(', ') : '',
+    id: item.id || item.ID,
+    title: item.title || item.Title || '',
+    description: item.description || item.Description || '',
+    category: item.category || item.Category || '',
+    tagsInput: tagsStr,
+    startDate: item.startDate || item.StartDate ? new Date(item.startDate || item.StartDate).toISOString().split('T')[0] : '',
+    endDate: item.endDate || item.EndDate ? new Date(item.endDate || item.EndDate).toISOString().split('T')[0] : '',
+    fileUrl: item.fileUrl || item.MediaURL || '',
+    fileType: item.fileType || (item.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? 'image' : 'document'),
+    link: item.link || item.Link || ''
   }
   showModal.value = true
 }
 
-const deleteItem = async (item) => {
-  if (confirm(`Are you sure you want to delete "${item.title}"?`)) {
-    const success = userStore.deletePortfolioItem(props.userId, item.id)
-    if (success) {
-      emit('updated')
-    }
+const deleteItem = (item) => {
+  itemToDelete.value = item
+  showDeleteModal.value = true
+}
+
+const closeDeleteModal = () => {
+  if (submitting.value) return
+  showDeleteModal.value = false
+  itemToDelete.value = null
+}
+
+const confirmDelete = async () => {
+  if (!itemToDelete.value) return
+  
+  submitting.value = true
+  const itemId = itemToDelete.value.ID || itemToDelete.value.id
+  
+  try {
+    await userStore.deletePortfolioItem(itemId)
+    emit('updated')
+    submitting.value = false
+    closeDeleteModal()
+  } catch(e) {
+    alert('Failed to delete item')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -420,32 +477,29 @@ const closeModal = () => {
 
 const submit = async () => {
   submitting.value = true
-  await new Promise((resolve) => setTimeout(resolve, 500))
 
-  const projectData = {
-    ...newItem.value,
-    tags: newItem.value.tagsInput
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean),
-  }
+  const fd = new FormData()
+  fd.append('title', newItem.value.title)
+  if (newItem.value.description) fd.append('description', newItem.value.description)
+  if (newItem.value.category) fd.append('category', newItem.value.category)
+  if (newItem.value.tagsInput) fd.append('tags', newItem.value.tagsInput)
+  if (newItem.value.startDate) fd.append('start_date', newItem.value.startDate)
+  if (newItem.value.endDate) fd.append('end_date', newItem.value.endDate)
+  if (selectedFile.value) fd.append('media', selectedFile.value)
+  if (newItem.value.link) fd.append('link', newItem.value.link)
 
-  // Remove helper prop
-  delete projectData.tagsInput
-
-  let success = false
-  if (isEditing.value) {
-    success = userStore.updatePortfolioItem(props.userId, projectData.id, projectData)
-  } else {
-    // Remove ID for new items so it gets generated
-    delete projectData.id
-    success = userStore.addPortfolioItem(props.userId, projectData)
-  }
-
-  if (success) {
+  try {
+    if (isEditing.value) {
+      await userStore.updatePortfolioItem(newItem.value.id || newItem.value.ID, fd)
+    } else {
+      await userStore.addPortfolioItem(fd)
+    }
     emit('updated')
     closeModal()
+  } catch(e) {
+    alert('Failed to save portfolio item')
+  } finally {
+    submitting.value = false
   }
-  submitting.value = false
 }
 </script>

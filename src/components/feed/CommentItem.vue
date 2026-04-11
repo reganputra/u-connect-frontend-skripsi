@@ -23,49 +23,7 @@
       <div class="flex items-center gap-3 mt-1 px-2">
         <span class="text-xs text-gray-500">{{ formatDate(comment.createdAt) }}</span>
 
-        <!-- Reaction Picker for Comment -->
-        <button
-          @click="showReactionPicker = !showReactionPicker"
-          class="text-xs font-medium hover:underline relative"
-          :class="userReaction ? 'text-blue-600' : 'text-gray-600'"
-        >
-          <span v-if="userReaction">{{ userReaction }}</span>
-          <span v-else>React</span>
-          <span v-if="comment.reactions.length > 0" class="ml-1"
-            >({{ comment.reactions.length }})</span
-          >
 
-          <!-- Reaction Picker Popup -->
-          <div
-            v-if="showReactionPicker"
-            class="absolute bottom-full left-0 mb-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2 flex gap-1 z-10"
-          >
-            <button
-              v-for="emoji in emojis"
-              :key="emoji"
-              @click.stop="selectReaction(emoji)"
-              class="text-lg hover:scale-125 transition-transform p-1 rounded hover:bg-gray-100"
-            >
-              {{ emoji }}
-            </button>
-          </div>
-        </button>
-
-        <!-- Vote Buttons -->
-        <button
-          @click="handleUpvote"
-          class="text-xs font-medium hover:underline"
-          :class="hasUpvoted ? 'text-green-600' : 'text-gray-600'"
-        >
-          ↑ {{ comment.upvotes.length }}
-        </button>
-        <button
-          @click="handleDownvote"
-          class="text-xs font-medium hover:underline"
-          :class="hasDownvoted ? 'text-red-600' : 'text-gray-600'"
-        >
-          ↓ {{ comment.downvotes.length }}
-        </button>
 
         <!-- Reply Button -->
         <button
@@ -107,14 +65,30 @@
       </div>
 
       <!-- Nested Replies -->
-      <div v-if="replies.length > 0" class="mt-3 space-y-3">
-        <CommentItem
-          v-for="reply in replies"
-          :key="reply.id"
-          :comment="reply"
-          :all-comments="allComments"
-          :post-id="postId"
-        />
+      <div v-if="replies.length > 0" class="mt-2 text-sm">
+        <button
+          @click="showReplies = !showReplies"
+          class="font-semibold text-gray-500 hover:text-gray-700 flex items-center gap-1"
+        >
+          <svg
+            class="w-4 h-4 transition-transform duration-200"
+            :class="{'rotate-180': showReplies}"
+            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }} {{ replies.length === 1 ? 'reply' : 'replies' }}
+        </button>
+
+        <div v-if="showReplies" class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200">
+          <CommentItem
+            v-for="reply in replies"
+            :key="reply.id"
+            :comment="reply"
+            :all-comments="allComments"
+            :post-id="postId"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -146,12 +120,13 @@ const postsStore = usePostsStore()
 
 const showReactionPicker = ref(false)
 const showReplyForm = ref(false)
+const showReplies = ref(false)
 const replyText = ref('')
 
 const emojis = ['👍', '❤️', '😂', '😮', '😢', '🙏']
 
 const replies = computed(() => {
-  return props.allComments.filter((c) => c.parentCommentId === props.comment.id)
+  return props.comment.replies || []
 })
 
 const userReaction = computed(() => {
@@ -206,11 +181,12 @@ const handleDownvote = () => {
   postsStore.downvoteComment(props.comment.id)
 }
 
-const submitReply = () => {
+const submitReply = async () => {
   if (!replyText.value.trim()) return
 
-  postsStore.addComment(props.postId, replyText.value.trim(), props.comment.id)
+  await postsStore.addComment(props.postId, replyText.value.trim(), props.comment.id)
   replyText.value = ''
   showReplyForm.value = false
+  showReplies.value = true
 }
 </script>

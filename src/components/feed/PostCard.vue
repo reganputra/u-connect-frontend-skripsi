@@ -148,24 +148,31 @@
 
     <!-- Engagement Summary (LinkedIn style) -->
     <div
-      v-if="hasReactions || hasVotes || post.commentCount > 0"
+      v-if="hasVotes || Math.abs(post.voteCount) > 0 || post.commentCount > 0"
       class="flex items-center justify-between py-2 text-xs text-gray-500 border-b border-gray-200"
     >
       <div class="flex items-center gap-4">
-        <div v-if="hasReactions" class="flex items-center gap-1">
-          <div class="flex -space-x-1">
-            <span v-for="emoji in uniqueReactions.slice(0, 3)" :key="emoji" class="text-sm">{{
-              emoji
-            }}</span>
+        <!-- Constant Explicit Up and Down Votes Visualizer -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-0.5 pointer-events-none" :class="post.upvotes?.length > 0 ? 'text-green-600' : 'text-gray-500'">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span class="font-semibold">{{ post.upvotes?.length || 0 }}</span>
           </div>
-          <span>{{ post.reactions.length }}</span>
+
+          <div class="flex items-center gap-0.5 pointer-events-none" :class="post.downvotes?.length > 0 ? 'text-red-600' : 'text-gray-500'">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span class="font-semibold">{{ post.downvotes?.length || 0 }}</span>
+          </div>
         </div>
-        <span v-if="post.upvotes.length > 0">{{ post.upvotes.length }} upvotes</span>
       </div>
       <button
         v-if="post.commentCount > 0"
         @click="showComments = !showComments"
-        class="hover:underline hover:text-blue-600"
+        class="hover:underline hover:text-blue-600 ml-auto"
       >
         {{ post.commentCount }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}
       </button>
@@ -173,41 +180,6 @@
 
     <!-- Action Buttons (LinkedIn/Twitter style - horizontal) -->
     <div class="flex items-center justify-around py-1 border-b border-gray-200">
-      <!-- React Button -->
-      <div class="relative flex-1">
-        <button
-          @click="toggleReactionPicker"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors group"
-          :class="userReaction ? 'text-blue-600' : 'text-gray-600'"
-        >
-          <span v-if="userReaction" class="text-lg">{{ userReaction }}</span>
-          <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <span class="text-sm font-medium">React</span>
-        </button>
-
-        <!-- Reaction Picker Popup -->
-        <div
-          v-if="showReactionPicker"
-          class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-white rounded-lg shadow-lg border border-gray-200 p-2 flex gap-1 z-10"
-        >
-          <button
-            v-for="emoji in ['👍', '❤️', '😂', '😮', '😢', '🙏']"
-            :key="emoji"
-            @click="selectReaction(emoji)"
-            class="text-2xl hover:scale-125 transition-transform p-1 rounded hover:bg-gray-100"
-          >
-            {{ emoji }}
-          </button>
-        </div>
-      </div>
-
       <!-- Comment Button -->
       <button
         @click="showComments = !showComments"
@@ -374,7 +346,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
 import { useReportsStore } from '@/stores/reports'
@@ -410,14 +382,18 @@ const userReaction = computed(() => postsStore.getUserReaction(props.post.id, au
 const hasUpvoted = computed(() => postsStore.hasUserUpvoted(props.post.id, authStore.user?.id))
 const hasDownvoted = computed(() => postsStore.hasUserDownvoted(props.post.id, authStore.user?.id))
 
-const hasReactions = computed(() => props.post.reactions.length > 0)
-const hasVotes = computed(() => props.post.upvotes.length > 0 || props.post.commentCount > 0)
-const uniqueReactions = computed(() => {
-  const emojis = props.post.reactions.map((r) => r.emoji)
-  return [...new Set(emojis)]
+const hasReactions = computed(() => props.post.reactions?.length > 0)
+const hasVotes = computed(() => (props.post.upvotes?.length || 0) > 0 || (props.post.downvotes?.length || 0) > 0)
+const aggregatedReactions = computed(() => {
+  if (!props.post || !props.post.reactions) return []
+  const counts = {}
+  props.post.reactions.forEach(r => {
+    counts[r.emoji] = (counts[r.emoji] || 0) + 1
+  })
+  return Object.entries(counts) // returns [ ['like', 2], ['haha', 1] ]
 })
 
-const comments = computed(() => postsStore.getCommentsByPostId(props.post.id))
+const comments = computed(() => props.post.comments || [])
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
@@ -462,6 +438,14 @@ const selectReaction = (emoji) => {
   showReactionPicker.value = false
 }
 
+// Actively preload split vote metrics into Pinia since `vote_count` natively provides unified net score instead of explicitly parsed sub-arrays
+onMounted(async () => {
+  if (props.post && props.post.voteCount !== 0) {
+    await postsStore.getPostById(props.post.id)
+  }
+})
+
+
 const handleUpvote = () => {
   postsStore.upvotePost(props.post.id)
 }
@@ -478,8 +462,8 @@ const handleEdit = () => {
   showMenu.value = false
 }
 
-const submitEdit = () => {
-  postsStore.updatePost(props.post.id, editContent.value, editImages.value, editCategory.value)
+const submitEdit = async () => {
+  await postsStore.updatePost(props.post.id, editContent.value, null, editCategory.value)
   showEditModal.value = false
 }
 

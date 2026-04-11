@@ -35,18 +35,6 @@
             :error="errors.password"
           />
 
-          <div class="mb-4">
-            <label for="role" class="block text-sm font-medium text-gray-700 mb-2">
-              Login as
-            </label>
-            <select id="role" v-model="form.role" class="input">
-              <option value="student">Student</option>
-              <option value="alumni">Alumni</option>
-              <option value="company_employee">Company Employee</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
-
           <BaseButton type="submit" variant="primary" class="w-full" :disabled="loading">
             <LoadingSpinner v-if="loading" class="w-5 h-5" />
             <span v-else>Sign In</span>
@@ -60,7 +48,6 @@
               Create account
             </router-link>
           </p>
-          <p>Demo credentials: Use any email with the role selector above</p>
         </div>
       </BaseCard>
     </div>
@@ -82,7 +69,6 @@ const authStore = useAuthStore()
 const form = ref({
   email: '',
   password: '',
-  role: 'student',
 })
 
 const errors = ref({})

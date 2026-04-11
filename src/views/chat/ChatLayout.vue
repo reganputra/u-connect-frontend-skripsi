@@ -10,35 +10,35 @@
       <div class="flex-1 overflow-y-auto">
         <div
           v-for="conv in conversations"
-          :key="conv.id"
-          @click="selectConversation(conv.id)"
+          :key="conv.partner_id"
+          @click="selectConversation(conv.partner_id)"
           :class="[
             'p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors',
-            selectedConversationId === conv.id ? 'bg-blue-50' : '',
+            messagesStore.activePartnerId === conv.partner_id ? 'bg-blue-50' : '',
           ]"
         >
           <div class="flex items-center gap-3">
             <div
               class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 flex-shrink-0"
             >
-              {{ getOtherParticipant(conv)?.name?.charAt(0) || '?' }}
+              {{ conv.partner_name?.charAt(0) || '?' }}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex justify-between items-baseline">
                 <h3 class="font-medium text-gray-900 truncate">
-                  {{ getOtherParticipant(conv)?.name }}
+                  {{ conv.partner_name }}
                 </h3>
-                <span class="text-xs text-gray-400" v-if="conv.lastMessage">
-                  {{ formatTime(conv.lastMessage.timestamp) }}
+                <span class="text-xs text-gray-400" v-if="conv.last_message_at">
+                  {{ formatTime(conv.last_message_at) }}
                 </span>
               </div>
               <p
                 class="text-sm text-gray-500 truncate"
                 :class="{
-                  'font-semibold': conv.unreadCount > 0 && selectedConversationId !== conv.id,
+                  'font-semibold': conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id,
                 }"
               >
-                {{ conv.lastMessage?.text || 'Start a conversation' }}
+                {{ conv.last_message || 'Start a conversation' }}
               </p>
             </div>
           </div>
@@ -52,36 +52,36 @@
 
     <!-- Chat Window -->
     <div class="flex-1 flex flex-col bg-gray-50">
-      <div v-if="selectedConversation" class="flex-1 flex flex-col h-full">
+      <div v-if="messagesStore.activePartnerId" class="flex-1 flex flex-col h-full">
         <!-- Header -->
         <div class="p-4 bg-white border-b border-gray-200 flex items-center gap-3">
           <div
             class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
           >
-            {{ getOtherParticipant(selectedConversation)?.name?.charAt(0) }}
+            {{ activePartnerProfile?.name?.charAt(0) || 'U' }}
           </div>
           <h3 class="font-semibold text-gray-900">
-            {{ getOtherParticipant(selectedConversation)?.name }}
+            {{ activePartnerProfile?.name || 'User' }}
           </h3>
         </div>
 
         <!-- Messages -->
         <div class="flex-1 overflow-y-auto p-4 space-y-4" ref="messagesContainer">
           <div
-            v-for="msg in selectedConversation.messages"
-            :key="msg.id"
-            :class="['flex', msg.senderId === authStore.user?.id ? 'justify-end' : 'justify-start']"
+            v-for="msg in activeMessages"
+            :key="msg.ID"
+            :class="['flex', msg.SenderID === authStore.user?.id ? 'justify-end' : 'justify-start']"
           >
             <div
               :class="[
                 'max-w-[70%] rounded-lg px-4 py-2',
-                msg.senderId === authStore.user?.id
+                msg.SenderID === authStore.user?.id
                   ? 'bg-blue-600 text-white rounded-br-none'
                   : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none',
               ]"
             >
-              <p>{{ msg.text }}</p>
-              <p class="text-[10px] mt-1 opacity-70 text-right">{{ formatTime(msg.timestamp) }}</p>
+              <p>{{ msg.Content }}</p>
+              <p class="text-[10px] mt-1 opacity-70 text-right">{{ formatTime(msg.CreatedAt) }}</p>
             </div>
           </div>
         </div>
@@ -164,34 +164,24 @@ const sending = ref(false)
 const messagesContainer = ref(null)
 const followError = ref(null)
 
-const conversations = computed(() => {
-  return messagesStore.getConversationsForUser(authStore.user?.id)
+const conversations = computed(() => messagesStore.conversationList)
+const activeMessages = computed(() => messagesStore.activeConversationHistory)
+const activePartnerProfile = computed(() => {
+  if (!messagesStore.activePartnerId) return null
+  return conversations.value.find(c => c.partner_id === messagesStore.activePartnerId) || { name: 'Chat' }
 })
 
-const selectedConversation = computed(() => {
-  if (!selectedConversationId.value) return null
-  return messagesStore.getConversation(selectedConversationId.value)
-})
-
-const getOtherParticipant = (conv) => {
-  const otherId = conv.participants.find((p) => p !== authStore.user?.id)
-  return userStore.getUserById(otherId)
-}
-
-const selectConversation = (id) => {
-  selectedConversationId.value = id
-  messagesStore.markAsRead(id)
+const selectConversation = async (partnerId) => {
+  await messagesStore.fetchConversationByID(partnerId)
+  await messagesStore.markAsRead(partnerId)
   scrollToBottom()
 }
 
-const handleSendMessage = async () => {
-  if (!newMessage.value.trim() || !selectedConversationId.value) return
+const handleSendMessage = () => {
+  if (!newMessage.value.trim() || !messagesStore.activePartnerId) return
 
   sending.value = true
-  // Simulate network delay
-  await new Promise((r) => setTimeout(r, 300))
-
-  messagesStore.sendMessage(selectedConversationId.value, authStore.user?.id, newMessage.value)
+  messagesStore.sendMessage(messagesStore.activePartnerId, newMessage.value)
 
   newMessage.value = ''
   sending.value = false
@@ -211,27 +201,17 @@ const formatTime = (isoString) => {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
-// Watch for route param userId to start/open conversation
-onMounted(() => {
+onMounted(async () => {
+  messagesStore.initWebSocket()
+  await messagesStore.fetchConversations()
+
   if (route.params.userId) {
     const targetUserId = parseInt(route.params.userId)
     if (targetUserId === authStore.user?.id) return // Can't chat with self
-
-    // Check if conversation exists or can be created
-    const result = messagesStore.createConversation(authStore.user.id, targetUserId, userStore)
-
-    if (result.success) {
-      selectedConversationId.value = result.conversation.id
-      followError.value = null
-    } else if (result.needsFollow) {
-      // Show follow requirement error
-      const targetUser = userStore.getUserById(targetUserId)
-      followError.value = {
-        userId: targetUserId,
-        userName: targetUser?.name || 'this user',
-        message: result.error,
-      }
-    }
+    
+    await messagesStore.fetchConversationByID(targetUserId)
+    // If the REST fails because of a missing follow, we might see empty messages.
+    // Error handling for Follow prerequisites will happen dynamically if WS rejects it.
   }
 })
 
@@ -255,9 +235,10 @@ const handleFollowAndMessage = async () => {
 }
 
 watch(
-  () => selectedConversation.value?.messages.length,
+  () => activeMessages.value.length,
   () => {
     scrollToBottom()
   },
+  { deep: true, flush: 'post' }
 )
 </script>

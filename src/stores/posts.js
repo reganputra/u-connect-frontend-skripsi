@@ -1,133 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useAuthStore } from './auth'
-import { useUserStore } from './user'
+import { apiFetch } from '@/utils/api'
+import { useAuthStore } from '@/stores/auth'
 
 export const usePostsStore = defineStore('posts', () => {
-  // State
-  const posts = ref([
-    {
-      id: 1,
-      authorId: 200,
-      content:
-        "Excited to share that I just started my new role as Senior Software Engineer at TechVision Inc! 🎉 Looking forward to working on innovative projects and contributing to the team's success.",
-      category: 'Career',
-      images: [],
-      createdAt: '2024-01-15T10:30:00Z',
-      updatedAt: null,
-      reactions: [
-        { userId: 100, emoji: '👍' },
-        { userId: 201, emoji: '❤️' },
-        { userId: 202, emoji: '🎉' },
-      ],
-      upvotes: [100, 201, 202, 203],
-      downvotes: [],
-      commentCount: 3,
-    },
-    {
-      id: 2,
-      authorId: 201,
-      content:
-        'Just defended my thesis on Machine Learning applications in Healthcare! 🎓 Grateful for all the support from my professors and peers. On to the next chapter!',
-      category: 'Education',
-      images: [],
-      createdAt: '2024-01-14T15:20:00Z',
-      updatedAt: null,
-      reactions: [
-        { userId: 200, emoji: '👍' },
-        { userId: 100, emoji: '🎉' },
-      ],
-      upvotes: [200, 100, 202],
-      downvotes: [],
-      commentCount: 5,
-    },
-    {
-      id: 3,
-      authorId: 100,
-      content:
-        'Looking for recommendations on the best online courses for Data Science. Any suggestions from the community? 📊',
-      category: 'Technology',
-      images: [],
-      createdAt: '2024-01-13T09:15:00Z',
-      updatedAt: null,
-      reactions: [{ userId: 201, emoji: '👍' }],
-      upvotes: [201, 202],
-      downvotes: [],
-      commentCount: 8,
-    },
-    {
-      id: 4,
-      authorId: 203,
-      content:
-        'Had an amazing time at the Alumni Networking Event last night! Great conversations and reconnecting with old friends. 🤝',
-      category: 'Events',
-      images: [],
-      createdAt: '2024-01-12T20:45:00Z',
-      updatedAt: null,
-      reactions: [
-        { userId: 100, emoji: '❤️' },
-        { userId: 200, emoji: '👍' },
-      ],
-      upvotes: [100, 200],
-      downvotes: [],
-      commentCount: 2,
-    },
-    {
-      id: 5,
-      authorId: 200,
-      content:
-        "Sharing some thoughts on work-life balance in the tech industry. It's important to set boundaries and prioritize mental health. What strategies work for you?",
-      category: null,
-      images: [],
-      createdAt: '2024-01-11T14:30:00Z',
-      updatedAt: null,
-      reactions: [
-        { userId: 100, emoji: '👍' },
-        { userId: 201, emoji: '❤️' },
-        { userId: 203, emoji: '🙏' },
-      ],
-      upvotes: [100, 201, 203],
-      downvotes: [],
-      commentCount: 12,
-    },
-  ])
-
-  const comments = ref([
-    {
-      id: 1,
-      postId: 1,
-      authorId: 100,
-      content: 'Congratulations! Well deserved! 🎉',
-      parentCommentId: null,
-      createdAt: '2024-01-15T11:00:00Z',
-      reactions: [{ userId: 200, emoji: '👍' }],
-      upvotes: [200, 201],
-      downvotes: [],
-    },
-    {
-      id: 2,
-      postId: 1,
-      authorId: 201,
-      content: 'So happy for you! TechVision is a great company.',
-      parentCommentId: null,
-      createdAt: '2024-01-15T11:30:00Z',
-      reactions: [],
-      upvotes: [200],
-      downvotes: [],
-    },
-    {
-      id: 3,
-      postId: 1,
-      authorId: 200,
-      content: 'Thank you both! Really appreciate the support! 🙏',
-      parentCommentId: 1,
-      createdAt: '2024-01-15T12:00:00Z',
-      reactions: [{ userId: 100, emoji: '❤️' }],
-      upvotes: [100],
-      downvotes: [],
-    },
-  ])
-
+  const posts = ref([])
   const categories = ref([
     'Career',
     'Education',
@@ -138,48 +15,293 @@ export const usePostsStore = defineStore('posts', () => {
     'Opportunities',
   ])
 
-  // Getters
-  const allPosts = computed(() => {
-    const userStore = useUserStore()
-    return posts.value
-      .map((post) => ({
-        ...post,
-        author: userStore.getUserById(post.authorId),
-      }))
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-  })
+  // Internal mapper to convert API PascalCase format to frontend camelCase
+  const mapComment = (c) => {
+    if (!c) return null
+    const authStore = useAuthStore()
+    const authorId = c.UserID || c.user_id || c.User?.ID || c.User?.id || c.author_id
+    
+    let authorData = null
+    if (c.User || c.user) {
+       const u = c.User || c.user
+       authorData = {
+         id: u.ID || u.id,
+         name: u.Name || u.name,
+         role: u.Role || u.role
+       }
+    } else if (authorId === authStore.user?.id) {
+       authorData = {
+         id: authStore.user.id,
+         name: authStore.user.name,
+         role: authStore.user.role
+       }
+    }
 
-  const getPostById = (postId) => {
-    const userStore = useUserStore()
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return null
     return {
-      ...post,
-      author: userStore.getUserById(post.authorId),
+      id: c.ID || c.id,
+      postId: c.PostID || c.post_id,
+      authorId: authorId,
+      author: authorData,
+      content: c.Content || c.content || '',
+      parentCommentId: c.ParentCommentID || c.parent_comment_id || null,
+      reactions: (c.Reactions || c.reactions || []).map(r => ({ userId: r.UserID || r.user_id, emoji: r.Type || r.type })),
+      upvotes: (c.Votes || c.votes || []).filter(v => (v.Value || v.value) === 1).map(v => v.UserID || v.user_id),
+      downvotes: (c.Votes || c.votes || []).filter(v => (v.Value || v.value) === -1).map(v => v.UserID || v.user_id),
+      replies: (c.Replies || c.replies || []).map(mapComment),
+      createdAt: c.CreatedAt || c.created_at || new Date().toISOString()
     }
   }
 
-  const getPostsByCategory = (category) => {
-    return allPosts.value.filter((post) => post.category === category)
+  const mapPost = (p) => {
+    if (!p) return null
+    const authStore = useAuthStore()
+    
+    // Fallbacks since endpoint casing can vary
+    const authorId = p.UserID || p.user_id || p.User?.ID || p.User?.id || p.author_id
+    
+    // Setup author object
+    let authorData = null
+    if (p.User || p.user) {
+       const u = p.User || p.user
+       authorData = {
+         id: u.ID || u.id,
+         name: u.Name || u.name,
+         role: u.Role || u.role
+       }
+    } else if (authorId === authStore.user?.id) {
+       authorData = {
+         id: authStore.user.id,
+         name: authStore.user.name,
+         role: authStore.user.role
+       }
+    }
+
+    return {
+      id: p.ID || p.id,
+      authorId: authorId,
+      author: authorData,
+      title: p.Title || p.title || 'Post',
+      content: p.Content || p.content || '',
+      category: p.Category || p.category || null,
+      images: p.ImageURL || p.image_url ? [p.ImageURL || p.image_url] : [],
+      commentCount: p.CommentCount || p.comment_count || ((p.Comments || p.comments) ? (p.Comments || p.comments).length : 0),
+      reactionCount: p.ReactionCount || p.reaction_count || ((p.Reactions || p.reactions) ? (p.Reactions || p.reactions).length : 0),
+      voteCount: p.VoteCount !== undefined ? p.VoteCount : (p.vote_count !== undefined ? p.vote_count : ((p.Votes || p.votes) ? (p.Votes || p.votes).reduce((acc, v) => acc + ((v.Value || v.value) || 0), 0) : 0)),
+      reactions: (p.Reactions || p.reactions || []).map(r => ({
+        id: r.ID || r.id,
+        userId: r.UserID || r.user_id,
+        emoji: r.Type || r.type
+      })),
+      upvotes: (p.Votes || p.votes || []).filter(v => (v.Value || v.value) === 1).map(v => v.UserID || v.user_id),
+      downvotes: (p.Votes || p.votes || []).filter(v => (v.Value || v.value) === -1).map(v => v.UserID || v.user_id),
+      createdAt: p.CreatedAt || p.created_at || new Date().toISOString(),
+      updatedAt: p.UpdatedAt || p.updated_at,
+      comments: (p.Comments || p.comments || []).map(mapComment)
+    }
   }
 
-  const getCommentsByPostId = (postId) => {
-    const userStore = useUserStore()
-    return comments.value
-      .filter((c) => c.postId === postId)
-      .map((comment) => ({
-        ...comment,
-        author: userStore.getUserById(comment.authorId),
-      }))
-      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+  const allPosts = computed(() => posts.value)
+
+  const fetchFeed = async (page = 1, limit = 10) => {
+    try {
+      const res = await apiFetch(`/api/feed?page=${page}&limit=${limit}`)
+      const postsArray = res?.data?.posts || res?.data?.data || (Array.isArray(res?.data) ? res.data : null)
+      if (postsArray) {
+        if (page === 1) {
+          posts.value = postsArray.map(mapPost)
+        } else {
+          posts.value.push(...postsArray.map(mapPost))
+        }
+      }
+      return res?.data
+    } catch (e) {
+      console.error('Failed to fetch feed:', e)
+      return null
+    }
   }
 
-  const getReactionCount = (postId, emoji) => {
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return 0
-    return post.reactions.filter((r) => r.emoji === emoji).length
+  const getPostById = async (id) => {
+    try {
+      const res = await apiFetch(`/api/feed/${id}`)
+      const mapped = mapPost(res?.data)
+      if (mapped) {
+        const idx = posts.value.findIndex(p => p.id === id)
+        if (idx !== -1) {
+          posts.value[idx] = mapped
+        } else {
+          posts.value.push(mapped)
+        }
+      }
+      return mapped
+    } catch (e) {
+      console.error('Failed to fetch post details:', e)
+      return null
+    }
   }
 
+  const createPost = async (content, selectedFile, category = null) => {
+    try {
+      const fd = new FormData()
+      fd.append('content', content)
+      fd.append('title', content.substring(0, 30)) // Mock title from content for backwards UI compat
+      if (category) fd.append('category', category)
+      if (selectedFile) fd.append('image', selectedFile)
+
+      const res = await apiFetch('/api/feed', {
+        method: 'POST',
+        body: fd
+      })
+      const newPost = mapPost(res?.data)
+      if (newPost) posts.value.unshift(newPost)
+      return newPost
+    } catch (e) {
+      console.error('Failed to create post:', e)
+      return null
+    }
+  }
+
+  const updatePost = async (id, content, selectedFile, category = null) => {
+    try {
+      const fd = new FormData()
+      fd.append('content', content)
+      fd.append('title', content.substring(0, 30))
+      if (category) fd.append('category', category)
+      if (selectedFile) fd.append('image', selectedFile)
+
+      const res = await apiFetch(`/api/feed/${id}`, {
+        method: 'PUT',
+        body: fd
+      })
+      const updatedPost = mapPost(res?.data)
+      if (updatedPost) {
+        const idx = posts.value.findIndex(p => p.id === id)
+        if (idx !== -1) posts.value[idx] = updatedPost
+      }
+      return updatedPost
+    } catch (e) {
+      console.error('Failed to update post:', e)
+      return null
+    }
+  }
+
+  const deletePost = async (id) => {
+    try {
+      await apiFetch(`/api/feed/${id}`, { method: 'DELETE' })
+      posts.value = posts.value.filter(p => p.id !== id)
+      return true
+    } catch (e) {
+      console.error('Failed to delete post:', e)
+      return false
+    }
+  }
+
+  const reactionEmojiMap = {
+    'like': '👍',
+    'love': '❤️',
+    'haha': '😂',
+    'wow': '😮',
+    'sad': '😢',
+    'angry': '😡'
+  }
+
+  const getReactionEmoji = (type) => reactionEmojiMap[type] || '👍'
+
+  const addReaction = async (id, emoji) => {
+    try {
+      let reactType = 'like'
+      // Try to find the string from the emoji
+      const foundType = Object.keys(reactionEmojiMap).find(k => reactionEmojiMap[k] === emoji)
+      
+      if (foundType) {
+        reactType = foundType
+      } else if (Object.keys(reactionEmojiMap).includes(emoji)) {
+        reactType = emoji
+      }
+
+      await apiFetch(`/api/feed/${id}/react`, {
+        method: 'POST',
+        body: JSON.stringify({ type: reactType })
+      })
+      // Refresh the post locally to ensure reactivity sync in PostCard list
+      const updatedPostData = await apiFetch(`/api/feed/${id}`)
+      const mapped = mapPost(updatedPostData?.data)
+      if (mapped) {
+        const idx = posts.value.findIndex(p => p.id === id)
+        if (idx !== -1) posts.value[idx] = mapped
+      }
+      return mapped
+      // Optimistically push if it's already fetched
+      return true
+    } catch (e) {
+      console.error('Failed to Add reaction:', e)
+      return false
+    }
+  }
+
+  const removeReaction = async (id) => {
+    // Relying on backend logic toggling or resending same to remove. 
+    return await addReaction(id, "")
+  }
+
+  const upvotePost = async (id) => {
+    try {
+      await apiFetch(`/api/feed/${id}/vote`, {
+        method: 'POST',
+        body: JSON.stringify({ value: 1 })
+      })
+      // Refresh the post locally to ensure reactivity sync in PostCard list
+      const updatedPostData = await apiFetch(`/api/feed/${id}`)
+      const mapped = mapPost(updatedPostData?.data)
+      if (mapped) {
+        const idx = posts.value.findIndex(p => p.id === id)
+        if (idx !== -1) posts.value[idx] = mapped
+      }
+      return mapped
+    } catch (e) {
+      return false
+    }
+  }
+
+  const downvotePost = async (id) => {
+    try {
+      await apiFetch(`/api/feed/${id}/vote`, {
+        method: 'POST',
+        body: JSON.stringify({ value: -1 })
+      })
+      // Refresh the post locally to ensure reactivity sync in PostCard list
+      const updatedPostData = await apiFetch(`/api/feed/${id}`)
+      const mapped = mapPost(updatedPostData?.data)
+      if (mapped) {
+        const idx = posts.value.findIndex(p => p.id === id)
+        if (idx !== -1) posts.value[idx] = mapped
+      }
+      return mapped
+    } catch (e) {
+      return false
+    }
+  }
+
+  const addComment = async (postId, content, parentCommentId = null) => {
+    try {
+      await apiFetch(`/api/feed/${postId}/comments`, {
+        method: 'POST',
+        body: JSON.stringify({ content, parent_comment_id: parentCommentId })
+      })
+      // Refresh the post locally to ensure reactivity sync in PostCard list
+      const updatedPostData = await apiFetch(`/api/feed/${postId}`)
+      const mapped = mapPost(updatedPostData?.data)
+      if (mapped) {
+        const idx = posts.value.findIndex(p => p.id === postId)
+        if (idx !== -1) posts.value[idx] = mapped
+      }
+      return mapped
+    } catch (e) {
+      console.error('Failed to create comment:', e)
+      return false
+    }
+  }
+
+  // Utilities for sync UI state helpers that were heavily relied upon
   const getUserReaction = (postId, userId) => {
     const post = posts.value.find((p) => p.id === postId)
     if (!post) return null
@@ -197,237 +319,12 @@ export const usePostsStore = defineStore('posts', () => {
     return post ? post.downvotes.includes(userId) : false
   }
 
-  // Actions
-  const createPost = (content, images = [], category = null) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return null
-
-    const newPost = {
-      id: Math.max(...posts.value.map((p) => p.id), 0) + 1,
-      authorId: authStore.user.id,
-      content,
-      category,
-      images,
-      createdAt: new Date().toISOString(),
-      updatedAt: null,
-      reactions: [],
-      upvotes: [],
-      downvotes: [],
-      commentCount: 0,
-    }
-
-    posts.value.unshift(newPost)
-    return newPost
-  }
-
-  const updatePost = (postId, content, images = [], category = null) => {
-    const authStore = useAuthStore()
-    const post = posts.value.find((p) => p.id === postId)
-
-    if (!post || post.authorId !== authStore.user?.id) return false
-
-    post.content = content
-    post.images = images
-    post.category = category
-    post.updatedAt = new Date().toISOString()
-    return true
-  }
-
-  const deletePost = (postId) => {
-    const authStore = useAuthStore()
-    const postIndex = posts.value.findIndex((p) => p.id === postId)
-
-    if (postIndex === -1) return false
-
-    const post = posts.value[postIndex]
-    if (post.authorId !== authStore.user?.id) return false
-
-    posts.value.splice(postIndex, 1)
-    // Also delete all comments for this post
-    comments.value = comments.value.filter((c) => c.postId !== postId)
-    return true
-  }
-
-  const addReaction = (postId, emoji) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return false
-
-    // Remove existing reaction if any
-    post.reactions = post.reactions.filter((r) => r.userId !== authStore.user.id)
-
-    // Add new reaction
-    post.reactions.push({
-      userId: authStore.user.id,
-      emoji,
-    })
-
-    return true
-  }
-
-  const removeReaction = (postId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return false
-
-    post.reactions = post.reactions.filter((r) => r.userId !== authStore.user.id)
-    return true
-  }
-
-  const upvotePost = (postId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return false
-
-    // Remove from downvotes if present
-    post.downvotes = post.downvotes.filter((id) => id !== authStore.user.id)
-
-    // Toggle upvote
-    if (post.upvotes.includes(authStore.user.id)) {
-      post.upvotes = post.upvotes.filter((id) => id !== authStore.user.id)
-    } else {
-      post.upvotes.push(authStore.user.id)
-    }
-
-    return true
-  }
-
-  const downvotePost = (postId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return false
-
-    // Remove from upvotes if present
-    post.upvotes = post.upvotes.filter((id) => id !== authStore.user.id)
-
-    // Toggle downvote
-    if (post.downvotes.includes(authStore.user.id)) {
-      post.downvotes = post.downvotes.filter((id) => id !== authStore.user.id)
-    } else {
-      post.downvotes.push(authStore.user.id)
-    }
-
-    return true
-  }
-
-  const addComment = (postId, content, parentCommentId = null) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return null
-
-    const post = posts.value.find((p) => p.id === postId)
-    if (!post) return null
-
-    const newComment = {
-      id: Math.max(...comments.value.map((c) => c.id), 0) + 1,
-      postId,
-      authorId: authStore.user.id,
-      content,
-      parentCommentId,
-      createdAt: new Date().toISOString(),
-      reactions: [],
-      upvotes: [],
-      downvotes: [],
-    }
-
-    comments.value.push(newComment)
-    post.commentCount++
-
-    return newComment
-  }
-
-  const addCommentReaction = (commentId, emoji) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const comment = comments.value.find((c) => c.id === commentId)
-    if (!comment) return false
-
-    // Remove existing reaction if any
-    comment.reactions = comment.reactions.filter((r) => r.userId !== authStore.user.id)
-
-    // Add new reaction
-    comment.reactions.push({
-      userId: authStore.user.id,
-      emoji,
-    })
-
-    return true
-  }
-
-  const removeCommentReaction = (commentId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const comment = comments.value.find((c) => c.id === commentId)
-    if (!comment) return false
-
-    comment.reactions = comment.reactions.filter((r) => r.userId !== authStore.user.id)
-    return true
-  }
-
-  const upvoteComment = (commentId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const comment = comments.value.find((c) => c.id === commentId)
-    if (!comment) return false
-
-    // Remove from downvotes if present
-    comment.downvotes = comment.downvotes.filter((id) => id !== authStore.user.id)
-
-    // Toggle upvote
-    if (comment.upvotes.includes(authStore.user.id)) {
-      comment.upvotes = comment.upvotes.filter((id) => id !== authStore.user.id)
-    } else {
-      comment.upvotes.push(authStore.user.id)
-    }
-
-    return true
-  }
-
-  const downvoteComment = (commentId) => {
-    const authStore = useAuthStore()
-    if (!authStore.user) return false
-
-    const comment = comments.value.find((c) => c.id === commentId)
-    if (!comment) return false
-
-    // Remove from upvotes if present
-    comment.upvotes = comment.upvotes.filter((id) => id !== authStore.user.id)
-
-    // Toggle downvote
-    if (comment.downvotes.includes(authStore.user.id)) {
-      comment.downvotes = comment.downvotes.filter((id) => id !== authStore.user.id)
-    } else {
-      comment.downvotes.push(authStore.user.id)
-    }
-
-    return true
-  }
-
   return {
-    // State
     posts,
-    comments,
     categories,
-    // Getters
     allPosts,
+    fetchFeed,
     getPostById,
-    getPostsByCategory,
-    getCommentsByPostId,
-    getReactionCount,
-    getUserReaction,
-    hasUserUpvoted,
-    hasUserDownvoted,
-    // Actions
     createPost,
     updatePost,
     deletePost,
@@ -436,9 +333,10 @@ export const usePostsStore = defineStore('posts', () => {
     upvotePost,
     downvotePost,
     addComment,
-    addCommentReaction,
-    removeCommentReaction,
-    upvoteComment,
-    downvoteComment,
+    getUserReaction,
+    hasUserUpvoted,
+    hasUserDownvoted,
+    reactionEmojiMap,
+    getReactionEmoji
   }
 })
