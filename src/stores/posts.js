@@ -83,7 +83,13 @@ export const usePostsStore = defineStore('posts', () => {
       title: p.Title || p.title || 'Post',
       content: p.Content || p.content || '',
       category: p.Category || p.category || null,
-      images: p.ImageURL || p.image_url ? [p.ImageURL || p.image_url] : [],
+      // image_urls is the canonical multi-image field; fall back to image_url for legacy
+      images: (() => {
+        if (Array.isArray(p.image_urls) && p.image_urls.length > 0) return p.image_urls
+        if (Array.isArray(p.ImageURLs) && p.ImageURLs.length > 0) return p.ImageURLs
+        const single = p.ImageURL || p.image_url
+        return single ? [single] : []
+      })(),
       commentCount: p.CommentCount || p.comment_count || ((p.Comments || p.comments) ? (p.Comments || p.comments).length : 0),
       reactionCount: p.ReactionCount || p.reaction_count || ((p.Reactions || p.reactions) ? (p.Reactions || p.reactions).length : 0),
       voteCount: p.VoteCount !== undefined ? p.VoteCount : (p.vote_count !== undefined ? p.vote_count : ((p.Votes || p.votes) ? (p.Votes || p.votes).reduce((acc, v) => acc + ((v.Value || v.value) || 0), 0) : 0)),
@@ -139,18 +145,20 @@ export const usePostsStore = defineStore('posts', () => {
     }
   }
 
-  const createPost = async (content, selectedFile, category = null) => {
+  const createPost = async (content, selectedFiles, category = null) => {
     try {
       const fd = new FormData()
       fd.append('content', content)
-      fd.append('title', content.substring(0, 30)) // Mock title from content for backwards UI compat
+      fd.append('title', content.substring(0, 30))
       if (category) fd.append('category', category)
-      if (selectedFile) fd.append('image', selectedFile)
+      // Support both single file (legacy) and array of files
+      if (Array.isArray(selectedFiles)) {
+        selectedFiles.forEach(f => fd.append('images', f))
+      } else if (selectedFiles) {
+        fd.append('images', selectedFiles)
+      }
 
-      const res = await apiFetch('/api/feed', {
-        method: 'POST',
-        body: fd
-      })
+      const res = await apiFetch('/api/feed', { method: 'POST', body: fd })
       const newPost = mapPost(res?.data)
       if (newPost) posts.value.unshift(newPost)
       return newPost
@@ -160,18 +168,19 @@ export const usePostsStore = defineStore('posts', () => {
     }
   }
 
-  const updatePost = async (id, content, selectedFile, category = null) => {
+  const updatePost = async (id, content, selectedFiles, category = null) => {
     try {
       const fd = new FormData()
       fd.append('content', content)
       fd.append('title', content.substring(0, 30))
       if (category) fd.append('category', category)
-      if (selectedFile) fd.append('image', selectedFile)
+      if (Array.isArray(selectedFiles)) {
+        selectedFiles.forEach(f => fd.append('images', f))
+      } else if (selectedFiles) {
+        fd.append('images', selectedFiles)
+      }
 
-      const res = await apiFetch(`/api/feed/${id}`, {
-        method: 'PUT',
-        body: fd
-      })
+      const res = await apiFetch(`/api/feed/${id}`, { method: 'PUT', body: fd })
       const updatedPost = mapPost(res?.data)
       if (updatedPost) {
         const idx = posts.value.findIndex(p => p.id === id)

@@ -6,12 +6,7 @@
       class="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M10 19l-7-7m0 0l7-7m-7 7h18"
-        />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
       </svg>
       Back to Feed
     </button>
@@ -20,9 +15,7 @@
     <BaseCard>
       <!-- Author Info -->
       <div class="flex items-center gap-3 mb-4">
-        <div
-          class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
-        >
+        <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
           {{ (post.author?.name || getAuthorName(post.authorId))?.charAt(0) || 'U' }}
         </div>
         <div>
@@ -36,16 +29,13 @@
         <p class="text-gray-900 text-lg whitespace-pre-wrap">{{ post.content }}</p>
       </div>
 
-      <!-- Post Images -->
-      <div v-if="post.images && post.images.length > 0" class="mb-6 space-y-2">
-        <img
-          v-for="(image, index) in post.images"
-          :key="index"
-          :src="image"
-          alt="Post image"
-          class="w-full rounded-lg"
-        />
-      </div>
+      <!-- Post Images — carousel -->
+      <ImageCarousel
+        v-if="post.images && post.images.length > 0"
+        :images="post.images"
+        aspect-ratio="4/3"
+        class="mb-6"
+      />
 
       <!-- Reactions and Stats -->
       <div class="border-t border-gray-200 pt-4">
@@ -66,18 +56,10 @@
           <div class="flex items-center gap-2">
             <button
               @click="handleUpvote"
-              :class="[
-                'p-2 rounded-lg transition-colors',
-                hasUpvoted ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100 text-gray-600',
-              ]"
+              :class="['p-2 rounded-lg transition-colors', hasUpvoted ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100 text-gray-600']"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 15l7-7 7 7"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
               </svg>
             </button>
             <span class="font-semibold text-gray-900">{{ upvoteCount }}</span>
@@ -86,18 +68,10 @@
           <div class="flex items-center gap-2">
             <button
               @click="handleDownvote"
-              :class="[
-                'p-2 rounded-lg transition-colors',
-                hasDownvoted ? 'bg-red-100 text-red-600' : 'hover:bg-gray-100 text-gray-600',
-              ]"
+              :class="['p-2 rounded-lg transition-colors', hasDownvoted ? 'bg-red-100 text-red-600' : 'hover:bg-gray-100 text-gray-600']"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M19 9l-7 7-7-7"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
             <span class="font-semibold text-gray-900">{{ downvoteCount }}</span>
@@ -110,10 +84,7 @@
             v-for="(emojiIcon, emojiStr) in postsStore.reactionEmojiMap"
             :key="emojiStr"
             @click="handleReaction(emojiIcon)"
-            :class="[
-              'px-3 py-2 text-2xl rounded-lg transition-colors',
-              hasUserReacted(emojiStr) ? 'bg-blue-100' : 'hover:bg-gray-100',
-            ]"
+            :class="['px-3 py-2 text-2xl rounded-lg transition-colors', hasUserReacted(emojiStr) ? 'bg-blue-100' : 'hover:bg-gray-100']"
           >
             {{ emojiIcon }}
           </button>
@@ -128,9 +99,7 @@
       <!-- Add Comment -->
       <div class="mb-6">
         <div class="flex gap-3">
-          <div
-            class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
-          >
+          <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
             {{ authStore.user?.name?.charAt(0) }}
           </div>
           <div class="flex-1">
@@ -141,11 +110,7 @@
               placeholder="Write a comment..."
             ></textarea>
             <div class="flex justify-end mt-2">
-              <BaseButton
-                variant="primary"
-                @click="handleAddComment"
-                :disabled="!newComment.trim()"
-              >
+              <BaseButton variant="primary" @click="handleAddComment" :disabled="!newComment.trim()">
                 Post Comment
               </BaseButton>
             </div>
@@ -184,6 +149,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ImageCarousel from '@/components/ui/ImageCarousel.vue'
 import CommentItem from '@/components/feed/CommentItem.vue'
 
 const route = useRoute()
@@ -210,7 +176,7 @@ const aggregatedReactions = computed(() => {
   post.value.reactions.forEach(r => {
     counts[r.emoji] = (counts[r.emoji] || 0) + 1
   })
-  return Object.entries(counts) // returns [ ['like', 2], ['haha', 1] ]
+  return Object.entries(counts)
 })
 
 const hasUserReacted = (emoji) => {
@@ -241,8 +207,6 @@ const hasDownvoted = computed(() => {
 const getAuthorName = (userId) => {
   if (!userId) return 'Unknown User'
   const user = userStore.getUserById(userId)
-  // userStore.getUserById returns a promise if not cached, so this is optimistic UI logic
-  // but if the post has the author obj, we use it directly instead.
   return typeof user === 'object' && user?.name ? user.name : 'Unknown User'
 }
 
@@ -274,7 +238,6 @@ const handleDownvote = async () => {
 
 const handleAddComment = async () => {
   if (!authStore.user || !post.value || !newComment.value.trim()) return
-
   await postsStore.addComment(post.value.id, newComment.value, null)
   newComment.value = ''
 }
@@ -282,7 +245,6 @@ const handleAddComment = async () => {
 onMounted(async () => {
   const postId = parseInt(route.params.postId)
   await postsStore.getPostById(postId)
-
   if (!post.value) {
     router.push('/feed')
   }

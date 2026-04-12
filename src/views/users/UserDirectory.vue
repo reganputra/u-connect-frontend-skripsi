@@ -65,46 +65,84 @@
       v-else-if="directoryStore.profiles.length > 0"
       class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
     >
-      <BaseCard
+      <div
         v-for="user in directoryStore.profiles"
         :key="user.id"
-        class="hover:shadow-lg transition-shadow cursor-pointer"
+        class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col cursor-pointer
+               shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-200 ease-out group"
         @click="navigateToProfile(user.id)"
       >
-        <div class="flex items-start gap-4">
+        <!-- Header: Avatar + Name + Badge inline -->
+        <div class="flex items-center gap-3 px-5 pt-5 pb-4">
           <img
             v-if="user.photo"
             :src="user.photo"
             :alt="user.name"
-            class="w-16 h-16 rounded-full object-cover border border-gray-200"
+            class="w-10 h-10 rounded-full object-cover border-2 border-white ring-2 ring-gray-100 flex-shrink-0"
           />
           <div
             v-else
-            class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold flex-shrink-0"
+            class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 ring-2 ring-gray-100"
           >
             {{ user.name?.charAt(0).toUpperCase() }}
           </div>
           <div class="flex-1 min-w-0">
-            <h3 class="text-lg font-semibold text-gray-900 truncate">{{ user.name }}</h3>
-            <span :class="['badge inline-block mb-2', getRoleBadgeClass(user.role)]">
-              {{ user.role }}
-            </span>
-            <p v-if="user.position || user.company" class="text-sm text-gray-600 truncate">
-              <span v-if="user.position">{{ user.position }}</span>
-              <span v-if="user.position && user.company"> at </span>
-              <span v-if="user.company">{{ user.company }}</span>
-            </p>
-            <p v-if="user.skills?.length" class="text-sm text-gray-500 truncate mt-1">
-              {{ user.skills.slice(0, 3).join(' · ') }}
-            </p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-semibold text-gray-900 text-sm leading-tight truncate">{{ user.name }}</span>
+              <span :class="['badge text-xs flex-shrink-0', getRoleBadgeClass(user.role)]">
+                {{ user.role === 'alumni' ? 'Alumni' : 'Student' }}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center text-sm">
-          <span class="text-gray-500">{{ user.location || '—' }}</span>
-          <span class="text-blue-600 font-medium">View Profile &rarr;</span>
+        <!-- Body -->
+        <div class="px-5 pb-4 space-y-2.5 flex-1">
+          <!-- Position @ Company -->
+          <p v-if="user.position || user.company" class="text-sm font-medium text-gray-800 truncate">
+            <span v-if="user.position">{{ user.position }}</span>
+            <span v-if="user.position && user.company" class="text-gray-400 font-normal"> @ </span>
+            <span v-if="user.company" class="text-gray-600">{{ user.company }}</span>
+          </p>
+
+          <!-- Location -->
+          <p v-if="user.location" class="text-xs text-gray-500 flex items-center gap-1.5">
+            <span>📍</span>
+            <span>{{ user.location }}</span>
+          </p>
+
+          <!-- Bio -->
+          <p v-if="user.bio?.trim()" class="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+            {{ user.bio.trim() }}
+          </p>
+
+          <!-- Skill Tags -->
+          <div v-if="user.skills?.length" class="flex flex-wrap gap-1.5 pt-0.5">
+            <span
+              v-for="skill in user.skills.slice(0, 3)"
+              :key="skill"
+              class="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium"
+            >{{ skill }}</span>
+            <span
+              v-if="user.skills.length > 3"
+              class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium"
+            >+{{ user.skills.length - 3 }}</span>
+          </div>
         </div>
-      </BaseCard>
+
+        <!-- Footer: Button-style CTA -->
+        <div class="border-t border-gray-100 mt-1">
+          <button
+            class="w-full py-3 text-xs font-semibold text-blue-600 bg-white
+                   group-hover:bg-blue-600 group-hover:text-white
+                   transition-all duration-200 ease-out tracking-wide uppercase"
+          >
+            View Profile →
+          </button>
+        </div>
+      </div>
+
+
     </div>
 
     <!-- Empty State -->
@@ -207,7 +245,7 @@ const changePage = (page) => {
 
 const getRoleBadgeClass = (role) => {
   if (role === 'alumni') return 'badge-primary'
-  if (role === 'student') return 'badge-secondary'
+  if (role === 'student') return 'badge-success'
   return 'badge-gray'
 }
 
