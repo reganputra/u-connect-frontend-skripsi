@@ -60,7 +60,14 @@ const emit = defineEmits(['react', 'unreact'])
 const emojis = ['👍', '❤️', '😂', '😮', '😢', '🙏']
 const showPicker = ref(false)
 
-const totalReactions = computed(() => props.reactions.length)
+const totalReactions = computed(() => {
+  return props.reactions.reduce((sum, r) => {
+    if (r.Count !== undefined || r.count !== undefined) {
+      return sum + Number(r.Count || r.count || 0)
+    }
+    return sum + 1
+  }, 0)
+})
 
 const togglePicker = () => {
   showPicker.value = !showPicker.value

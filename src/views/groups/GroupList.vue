@@ -8,12 +8,7 @@
       </div>
       <BaseButton variant="primary" @click="showCreateModal = true">
         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 4v16m8-8H4"
-          />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         Create Group
       </BaseButton>
@@ -22,21 +17,10 @@
     <!-- Search and Filter -->
     <BaseCard>
       <div class="flex flex-col sm:flex-row gap-4">
-        <!-- Search Input -->
         <div class="flex-1 relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <svg
-              class="w-5 h-5 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
           <input
@@ -46,8 +30,6 @@
             class="input w-full pl-10"
           />
         </div>
-
-        <!-- Category Filter -->
         <div class="sm:w-64">
           <select v-model="selectedCategory" class="input w-full">
             <option value="">All Categories</option>
@@ -59,100 +41,81 @@
         </div>
       </div>
 
-      <!-- Active Filters Display -->
+      <!-- Active Filters -->
       <div v-if="searchQuery || selectedCategory" class="mt-3 flex items-center gap-2">
         <span class="text-sm text-gray-600">Active filters:</span>
-        <span
-          v-if="searchQuery"
-          class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-sm rounded"
-        >
+        <span v-if="searchQuery" class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-sm rounded">
           Search: "{{ searchQuery }}"
-          <button @click="searchQuery = ''" class="hover:text-blue-900">
+          <button @click="searchQuery = ''">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                clip-rule="evenodd"
-              />
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
             </svg>
           </button>
         </span>
-        <span
-          v-if="selectedCategory"
-          class="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 text-sm rounded"
-        >
+        <span v-if="selectedCategory" class="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 text-sm rounded">
           Category: {{ selectedCategory }}
-          <button @click="selectedCategory = ''" class="hover:text-purple-900">
+          <button @click="selectedCategory = ''">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                clip-rule="evenodd"
-              />
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
             </svg>
           </button>
         </span>
-        <button @click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900 underline">
-          Clear all
-        </button>
+        <button @click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900 underline">Clear all</button>
       </div>
     </BaseCard>
 
+    <!-- Loading -->
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div v-for="n in 6" :key="n" class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden animate-pulse">
+        <div class="h-32 bg-gray-200"></div>
+        <div class="p-4 space-y-2">
+          <div class="h-5 bg-gray-200 rounded w-3/4"></div>
+          <div class="h-4 bg-gray-200 rounded w-full"></div>
+          <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Groups Grid -->
-    <div
-      v-if="filteredGroups.length > 0"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-    >
+    <div v-else-if="filteredGroups.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <div
         v-for="group in filteredGroups"
-        :key="group.id"
+        :key="group.ID"
         class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-        @click="$router.push(`/groups/${group.id}`)"
+        @click="$router.push(`/groups/${group.ID}`)"
       >
         <!-- Cover Image -->
         <div
-          v-if="group.coverImage"
+          v-if="group.BannerURL"
           class="h-32 bg-cover bg-center"
-          :style="{ backgroundImage: `url(${group.coverImage})` }"
+          :style="{ backgroundImage: `url(${group.BannerURL})` }"
         ></div>
         <div v-else class="h-32 bg-gradient-to-r from-blue-500 to-purple-500"></div>
 
         <!-- Group Info -->
         <div class="p-4">
-          <h3 class="font-semibold text-lg text-gray-900 mb-1">{{ group.name }}</h3>
-          <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ group.description }}</p>
+          <h3 class="font-semibold text-lg text-gray-900 mb-1">{{ group.Title }}</h3>
+          <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ group.Description }}</p>
 
           <!-- Stats -->
           <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
-              <span>{{ group.memberIds.length }} members</span>
+              <span>{{ group.member_count ?? group.MemberCount ?? group.Members?.length ?? 0 }} members</span>
             </div>
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span>{{ group.articleCount }} articles</span>
+              <span>{{ group.article_count ?? group.ArticleCount ?? group.Articles?.length ?? 0 }} articles</span>
             </div>
           </div>
 
           <!-- Category Badge -->
-          <span
-            class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded"
-          >
-            {{ group.category }}
+          <span class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+            {{ group.Category }}
           </span>
         </div>
       </div>
@@ -160,10 +123,7 @@
 
     <!-- Empty State -->
     <BaseCard v-else>
-      <EmptyState
-        title="No groups found"
-        message="Try adjusting your search or create a new group"
-      />
+      <EmptyState title="No groups found" message="Try adjusting your search or create a new group" />
     </BaseCard>
 
     <!-- Create Group Modal -->
@@ -171,24 +131,12 @@
       <form @submit.prevent="handleCreateGroup" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Group Name *</label>
-          <input
-            v-model="newGroup.name"
-            type="text"
-            class="input w-full"
-            placeholder="e.g., Career Development"
-            required
-          />
+          <input v-model="newGroup.title" type="text" class="input w-full" placeholder="e.g., Career Development" required />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Description *</label>
-          <textarea
-            v-model="newGroup.description"
-            class="input w-full"
-            rows="3"
-            placeholder="Describe what this group is about..."
-            required
-          ></textarea>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea v-model="newGroup.description" class="input w-full" rows="3" placeholder="Describe what this group is about..."></textarea>
         </div>
 
         <div>
@@ -204,72 +152,32 @@
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Cover Image (Optional)</label>
-          <input
-            ref="coverImageInput"
-            type="file"
-            accept="image/*"
-            @change="handleCoverImageUpload"
-            class="hidden"
-          />
+          <input ref="coverImageInput" type="file" accept="image/*" @change="handleCoverImageSelect" class="hidden" />
           <button
             type="button"
-            @click="$refs.coverImageInput.click()"
+            @click="coverImageInput.click()"
             class="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
           >
-            <svg
-              class="w-6 h-6 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
+            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <span class="text-sm text-gray-600">
-              {{ newGroup.coverImage ? 'Change cover image' : 'Upload cover image' }}
-            </span>
+            <span class="text-sm text-gray-600">{{ coverImagePreview ? 'Change cover image' : 'Upload cover image' }}</span>
           </button>
-
-          <!-- Image Preview -->
-          <div v-if="newGroup.coverImage" class="mt-2 relative">
-            <img
-              :src="newGroup.coverImage"
-              alt="Cover preview"
-              class="w-full h-32 object-cover rounded-lg"
-            />
-            <button
-              type="button"
-              @click="removeCoverImage"
-              class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
-            >
-              ×
-            </button>
+          <div v-if="coverImagePreview" class="mt-2 relative">
+            <img :src="coverImagePreview" alt="Cover preview" class="w-full h-32 object-cover rounded-lg" />
+            <button type="button" @click="removeCoverImage" class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600">×</button>
           </div>
         </div>
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Group Rules (Optional)</label>
-          <textarea
-            v-model="newGroup.rules"
-            class="input w-full"
-            rows="2"
-            placeholder="Set guidelines for group members..."
-          ></textarea>
+          <textarea v-model="newGroup.rules" class="input w-full" rows="2" placeholder="Set guidelines for group members..."></textarea>
         </div>
       </form>
 
       <template #actions>
         <BaseButton variant="secondary" @click="closeCreateModal">Cancel</BaseButton>
-        <BaseButton
-          variant="primary"
-          @click="handleCreateGroup"
-          :loading="creating"
-          :disabled="creating"
-        >
+        <BaseButton variant="primary" @click="handleCreateGroup" :loading="creating" :disabled="creating">
           Create Group
         </BaseButton>
       </template>
@@ -278,7 +186,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import { useAuthStore } from '@/stores/auth'
@@ -291,35 +199,32 @@ const router = useRouter()
 const groupsStore = useDiscussionGroupsStore()
 const authStore = useAuthStore()
 
+const loading = ref(false)
 const searchQuery = ref('')
 const selectedCategory = ref('')
 const showCreateModal = ref(false)
 const creating = ref(false)
 const coverImageInput = ref(null)
+const coverImageFile = ref(null)
+const coverImagePreview = ref('')
 
-const newGroup = ref({
-  name: '',
-  description: '',
-  category: '',
-  coverImage: '',
-  rules: '',
-})
+const newGroup = ref({ title: '', description: '', category: '', rules: '' })
 
 const filteredGroups = computed(() => {
-  let groups = groupsStore.publicGroups
+  let list = groupsStore.groups
 
   if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    groups = groups.filter(
-      (g) => g.name.toLowerCase().includes(query) || g.description.toLowerCase().includes(query),
+    const q = searchQuery.value.toLowerCase()
+    list = list.filter(g =>
+      g.Title?.toLowerCase().includes(q) || g.Description?.toLowerCase().includes(q)
     )
   }
 
   if (selectedCategory.value) {
-    groups = groups.filter((g) => g.category === selectedCategory.value)
+    list = list.filter(g => g.Category === selectedCategory.value)
   }
 
-  return groups
+  return list
 })
 
 const clearFilters = () => {
@@ -327,35 +232,24 @@ const clearFilters = () => {
   selectedCategory.value = ''
 }
 
-const handleCoverImageUpload = (event) => {
+const handleCoverImageSelect = (event) => {
   const file = event.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      newGroup.value.coverImage = e.target.result
-    }
-    reader.readAsDataURL(file)
-  }
+  if (!file) return
+  coverImageFile.value = file
+  const reader = new FileReader()
+  reader.onload = (e) => { coverImagePreview.value = e.target.result }
+  reader.readAsDataURL(file)
 }
 
 const removeCoverImage = () => {
-  newGroup.value.coverImage = ''
-  if (coverImageInput.value) {
-    coverImageInput.value.value = ''
-  }
+  coverImageFile.value = null
+  coverImagePreview.value = ''
+  if (coverImageInput.value) coverImageInput.value.value = ''
 }
 
 const resetForm = () => {
-  newGroup.value = {
-    name: '',
-    description: '',
-    category: '',
-    coverImage: '',
-    rules: '',
-  }
-  if (coverImageInput.value) {
-    coverImageInput.value.value = ''
-  }
+  newGroup.value = { title: '', description: '', category: '', rules: '' }
+  removeCoverImage()
 }
 
 const closeCreateModal = () => {
@@ -365,31 +259,32 @@ const closeCreateModal = () => {
 
 const handleCreateGroup = async () => {
   if (!authStore.user) return
-  if (!newGroup.value.name || !newGroup.value.description || !newGroup.value.category) return
-  if (creating.value) return // Prevent double submission
+  if (!newGroup.value.title || !newGroup.value.category) return
+  if (creating.value) return
 
   creating.value = true
-
   try {
-    await new Promise((r) => setTimeout(r, 500))
+    const fd = new FormData()
+    fd.append('title', newGroup.value.title)
+    fd.append('category', newGroup.value.category)
+    if (newGroup.value.description) fd.append('description', newGroup.value.description)
+    if (newGroup.value.rules) fd.append('rules', newGroup.value.rules)
+    if (coverImageFile.value) fd.append('banner', coverImageFile.value)
 
-    const group = groupsStore.createGroup(
-      newGroup.value.name,
-      newGroup.value.description,
-      authStore.user.id,
-      newGroup.value.category,
-      newGroup.value.coverImage || null,
-      newGroup.value.rules,
-    )
-
-    // Close modal and reset form
+    const group = await groupsStore.createGroup(fd)
     showCreateModal.value = false
     resetForm()
-
-    // Navigate to the new group
-    router.push(`/groups/${group.id}`)
+    if (group?.ID) router.push(`/groups/${group.ID}`)
+  } catch (e) {
+    alert('Failed to create group. Please try again.')
   } finally {
     creating.value = false
   }
 }
+
+onMounted(async () => {
+  loading.value = true
+  await groupsStore.fetchGroups()
+  loading.value = false
+})
 </script>

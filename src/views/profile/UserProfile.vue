@@ -45,15 +45,11 @@
                 <!-- Follow Counts -->
                 <div class="flex items-center gap-6 mb-4">
                   <div class="text-center">
-                    <span class="block font-bold text-gray-900">{{
-                      userProfile.followers?.length || 0
-                    }}</span>
+                    <span class="block font-bold text-gray-900">{{ followerCount }}</span>
                     <span class="text-sm text-gray-500">Followers</span>
                   </div>
                   <div class="text-center">
-                    <span class="block font-bold text-gray-900">{{
-                      userProfile.following?.length || 0
-                    }}</span>
+                    <span class="block font-bold text-gray-900">{{ followingCount }}</span>
                     <span class="text-sm text-gray-500">Following</span>
                   </div>
                 </div>
@@ -390,56 +386,40 @@ const userStore = useUserStore()
 const loading = ref(true)
 const userProfile = ref(null)
 const followLoading = ref(false)
+const followerCount = ref(0)
+const followingCount = ref(0)
 
 const isFollowing = computed(() => {
   if (!userProfile.value || !authStore.user) return false
-  return userProfile.value.followers?.some(f => f.ID === authStore.user.id || f.id === authStore.user.id)
+  return userStore.isFollowingUser(userProfile.value.id, authStore.user.id)
 })
 
 const handleFollow = async () => {
   if (!authStore.user) return
   followLoading.value = true
-
-  const success = await userStore.followUser(userProfile.value.id)
-  if (success) {
-    // Refresh local profile data to show updated counts
-    userProfile.value = await userStore.getUserById(userProfile.value.id)
-  }
+  await userStore.followUser(userProfile.value.id)
+  followerCount.value = (userStore.followersOf[userProfile.value.id] || []).length
   followLoading.value = false
 }
 
 const handleUnfollow = async () => {
   if (!authStore.user) return
   followLoading.value = true
-
-  const success = await userStore.unfollowUser(userProfile.value.id)
-  if (success) {
-    userProfile.value = await userStore.getUserById(userProfile.value.id)
-  }
+  await userStore.unfollowUser(userProfile.value.id)
+  followerCount.value = (userStore.followersOf[userProfile.value.id] || []).length
   followLoading.value = false
 }
 
-const handleMessage = async () => {
+const handleMessage = () => {
   if (!authStore.user) return
 
-  // Check if current user follows the profile user - using the real WS endpoint fallback will handle it natively,
-  // but we can locally infer it from userProfile's follower array too.
-  const isFollowingLocally = userProfile.value.followers?.some(f => f.ID === authStore.user.id || f.id === authStore.user.id)
-
-  if (!isFollowingLocally) {
-    // Show alert and offer to follow
-    if (
-      confirm(
-        `You need to follow ${userProfile.value.name} before sending a message. Would you like to follow them now?`,
-      )
-    ) {
+  if (!isFollowing.value) {
+    if (confirm(`You need to follow ${userProfile.value.name} before sending a message. Follow them now?`)) {
       handleFollow().then(() => {
-        // After following, navigate to chat
         router.push(`/chat/${userProfile.value.id}`)
       })
     }
   } else {
-    // Already following, go to chat
     router.push(`/chat/${userProfile.value.id}`)
   }
 }
@@ -465,11 +445,16 @@ onMounted(async () => {
 
   console.log('[UserProfile] Loading profile for userId:', userId)
 
-  // Fetch profile and portfolio in parallel
-  const [raw, portfolio] = await Promise.all([
+  // Fetch profile, portfolio, and follow data in parallel
+  const [raw, portfolio, followers, following] = await Promise.all([
     directoryStore.fetchUserById(userId),
     directoryStore.fetchUserPortfolio(userId),
+    userStore.fetchFollowers(userId),
+    userStore.fetchFollowing(userId),
   ])
+
+  followerCount.value = followers.length
+  followingCount.value = following.length
 
   console.log('[UserProfile] raw profile response:', raw)
   console.log('[UserProfile] portfolio response:', portfolio)

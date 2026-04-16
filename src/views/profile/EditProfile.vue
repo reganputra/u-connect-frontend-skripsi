@@ -237,6 +237,20 @@
           <p class="text-xs text-gray-500 mt-1">Separate skills with commas</p>
         </div>
 
+        <!-- Interests -->
+        <div v-if="!authStore.isCompanyEmployee">
+          <label class="block text-sm font-medium text-gray-700 mb-2"
+            >Interests (comma-separated)</label
+          >
+          <input
+            v-model="formData.interests"
+            type="text"
+            class="input"
+            placeholder="Machine Learning, Open Source, UI/UX"
+          />
+          <p class="text-xs text-gray-500 mt-1">Separate interests with commas</p>
+        </div>
+
         <!-- Experience Section -->
         <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200 mt-6">
           <ExperienceManager
@@ -356,6 +370,7 @@ onMounted(async () => {
 
       location: p.location || '',
       skills: (p.skills || []).join(', '),
+      interests: (p.interests || []).join(', '),
       bio: p.bio || '',
       linkedIn: p.linkedIn || '',
       github: p.github || ''
@@ -406,6 +421,7 @@ const handleSubmit = async () => {
     }
     
     if (formData.value.skills) fd.append('skills', formData.value.skills)
+    if (formData.value.interests) fd.append('interests', formData.value.interests)
     if (formData.value.location) fd.append('location', formData.value.location)
 
     if (formData.value.employmentStatus === 'employed') {

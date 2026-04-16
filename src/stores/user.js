@@ -37,8 +37,9 @@ export const useUserStore = defineStore('user', () => {
       freelanceServices: apiProfile.StatusDescription || null,
       linkedIn: apiProfile.LinkedinURL || null,
       github: apiProfile.GithubURL || null,
-      // Skills is likely a comma separated string from DB
+      // Skills & Interests are comma-separated strings from DB
       skills: apiProfile.Skills ? apiProfile.Skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+      interests: apiProfile.Interests ? apiProfile.Interests.split(',').map(s => s.trim()).filter(Boolean) : [],
       experiences: apiProfile.Experiences || [],
       portfolio: [],
       tracerStudyData: []
@@ -184,22 +185,60 @@ export const useUserStore = defineStore('user', () => {
     return users.value
   }
 
-  // Follow System
-  const followUser = async (id) => {
+  // Cache: userId -> array of follower user objects
+  const followersOf = ref({})
+  const followingOf = ref({})
+
+  const fetchFollowers = async (userId) => {
     try {
-      await apiFetch(`/api/users/${id}/follow`, { method: 'POST' })
+      const res = await apiFetch(`/api/users/${userId}/followers`)
+      followersOf.value[userId] = res?.data || []
+      return followersOf.value[userId]
+    } catch(e) {
+      console.error('Failed to fetch followers', e)
+      return []
+    }
+  }
+
+  const fetchFollowing = async (userId) => {
+    try {
+      const res = await apiFetch(`/api/users/${userId}/following`)
+      followingOf.value[userId] = res?.data || []
+      return followingOf.value[userId]
+    } catch(e) {
+      console.error('Failed to fetch following', e)
+      return []
+    }
+  }
+
+  // Follow / unfollow with local cache update
+  const followUser = async (targetId) => {
+    try {
+      await apiFetch(`/api/users/${targetId}/follow`, { method: 'POST' })
+      // Refresh followers list for the target
+      await fetchFollowers(targetId)
       return true
     } catch(e) {
-      alert('Failed to follow: you might already be following them or role not allowed')
+      console.error('Failed to follow user', e)
       return false
     }
   }
 
-  const unfollowUser = async (id) => {
+  const unfollowUser = async (targetId) => {
     try {
-      await apiFetch(`/api/users/${id}/follow`, { method: 'DELETE' })
+      await apiFetch(`/api/users/${targetId}/follow`, { method: 'DELETE' })
+      await fetchFollowers(targetId)
       return true
-    } catch(e) { return false }
+    } catch(e) {
+      console.error('Failed to unfollow user', e)
+      return false
+    }
+  }
+
+  // Helper: is the currently logged-in user following targetId?
+  const isFollowingUser = (targetId, myId) => {
+    const followers = followersOf.value[targetId] || []
+    return followers.some(f => (f.ID || f.id) === myId)
   }
 
   return {
@@ -221,6 +260,11 @@ export const useUserStore = defineStore('user', () => {
     getUserById,
     getAllUsers,
     followUser,
-    unfollowUser
+    unfollowUser,
+    fetchFollowers,
+    fetchFollowing,
+    followersOf,
+    followingOf,
+    isFollowingUser,
   }
 })
