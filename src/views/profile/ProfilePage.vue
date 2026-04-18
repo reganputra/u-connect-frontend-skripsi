@@ -82,6 +82,18 @@
           <span v-for="skill in userStore.profile.skills" :key="skill" class="badge badge-primary">
             {{ skill }}
           </span>
+          <span v-if="!userStore.profile.skills?.length" class="text-sm text-gray-400">No skills added yet.</span>
+        </div>
+      </div>
+
+      <!-- Interests -->
+      <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Interests</h2>
+        <div class="flex flex-wrap gap-2">
+          <span v-for="interest in userStore.profile.interests" :key="interest" class="badge badge-secondary">
+            {{ interest }}
+          </span>
+          <span v-if="!userStore.profile.interests?.length" class="text-sm text-gray-400">No interests added yet.</span>
         </div>
       </div>
 

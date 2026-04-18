@@ -2,63 +2,66 @@
   <div class="space-y-4">
     <!-- Main Content with 3 Columns -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left Sidebar - User Profile (hidden on mobile) -->
-      <div class="hidden lg:block lg:col-span-3">
+      <!-- Left Sidebar (hidden on mobile) — compact -->
+      <div class="hidden lg:block lg:col-span-2">
         <UserProfileSidebar />
       </div>
 
-      <!-- Feed Column -->
-      <div class="lg:col-span-6 space-y-4">
+      <!-- Feed Column — wider -->
+      <div class="lg:col-span-7 space-y-3">
         <!-- Post Creator -->
         <PostCreator />
 
-        <!-- Sorting and Filtering -->
-        <BaseCard>
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <!-- Sort Options -->
-            <div class="flex items-center gap-2">
-              <label class="text-sm font-medium text-gray-700">Sort by:</label>
-              <select
-                v-model="sortBy"
-                class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="recent">Most Recent</option>
-                <option value="popular">Most Popular</option>
-                <option value="trending">Trending</option>
-              </select>
-            </div>
-
-            <!-- Category Filter -->
-            <div class="flex items-center gap-2">
-              <label class="text-sm font-medium text-gray-700">Category:</label>
-              <select
-                v-model="selectedCategory"
-                class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option :value="null">All Categories</option>
-                <option v-for="cat in postsStore.categories" :key="cat" :value="cat">
-                  {{ cat }}
-                </option>
-              </select>
-            </div>
+        <!-- Search + Filter bar -->
+        <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm">
+          <!-- Search -->
+          <div class="flex-1 min-w-[180px] relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Search posts..."
+              class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition"
+            />
           </div>
-        </BaseCard>
+
+          <!-- Sort -->
+          <select
+            v-model="sortBy"
+            class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="recent">Most Recent</option>
+            <option value="popular">Most Popular</option>
+            <option value="trending">Trending</option>
+          </select>
+
+          <!-- Category -->
+          <select
+            v-model="selectedCategory"
+            class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option :value="null">All Categories</option>
+            <option v-for="cat in postsStore.categories" :key="cat" :value="cat">{{ cat }}</option>
+          </select>
+        </div>
 
         <!-- Posts List -->
-        <div v-if="filteredPosts.length > 0" class="space-y-4">
+        <div v-if="filteredPosts.length > 0" class="space-y-3">
           <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" />
         </div>
 
         <!-- Empty State -->
         <BaseCard v-else>
           <EmptyState
-            title="No posts yet"
-            message="Be the first to share something with the community!"
+            title="No posts found"
+            message="Try a different search or category, or be the first to post!"
           />
         </BaseCard>
       </div>
 
-      <!-- Right Sidebar - Activity Widgets (hidden on mobile) -->
+      <!-- Right Sidebar (hidden on mobile) — compact -->
       <div class="hidden lg:block lg:col-span-3">
         <ActivityWidgets />
       </div>
@@ -80,44 +83,48 @@ const postsStore = usePostsStore()
 
 const sortBy = ref('recent')
 const selectedCategory = ref(null)
+const searchQuery = ref('')
 
 onMounted(async () => {
-  await postsStore.fetchFeed(1, 100) // fetch initially
+  await postsStore.fetchFeed(1, 100)
 })
 
 const filteredPosts = computed(() => {
   let posts = postsStore.allPosts
 
-  // Filter by category
-  if (selectedCategory.value) {
-    posts = posts.filter((p) => p.category === selectedCategory.value)
+  // Search filter
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.toLowerCase()
+    posts = posts.filter(p =>
+      p.content?.toLowerCase().includes(q) ||
+      p.author?.name?.toLowerCase().includes(q) ||
+      p.category?.toLowerCase().includes(q)
+    )
   }
 
-  // Sort posts
+  // Category filter
+  if (selectedCategory.value) {
+    posts = posts.filter(p => p.category === selectedCategory.value)
+  }
+
+  // Sort
   if (sortBy.value === 'popular') {
     posts = [...posts].sort((a, b) => {
-      const aScore = a.reactions.length + a.upvotes.length + a.commentCount
-      const bScore = b.reactions.length + b.upvotes.length + b.commentCount
+      const aScore = (a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)
+      const bScore = (b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)
       return bScore - aScore
     })
   } else if (sortBy.value === 'trending') {
     posts = [...posts].sort((a, b) => {
       const now = new Date()
-      const aAge = (now - new Date(a.createdAt)) / (1000 * 60 * 60) // hours
+      const aAge = (now - new Date(a.createdAt)) / (1000 * 60 * 60)
       const bAge = (now - new Date(b.createdAt)) / (1000 * 60 * 60)
-      const aScore = (a.reactions.length + a.upvotes.length + a.commentCount) / (aAge + 1)
-      const bScore = (b.reactions.length + b.upvotes.length + b.commentCount) / (bAge + 1)
+      const aScore = ((a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)) / (aAge + 1)
+      const bScore = ((b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)) / (bAge + 1)
       return bScore - aScore
     })
   }
-  // 'recent' is already sorted by default
 
   return posts
-})
-
-const activeTodayCount = computed(() => {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return postsStore.posts.filter((p) => new Date(p.createdAt) >= today).length
 })
 </script>

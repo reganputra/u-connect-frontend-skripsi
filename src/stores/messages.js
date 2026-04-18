@@ -3,126 +3,145 @@ import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
 
+const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080'
+const MAX_RETRIES = 5
+const BASE_DELAY_MS = 1_000
+
 export const useMessagesStore = defineStore('messages', () => {
-  const conversationList = ref([]) // Array of concise conversation states
-  const activeConversationHistory = ref([]) // Chat messages for open window
+  const conversationList = ref([])
+  const activeConversationHistory = ref([])
   const unreadCountTotal = ref(0)
   const activePartnerId = ref(null)
-  
+
   let ws = null
+  let retries = 0
+  let reconnectTimer = null
+  let intentionallyClosed = false
+  let _onDisconnect = null
+
+  // ── REST endpoints ──────────────────────────────────────────────────────
 
   const fetchConversations = async () => {
     try {
       const res = await apiFetch('/api/messages')
-      if (res?.data) {
-        conversationList.value = res.data
-      }
-    } catch(e) {
-      console.error('Failed to fetch conversations', e)
-    }
+      if (res?.data) conversationList.value = res.data
+    } catch (e) {}
   }
 
   const fetchUnreadCount = async () => {
     try {
       const res = await apiFetch('/api/messages/unread')
-      if (res?.data) {
-        unreadCountTotal.value = res.data.unread_count
-      }
-    } catch(e) {}
+      if (res?.data) unreadCountTotal.value = res.data.unread_count
+    } catch (e) {}
   }
 
   const fetchConversationByID = async (partnerID, page = 1) => {
     try {
       const res = await apiFetch(`/api/messages/${partnerID}?page=${page}&limit=50`)
-      if (res?.data?.messages) {
-        // Backend returns latest first based on page, but we want oldest first for chat flow visually
-        activeConversationHistory.value = res.data.messages.reverse()
-      } else {
-        activeConversationHistory.value = []
-      }
-      activePartnerId.value = parseInt(partnerID)
-    } catch(e) {
+      activeConversationHistory.value = res?.data?.messages
+        ? res.data.messages.reverse()
+        : []
+    } catch (e) {
       activeConversationHistory.value = []
+    } finally {
       activePartnerId.value = parseInt(partnerID)
     }
   }
 
   const markAsRead = async (partnerID) => {
-    // Optimistic local update
     const conv = conversationList.value.find(c => c.partner_id === parseInt(partnerID))
     if (conv && conv.unread_count > 0) {
       conv.unread_count = 0
-      fetchUnreadCount() // trigger refresh from backend
+      fetchUnreadCount()
     }
-    
-    activeConversationHistory.value.forEach(m => m.IsRead = true)
-
+    activeConversationHistory.value.forEach(m => (m.IsRead = true))
     try {
       await apiFetch(`/api/messages/${partnerID}/read`, { method: 'PATCH' })
-    } catch(e) {
-      console.error('Failed to mark as read', e)
-    }
+    } catch (e) {}
   }
 
-  const initWebSocket = () => {
+  // ── WebSocket ────────────────────────────────────────────────────────────
+
+  const _scheduleReconnect = () => {
+    if (intentionallyClosed || retries >= MAX_RETRIES) {
+      if (retries >= MAX_RETRIES && _onDisconnect) _onDisconnect()
+      return
+    }
+    const delay = BASE_DELAY_MS * Math.pow(2, retries)
+    retries++
+    reconnectTimer = setTimeout(() => _openSocket(), delay)
+  }
+
+  const _openSocket = () => {
     const authStore = useAuthStore()
     if (!authStore.token) return
-    if (ws) ws.close()
 
-    const wsUrl = `ws://localhost:8080/api/ws?token=${authStore.token}`
+    const wsUrl = `${WS_BASE_URL}/api/ws?token=${encodeURIComponent(authStore.token)}`
     ws = new WebSocket(wsUrl)
 
     ws.onopen = () => {
-      console.log('Chat WebSocket connected')
+      retries = 0
     }
 
     ws.onmessage = (event) => {
       try {
         const payload = JSON.parse(event.data)
-        
+        const authId = authStore.user?.id
+
         if (payload.type === 'message') {
           const msg = payload.data
-          const authId = authStore.user?.id
-          
-          // Check if this message belongs to the actively opened thread
-          const isRelevant = 
+          const isRelevant =
             (msg.SenderID === activePartnerId.value && msg.ReceiverID === authId) ||
             (msg.SenderID === authId && msg.ReceiverID === activePartnerId.value)
-            
+
           if (isRelevant) {
-            activeConversationHistory.value.push(msg)
-            
-            if (msg.ReceiverID === authId) {
-                // If it's sent to us, conceptually we just read it since we are looking at it
-                markAsRead(activePartnerId.value)
-            }
+            const exists = activeConversationHistory.value.some(m => m.ID === msg.ID)
+            if (!exists) activeConversationHistory.value.push(msg)
+            if (msg.ReceiverID === authId) markAsRead(activePartnerId.value)
           }
-          
-          fetchConversations() // update the list
-          fetchUnreadCount() // update globals
+
+          fetchConversations()
+          fetchUnreadCount()
 
         } else if (payload.type === 'error') {
-          alert("Chat Error: " + payload.message)
+          alert('Chat Error: ' + payload.message)
         }
-      } catch (e) {
-        console.error('Error parsing WS message', e)
-      }
+      } catch (e) {}
     }
 
-    ws.onclose = () => {
-      console.log('Chat WebSocket disconnected')
+    ws.onerror = () => {}
+
+    ws.onclose = ({ code, wasClean }) => {
+      if (code === 1008 || (code === 1000 && wasClean)) {
+        if (_onDisconnect) _onDisconnect()
+        return
+      }
+      _scheduleReconnect()
     }
   }
 
+  const initWebSocket = (onDisconnect) => {
+    intentionallyClosed = false
+    retries = 0
+    clearTimeout(reconnectTimer)
+    _onDisconnect = onDisconnect ?? null
+    if (ws) ws.close()
+    _openSocket()
+  }
+
+  const disconnectWebSocket = () => {
+    intentionallyClosed = true
+    clearTimeout(reconnectTimer)
+    if (ws) { ws.close(); ws = null }
+  }
+
+  // Returns null on success, error string on failure
   const sendMessage = (receiverID, content) => {
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ 
-        receiver_id: parseInt(receiverID), 
-        content: content 
-      }))
-    } else {
-      alert("WebSocket disconnected. Please refresh the page.")
+      ws.send(JSON.stringify({ receiver_id: parseInt(receiverID), content }))
+      return null
     }
+    return 'WebSocket disconnected — click Reconnect to restore the connection.'
   }
 
   return {
@@ -135,6 +154,7 @@ export const useMessagesStore = defineStore('messages', () => {
     fetchConversationByID,
     markAsRead,
     initWebSocket,
-    sendMessage
+    disconnectWebSocket,
+    sendMessage,
   }
 })

@@ -1,100 +1,87 @@
 <template>
-  <div class="space-y-3">
-    <!-- Comment -->
+  <div class="flex gap-3 mt-3">
+    <!-- Avatar -->
     <div
-      :class="[
-        'flex gap-3 p-4 rounded-lg',
-        depth === 0 ? 'bg-gray-50' : 'bg-white border border-gray-200',
-      ]"
+      class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
     >
-      <div
-        :class="[
-          'rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 flex-shrink-0',
-          depth === 0 ? 'w-10 h-10' : 'w-8 h-8 text-sm',
-        ]"
-      >
-        {{ getAuthorName(comment.authorId)?.charAt(0) }}
-      </div>
-      <div class="flex-1">
-        <div class="flex items-center gap-2 mb-1">
-          <p :class="['font-medium text-gray-900', depth > 0 && 'text-sm']">
-            {{ getAuthorName(comment.authorId) }}
-          </p>
-          <span class="text-xs text-gray-500">{{ formatDate(comment.createdAt) }}</span>
-        </div>
-        <p :class="['text-gray-700 mb-2', depth > 0 && 'text-sm']">{{ comment.content }}</p>
-
-        <!-- Comment Reactions -->
-        <div class="flex items-center gap-3">
-          <div v-if="Object.keys(comment.reactions).length > 0" class="flex items-center gap-2">
-            <span
-              v-for="(count, emoji) in comment.reactions"
-              :key="emoji"
-              :class="['flex items-center gap-1', depth > 0 ? 'text-xs' : 'text-sm']"
-            >
-              {{ emoji }} {{ count }}
-            </span>
-          </div>
-          <button
-            v-for="emoji in ['👍', '❤️', '😂']"
-            :key="emoji"
-            @click="$emit('react', comment.id, emoji)"
-            :class="['hover:scale-125 transition-transform', depth > 0 ? 'text-sm' : 'text-lg']"
-          >
-            {{ emoji }}
-          </button>
-          <button
-            @click="toggleReply"
-            class="text-sm text-blue-600 hover:text-blue-700 font-medium"
-          >
-            Reply
-          </button>
-        </div>
-
-        <!-- Reply Form -->
-        <div v-if="showReplyForm" class="mt-3 ml-4">
-          <div class="flex gap-2">
-            <textarea
-              v-model="replyText"
-              class="input w-full text-sm"
-              rows="2"
-              placeholder="Write a reply..."
-            ></textarea>
-          </div>
-          <div class="flex gap-2 justify-end mt-2">
-            <BaseButton variant="secondary" size="sm" @click="cancelReply">Cancel</BaseButton>
-            <BaseButton
-              variant="primary"
-              size="sm"
-              @click="submitReply"
-              :disabled="!replyText.trim()"
-            >
-              Reply
-            </BaseButton>
-          </div>
-        </div>
-      </div>
+      {{ authorName.charAt(0) }}
     </div>
 
-    <!-- Nested Replies (Recursive) -->
-    <div v-if="replies.length > 0" :class="depth === 0 ? 'ml-12' : 'ml-8'">
-      <ArticleComment
-        v-for="reply in replies"
-        :key="reply.id"
-        :comment="reply"
-        :all-comments="allComments"
-        :depth="depth + 1"
-        @react="$emit('react', $event, $event)"
-        @reply="$emit('reply', $event, $event)"
-      />
+    <!-- Content Area -->
+    <div class="flex-1">
+      <!-- Comment Body -->
+      <div class="bg-gray-100 rounded-lg px-3 py-2 inline-block min-w-[200px] w-full">
+        <p class="font-semibold text-sm text-gray-900">{{ authorName }}</p>
+        <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.Content || comment.content }}</p>
+      </div>
+
+      <!-- Actions Bar -->
+      <div class="flex items-center flex-wrap gap-x-3 gap-y-1 mt-1 px-2">
+        <span class="text-xs text-gray-500">{{ formatDate(createdAtStr) }}</span>
+
+        <!-- Reply Button -->
+        <button
+          @click="toggleReply"
+          class="text-xs font-medium text-gray-600 hover:underline border-l border-gray-300 pl-2"
+        >
+          Reply
+        </button>
+      </div>
+
+      <!-- Reply Form -->
+      <div v-if="showReplyForm" class="mt-3 flex gap-2">
+        <div class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+          {{ authStore.user?.name?.charAt(0) || 'U' }}
+        </div>
+        <div class="flex-1">
+          <textarea
+            v-model="replyText"
+            class="w-full p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            rows="2"
+            placeholder="Write a reply..."
+          ></textarea>
+          <div class="flex gap-2 justify-end mt-1">
+            <BaseButton variant="secondary" size="sm" @click="cancelReply">Cancel</BaseButton>
+            <BaseButton variant="primary" size="sm" @click="submitReply" :disabled="!replyText.trim()">Reply</BaseButton>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nested Replies Accordion -->
+      <div v-if="replies.length > 0" class="mt-2 text-sm">
+        <button
+          @click="showReplies = !showReplies"
+          class="font-semibold text-gray-500 hover:text-gray-700 flex items-center gap-1"
+        >
+          <svg
+            class="w-4 h-4 transition-transform duration-200"
+            :class="{'rotate-180': showReplies}"
+            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }} {{ replies.length === 1 ? 'reply' : 'replies' }}
+        </button>
+
+        <div v-if="showReplies" class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200">
+          <ArticleComment
+            v-for="reply in replies"
+            :key="reply.ID || reply.id"
+            :comment="reply"
+            :all-comments="allComments"
+            :depth="depth + 1"
+            @reply="(cid, text) => $emit('reply', cid, text)"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useUserStore } from '@/stores/user'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({
   comment: {
@@ -111,37 +98,65 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['react', 'reply'])
+const emit = defineEmits(['reply'])
 
-const userStore = useUserStore()
+const authStore = useAuthStore()
+
 const showReplyForm = ref(false)
+const showReplies = ref(false) // Accordion state for nested replies
 const replyText = ref('')
 
-const replies = computed(() => {
-  return props.allComments.filter((c) => c.parentCommentId === props.comment.id)
+// Author name comes embedded in the API response as comment.User.Name
+const authorName = computed(() => {
+  const u = props.comment.User || props.comment.user
+  return u?.Name || u?.name || 'Unknown User'
 })
 
-const getAuthorName = (userId) => {
-  const user = userStore.getUserById(userId)
-  return user?.name || 'Unknown User'
-}
-
-const formatDate = (isoString) => {
-  const date = new Date(isoString)
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+// Replies: check for natively nested array first, fallback to manual flat filter
+const replies = computed(() => {
+  // If backend returns them naturally nested (like the feed module)
+  const nested = props.comment.Replies || props.comment.replies
+  if (Array.isArray(nested) && nested.length > 0) {
+    return nested
+  }
+  
+  // Otherwise, if backend returns a flat array of all comments
+  return props.allComments.filter(c => {
+    const parentId = c.ParentID || c.parent_comment_id || c.parent_id
+    const myId = props.comment.ID || props.comment.id
+    return parentId === myId
   })
+})
+
+const createdAtStr = computed(() => props.comment.CreatedAt || props.comment.created_at || props.comment.createdAt)
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'Invalid Date'
+  
+  const date = new Date(dateString)
+  const now = new Date()
+  const diff = now - date
+  const seconds = Math.floor(diff / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (days > 7) {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  } else if (days > 0) {
+    return `${days}d ago`
+  } else if (hours > 0) {
+    return `${hours}h ago`
+  } else if (minutes > 0) {
+    return `${minutes}m ago`
+  } else {
+    return 'Just now'
+  }
 }
 
 const toggleReply = () => {
   showReplyForm.value = !showReplyForm.value
-  if (!showReplyForm.value) {
-    replyText.value = ''
-  }
+  if (!showReplyForm.value) replyText.value = ''
 }
 
 const cancelReply = () => {
@@ -151,9 +166,12 @@ const cancelReply = () => {
 
 const submitReply = () => {
   if (replyText.value.trim()) {
-    emit('reply', props.comment.id, replyText.value)
+    const myId = props.comment.ID || props.comment.id
+    emit('reply', myId, replyText.value)
     replyText.value = ''
     showReplyForm.value = false
+    showReplies.value = true // automatically open replies to show the inserted one
   }
 }
 </script>
+

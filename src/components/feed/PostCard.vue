@@ -1,5 +1,5 @@
 <template>
-  <BaseCard class="hover:shadow-md transition-shadow">
+  <BaseCard class="hover:shadow-md transition-shadow duration-200 group">
     <!-- Post Header -->
     <div class="flex items-start justify-between mb-3">
       <div class="flex items-center gap-3">
@@ -105,127 +105,85 @@
     </div>
 
     <!-- Post Images -->
-    <div
+    <ImageCarousel
       v-if="post.images && post.images.length > 0"
+      :images="post.images"
+      aspect-ratio="16/9"
       class="mb-3 cursor-pointer"
       @click="$router.push(`/feed/${post.id}`)"
-    >
-      <div v-if="post.images.length === 1" class="w-full">
-        <img :src="post.images[0]" alt="Post image" class="w-full rounded-lg" />
-      </div>
-      <div v-else-if="post.images.length === 2" class="grid grid-cols-2 gap-2">
-        <img
-          v-for="(image, index) in post.images"
-          :key="index"
-          :src="image"
-          alt="Post image"
-          class="w-full h-64 object-cover rounded-lg"
-        />
-      </div>
-      <div
-        v-else
-        class="grid gap-0.5"
-        :class="{
-          'grid-cols-2': post.images.length === 4,
-          'grid-cols-3': post.images.length === 3 || post.images.length > 4,
-        }"
-      >
-        <div
-          v-for="(image, index) in post.images.slice(0, 6)"
-          :key="index"
-          class="relative overflow-hidden aspect-square"
-        >
-          <img :src="image" alt="Post image" class="w-full h-full object-cover" />
-          <div
-            v-if="index === 5 && post.images.length > 6"
-            class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center text-white text-2xl font-bold"
-          >
-            +{{ post.images.length - 6 }}
-          </div>
+    />
+
+    <!-- Engagement Summary — always visible -->
+    <div class="flex items-center justify-between py-2 text-xs text-gray-500 border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <!-- Upvotes -->
+        <div class="flex items-center gap-1" :class="post.upvotes?.length > 0 ? 'text-green-600 font-semibold' : 'text-gray-400'">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+          </svg>
+          {{ post.upvotes?.length || 0 }}
+        </div>
+        <!-- Downvotes -->
+        <div class="flex items-center gap-1" :class="post.downvotes?.length > 0 ? 'text-red-500 font-semibold' : 'text-gray-400'">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          {{ post.downvotes?.length || 0 }}
+        </div>
+        <!-- Reactions: single 👍 + total count -->
+        <div v-if="aggregatedReactions.length" class="flex items-center gap-1 text-gray-500">
+          <span>👍</span>
+          <span>{{ aggregatedReactions.reduce((sum, [, c]) => sum + c, 0) }}</span>
         </div>
       </div>
-    </div>
-
-    <!-- Engagement Summary (LinkedIn style) -->
-    <div
-      v-if="hasVotes || Math.abs(post.voteCount) > 0 || post.commentCount > 0"
-      class="flex items-center justify-between py-2 text-xs text-gray-500 border-b border-gray-200"
-    >
-      <div class="flex items-center gap-4">
-        <!-- Constant Explicit Up and Down Votes Visualizer -->
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-0.5 pointer-events-none" :class="post.upvotes?.length > 0 ? 'text-green-600' : 'text-gray-500'">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-            </svg>
-            <span class="font-semibold">{{ post.upvotes?.length || 0 }}</span>
-          </div>
-
-          <div class="flex items-center gap-0.5 pointer-events-none" :class="post.downvotes?.length > 0 ? 'text-red-600' : 'text-gray-500'">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-            </svg>
-            <span class="font-semibold">{{ post.downvotes?.length || 0 }}</span>
-          </div>
-        </div>
-      </div>
+      <!-- Comment count -->
       <button
         v-if="post.commentCount > 0"
-        @click="showComments = !showComments"
-        class="hover:underline hover:text-blue-600 ml-auto"
+        @click="$router.push(`/feed/${post.id}`)"
+        class="flex items-center gap-1 hover:text-blue-600 hover:underline transition-colors"
       >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
         {{ post.commentCount }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}
       </button>
     </div>
 
-    <!-- Action Buttons (LinkedIn/Twitter style - horizontal) -->
-    <div class="flex items-center justify-around py-1 border-b border-gray-200">
-      <!-- Comment Button -->
+    <!-- Action Buttons -->
+    <div class="flex items-center border-b border-gray-100">
+      <!-- Comment: navigate to post detail -->
       <button
-        @click="showComments = !showComments"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors text-gray-600 group"
+        @click="$router.push(`/feed/${post.id}`)"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-gray-500 hover:text-blue-600 hover:bg-blue-50 active:scale-95 transition-all duration-150 group"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-          />
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
-        <span class="text-sm font-medium">Comment</span>
+        <span class="text-xs font-medium">Comment</span>
       </button>
 
-      <!-- Upvote Button -->
+      <!-- Upvote -->
       <button
         @click="handleUpvote"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors group"
-        :class="hasUpvoted ? 'text-green-600' : 'text-gray-600'"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg active:scale-95 transition-all duration-150"
+        :class="hasUpvoted ? 'text-green-600 bg-green-50' : 'text-gray-500 hover:text-green-600 hover:bg-green-50'"
       >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-          <path
-            fill-rule="evenodd"
-            d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z"
-            clip-rule="evenodd"
-          />
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
         </svg>
-        <span class="text-sm font-medium">Upvote</span>
+        <span class="text-xs font-medium">Upvote</span>
       </button>
 
-      <!-- Downvote Button -->
+      <!-- Downvote -->
       <button
         @click="handleDownvote"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-2 hover:bg-gray-50 rounded-lg transition-colors group"
-        :class="hasDownvoted ? 'text-red-600' : 'text-gray-600'"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg active:scale-95 transition-all duration-150"
+        :class="hasDownvoted ? 'text-red-500 bg-red-50' : 'text-gray-500 hover:text-red-500 hover:bg-red-50'"
       >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-          <path
-            fill-rule="evenodd"
-            d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z"
-            clip-rule="evenodd"
-          />
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd" />
         </svg>
-        <span class="text-sm font-medium">Downvote</span>
+        <span class="text-xs font-medium">Downvote</span>
       </button>
     </div>
 
@@ -353,6 +311,7 @@ import { useReportsStore } from '@/stores/reports'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ImageCarousel from '@/components/ui/ImageCarousel.vue'
 import CommentSection from './CommentSection.vue'
 
 const props = defineProps({

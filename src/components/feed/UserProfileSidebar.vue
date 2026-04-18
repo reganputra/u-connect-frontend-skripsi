@@ -138,6 +138,6 @@ const userPostsCount = computed(() => {
 })
 
 const userGroupsCount = computed(() => {
-  return groupsStore.groups.filter((g) => g.memberIds.includes(authStore.user?.id)).length
+  return groupsStore.joinedGroupIds?.size || 0
 })
 </script>

@@ -1,401 +1,238 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import { useActivityStore } from './activity'
-import { useAuthStore } from './auth'
+import { ref } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
-  const activityStore = useActivityStore()
+  // ── State ─────────────────────────────────────────────────────────────────
+  const groups = ref([])           // list from GET /api/groups
+  const joinedGroupIds = ref(new Set()) // IDs from GET /api/groups/joined
+  const activeGroup = ref(null)    // from GET /api/groups/:id (includes Articles[])
+  const activeGroupArticles = ref([]) // articles for the active group (dedicated ref)
+  const activeArticle = ref(null)  // from GET /api/groups/articles/:id (includes Comments[])
+  const membersMap = ref({})       // groupId → members[]
 
-  // Groups
-  const groups = ref([
-    {
-      id: 1,
-      name: 'Career Development',
-      description: 'Share career tips, job opportunities, and professional growth strategies',
-      coverImage:
-        'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=400&fit=crop',
-      creatorId: 1,
-      createdAt: '2024-01-10T10:00:00',
-      memberIds: [1, 2, 3, 4, 5],
-      category: 'Career',
-      isPublic: true,
-      rules: 'Be respectful, share valuable insights, no spam',
-      articleCount: 3,
-    },
-    {
-      id: 2,
-      name: 'Tech Innovations',
-      description: 'Discuss latest technologies, programming trends, and tech news',
-      coverImage:
-        'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=400&fit=crop',
-      creatorId: 2,
-      createdAt: '2024-01-12T14:30:00',
-      memberIds: [1, 2, 3, 6],
-      category: 'Technology',
-      isPublic: true,
-      rules: 'Stay on topic, cite sources, be constructive',
-      articleCount: 2,
-    },
-  ])
+  // ── Group operations ──────────────────────────────────────────────────────
 
-  // Articles
-  const articles = ref([
-    {
-      id: 1,
-      groupId: 1,
-      title: 'How to Ace Your Technical Interview',
-      content:
-        'Technical interviews can be challenging, but with proper preparation, you can succeed. Here are my top tips:\n\n1. Practice coding problems daily\n2. Understand data structures deeply\n3. Communicate your thought process\n4. Ask clarifying questions\n\nRemember, interviewers want to see how you think!',
-      authorId: 1,
-      createdAt: '2024-01-15T10:30:00',
-      updatedAt: '2024-01-15T10:30:00',
-      images: ['https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=600&fit=crop'],
-      reactions: { '👍': 12, '❤️': 5, '💡': 8 },
-      commentCount: 5,
-      isPinned: true,
-    },
-    {
-      id: 2,
-      groupId: 1,
-      title: 'Networking Tips for Recent Graduates',
-      content:
-        "Building your professional network is crucial. Attend industry events, connect on LinkedIn, and don't be afraid to reach out to alumni. Your network is your net worth!",
-      authorId: 3,
-      createdAt: '2024-01-16T14:20:00',
-      updatedAt: '2024-01-16T14:20:00',
-      images: [],
-      reactions: { '👍': 8, '🎉': 3 },
-      commentCount: 3,
-      isPinned: false,
-    },
-    {
-      id: 3,
-      groupId: 2,
-      title: 'The Rise of AI in 2024',
-      content:
-        'AI is transforming every industry. From healthcare to finance, machine learning models are becoming more sophisticated. What are your thoughts on AI ethics?',
-      authorId: 2,
-      createdAt: '2024-01-17T09:00:00',
-      updatedAt: '2024-01-17T09:00:00',
-      images: ['https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop'],
-      reactions: { '💡': 15, '😮': 6 },
-      commentCount: 8,
-      isPinned: true,
-    },
-  ])
-
-  // Comments
-  const comments = ref([
-    {
-      id: 1,
-      articleId: 1,
-      content: 'Great tips! I would also add: practice explaining your solutions out loud.',
-      authorId: 2,
-      createdAt: '2024-01-15T11:00:00',
-      reactions: { '👍': 5 },
-      parentCommentId: null,
-    },
-    {
-      id: 2,
-      articleId: 1,
-      content: 'Absolutely! Mock interviews helped me a lot.',
-      authorId: 3,
-      createdAt: '2024-01-15T11:30:00',
-      reactions: { '👍': 3 },
-      parentCommentId: 1,
-    },
-  ])
-
-  // Computed
-  const allGroups = computed(() => groups.value)
-  const publicGroups = computed(() => groups.value.filter((g) => g.isPublic))
-
-  // Group Methods
-  const getGroupById = (groupId) => {
-    return groups.value.find((g) => g.id === groupId)
-  }
-
-  const createGroup = (name, description, creatorId, category, coverImage = null, rules = '') => {
-    const newGroup = {
-      id: Date.now(),
-      name,
-      description,
-      coverImage,
-      creatorId,
-      createdAt: new Date().toISOString(),
-      memberIds: [creatorId], // Creator is automatically a member
-      category,
-      isPublic: true,
-      rules,
-      articleCount: 0,
+  const fetchGroups = async () => {
+    try {
+      const res = await apiFetch('/api/groups')
+      groups.value = res?.data || []
+    } catch (e) {
+      console.error('[Groups] fetchGroups failed', e)
     }
-    groups.value.unshift(newGroup)
-
-    activityStore.addActivity({
-      userId: creatorId,
-      type: 'group_created',
-      description: `created group "${name}"`,
-      relatedId: newGroup.id,
-    })
-
-    return newGroup
   }
 
-  const updateGroup = (groupId, updates) => {
-    const group = getGroupById(groupId)
-    if (group) {
-      Object.assign(group, updates)
-      return true
+  const fetchJoinedGroups = async () => {
+    try {
+      const res = await apiFetch('/api/groups/joined')
+      const joined = res?.data || []
+      console.log('[Groups] fetchJoinedGroups raw:', joined)
+      joinedGroupIds.value = new Set(joined.map(g => parseInt(g.ID)))
+    } catch (e) {
+      console.error('[Groups] fetchJoinedGroups failed', e)
     }
-    return false
   }
 
-  const deleteGroup = (groupId, userId) => {
-    const group = getGroupById(groupId)
-    if (group && group.creatorId === userId) {
-      const index = groups.value.findIndex((g) => g.id === groupId)
-      if (index !== -1) {
-        groups.value.splice(index, 1)
-        // Also delete all articles in this group
-        articles.value = articles.value.filter((a) => a.groupId !== groupId)
-        return true
-      }
+  const fetchGroupById = async (id) => {
+    try {
+      const res = await apiFetch(`/api/groups/${id}`)
+      activeGroup.value = res?.data || null
+      // NOTE: Backend returns 'Articles: null' in GET /api/groups/:id even when articles exist.
+      // This is a backend bug — the query does not JOIN articles. Until fixed, activeGroupArticles
+      // is only populated via the optimistic insert in createArticle (survives current session only).
+      const embedded = res?.data?.Articles || res?.data?.articles || null
+      if (Array.isArray(embedded)) activeGroupArticles.value = embedded
+      return activeGroup.value
+    } catch (e) {
+      console.error('[Groups] fetchGroupById failed', e)
+      return null
     }
-    return false
   }
 
-  const joinGroup = (groupId, userId) => {
-    const group = getGroupById(groupId)
-    if (group && !group.memberIds.includes(userId)) {
-      group.memberIds.push(userId)
+  const createGroup = async (formData) => {
+    const res = await apiFetch('/api/groups', { method: 'POST', body: formData })
+    await fetchGroups()
+    return res?.data
+  }
 
-      activityStore.addActivity({
-        userId,
-        type: 'group_joined',
-        description: `joined group "${group.name}"`,
-        relatedId: groupId,
-      })
+  const updateGroup = async (id, formData) => {
+    const res = await apiFetch(`/api/groups/${id}`, { method: 'PUT', body: formData })
+    await fetchGroupById(id)
+    return res?.data
+  }
 
-      return true
+  const deleteGroup = async (id) => {
+    await apiFetch(`/api/groups/${id}`, { method: 'DELETE' })
+    groups.value = groups.value.filter(g => g.ID !== id)
+    if (activeGroup.value?.ID === id) activeGroup.value = null
+  }
+
+  const joinGroup = async (id) => {
+    await apiFetch(`/api/groups/${id}/join`, { method: 'POST' })
+    joinedGroupIds.value = new Set([...joinedGroupIds.value, id])
+    await fetchGroupById(id)
+  }
+
+  const leaveGroup = async (id) => {
+    await apiFetch(`/api/groups/${id}/leave`, { method: 'DELETE' })
+    const next = new Set(joinedGroupIds.value)
+    next.delete(id)
+    joinedGroupIds.value = next
+  }
+
+  const fetchMembers = async (id) => {
+    try {
+      const res = await apiFetch(`/api/groups/${id}/members`)
+      membersMap.value[id] = res?.data || []
+      return membersMap.value[id]
+    } catch (e) {
+      console.error('[Groups] fetchMembers failed', e)
+      membersMap.value[id] = []
+      return []
     }
-    return false
   }
 
-  const leaveGroup = (groupId, userId) => {
-    const group = getGroupById(groupId)
-    if (group && group.creatorId !== userId) {
-      // Creator cannot leave their own group
-      const index = group.memberIds.indexOf(userId)
-      if (index !== -1) {
-        group.memberIds.splice(index, 1)
-        return true
-      }
+  const kickMember = async (groupId, userId) => {
+    await apiFetch(`/api/groups/${groupId}/members/${userId}`, { method: 'DELETE' })
+    await fetchMembers(groupId)
+  }
+
+  // ── Article operations ────────────────────────────────────────────────────
+
+  const fetchArticle = async (id) => {
+    try {
+      const res = await apiFetch(`/api/groups/articles/${id}`)
+      console.log('[Groups] fetchArticle data:', res?.data)
+      activeArticle.value = res?.data || null
+      return activeArticle.value
+    } catch (e) {
+      console.error('[Groups] fetchArticle failed', e)
+      return null
     }
-    return false
   }
 
-  const removeMember = (groupId, creatorId, memberId) => {
-    const group = getGroupById(groupId)
-    if (group && group.creatorId === creatorId && memberId !== creatorId) {
-      const index = group.memberIds.indexOf(memberId)
-      if (index !== -1) {
-        group.memberIds.splice(index, 1)
-        return true
-      }
+  const createArticle = async (groupId, formData) => {
+    const res = await apiFetch(`/api/groups/${groupId}/articles`, { method: 'POST', body: formData })
+    const newArticle = res?.data
+    if (newArticle) {
+      // Optimistically add to list immediately so UI updates without waiting for refetch
+      activeGroupArticles.value = [newArticle, ...activeGroupArticles.value]
     }
-    return false
-  }
-
-  const isMember = (groupId, userId) => {
-    const group = getGroupById(groupId)
-    return group ? group.memberIds.includes(userId) : false
-  }
-
-  const isCreator = (groupId, userId) => {
-    const group = getGroupById(groupId)
-    return group ? group.creatorId === userId : false
-  }
-
-  // Article Methods
-  const getArticleById = (articleId) => {
-    return articles.value.find((a) => a.id === articleId)
-  }
-
-  const getArticlesByGroup = (groupId) => {
-    return articles.value
-      .filter((a) => a.groupId === groupId)
-      .sort((a, b) => {
-        // Pinned articles first
-        if (a.isPinned && !b.isPinned) return -1
-        if (!a.isPinned && b.isPinned) return 1
-        // Then by date
-        return new Date(b.createdAt) - new Date(a.createdAt)
-      })
-  }
-
-  const createArticle = (groupId, title, content, authorId, images = []) => {
-    const group = getGroupById(groupId)
-    if (!group || !group.memberIds.includes(authorId)) {
-      return null // Only members can create articles
-    }
-
-    const newArticle = {
-      id: Date.now(),
-      groupId,
-      title,
-      content,
-      authorId,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      images,
-      reactions: {},
-      commentCount: 0,
-      isPinned: false,
-    }
-    articles.value.unshift(newArticle)
-    group.articleCount++
-
-    activityStore.addActivity({
-      userId: authorId,
-      type: 'article_created',
-      description: `published article "${title}" in ${group.name}`,
-      relatedId: newArticle.id,
-    })
-
+    // Refetch in background to sync any server-side changes
+    fetchGroupById(groupId)
     return newArticle
   }
 
-  const updateArticle = (articleId, userId, updates) => {
-    const article = getArticleById(articleId)
-    if (article && article.authorId === userId) {
-      Object.assign(article, { ...updates, updatedAt: new Date().toISOString() })
-      return true
+  const updateArticle = async (id, formData) => {
+    const res = await apiFetch(`/api/groups/articles/${id}`, { method: 'PUT', body: formData })
+    await fetchArticle(id)
+    return res?.data
+  }
+
+  const deleteArticle = async (id) => {
+    await apiFetch(`/api/groups/articles/${id}`, { method: 'DELETE' })
+    activeArticle.value = null
+  }
+
+  // ── Comment operations ────────────────────────────────────────────────────
+
+  const addComment = async (articleId, content, parentId = null) => {
+    const body = { content, Content: content }
+    if (parentId) {
+      body.parent_id = parentId
+      body.ParentID = parseInt(parentId)
+      body.parent_comment_id = parseInt(parentId)
     }
-    return false
+    await apiFetch(`/api/groups/articles/${articleId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    await fetchArticle(articleId)
   }
 
-  const deleteArticle = (articleId, userId) => {
-    const article = getArticleById(articleId)
-    if (article) {
-      const group = getGroupById(article.groupId)
-      // Author or group creator can delete
-      if (article.authorId === userId || group?.creatorId === userId) {
-        const index = articles.value.findIndex((a) => a.id === articleId)
-        if (index !== -1) {
-          articles.value.splice(index, 1)
-          if (group) group.articleCount--
-          // Delete associated comments
-          comments.value = comments.value.filter((c) => c.articleId !== articleId)
-          return true
-        }
-      }
-    }
-    return false
+  const updateComment = async (commentId, content, articleId) => {
+    await apiFetch(`/api/groups/comments/${commentId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content, Content: content }),
+    })
+    if (articleId) await fetchArticle(articleId)
   }
 
-  const togglePinArticle = (articleId, userId) => {
-    const article = getArticleById(articleId)
-    if (article) {
-      const group = getGroupById(article.groupId)
-      if (group?.creatorId === userId) {
-        article.isPinned = !article.isPinned
-        return true
-      }
-    }
-    return false
+  const deleteComment = async (commentId, articleId) => {
+    await apiFetch(`/api/groups/comments/${commentId}`, { method: 'DELETE' })
+    if (articleId) await fetchArticle(articleId)
   }
 
-  // Comment Methods
-  const getCommentsByArticle = (articleId) => {
-    return comments.value.filter((c) => c.articleId === articleId)
+  // ── Reaction operations ───────────────────────────────────────────────────
+
+  const reactionEmojiMap = {
+    'like': '👍',
+    'love': '❤️',
+    'haha': '😂',
+    'wow': '😮',
+    'sad': '😢',
+    'angry': '😡'
   }
 
-  const addComment = (articleId, content, authorId, parentCommentId = null) => {
-    const article = getArticleById(articleId)
-    if (!article) return null
-
-    const newComment = {
-      id: Date.now(),
-      articleId,
-      content,
-      authorId,
-      createdAt: new Date().toISOString(),
-      reactions: {},
-      parentCommentId,
-    }
-    comments.value.push(newComment)
-    article.commentCount++
-    return newComment
+  const getReactionType = (emoji) => {
+    return Object.keys(reactionEmojiMap).find(k => reactionEmojiMap[k] === emoji) || 'like'
   }
 
-  // Reaction Methods
-  const addReaction = (targetId, targetType, emoji, userId) => {
-    // targetType: 'article' or 'comment'
-    const target =
-      targetType === 'article'
-        ? getArticleById(targetId)
-        : comments.value.find((c) => c.id === targetId)
-
-    if (target) {
-      if (!target.reactions) target.reactions = {}
-      if (!target.reactions[emoji]) target.reactions[emoji] = 0
-      target.reactions[emoji]++
-      return true
-    }
-    return false
+  const reactToArticle = async (articleId, emoji) => {
+    const type = getReactionType(emoji)
+    await apiFetch(`/api/groups/articles/${articleId}/react`, {
+      method: 'POST',
+      body: JSON.stringify({ type, Type: type, emoji, Emoji: emoji }),
+    })
+    await fetchArticle(articleId)
   }
 
-  const removeReaction = (targetId, targetType, emoji, userId) => {
-    const target =
-      targetType === 'article'
-        ? getArticleById(targetId)
-        : comments.value.find((c) => c.id === targetId)
-
-    if (target && target.reactions && target.reactions[emoji] > 0) {
-      target.reactions[emoji]--
-      if (target.reactions[emoji] === 0) {
-        delete target.reactions[emoji]
-      }
-      return true
-    }
-    return false
+  const reactToComment = async (commentId, emoji, articleId) => {
+    const type = getReactionType(emoji)
+    await apiFetch(`/api/groups/comments/${commentId}/react`, {
+      method: 'POST',
+      body: JSON.stringify({ type, Type: type, emoji, Emoji: emoji }),
+    })
+    if (articleId) await fetchArticle(articleId)
   }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  const isMember = (groupId) => joinedGroupIds.value.has(parseInt(groupId))
+  const isOwner = (group, userId) => group?.OwnerID === userId
 
   return {
-    // State
     groups,
-    articles,
-    comments,
-
-    // Computed
-    allGroups,
-    publicGroups,
-
-    // Group Methods
-    getGroupById,
+    joinedGroupIds,
+    activeGroup,
+    activeGroupArticles,
+    activeArticle,
+    membersMap,
+    // groups
+    fetchGroups,
+    fetchJoinedGroups,
+    fetchGroupById,
     createGroup,
     updateGroup,
     deleteGroup,
     joinGroup,
     leaveGroup,
-    removeMember,
-    isMember,
-    isCreator,
-
-    // Article Methods
-    getArticleById,
-    getArticlesByGroup,
+    fetchMembers,
+    kickMember,
+    // articles
+    fetchArticle,
     createArticle,
     updateArticle,
     deleteArticle,
-    togglePinArticle,
-
-    // Comment Methods
-    getCommentsByArticle,
+    // comments
     addComment,
-
-    // Reaction Methods
-    addReaction,
-    removeReaction,
+    updateComment,
+    deleteComment,
+    // reactions
+    reactToArticle,
+    reactToComment,
+    // helpers
+    isMember,
+    isOwner,
   }
 })

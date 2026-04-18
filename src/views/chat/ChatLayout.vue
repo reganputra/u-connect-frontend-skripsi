@@ -88,6 +88,11 @@
 
         <!-- Input -->
         <div class="p-4 bg-white border-t border-gray-200">
+          <!-- WS error banner -->
+          <div v-if="wsError" class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center justify-between">
+            <span>⚠️ {{ wsError }}</span>
+            <button @click="retryWs" class="ml-3 text-red-700 font-semibold hover:underline text-xs">Reconnect</button>
+          </div>
           <form @submit.prevent="handleSendMessage" class="flex gap-2">
             <input
               v-model="newMessage"
@@ -96,7 +101,7 @@
               class="input flex-1"
               required
             />
-            <BaseButton type="submit" :loading="sending">Send</BaseButton>
+            <BaseButton type="submit" :loading="sending" :disabled="!!wsError">Send</BaseButton>
           </form>
         </div>
       </div>
@@ -146,7 +151,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
@@ -163,12 +168,24 @@ const newMessage = ref('')
 const sending = ref(false)
 const messagesContainer = ref(null)
 const followError = ref(null)
+const wsError = ref('')
+
+const retryWs = () => {
+  wsError.value = ''
+  messagesStore.initWebSocket()
+}
 
 const conversations = computed(() => messagesStore.conversationList)
 const activeMessages = computed(() => messagesStore.activeConversationHistory)
+const partnerName = ref('')
+
 const activePartnerProfile = computed(() => {
   if (!messagesStore.activePartnerId) return null
-  return conversations.value.find(c => c.partner_id === messagesStore.activePartnerId) || { name: 'Chat' }
+  // First try conversation list (for existing chats)
+  const fromList = conversations.value.find(c => c.partner_id === messagesStore.activePartnerId)
+  if (fromList?.partner_name) return { name: fromList.partner_name }
+  // Fall back to name resolved from directory on mount
+  return { name: partnerName.value || 'User' }
 })
 
 const selectConversation = async (partnerId) => {
@@ -181,9 +198,12 @@ const handleSendMessage = () => {
   if (!newMessage.value.trim() || !messagesStore.activePartnerId) return
 
   sending.value = true
-  messagesStore.sendMessage(messagesStore.activePartnerId, newMessage.value)
-
-  newMessage.value = ''
+  const err = messagesStore.sendMessage(messagesStore.activePartnerId, newMessage.value)
+  if (err) {
+    wsError.value = err
+  } else {
+    newMessage.value = ''
+  }
   sending.value = false
   scrollToBottom()
 }
@@ -202,16 +222,37 @@ const formatTime = (isoString) => {
 }
 
 onMounted(async () => {
-  messagesStore.initWebSocket()
+  // Wait until token is guaranteed available before opening WS
+  // (auth state is restored from localStorage, which may be async)
+  const waitForToken = () => new Promise(resolve => {
+    if (authStore.token) return resolve()
+    const stop = watch(() => authStore.token, val => { if (val) { stop(); resolve() } })
+  })
+  await waitForToken()
+
+  messagesStore.initWebSocket(() => {
+    wsError.value = 'WebSocket disconnected — click Reconnect to restore the connection.'
+  })
   await messagesStore.fetchConversations()
 
   if (route.params.userId) {
     const targetUserId = parseInt(route.params.userId)
-    if (targetUserId === authStore.user?.id) return // Can't chat with self
-    
+    if (targetUserId === authStore.user?.id) return
+
+    // Resolve partner display name from directory
+    try {
+      const { useDirectoryStore } = await import('@/stores/directory')
+      const directoryStore = useDirectoryStore()
+      const profile = await directoryStore.fetchUserById(targetUserId)
+      if (profile) {
+        const u = profile.User || profile.user || {}
+        partnerName.value = u.Name || u.name || `User ${targetUserId}`
+      }
+    } catch(e) {
+      partnerName.value = `User ${targetUserId}`
+    }
+
     await messagesStore.fetchConversationByID(targetUserId)
-    // If the REST fails because of a missing follow, we might see empty messages.
-    // Error handling for Follow prerequisites will happen dynamically if WS rejects it.
   }
 })
 
@@ -233,6 +274,10 @@ const handleFollowAndMessage = async () => {
     followError.value = null
   }
 }
+
+onUnmounted(() => {
+  messagesStore.disconnectWebSocket()
+})
 
 watch(
   () => activeMessages.value.length,
