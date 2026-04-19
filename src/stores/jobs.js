@@ -1,161 +1,213 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useJobsStore = defineStore('jobs', () => {
-  const jobs = ref([
-    {
-      id: 1,
-      title: 'Senior Frontend Developer',
-      company: 'Tech Corp',
-      description:
-        'We are looking for an experienced Frontend Developer to join our team. You will be responsible for building responsive web applications using modern frameworks.',
-      requirements:
-        '5+ years of experience with React/Vue, Strong understanding of JavaScript/TypeScript, Experience with REST APIs and state management.',
-      location: 'Jakarta, Indonesia',
-      jobType: 'Full-time',
-      salary: 120000000,
-      imageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&h=400&fit=crop',
-      postedBy: { id: 1, name: 'John Doe' },
-      postedAt: '2024-01-10T09:00:00',
-      status: 'active',
-      applicants: [],
-    },
-    {
-      id: 2,
-      title: 'Data Scientist',
-      company: 'Analytics Inc',
-      description:
-        'Join our data science team to work on cutting-edge machine learning projects. You will analyze large datasets and build predictive models.',
-      requirements:
-        'Masters in Computer Science or related field, Experience with Python, TensorFlow, and SQL, Strong statistical analysis skills.',
-      location: 'Remote',
-      jobType: 'Full-time',
-      salary: 150000000,
-      imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=400&fit=crop',
-      postedBy: { id: 2, name: 'Jane Smith' },
-      postedAt: '2024-01-12T14:30:00',
-      status: 'active',
-      applicants: [],
-    },
-    {
-      id: 3,
-      title: 'UX/UI Designer',
-      company: 'Design Studio',
-      description:
-        'We need a creative UX/UI Designer to create beautiful and intuitive user interfaces for our clients.',
-      requirements:
-        'Portfolio demonstrating UX/UI skills, Proficiency in Figma and Adobe Creative Suite, Understanding of user-centered design principles.',
-      location: 'Bandung, Indonesia',
-      jobType: 'Contract',
-      salary: 80000000,
-      imageUrl: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=400&fit=crop',
-      postedBy: { id: 3, name: 'Bob Johnson' },
-      postedAt: '2024-01-08T10:15:00',
-      status: 'pending',
-      applicants: [],
-    },
-  ])
+  const jobs = ref([])
+  const pagination = ref({
+    total: 0,
+    page: 1,
+    limit: 10,
+  })
+  const currentJob = ref(null)
+  const applicants = ref([])
+  const myApplications = ref([])
+  const loading = ref(false)
 
-  const jobTypes = ['Full-time', 'Part-time', 'Contract', 'Internship']
+  const jobTypes = ['full-time', 'part-time', 'internship', 'freelance', 'remote']
 
-  const getJobById = (id) => {
-    return jobs.value.find((j) => j.id === parseInt(id))
-  }
+  const fetchJobs = async (params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.search) queryParams.append('search', params.search)
+      if (params.job_type) queryParams.append('job_type', params.job_type)
+      if (params.status) queryParams.append('status', params.status)
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
 
-  const postJob = (jobData) => {
-    // Check if user is authorized (alumni or company_employee)
-    if (jobData.postedBy?.role === 'student') {
-      throw new Error('Students cannot post job listings')
-    }
-
-    const newJob = {
-      id: jobs.value.length + 1,
-      ...jobData,
-      postedAt: new Date().toISOString(),
-      status: 'active',
-      applicants: [],
-    }
-    jobs.value.unshift(newJob)
-    return newJob
-  }
-
-  const applyForJob = (jobId, applicationData) => {
-    const job = getJobById(jobId)
-    if (!job) return null
-
-    const application = {
-      id: Date.now(),
-      ...applicationData,
-      appliedAt: new Date().toISOString(),
-      status: 'pending',
-    }
-    job.applicants.push(application)
-    return application
-  }
-
-  const approveJob = (jobId) => {
-    const job = getJobById(jobId)
-    if (job) {
-      job.status = 'active'
+      const res = await apiFetch(`/api/jobs?${queryParams.toString()}`)
+      if (res.success) {
+        jobs.value = res.data.jobs || res.data.data || []
+        pagination.value = {
+          total: res.data.total || 0,
+          page: res.data.page || 1,
+          limit: res.data.limit || 10,
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch jobs:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
   }
 
-  const updateJob = (jobId, updates) => {
-    const job = getJobById(jobId)
-    if (!job) return false
-
-    // Update allowed fields
-    if (updates.title) job.title = updates.title
-    if (updates.company) job.company = updates.company
-    if (updates.description) job.description = updates.description
-    if (updates.requirements) job.requirements = updates.requirements
-    if (updates.location) job.location = updates.location
-    if (updates.jobType) job.jobType = updates.jobType
-    if (updates.salary) job.salary = updates.salary
-    if (updates.imageUrl) job.imageUrl = updates.imageUrl
-
-    return true
+  const fetchJobById = async (id) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${id}`)
+      if (res.success) {
+        currentJob.value = res.data
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to fetch job detail:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
   }
 
-  const updateApplicationStatus = (jobId, applicationId, newStatus) => {
-    const job = getJobById(jobId)
-    if (job) {
-      const application = job.applicants.find((a) => a.id === applicationId)
-      if (application) {
-        application.status = newStatus
+  const postJob = async (formData) => {
+    loading.value = true
+    try {
+      const res = await apiFetch('/api/jobs', {
+        method: 'POST',
+        body: formData,
+      })
+      if (res.success) {
+        // Optionally add to list or just return
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to post job:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const updateJob = async (id, formData) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${id}`, {
+        method: 'PUT',
+        body: formData,
+      })
+      if (res.success) {
+        if (currentJob.value && currentJob.value.ID === parseInt(id)) {
+          currentJob.value = res.data
+        }
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to update job:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const deleteJob = async (id) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.success) {
+        jobs.value = jobs.value.filter((j) => j.ID !== parseInt(id))
         return true
       }
+    } catch (error) {
+      console.error('Failed to delete job:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
-    return false
   }
 
-  const toggleJobStatus = (jobId) => {
-    const job = getJobById(jobId)
-    if (job) {
-      // Toggle between 'active' and 'closed'
-      job.status = job.status === 'active' ? 'closed' : 'active'
-      return job.status
+  const applyForJob = async (jobId, formData) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${jobId}/apply`, {
+        method: 'POST',
+        body: formData,
+      })
+      return res
+    } catch (error) {
+      console.error('Failed to apply for job:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
-    return null
   }
 
-  const deleteJob = (jobId) => {
-    const index = jobs.value.findIndex((j) => j.id === jobId)
-    if (index !== -1) {
-      jobs.value.splice(index, 1)
+  const fetchJobApplicants = async (jobId) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${jobId}/applicants`)
+      if (res.success) {
+        applicants.value = res.data || []
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to fetch applicants:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchMyApplications = async () => {
+    loading.value = true
+    try {
+      const res = await apiFetch('/api/jobs/applications/mine')
+      if (res.success) {
+        myApplications.value = res.data || []
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to fetch my applications:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const updateApplicationStatus = async (applicationId, status) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/applications/${applicationId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      })
+      if (res.success) {
+        // Update local applicants list if it exists
+        const index = applicants.value.findIndex((a) => a.ID === applicationId)
+        if (index !== -1) {
+          applicants.value[index].Status = status
+          // If the response contains a new ResumeURL (potentially signed), update it
+          if (res.data && res.data.ResumeURL) {
+            applicants.value[index].ResumeURL = res.data.ResumeURL
+          }
+        }
+        return res.data
+      }
+    } catch (error) {
+      console.error('Failed to update application status:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
   }
 
   return {
     jobs,
+    pagination,
+    currentJob,
+    applicants,
+    myApplications,
+    loading,
     jobTypes,
-    getJobById,
+    fetchJobs,
+    fetchJobById,
     postJob,
-    applyForJob,
-    approveJob,
     updateJob,
     deleteJob,
-    toggleJobStatus,
+    applyForJob,
+    fetchJobApplicants,
+    fetchMyApplications,
     updateApplicationStatus,
   }
 })

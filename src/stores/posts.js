@@ -111,17 +111,25 @@ export const usePostsStore = defineStore('posts', () => {
   const fetchFeed = async (page = 1, limit = 10) => {
     try {
       const res = await apiFetch(`/api/feed?page=${page}&limit=${limit}`)
-      const postsArray = res?.data?.posts || res?.data?.data || (Array.isArray(res?.data) ? res.data : null)
-      if (postsArray) {
-        if (page === 1) {
-          posts.value = postsArray.map(mapPost)
-        } else {
-          posts.value.push(...postsArray.map(mapPost))
-        }
+      const rawData = res?.data?.posts || res?.data?.data || (Array.isArray(res?.data) ? res.data : null)
+      
+      // Ensure we have an array to work with
+      const postsArray = Array.isArray(rawData) ? rawData : []
+      
+      if (page === 1) {
+        posts.value = postsArray.map(mapPost)
+      } else {
+        const mapped = postsArray.map(mapPost)
+        // Simple deduplication by ID
+        mapped.forEach(newPost => {
+          const exists = posts.value.some(p => p.id === newPost.id)
+          if (!exists) posts.value.push(newPost)
+        })
       }
       return res?.data
     } catch (e) {
       console.error('Failed to fetch feed:', e)
+      // Reset or keep existing on failure? usually better to keep existing if it's a pagination error
       return null
     }
   }
