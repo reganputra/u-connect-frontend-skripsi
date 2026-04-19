@@ -40,16 +40,16 @@
       <div v-if="latestJobs.length > 0" class="space-y-3">
         <div
           v-for="job in latestJobs.slice(0, 3)"
-          :key="job.id"
+          :key="job.ID || job.id"
           class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
-          @click="$router.push(`/jobs/${job.id}`)"
+          @click="$router.push(`/jobs/${job.ID || job.id}`)"
         >
-          <h4 class="text-sm font-medium text-gray-900">{{ job.title }}</h4>
-          <p class="text-xs text-gray-600 mt-1">{{ job.company }}</p>
+          <h4 class="text-sm font-medium text-gray-900">{{ job.Title || job.title }}</h4>
+          <p class="text-xs text-gray-600 mt-1">{{ job.CompanyName || job.company }}</p>
           <div class="flex items-center gap-2 mt-1">
-            <span class="text-xs text-gray-500">{{ job.location }}</span>
+            <span class="text-xs text-gray-500">{{ job.Location || job.location }}</span>
             <span class="text-xs text-gray-400">•</span>
-            <span class="text-xs text-gray-500">{{ job.jobType }}</span>
+            <span class="text-xs text-gray-500">{{ formatType(job.JobType || job.jobType) }}</span>
           </div>
         </div>
       </div>
@@ -69,17 +69,17 @@
       <div v-if="suggestedGroups.length > 0" class="space-y-3">
         <div
           v-for="group in suggestedGroups.slice(0, 3)"
-          :key="group.id"
+          :key="group.ID || group.id"
           class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
-          @click="$router.push(`/groups/${group.id}`)"
+          @click="$router.push(`/groups/${group.ID || group.id}`)"
         >
-          <h4 class="text-sm font-medium text-gray-900">{{ group.name }}</h4>
-          <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ group.description }}</p>
+          <h4 class="text-sm font-medium text-gray-900">{{ group.Title || group.title || group.name }}</h4>
+          <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ group.Description || group.description }}</p>
           <div class="flex items-center gap-2 mt-1">
-            <span class="text-xs text-gray-500">{{ group.memberIds.length }} members</span>
+            <span class="text-xs text-gray-500">{{ group.MemberCount ?? group.member_count ?? '—' }} members</span>
             <span class="text-xs text-gray-400">•</span>
             <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
-              {{ group.category }}
+              {{ group.Category || group.category }}
             </span>
           </div>
         </div>
@@ -120,32 +120,45 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useEventsStore } from '@/stores/events'
 import { useJobsStore } from '@/stores/jobs'
 import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import { useNotificationsStore } from '@/stores/notifications'
-import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 
 const eventsStore = useEventsStore()
 const jobsStore = useJobsStore()
 const groupsStore = useDiscussionGroupsStore()
 const notificationsStore = useNotificationsStore()
-const authStore = useAuthStore()
+
+onMounted(() => {
+  // Fetch data for the sidebar widgets
+  if (groupsStore.groups.length === 0) {
+    groupsStore.fetchGroups(1, 10)
+  }
+  if (jobsStore.jobs.length === 0) {
+    jobsStore.fetchJobs({ status: 'open', limit: 10 })
+  }
+})
 
 const upcomingEvents = computed(() => eventsStore.upcomingEvents)
 
 const latestJobs = computed(() => {
   return jobsStore.jobs
-    .filter((j) => j.status === 'active')
-    .sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt))
+    .filter((j) => (j.Status || j.status) === 'open' || (j.Status || j.status) === 'active')
+    .sort((a, b) => new Date(b.CreatedAt || b.postedAt) - new Date(a.CreatedAt || a.postedAt))
 })
 
 const suggestedGroups = computed(() => {
-  // Show groups user is not a member of
-  return groupsStore.groups.filter((g) => !g.memberIds.includes(authStore.user?.id))
+  // Show groups the current user has NOT joined (using the joinedGroupIds set from store)
+  return groupsStore.groups.filter((g) => !groupsStore.joinedGroupIds.has(parseInt(g.ID || g.id)))
 })
+
+const formatType = (type) => {
+  if (!type) return ''
+  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+}
 
 const recentNotifications = computed(() => {
   return notificationsStore.notifications.sort(
