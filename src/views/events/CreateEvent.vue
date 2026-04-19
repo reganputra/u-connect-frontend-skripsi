@@ -153,9 +153,8 @@
 
         <!-- Submit Button -->
         <div class="flex gap-3 pt-4">
-          <BaseButton type="submit" variant="primary" size="lg" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Create Event</span>
+          <BaseButton type="submit" variant="primary" size="lg" :loading="loading">
+            Create Event
           </BaseButton>
           <router-link to="/events">
             <BaseButton type="button" variant="secondary" size="lg">Cancel</BaseButton>
@@ -185,8 +184,6 @@ import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import BaseModal from '@/components/ui/BaseModal.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const eventsStore = useEventsStore()

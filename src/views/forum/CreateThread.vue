@@ -101,9 +101,8 @@
           <BaseButton type="button" variant="secondary" @click="$router.push('/forum')">
             Cancel
           </BaseButton>
-          <BaseButton type="submit" variant="primary" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Create Thread</span>
+          <BaseButton type="submit" variant="primary" :loading="loading">
+            Create Thread
           </BaseButton>
         </div>
       </form>
@@ -119,7 +118,6 @@ import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const forumStore = useForumStore()

@@ -122,9 +122,18 @@
     </div>
 
     <!-- Empty State -->
-    <BaseCard v-else>
+    <BaseCard v-else padding="tight">
       <EmptyState title="No groups found" message="Try adjusting your search or create a new group" />
     </BaseCard>
+
+    <!-- Pagination -->
+    <BasePagination
+      v-if="groupsStore.groupsPagination.total > groupsStore.groupsPagination.limit"
+      :current-page="groupsStore.groupsPagination.page"
+      :total-pages="Math.ceil(groupsStore.groupsPagination.total / groupsStore.groupsPagination.limit)"
+      :loading="loading"
+      @change="handlePageChange"
+    />
 
     <!-- Create Group Modal -->
     <BaseModal v-model="showCreateModal" title="Create Discussion Group" size="lg">
@@ -182,18 +191,30 @@
         </BaseButton>
       </template>
     </BaseModal>
+
+    <!-- Image Cropper Modal -->
+    <ImageCropper
+      v-model="showCropper"
+      :src="cropperSrc"
+      :aspect-ratio="16 / 9"
+      title="Crop Group Cover"
+      @crop="handleCropComplete"
+      @skip="handleSkipCrop"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import BasePagination from '@/components/ui/BasePagination.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import ImageCropper from '@/components/ui/ImageCropper.vue'
 
 const router = useRouter()
 const groupsStore = useDiscussionGroupsStore()
@@ -208,23 +229,15 @@ const coverImageInput = ref(null)
 const coverImageFile = ref(null)
 const coverImagePreview = ref('')
 
+// Image Cropper State
+const showCropper = ref(false)
+const cropperSrc = ref('')
+const currentFile = ref(null)
+
 const newGroup = ref({ title: '', description: '', category: '', rules: '' })
 
 const filteredGroups = computed(() => {
-  let list = groupsStore.groups
-
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    list = list.filter(g =>
-      g.Title?.toLowerCase().includes(q) || g.Description?.toLowerCase().includes(q)
-    )
-  }
-
-  if (selectedCategory.value) {
-    list = list.filter(g => g.Category === selectedCategory.value)
-  }
-
-  return list
+  return groupsStore.groups
 })
 
 const clearFilters = () => {
@@ -235,10 +248,30 @@ const clearFilters = () => {
 const handleCoverImageSelect = (event) => {
   const file = event.target.files[0]
   if (!file) return
-  coverImageFile.value = file
+  
+  currentFile.value = file
   const reader = new FileReader()
-  reader.onload = (e) => { coverImagePreview.value = e.target.result }
+  reader.onload = (e) => {
+    cropperSrc.value = e.target.result
+    showCropper.value = true
+  }
   reader.readAsDataURL(file)
+  
+  // Reset input
+  event.target.value = ''
+}
+
+const handleSkipCrop = () => {
+  coverImageFile.value = currentFile.value
+  coverImagePreview.value = cropperSrc.value
+  showCropper.value = false
+  currentFile.value = null
+}
+
+const handleCropComplete = (result) => {
+  coverImageFile.value = result.file
+  coverImagePreview.value = result.dataUrl
+  showCropper.value = false
 }
 
 const removeCoverImage = () => {
@@ -281,6 +314,17 @@ const handleCreateGroup = async () => {
     creating.value = false
   }
 }
+
+const handlePageChange = async (page) => {
+  loading.value = true
+  await groupsStore.fetchGroups(page, 20, searchQuery.value, selectedCategory.value)
+  loading.value = false
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+watch([searchQuery, selectedCategory], () => {
+  handlePageChange(1)
+})
 
 onMounted(async () => {
   loading.value = true

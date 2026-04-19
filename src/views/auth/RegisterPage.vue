@@ -102,9 +102,8 @@
             />
           </div>
 
-          <BaseButton type="submit" variant="primary" class="w-full" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Register</span>
+          <BaseButton type="submit" variant="primary" class="w-full" :loading="loading">
+            Register
           </BaseButton>
         </form>
 
@@ -128,7 +127,6 @@ import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()

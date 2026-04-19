@@ -135,26 +135,26 @@
       <!-- My Applications -->
       <div v-if="activeTab === 'applications'" class="space-y-4">
         <div
-          v-for="job in myJobApplications"
-          :key="job.id"
+          v-for="app in myJobApplications"
+          :key="app.ID"
           class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/jobs/${job.id}`)"
+          @click="$router.push(`/jobs/${app.JobID}`)"
         >
           <div>
-            <h3 class="font-medium text-gray-900">{{ job.title }}</h3>
-            <p class="text-sm text-gray-600">{{ job.company }}</p>
+            <h3 class="font-medium text-gray-900">{{ app.Job?.Title || 'Job #' + app.JobID }}</h3>
+            <p class="text-sm text-gray-600">{{ app.Job?.CompanyName }}</p>
           </div>
           <div class="text-right">
             <span
               :class="[
                 'badge',
-                job.applicationStatus === 'hired' ? 'badge-success' : 'badge-primary',
+                app.Status === 'accepted' ? 'badge-success' : (app.Status === 'rejected' ? 'badge-error' : 'badge-primary'),
               ]"
             >
-              {{ job.applicationStatus || 'Pending' }}
+              {{ app.Status || 'Pending' }}
             </span>
             <p class="text-xs text-gray-500 mt-1">
-              Applied {{ new Date(job.appliedAt).toLocaleDateString() }}
+              Applied {{ new Date(app.CreatedAt).toLocaleDateString() }}
             </p>
           </div>
         </div>
@@ -167,19 +167,17 @@
       <div v-if="activeTab === 'jobs'" class="space-y-4">
         <div
           v-for="job in myJobPostings"
-          :key="job.id"
+          :key="job.ID || job.id"
           class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/jobs/${job.id}`)"
+          @click="$router.push(`/jobs/${job.ID || job.id}`)"
         >
           <div>
-            <h3 class="font-medium text-gray-900">{{ job.title }}</h3>
+            <h3 class="font-medium text-gray-900">{{ job.Title || job.title }}</h3>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-xs text-gray-500">{{ job.location }}</span>
-              <span class="text-xs text-gray-400">•</span>
-              <span class="text-xs text-gray-500">{{ job.applicants.length }} applicants</span>
+              <span class="text-xs text-gray-500">{{ job.Location || job.location }}</span>
             </div>
           </div>
-          <router-link :to="`/jobs/${job.id}/applicants`" @click.stop>
+          <router-link :to="`/jobs/${job.ID || job.id}/applicants`" @click.stop>
             <BaseButton size="sm" variant="secondary">Manage</BaseButton>
           </router-link>
         </div>
@@ -366,7 +364,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useForumStore } from '@/stores/forum'
 import { useJobsStore } from '@/stores/jobs'
@@ -374,6 +372,7 @@ import { useEventsStore } from '@/stores/events'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const authStore = useAuthStore()
 const forumStore = useForumStore()
@@ -382,21 +381,19 @@ const eventsStore = useEventsStore()
 const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
 
-const currentUser = computed(() => userStore.getUserById(authStore.user?.id))
+const currentUser = computed(() => userStore.getUserById(authStore.user?.ID || authStore.user?.id))
 
-const myJobApplications = computed(() => {
-  if (!authStore.user) return []
-  return jobsStore.jobs
-    .filter((job) => job.applicants.some((a) => a.applicantId === authStore.user.id))
-    .map((job) => {
-      const application = job.applicants.find((a) => a.applicantId === authStore.user.id)
-      return { ...job, applicationStatus: application.status, appliedAt: application.appliedAt }
-    })
+onMounted(() => {
+  jobsStore.fetchJobs({ limit: 10, status: 'open' })
+  jobsStore.fetchMyApplications()
+  // Other fetches if needed
 })
+
+const myJobApplications = computed(() => jobsStore.myApplications)
 
 const myJobPostings = computed(() => {
   if (!authStore.user) return []
-  return jobsStore.jobs.filter((job) => job.postedBy.id === authStore.user.id)
+  return jobsStore.jobs.filter((job) => (job.PosterID || job.postedBy?.id) === (authStore.user.ID || authStore.user.id))
 })
 
 const myThreads = computed(() => {

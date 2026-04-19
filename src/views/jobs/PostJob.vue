@@ -41,7 +41,7 @@
           required
         />
 
-        <BaseInput id="company" v-model="form.company" label="Company Name" required />
+        <BaseInput id="company" v-model="form.company_name" label="Company Name" required />
 
         <div class="mb-4">
           <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
@@ -52,21 +52,7 @@
             v-model="form.description"
             rows="6"
             class="input"
-            placeholder="Describe the role, responsibilities, and what makes this opportunity great..."
-            required
-          ></textarea>
-        </div>
-
-        <div class="mb-4">
-          <label for="requirements" class="block text-sm font-medium text-gray-700 mb-2">
-            Requirements <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            id="requirements"
-            v-model="form.requirements"
-            rows="6"
-            class="input"
-            placeholder="List the required skills, experience, and qualifications..."
+            placeholder="Describe the role, responsibilities, salary info, and what makes this opportunity great..."
             required
           ></textarea>
         </div>
@@ -84,33 +70,41 @@
             <label for="jobType" class="block text-sm font-medium text-gray-700 mb-2">
               Job Type <span class="text-red-500">*</span>
             </label>
-            <select id="jobType" v-model="form.jobType" class="input" required>
+            <select id="jobType" v-model="form.job_type" class="input" required>
               <option value="">Select job type</option>
               <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
-                {{ type }}
+                {{ formatType(type) }}
               </option>
             </select>
           </div>
         </div>
 
+        <BaseInput
+          id="salary_range"
+          v-model="form.salary_range"
+          label="Salary Range (optional)"
+          placeholder="e.g., 5.000.000 - 8.000.000"
+        />
+
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2"> Job Image (optional) </label>
-          <input
-            type="file"
-            accept="image/*"
-            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            @change="handleImageUpload"
-          />
-          <p v-if="form.imageUrl" class="text-xs text-green-600 mt-1">Image selected</p>
+          <div class="flex items-center gap-4">
+            <img v-if="imagePreview" :src="imagePreview" class="w-20 h-20 object-cover rounded" />
+            <input
+              type="file"
+              accept="image/*"
+              class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              @change="handleImageChange"
+            />
+          </div>
         </div>
 
-        <div class="flex justify-end gap-3">
+        <div class="flex justify-end gap-3 pt-4">
           <BaseButton type="button" variant="secondary" @click="$router.push('/jobs')">
             Cancel
           </BaseButton>
-          <BaseButton type="submit" variant="primary" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Submit</span>
+          <BaseButton type="submit" variant="primary" :loading="jobsStore.loading">
+            Post Job
           </BaseButton>
         </div>
       </form>
@@ -126,7 +120,6 @@ import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const jobsStore = useJobsStore()
@@ -134,40 +127,53 @@ const authStore = useAuthStore()
 
 const form = ref({
   title: '',
-  company: '',
+  company_name: '',
   description: '',
-  requirements: '',
   location: '',
-  jobType: '',
-  imageUrl: '',
+  job_type: '',
+  salary_range: '',
 })
 
-const loading = ref(false)
+const imagePreview = ref(null)
+const selectedFile = ref(null)
 
-const handleImageUpload = (event) => {
+const handleImageChange = (event) => {
   const file = event.target.files[0]
   if (file) {
+    selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
-      form.value.imageUrl = e.target.result
+      imagePreview.value = e.target.result
     }
     reader.readAsDataURL(file)
   }
 }
 
 const handleSubmit = async () => {
-  loading.value = true
-  try {
-    await jobsStore.postJob({
-      ...form.value,
-      postedBy: {
-        id: authStore.user.id,
-        name: authStore.user.name,
-      },
-    })
-    router.push('/jobs')
-  } finally {
-    loading.value = false
+  const formData = new FormData()
+  formData.append('title', form.value.title)
+  formData.append('company_name', form.value.company_name)
+  formData.append('description', form.value.description)
+  formData.append('location', form.value.location)
+  formData.append('job_type', form.value.job_type)
+  if (form.value.salary_range) {
+    formData.append('salary_range', form.value.salary_range)
   }
+  
+  if (selectedFile.value) {
+    formData.append('image', selectedFile.value)
+  }
+
+  try {
+    await jobsStore.postJob(formData)
+    router.push('/jobs')
+  } catch (error) {
+    alert(error.message || 'Failed to post job')
+  }
+}
+
+const formatType = (type) => {
+  if (!type) return ''
+  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 }
 </script>

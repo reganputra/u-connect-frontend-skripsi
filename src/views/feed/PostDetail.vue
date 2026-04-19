@@ -110,7 +110,7 @@
               placeholder="Write a comment..."
             ></textarea>
             <div class="flex justify-end mt-2">
-              <BaseButton variant="primary" @click="handleAddComment" :disabled="!newComment.trim()">
+              <BaseButton variant="primary" @click="handleAddComment" :loading="isCommenting" :disabled="!newComment.trim()">
                 Post Comment
               </BaseButton>
             </div>
@@ -160,6 +160,7 @@ const userStore = useUserStore()
 
 const post = computed(() => postsStore.posts.find(p => p.id === parseInt(route.params.postId)))
 const newComment = ref('')
+const isCommenting = ref(false)
 
 const comments = computed(() => {
   if (!post.value) return []
@@ -238,8 +239,13 @@ const handleDownvote = async () => {
 
 const handleAddComment = async () => {
   if (!authStore.user || !post.value || !newComment.value.trim()) return
-  await postsStore.addComment(post.value.id, newComment.value, null)
-  newComment.value = ''
+  isCommenting.value = true
+  try {
+    await postsStore.addComment(post.value.id, newComment.value, null)
+    newComment.value = ''
+  } finally {
+    isCommenting.value = false
+  }
 }
 
 onMounted(async () => {

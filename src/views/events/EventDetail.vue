@@ -141,17 +141,17 @@
           v-if="!hasRSVP && eventsStore.getEventStatus(event) === 'upcoming'"
           variant="primary"
           size="lg"
-          :disabled="remainingSeats === 0 || loading"
+          :loading="loading"
+          :disabled="remainingSeats === 0"
           @click="handleRSVP"
         >
-          <LoadingSpinner v-if="loading" class="w-5 h-5" />
-          <span v-else>RSVP to Event</span>
+          RSVP to Event
         </BaseButton>
         <BaseButton
           v-else-if="hasRSVP && eventsStore.getEventStatus(event) === 'upcoming'"
           variant="secondary"
           size="lg"
-          :disabled="loading"
+          :loading="loading"
           @click="handleCancelRSVP"
         >
           Cancel RSVP
@@ -183,7 +183,7 @@
           </svg>
           Edit Event
         </BaseButton>
-        <BaseButton variant="danger" size="sm" @click="handleDelete">
+        <BaseButton variant="danger" size="sm" @click="handleDelete" :loading="deleting">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -309,7 +309,7 @@
           </div>
           <div class="flex justify-end gap-3">
             <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleUpdate">Save Changes</BaseButton>
+            <BaseButton variant="primary" @click="handleUpdate" :loading="updating">Save Changes</BaseButton>
           </div>
         </div>
       </BaseCard>
@@ -342,7 +342,6 @@ import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
 import ReactionPicker from '@/components/common/ReactionPicker.vue'
 import { useReportsStore } from '@/stores/reports'
@@ -397,6 +396,8 @@ const handleReactionToggle = (type) => {
 const showEditModal = ref(false)
 const showReportModal = ref(false)
 const reportingLoading = ref(false)
+const updating = ref(false)
+const deleting = ref(false)
 const editForm = ref({
   title: '',
   description: '',
@@ -420,10 +421,15 @@ const openEditModal = () => {
   }
 }
 
-const handleUpdate = () => {
-  const success = eventsStore.updateEvent(parseInt(route.params.id), editForm.value)
-  if (success) {
-    showEditModal.value = false
+const handleUpdate = async () => {
+  updating.value = true
+  try {
+    const success = await eventsStore.updateEvent(parseInt(route.params.id), editForm.value)
+    if (success) {
+      showEditModal.value = false
+    }
+  } finally {
+    updating.value = false
   }
 }
 
@@ -461,11 +467,16 @@ const handleReport = async (reportData) => {
   }
 }
 
-const handleDelete = () => {
+const handleDelete = async () => {
   if (confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
-    const success = eventsStore.deleteEvent(parseInt(route.params.id))
-    if (success) {
-      router.push('/events')
+    deleting.value = true
+    try {
+      const success = await eventsStore.deleteEvent(parseInt(route.params.id))
+      if (success) {
+        router.push('/events')
+      }
+    } finally {
+      deleting.value = false
     }
   }
 }

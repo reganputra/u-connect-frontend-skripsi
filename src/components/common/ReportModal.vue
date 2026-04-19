@@ -25,9 +25,8 @@
 
       <div class="flex justify-end gap-3 mt-6">
         <BaseButton type="button" variant="secondary" @click="$emit('close')"> Cancel </BaseButton>
-        <BaseButton type="submit" variant="danger" :disabled="loading">
-          <LoadingSpinner v-if="loading" class="w-5 h-5" />
-          <span v-else>Submit Report</span>
+        <BaseButton type="submit" variant="danger" :loading="loading">
+          Submit Report
         </BaseButton>
       </div>
     </form>
@@ -38,7 +37,6 @@
 import { ref } from 'vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import { useReportsStore } from '@/stores/reports'
 
 const props = defineProps({

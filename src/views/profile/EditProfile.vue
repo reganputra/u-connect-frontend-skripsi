@@ -278,9 +278,8 @@
           <router-link to="/profile">
             <BaseButton type="button" variant="secondary">Cancel</BaseButton>
           </router-link>
-          <BaseButton type="submit" variant="primary" :disabled="loading">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Save Changes</span>
+          <BaseButton type="submit" variant="primary" :loading="loading">
+            Save Changes
           </BaseButton>
         </div>
       </form>
@@ -294,6 +293,16 @@
         <BaseButton variant="primary" @click="$router.push('/profile')">View Profile</BaseButton>
       </template>
     </BaseModal>
+
+    <!-- Image Cropper Modal -->
+    <ImageCropper
+      v-model="showCropper"
+      :src="cropperSrc"
+      :aspect-ratio="1"
+      title="Crop Profile Picture"
+      @crop="handleCropComplete"
+      @skip="handleSkipCrop"
+    />
   </div>
 </template>
 
@@ -306,7 +315,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
+import ImageCropper from '@/components/ui/ImageCropper.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 import ExperienceManager from '@/components/profile/ExperienceManager.vue'
 
@@ -320,6 +329,11 @@ const selectedFile = ref(null)
 const loading = ref(false)
 const showSuccess = ref(false)
 const isDataLoaded = ref(false)
+
+// Image Cropper State
+const showCropper = ref(false)
+const cropperSrc = ref('')
+const currentFile = ref(null)
 
 const refreshProfile = () => {
   alert('Project added successfully!')
@@ -387,13 +401,30 @@ const handleImageSelect = (event) => {
       return
     }
 
-    selectedFile.value = file
+    currentFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
-      imagePreview.value = e.target.result
+      cropperSrc.value = e.target.result
+      showCropper.value = true
     }
     reader.readAsDataURL(file)
+    
+    // Reset input
+    event.target.value = ''
   }
+}
+
+const handleSkipCrop = () => {
+  selectedFile.value = currentFile.value
+  imagePreview.value = cropperSrc.value
+  showCropper.value = false
+  currentFile.value = null
+}
+
+const handleCropComplete = (result) => {
+  selectedFile.value = result.file
+  imagePreview.value = result.dataUrl
+  showCropper.value = false
 }
 
 const removeImage = () => {

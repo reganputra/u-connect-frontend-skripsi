@@ -133,7 +133,7 @@
           </p>
           <div class="flex gap-3 justify-center">
             <BaseButton variant="secondary" @click="followError = null">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleFollowAndMessage">
+            <BaseButton variant="primary" @click="handleFollowAndMessage" :loading="sending">
               Follow & Message
             </BaseButton>
           </div>
