@@ -96,7 +96,7 @@
           </svg>
           Edit
         </BaseButton>
-        <BaseButton variant="danger" size="sm" @click="handleDelete">
+        <BaseButton variant="danger" size="sm" @click="handleDelete" :loading="isDeleting">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -170,7 +170,7 @@
           </div>
           <div class="flex justify-end gap-3">
             <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleUpdate">Save Changes</BaseButton>
+            <BaseButton variant="primary" @click="handleUpdate" :loading="isUpdating">Save Changes</BaseButton>
           </div>
         </div>
       </BaseCard>
@@ -189,7 +189,7 @@
           placeholder="Write your reply..."
           class="input min-h-24 mb-3"
         />
-        <BaseButton variant="primary" @click="handleAddReply()">Post Reply</BaseButton>
+        <BaseButton variant="primary" @click="handleAddReply()" :loading="isAddingReply">Post Reply</BaseButton>
       </div>
 
       <!-- Replies List -->
@@ -246,6 +246,9 @@ const newReply = ref('')
 const showEditModal = ref(false)
 const showReportModal = ref(false)
 const reportingLoading = ref(false)
+const isUpdating = ref(false)
+const isDeleting = ref(false)
+const isAddingReply = ref(false)
 const editForm = ref({
   title: '',
   category: '',
@@ -289,33 +292,47 @@ const handleReplyReaction = ({ replyId, reactionType }) => {
   forumStore.toggleReaction(parseInt(route.params.id), reactionType, replyId)
 }
 
-const handleAddReply = (parentReplyId = null) => {
+const handleAddReply = async (parentReplyId = null) => {
   if (!newReply.value.trim() && !parentReplyId) return
 
   const content = parentReplyId ? parentReplyId.content : newReply.value
 
-  forumStore.addReply(parseInt(route.params.id), {
-    content,
-    author: { id: authStore.user.id, name: authStore.user.name },
-    parentReplyId: parentReplyId ? parentReplyId.parentId : null,
-  })
-
-  newReply.value = ''
-}
-
-const handleUpdate = () => {
-  const success = forumStore.updateThread(parseInt(route.params.id), editForm.value)
-  if (success) {
-    showEditModal.value = false
+  isAddingReply.value = true
+  try {
+    await forumStore.addReply(parseInt(route.params.id), {
+      content,
+      author: { id: authStore.user.id, name: authStore.user.name },
+      parentReplyId: parentReplyId ? parentReplyId.parentId : null,
+    })
+    newReply.value = ''
+  } finally {
+    isAddingReply.value = false
   }
 }
 
-const handleDelete = () => {
-  if (confirm('Are you sure you want to delete this thread? This action cannot be undone.')) {
-    const success = forumStore.deleteThread(parseInt(route.params.id))
+const handleUpdate = async () => {
+  isUpdating.value = true
+  try {
+    const success = await forumStore.updateThread(parseInt(route.params.id), editForm.value)
     if (success) {
-      // Redirect to forum list
-      window.location.href = '/forum'
+      showEditModal.value = false
+    }
+  } finally {
+    isUpdating.value = false
+  }
+}
+
+const handleDelete = async () => {
+  if (confirm('Are you sure you want to delete this thread? This action cannot be undone.')) {
+    isDeleting.value = true
+    try {
+      const success = await forumStore.deleteThread(parseInt(route.params.id))
+      if (success) {
+        // Redirect to forum list
+        window.location.href = '/forum'
+      }
+    } finally {
+      isDeleting.value = false
     }
   }
 }

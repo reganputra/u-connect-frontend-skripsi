@@ -5,29 +5,78 @@ import { apiFetch } from '@/utils/api'
 export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   // ── State ─────────────────────────────────────────────────────────────────
   const groups = ref([])           // list from GET /api/groups
+  const groupsPagination = ref({ total: 0, page: 1, limit: 20 })
   const joinedGroupIds = ref(new Set()) // IDs from GET /api/groups/joined
+  const joinedGroupsPagination = ref({ total: 0, page: 1, limit: 20 })
   const activeGroup = ref(null)    // from GET /api/groups/:id (includes Articles[])
   const activeGroupArticles = ref([]) // articles for the active group (dedicated ref)
   const activeArticle = ref(null)  // from GET /api/groups/articles/:id (includes Comments[])
   const membersMap = ref({})       // groupId → members[]
+  const membersPagination = ref({}) // groupId → { total, page, limit }
 
   // ── Group operations ──────────────────────────────────────────────────────
 
-  const fetchGroups = async () => {
+  const fetchGroups = async (page = 1, limit = 20, search = '', category = '') => {
     try {
-      const res = await apiFetch('/api/groups')
-      groups.value = res?.data || []
+      let url = `/api/groups?page=${page}&limit=${limit}`
+      if (search) url += `&search=${encodeURIComponent(search)}`
+      if (category) url += `&category=${encodeURIComponent(category)}`
+      const res = await apiFetch(url)
+      
+      // Handle both paginated and non-paginated responses
+      if (res?.data) {
+        if (Array.isArray(res.data)) {
+          // Simple list format: { success: true, data: [] }
+          groups.value = res.data
+          groupsPagination.value = {
+            total: res.total || res.data.length || 0,
+            page: res.page || page,
+            limit: res.limit || limit
+          }
+        } else if (res.data.data && Array.isArray(res.data.data)) {
+          // Paginated format: { success: true, data: { total, data: [] } }
+          groups.value = res.data.data
+          groupsPagination.value = {
+            total: res.data.total || 0,
+            page: res.data.page || page,
+            limit: res.data.limit || limit
+          }
+        } else {
+          // Fallback
+          groups.value = []
+        }
+      } else {
+        groups.value = []
+      }
     } catch (e) {
       console.error('[Groups] fetchGroups failed', e)
+      groups.value = []
     }
   }
 
-  const fetchJoinedGroups = async () => {
+  const fetchJoinedGroups = async (page = 1, limit = 20) => {
     try {
-      const res = await apiFetch('/api/groups/joined')
-      const joined = res?.data || []
-      console.log('[Groups] fetchJoinedGroups raw:', joined)
-      joinedGroupIds.value = new Set(joined.map(g => parseInt(g.ID)))
+      const res = await apiFetch(`/api/groups/joined?page=${page}&limit=${limit}`)
+      let joinedData = []
+      let pagination = { total: 0, page, limit }
+
+      if (res?.data) {
+        if (Array.isArray(res.data)) {
+          joinedData = res.data
+          pagination.total = res.total || res.data.length || 0
+        } else if (res.data.data && Array.isArray(res.data.data)) {
+          joinedData = res.data.data
+          pagination = {
+            total: res.data.total || 0,
+            page: res.data.page || page,
+            limit: res.data.limit || limit
+          }
+        }
+      }
+
+      console.log('[Groups] fetchJoinedGroups data:', joinedData)
+      joinedGroupIds.value = new Set(joinedData.map(g => parseInt(g.ID)))
+      joinedGroupsPagination.value = pagination
     } catch (e) {
       console.error('[Groups] fetchJoinedGroups failed', e)
     }
@@ -80,11 +129,41 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     joinedGroupIds.value = next
   }
 
-  const fetchMembers = async (id) => {
+  const fetchMembers = async (id, page = 1, limit = 20) => {
     try {
-      const res = await apiFetch(`/api/groups/${id}/members`)
-      membersMap.value[id] = res?.data || []
-      return membersMap.value[id]
+      const res = await apiFetch(`/api/groups/${id}/members?page=${page}&limit=${limit}`)
+      
+      let memberList = []
+      let pagination = { total: 0, page, limit }
+
+      if (res?.members && Array.isArray(res.members)) {
+        // Some endpoints use 'members' field directly
+        memberList = res.members
+        pagination.total = res.total || res.members.length || 0
+      } else if (res?.data) {
+        if (Array.isArray(res.data)) {
+          memberList = res.data
+          pagination.total = res.total || res.data.length || 0
+        } else if (res.data.members && Array.isArray(res.data.members)) {
+          memberList = res.data.members
+          pagination = {
+            total: res.data.total || 0,
+            page: res.data.page || page,
+            limit: res.data.limit || limit
+          }
+        } else if (res.data.data && Array.isArray(res.data.data)) {
+          memberList = res.data.data
+          pagination = {
+            total: res.data.total || 0,
+            page: res.data.page || page,
+            limit: res.data.limit || limit
+          }
+        }
+      }
+
+      membersMap.value[id] = memberList
+      membersPagination.value[id] = pagination
+      return memberList
     } catch (e) {
       console.error('[Groups] fetchMembers failed', e)
       membersMap.value[id] = []
@@ -208,6 +287,9 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     activeGroupArticles,
     activeArticle,
     membersMap,
+    groupsPagination,
+    joinedGroupsPagination,
+    membersPagination,
     // groups
     fetchGroups,
     fetchJoinedGroups,

@@ -48,7 +48,10 @@
         </div>
 
         <!-- Posts List -->
-        <div v-if="filteredPosts.length > 0" class="space-y-3">
+        <div v-if="loading" class="flex justify-center py-12">
+          <LoadingSpinner size="lg" />
+        </div>
+        <div v-else-if="filteredPosts.length > 0" class="space-y-3">
           <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" />
         </div>
 
@@ -70,35 +73,57 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { usePostsStore } from '@/stores/posts'
+import { useRoute } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import PostCreator from '@/components/feed/PostCreator.vue'
 import PostCard from '@/components/feed/PostCard.vue'
 import UserProfileSidebar from '@/components/feed/UserProfileSidebar.vue'
 import ActivityWidgets from '@/components/feed/ActivityWidgets.vue'
 
 const postsStore = usePostsStore()
+const route = useRoute()
 
 const sortBy = ref('recent')
 const selectedCategory = ref(null)
 const searchQuery = ref('')
+const loading = ref(false)
 
-onMounted(async () => {
-  await postsStore.fetchFeed(1, 100)
+const loadFeed = async () => {
+  if (loading.value) return
+  loading.value = true
+  try {
+    await postsStore.fetchFeed(1, 100)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadFeed()
+})
+
+// Re-fetch when navigating back to feed
+watch(() => route.path, (newPath) => {
+  if (newPath === '/feed') {
+    loadFeed()
+  }
 })
 
 const filteredPosts = computed(() => {
-  let posts = postsStore.allPosts
+  if (!Array.isArray(postsStore.allPosts)) return []
+  let posts = [...postsStore.allPosts]
 
   // Search filter
-  if (searchQuery.value.trim()) {
+  if (searchQuery.value && searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase()
     posts = posts.filter(p =>
-      p.content?.toLowerCase().includes(q) ||
-      p.author?.name?.toLowerCase().includes(q) ||
-      p.category?.toLowerCase().includes(q)
+      (p.content && p.content.toLowerCase().includes(q)) ||
+      (p.author && p.author.name && p.author.name.toLowerCase().includes(q)) ||
+      (p.category && p.category.toLowerCase().includes(q))
     )
   }
 

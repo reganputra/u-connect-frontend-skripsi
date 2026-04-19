@@ -111,6 +111,10 @@
   .btn-ghost {
     @apply hover:bg-gray-100 text-gray-700;
   }
+  
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700 active:bg-red-800;
+  }
 
   /* Input Styles */
   .input {

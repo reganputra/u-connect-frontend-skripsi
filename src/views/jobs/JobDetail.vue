@@ -3,35 +3,35 @@
     <BaseCard>
       <!-- Job Image -->
       <img
-        v-if="job.imageUrl"
-        :src="job.imageUrl"
-        :alt="job.title"
+        v-if="job.ImageURL || job.imageUrl"
+        :src="job.ImageURL || job.imageUrl"
+        :alt="job.Title || job.title"
         class="w-full h-64 object-cover rounded-lg mb-6"
       />
 
       <div class="flex items-start justify-between mb-4">
         <div class="flex-1">
-          <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ job.title }}</h1>
-          <p class="text-xl text-gray-700 mb-4">{{ job.company }}</p>
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ job.Title || job.title }}</h1>
+          <p class="text-xl text-gray-700 mb-4">{{ job.CompanyName || job.company || job.company_name }}</p>
           <div class="flex flex-wrap items-center gap-3">
-            <span class="badge badge-success">{{ job.jobType }}</span>
-            <span class="badge badge-primary">{{ job.location }}</span>
-            <span :class="['badge', job.status === 'active' ? 'badge-success' : 'badge-secondary']">
-              {{ job.status === 'active' ? 'Open' : 'Closed' }}
+            <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
+            <span class="badge badge-primary">{{ job.Location || job.location }}</span>
+            <span :class="['badge', (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'badge-success' : 'badge-secondary']">
+              {{ (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'Open' : 'Closed' }}
             </span>
             <span class="text-sm text-gray-500">
               Posted by
-              <UserLink :user-id="job.postedBy.id" :user-name="job.postedBy.name" color="gray" />
+              <UserLink :user-id="job.UserID || job.postedBy?.id" :user-name="job.User?.Name || job.postedBy?.name" color="gray" />
             </span>
-            <span class="text-sm text-gray-500">{{ formatDate(job.postedAt) }}</span>
+            <span class="text-sm text-gray-500">{{ formatDate(job.CreatedAt || job.postedAt) }}</span>
           </div>
         </div>
-        <div v-if="job.status === 'active'">
-          <router-link :to="`/jobs/${job.id}/apply`">
+        <div v-if="!isOwner && ((job.Status || job.status) === 'open' || (job.Status || job.status) === 'active')">
+          <router-link :to="`/jobs/${job.ID || job.id}/apply`">
             <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
           </router-link>
         </div>
-        <div v-else>
+        <div v-else-if="!isOwner">
           <BaseButton variant="secondary" size="lg" disabled> Position Closed </BaseButton>
         </div>
       </div>
@@ -39,39 +39,38 @@
       <div class="space-y-6 mt-6">
         <div>
           <h2 class="text-xl font-semibold text-gray-900 mb-3">Job Description</h2>
-          <p class="text-gray-700 whitespace-pre-wrap">{{ job.description }}</p>
+          <p class="text-gray-700 whitespace-pre-wrap">{{ job.Description || job.description }}</p>
         </div>
 
-        <div>
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Requirements</h2>
-          <p class="text-gray-700 whitespace-pre-wrap">{{ job.requirements }}</p>
+        <div v-if="job.SalaryRange || job.salary_range">
+          <h2 class="text-xl font-semibold text-gray-900 mb-3">Salary Range</h2>
+          <p class="text-gray-700">{{ job.SalaryRange || job.salary_range }}</p>
         </div>
 
-        <div v-if="job.applicants.length > 0" class="pt-6 border-t border-gray-200">
+        <!-- Manage Applicants (Poster Only) -->
+        <div v-if="isOwner" class="pt-6 border-t border-gray-200">
           <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-600">{{ job.applicants.length }} applicants</p>
-            <router-link
-              v-if="authStore.user?.id === job.postedBy.id"
-              :to="`/jobs/${job.id}/applicants`"
-            >
-              <BaseButton variant="secondary" size="sm">Manage Applicants</BaseButton>
+            <p class="text-sm text-gray-600">Manage this job posting</p>
+            <router-link :to="`/jobs/${job.ID || job.id}/applicants`">
+              <BaseButton variant="secondary" size="sm">View Applicants</BaseButton>
             </router-link>
           </div>
         </div>
 
         <!-- Edit/Delete Actions (Poster Only) -->
         <div
-          v-if="authStore.user?.id === job.postedBy.id"
+          v-if="isOwner"
           class="flex gap-2 pt-6 border-t border-gray-200"
         >
           <BaseButton
-            :variant="job.status === 'active' ? 'secondary' : 'primary'"
+            variant="secondary"
             size="sm"
+            :loading="jobsStore.loading"
             @click="handleToggleStatus"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
-                v-if="job.status === 'active'"
+                v-if="(job.Status || job.status) === 'open' || (job.Status || job.status) === 'active'"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
@@ -85,9 +84,9 @@
                 d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            {{ job.status === 'active' ? 'Close Job' : 'Reopen Job' }}
+            {{ (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'Close Job' : 'Reopen Job' }}
           </BaseButton>
-          <BaseButton variant="secondary" size="sm" @click="showEditModal = true">
+          <BaseButton variant="secondary" size="sm" @click="openEditModal">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -98,7 +97,7 @@
             </svg>
             Edit
           </BaseButton>
-          <BaseButton variant="danger" size="sm" @click="handleDelete">
+          <BaseButton variant="danger" size="sm" :loading="jobsStore.loading" @click="handleDelete">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -113,7 +112,7 @@
 
         <!-- Report Button (For non-posters) -->
         <div
-          v-else-if="authStore.user?.id !== job.postedBy.id"
+          v-else-if="Number(authStore.user?.id) !== Number(job.UserID || job.postedBy?.id)"
           class="flex gap-2 pt-6 border-t border-gray-200"
         >
           <button
@@ -137,12 +136,19 @@
     <!-- Edit Modal -->
     <div
       v-if="showEditModal"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
       @click.self="showEditModal = false"
     >
-      <BaseCard class="max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <BaseCard class="max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <template #header>
-          <h3 class="text-xl font-semibold">Edit Job Posting</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold">Edit Job Posting</h3>
+            <button @click="showEditModal = false" class="text-gray-500 hover:text-gray-700">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </template>
         <div class="space-y-4">
           <div>
@@ -150,53 +156,49 @@
             <input v-model="editForm.title" type="text" class="input" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Company</label>
-            <input v-model="editForm.company" type="text" class="input" />
+            <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+            <input v-model="editForm.company_name" type="text" class="input" />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Image (optional)</label>
-            <input
-              type="file"
-              accept="image/*"
-              class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-              @change="handleImageUpload"
-            />
-            <p v-if="editForm.imageUrl" class="text-xs text-green-600 mt-1">Image selected</p>
+            <div class="flex items-center gap-4">
+              <img v-if="imagePreview || editForm.image_url" :src="imagePreview || editForm.image_url" class="w-20 h-20 object-cover rounded" />
+              <input
+                type="file"
+                accept="image/*"
+                class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                @change="handleImageChange"
+              />
+            </div>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
             <textarea v-model="editForm.description" rows="6" class="input"></textarea>
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
-            <textarea v-model="editForm.requirements" rows="6" class="input"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
               <input v-model="editForm.location" type="text" class="input" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Job Type</label>
-              <select v-model="editForm.jobType" class="input">
+              <select v-model="editForm.job_type" class="input">
                 <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
-                  {{ type }}
+                  {{ formatType(type) }}
                 </option>
               </select>
             </div>
           </div>
-          <div class="flex justify-end gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Salary Range</label>
+            <input v-model="editForm.salary_range" type="text" placeholder="e.g. 5.000.000 - 8.000.000" class="input" />
+          </div>
+          <div class="flex justify-end gap-3 pt-4">
             <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleUpdate">Save Changes</BaseButton>
+            <BaseButton variant="primary" @click="handleUpdate" :loading="jobsStore.loading">Save Changes</BaseButton>
           </div>
         </div>
       </BaseCard>
-    </div>
-
-    <div class="flex justify-center">
-      <router-link :to="`/jobs/${job.id}/apply`">
-        <BaseButton variant="primary" size="lg">Apply for this Position</BaseButton>
-      </router-link>
     </div>
 
     <!-- Report Modal -->
@@ -208,15 +210,13 @@
     />
   </div>
 
-  <div v-else class="max-w-4xl mx-auto">
-    <BaseCard>
-      <LoadingSpinner />
-    </BaseCard>
+  <div v-else class="max-w-4xl mx-auto flex justify-center py-12">
+    <LoadingSpinner />
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useJobsStore } from '@/stores/jobs'
 import { useAuthStore } from '@/stores/auth'
@@ -233,93 +233,132 @@ const jobsStore = useJobsStore()
 const authStore = useAuthStore()
 const reportsStore = useReportsStore()
 
-const job = computed(() => jobsStore.getJobById(route.params.id))
+const job = computed(() => jobsStore.currentJob)
+const isOwner = computed(() => {
+  if (!job.value || !authStore.user) return false
+  return Number(authStore.user.id) === Number(job.value.UserID || job.value.postedBy?.id)
+})
+
 const showEditModal = ref(false)
 const showReportModal = ref(false)
 const reportingLoading = ref(false)
+const imagePreview = ref(null)
+const selectedFile = ref(null)
+
 const editForm = ref({
   title: '',
-  company: '',
+  company_name: '',
   description: '',
-  requirements: '',
   location: '',
-  jobType: '',
-  imageUrl: '',
+  job_type: '',
+  salary_range: '',
+  image_url: '',
 })
 
-const handleUpdate = () => {
-  const success = jobsStore.updateJob(parseInt(route.params.id), editForm.value)
-  if (success) {
+onMounted(() => {
+  jobsStore.fetchJobById(route.params.id)
+})
+
+
+const handleUpdate = async () => {
+  const formData = new FormData()
+  formData.append('title', editForm.value.title)
+  formData.append('company_name', editForm.value.company_name)
+  formData.append('description', editForm.value.description)
+  formData.append('location', editForm.value.location)
+  formData.append('job_type', editForm.value.job_type)
+  formData.append('salary_range', editForm.value.salary_range)
+  
+  if (selectedFile.value) {
+    formData.append('image', selectedFile.value)
+  }
+
+  try {
+    await jobsStore.updateJob(job.value.ID || job.value.id, formData)
     showEditModal.value = false
+    selectedFile.value = null
+    imagePreview.value = null
+  } catch (error) {
+    alert(error.message || 'Failed to update job')
   }
 }
 
-const handleImageUpload = (event) => {
+const handleImageChange = (event) => {
   const file = event.target.files[0]
   if (file) {
+    selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
-      editForm.value.imageUrl = e.target.result
+      imagePreview.value = e.target.result
     }
     reader.readAsDataURL(file)
   }
 }
 
-const handleToggleStatus = () => {
-  const newStatus = jobsStore.toggleJobStatus(parseInt(route.params.id))
-  if (newStatus) {
-    const statusText = newStatus === 'active' ? 'opened' : 'closed'
-    alert(`Job successfully ${statusText}!`)
+const handleToggleStatus = async () => {
+  const currentStatus = job.value.Status || job.value.status
+  const newStatus = (currentStatus === 'open' || currentStatus === 'active') ? 'closed' : 'open'
+  
+  const formData = new FormData()
+  formData.append('status', newStatus)
+  
+  try {
+    await jobsStore.updateJob(job.value.ID || job.value.id, formData)
+  } catch (error) {
+    alert(error.message || 'Failed to update job status')
   }
 }
 
 const handleReport = async (reportData) => {
   reportingLoading.value = true
   try {
-    const success = await reportsStore.submitReport({
-      type: 'job',
-      contentId: job.value.id,
-      contentTitle: job.value.title,
-      reporterId: authStore.user.id,
-      reporterName: authStore.user.name,
+    await reportsStore.submitReport({
+      target_type: 'job',
+      target_id: job.value.ID || job.value.id,
       ...reportData,
     })
-
-    if (success) {
-      alert('Report submitted successfully.')
-      showReportModal.value = false
-    }
+    alert('Report submitted successfully.')
+    showReportModal.value = false
   } catch (error) {
-    alert('Failed to submit report.')
+    alert(error.message || 'Failed to submit report.')
   } finally {
     reportingLoading.value = false
   }
 }
 
-const handleDelete = () => {
+const handleDelete = async () => {
   if (confirm('Are you sure you want to delete this job posting? This action cannot be undone.')) {
-    jobsStore.deleteJob(parseInt(route.params.id))
-    router.push('/jobs')
+    try {
+      await jobsStore.deleteJob(job.value.ID || job.value.id)
+      router.push('/jobs')
+    } catch (error) {
+      alert(error.message || 'Failed to delete job')
+    }
   }
 }
 
-// Watch for modal open to populate form
 const openEditModal = () => {
   if (job.value) {
     editForm.value = {
-      title: job.value.title,
-      company: job.value.company,
-      description: job.value.description,
-      requirements: job.value.requirements,
-      location: job.value.location,
-      jobType: job.value.jobType,
-      imageUrl: job.value.imageUrl,
+      title: job.value.Title || job.value.title,
+      company_name: job.value.CompanyName || job.value.company || job.value.company_name,
+      description: job.value.Description || job.value.description,
+      location: job.value.Location || job.value.location,
+      job_type: job.value.JobType || job.value.jobType,
+      salary_range: job.value.SalaryRange || job.value.salary_range,
+      image_url: job.value.ImageURL || job.value.imageUrl,
     }
     showEditModal.value = true
   }
 }
 
+const formatType = (type) => {
+  if (!type) return ''
+  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+}
+
 const formatDate = (dateString) => {
+  if (!dateString) return ''
   const date = new Date(dateString)
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }

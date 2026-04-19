@@ -3,16 +3,16 @@
     <BaseCard>
       <template #header>
         <div>
-          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.title }}</h2>
-          <p class="text-gray-600">{{ job.company }}</p>
+          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.Title || job.title }}</h2>
+          <p class="text-gray-600">{{ job.CompanyName || job.company || job.company_name }}</p>
         </div>
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
           <h3 class="font-semibold text-gray-900 mb-2">Applicant Information</h3>
-          <p class="text-sm text-gray-600">Name: {{ authStore.user?.name }}</p>
-          <p class="text-sm text-gray-600">Email: {{ authStore.user?.email }}</p>
+          <p class="text-sm text-gray-600">Name: {{ authStore.user?.Name || authStore.user?.name }}</p>
+          <p class="text-sm text-gray-600">Email: {{ authStore.user?.Email || authStore.user?.email }}</p>
         </div>
 
         <div class="mb-4">
@@ -25,14 +25,19 @@
             accept=".pdf"
             @change="handleFileChange"
             class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            required
           />
           <p class="mt-1 text-sm text-gray-500">PDF format only, max 5MB</p>
+          <p v-if="fileError" class="mt-1 text-sm text-red-600 flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            {{ fileError }}
+          </p>
         </div>
 
         <div class="mb-4">
           <label for="coverLetter" class="block text-sm font-medium text-gray-700 mb-2">
-            Cover Letter <span class="text-red-500">*</span>
+            Cover Letter (optional)
           </label>
           <textarea
             id="coverLetter"
@@ -40,25 +45,22 @@
             rows="8"
             class="input"
             placeholder="Tell us why you're a great fit for this position..."
-            required
           ></textarea>
         </div>
 
-        <div class="flex justify-end gap-3">
-          <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.id}`)">
+        <div class="flex justify-end gap-3 pt-4">
+          <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.ID || job.id}`)">
             Cancel
           </BaseButton>
-          <BaseButton type="submit" variant="primary" :disabled="loading || !form.cvFile">
-            <LoadingSpinner v-if="loading" class="w-5 h-5" />
-            <span v-else>Submit Application</span>
+          <BaseButton type="submit" variant="primary" :loading="jobsStore.loading" :disabled="!form.cvFile">
+            Submit Application
           </BaseButton>
         </div>
       </form>
     </BaseCard>
 
     <!-- Success Modal -->
-    <BaseModal :show="showSuccess" @close="$router.push('/jobs')">
-      <template #title>Application Submitted!</template>
+    <BaseModal v-model="showSuccess" title="Application Submitted!" @close="$router.push('/jobs')">
       <div class="text-center py-4">
         <div
           class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"
@@ -77,15 +79,18 @@
           you if you're a good fit.
         </p>
       </div>
-      <template #footer>
+      <template #actions>
         <BaseButton variant="primary" @click="$router.push('/jobs')"> Back to Jobs </BaseButton>
       </template>
     </BaseModal>
   </div>
+  <div v-else class="max-w-3xl mx-auto flex justify-center py-12">
+    <LoadingSpinner />
+  </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useJobsStore } from '@/stores/jobs'
 import { useAuthStore } from '@/stores/auth'
@@ -99,36 +104,59 @@ const router = useRouter()
 const jobsStore = useJobsStore()
 const authStore = useAuthStore()
 
-const job = computed(() => jobsStore.getJobById(route.params.id))
+const job = computed(() => jobsStore.currentJob)
 
 const form = ref({
   cvFile: null,
   coverLetter: '',
 })
 
-const loading = ref(false)
 const showSuccess = ref(false)
+const fileError = ref('')
+
+onMounted(() => {
+  if (!jobsStore.currentJob || (jobsStore.currentJob.ID || jobsStore.currentJob.id) !== parseInt(route.params.id)) {
+    jobsStore.fetchJobById(route.params.id)
+  }
+})
 
 const handleFileChange = (event) => {
+  fileError.value = ''
   const file = event.target.files[0]
-  if (file && file.type === 'application/pdf') {
-    form.value.cvFile = file
+  if (!file) return
+
+  if (file.type !== 'application/pdf') {
+    fileError.value = 'Only PDF files are accepted. Please select a valid PDF.'
+    event.target.value = ''
+    form.value.cvFile = null
+    return
   }
+
+  const maxSizeMB = 5
+  if (file.size > maxSizeMB * 1024 * 1024) {
+    fileError.value = `File is too large. Maximum size is ${maxSizeMB}MB.`
+    event.target.value = ''
+    form.value.cvFile = null
+    return
+  }
+
+  form.value.cvFile = file
 }
 
 const handleSubmit = async () => {
-  loading.value = true
+  const formData = new FormData()
+  if (form.value.cvFile) {
+    formData.append('resume', form.value.cvFile)
+  }
+  if (form.value.coverLetter) {
+    formData.append('cover_letter', form.value.coverLetter)
+  }
+
   try {
-    await jobsStore.applyForJob(parseInt(route.params.id), {
-      applicantId: authStore.user.id,
-      applicantName: authStore.user.name,
-      applicantEmail: authStore.user.email,
-      cvFileName: form.value.cvFile.name,
-      coverLetter: form.value.coverLetter,
-    })
+    await jobsStore.applyForJob(route.params.id, formData)
     showSuccess.value = true
-  } finally {
-    loading.value = false
+  } catch (error) {
+    alert(error.message || 'Failed to submit application')
   }
 }
 </script>

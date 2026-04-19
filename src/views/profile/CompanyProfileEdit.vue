@@ -99,9 +99,8 @@
             <router-link to="/profile">
               <BaseButton variant="secondary">Cancel</BaseButton>
             </router-link>
-            <BaseButton type="submit" variant="primary" :disabled="loading">
-              <LoadingSpinner v-if="loading" class="w-5 h-5" />
-              <span v-else>Save Changes</span>
+            <BaseButton type="submit" variant="primary" :loading="loading">
+              Save Changes
             </BaseButton>
           </div>
         </div>
@@ -168,7 +167,6 @@ import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
