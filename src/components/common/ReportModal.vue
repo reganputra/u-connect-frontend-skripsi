@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :show="show" @close="$emit('close')">
+  <BaseModal v-model="showModel">
     <template #title>Report Content</template>
     <form @submit.prevent="handleSubmit" class="space-y-4">
       <div>
@@ -25,16 +25,14 @@
 
       <div class="flex justify-end gap-3 mt-6">
         <BaseButton type="button" variant="secondary" @click="$emit('close')"> Cancel </BaseButton>
-        <BaseButton type="submit" variant="danger" :loading="loading">
-          Submit Report
-        </BaseButton>
+        <BaseButton type="submit" variant="danger" :loading="loading"> Submit Report </BaseButton>
       </div>
     </form>
   </BaseModal>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useReportsStore } from '@/stores/reports'
@@ -45,6 +43,13 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'submit'])
+
+const showModel = computed({
+  get: () => props.show,
+  set: (value) => {
+    if (!value) emit('close')
+  },
+})
 
 const reportsStore = useReportsStore()
 const reasons = reportsStore.reportReasons

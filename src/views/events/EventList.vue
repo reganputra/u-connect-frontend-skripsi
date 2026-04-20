@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-900">Events</h1>
-      <router-link v-if="!authStore.isCompanyEmployee" to="/events/create">
+      <router-link v-if="canCreateEvent" to="/events/create">
         <BaseButton variant="primary">Create Event</BaseButton>
       </router-link>
     </div>
@@ -11,30 +11,40 @@
     <BaseCard>
       <div class="flex flex-wrap gap-4">
         <div class="flex-1 min-w-64">
-          <input v-model="searchQuery" type="text" placeholder="Search events..." class="input" />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search title, organizer, location..."
+            class="input"
+          />
         </div>
         <select v-model="selectedStatus" class="input w-48">
           <option value="all">All Events</option>
           <option value="upcoming">Upcoming</option>
           <option value="ongoing">Ongoing</option>
-          <option value="past">Past</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
         </select>
       </div>
     </BaseCard>
 
+    <div v-if="eventsStore.loading && eventsStore.events.length === 0" class="py-12">
+      <LoadingSpinner />
+    </div>
+
     <!-- Events List -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <BaseCard
         v-for="event in filteredEvents"
         :key="event.id"
         hover
-        class="cursor-pointer overflow-hidden"
+        class="cursor-pointer overflow-hidden flex flex-col"
         @click="$router.push(`/events/${event.id}`)"
       >
         <!-- Event Image -->
         <img
-          v-if="event.imageUrl"
-          :src="event.imageUrl"
+          v-if="event.photoUrl"
+          :src="event.photoUrl"
           :alt="event.title"
           class="w-full h-48 object-cover -mt-6 -mx-6 mb-4"
         />
@@ -44,10 +54,10 @@
             {{ event.title }}
           </h3>
           <span :class="['badge', statusBadgeClass(event)]">
-            {{ eventsStore.getEventStatus(event) }}
+            {{ eventsStore.getEventStatus(event).replace('_', ' ') }}
           </span>
         </div>
-        <p class="text-gray-600 mb-4 line-clamp-2">{{ event.description }}</p>
+        <p class="text-gray-600 mb-4 line-clamp-2 grow">{{ event.description || '-' }}</p>
 
         <div class="space-y-2 mb-4">
           <div class="flex items-center gap-2 text-sm text-gray-700">
@@ -64,7 +74,7 @@
                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
-            {{ formatDate(event.date) }}
+            {{ formatDate(event.startTime) }}
           </div>
           <div class="flex items-center gap-2 text-sm text-gray-700">
             <svg
@@ -102,7 +112,7 @@
                 d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
               />
             </svg>
-            {{ event.organizer.name }}
+            {{ event.organizer || '-' }}
           </div>
         </div>
 
@@ -122,16 +132,19 @@
               />
             </svg>
             <span class="text-sm text-gray-600">
-              {{ event.attendees.length }} / {{ event.capacity }} attending
+              {{ event.participantsCount || 0 }} / {{ event.capacity || 'Unlimited' }} attending
             </span>
           </div>
           <span
             :class="[
               'badge',
-              eventsStore.getRemainingSeats(event.id) > 0 ? 'badge-success' : 'badge-error',
+              !isFinite(eventsStore.getRemainingSeats(event.id)) ||
+              eventsStore.getRemainingSeats(event.id) > 0
+                ? 'badge-success'
+                : 'badge-error',
             ]"
           >
-            {{ eventsStore.getRemainingSeats(event.id) }} seats left
+            {{ formatSeats(eventsStore.getRemainingSeats(event.id)) }}
           </span>
         </div>
       </BaseCard>
@@ -143,15 +156,25 @@
         class="col-span-2"
       />
     </div>
+
+    <BasePagination
+      v-if="eventsStore.pagination.total > eventsStore.pagination.limit"
+      :current-page="eventsStore.pagination.page"
+      :total-pages="Math.ceil(eventsStore.pagination.total / eventsStore.pagination.limit)"
+      :loading="eventsStore.loading"
+      @change="handlePageChange"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useEventsStore } from '@/stores/events'
 import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BasePagination from '@/components/ui/BasePagination.vue'
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const eventsStore = useEventsStore()
@@ -159,8 +182,33 @@ const authStore = useAuthStore()
 const searchQuery = ref('')
 const selectedStatus = ref('all')
 
+const canCreateEvent = computed(() => ['alumni', 'student'].includes(authStore.user?.role))
+
+onMounted(() => {
+  fetchEvents(1)
+})
+
+watch(
+  () => authStore.user?.id,
+  () => {
+    fetchEvents(1)
+  },
+)
+
+const fetchEvents = async (page = 1) => {
+  try {
+    await eventsStore.fetchEvents({ page, limit: eventsStore.pagination.limit || 10 })
+  } catch (error) {
+    console.error('Failed to fetch events:', error)
+  }
+}
+
+const handlePageChange = (page) => {
+  fetchEvents(page)
+}
+
 const filteredEvents = computed(() => {
-  let events = eventsStore.events
+  let events = [...eventsStore.events]
 
   if (selectedStatus.value !== 'all') {
     events = events.filter((e) => eventsStore.getEventStatus(e) === selectedStatus.value)
@@ -170,9 +218,10 @@ const filteredEvents = computed(() => {
     const query = searchQuery.value.toLowerCase()
     events = events.filter(
       (e) =>
-        e.title.toLowerCase().includes(query) ||
-        e.description.toLowerCase().includes(query) ||
-        e.location.toLowerCase().includes(query),
+        (e.title || '').toLowerCase().includes(query) ||
+        (e.description || '').toLowerCase().includes(query) ||
+        (e.location || '').toLowerCase().includes(query) ||
+        (e.organizer || '').toLowerCase().includes(query),
     )
   }
 
@@ -185,13 +234,17 @@ const statusBadgeClass = (event) => {
     {
       upcoming: 'badge-primary',
       ongoing: 'badge-success',
-      past: 'badge-warning',
+      completed: 'badge-warning',
+      cancelled: 'badge-error',
     }[status] || 'badge-primary'
   )
 }
 
 const formatDate = (dateString) => {
+  if (!dateString) return '-'
   const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return '-'
+
   return date.toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -200,5 +253,10 @@ const formatDate = (dateString) => {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+const formatSeats = (seats) => {
+  if (!isFinite(seats)) return 'Unlimited seats'
+  return `${seats} seats left`
 }
 </script>

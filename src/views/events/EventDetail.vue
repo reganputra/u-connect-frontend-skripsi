@@ -1,488 +1,610 @@
 <template>
-  <div v-if="event" class="max-w-5xl mx-auto space-y-6">
-    <!-- Event Header -->
-    <BaseCard>
-      <!-- Event Image -->
-      <img
-        v-if="event.imageUrl"
-        :src="event.imageUrl"
-        :alt="event.title"
-        class="w-full h-80 object-cover rounded-lg mb-6"
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div v-if="loadingInitial" class="py-12">
+      <LoadingSpinner />
+    </div>
+
+    <BaseCard v-else-if="!event">
+      <EmptyState
+        title="Event not found"
+        message="The event may have been deleted or is unavailable."
       />
+      <div class="mt-4 flex justify-center">
+        <BaseButton variant="secondary" @click="router.push('/events')">Back to Events</BaseButton>
+      </div>
+    </BaseCard>
 
-      <div class="flex items-start justify-between mb-4">
-        <div class="flex-1">
-          <div class="flex items-center gap-3 mb-2">
-            <h1 class="text-3xl font-bold text-gray-900">{{ event.title }}</h1>
-            <span :class="['badge', statusBadgeClass]">
-              {{ eventsStore.getEventStatus(event) }}
-            </span>
+    <template v-else>
+      <BaseCard>
+        <img
+          v-if="event.photoUrl"
+          :src="event.photoUrl"
+          :alt="event.title"
+          class="w-full h-80 object-cover rounded-lg mb-6"
+        />
+
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+          <div class="space-y-2 flex-1 min-w-60">
+            <div class="flex items-center gap-3">
+              <h1 class="text-3xl font-bold text-gray-900">{{ event.title }}</h1>
+              <span :class="['badge', statusBadgeClass]">{{ prettyStatus }}</span>
+            </div>
+            <p class="text-gray-700 text-lg">{{ event.description || '-' }}</p>
           </div>
-          <p class="text-gray-700 text-lg">{{ event.description }}</p>
 
-          <!-- Reactions -->
-          <div class="flex items-center gap-3 mt-4">
-            <ReactionPicker
-              :reactions="event.reactions"
-              :user-reaction="event.userReaction"
-              @toggle="handleReactionToggle"
-            />
+          <div class="flex items-center gap-2" v-if="isOwner">
+            <BaseButton variant="secondary" @click="openEditModal">Edit Event</BaseButton>
+            <BaseButton variant="danger" :loading="deleting" @click="handleDelete"
+              >Delete Event</BaseButton
+            >
           </div>
         </div>
-      </div>
 
-      <!-- Event Details Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div class="space-y-4">
-          <div class="flex items-start gap-3">
-            <svg
-              class="w-6 h-6 text-gray-400 mt-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="space-y-4">
             <div>
-              <p class="text-sm text-gray-600">Date & Time</p>
-              <p class="font-medium text-gray-900">{{ formatDate(event.date) }}</p>
+              <p class="text-sm text-gray-600">Start Time</p>
+              <p class="font-medium text-gray-900">{{ formatDate(event.startTime) }}</p>
             </div>
-          </div>
-
-          <div class="flex items-start gap-3">
-            <svg
-              class="w-6 h-6 text-gray-400 mt-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
             <div>
               <p class="text-sm text-gray-600">Location</p>
-              <p class="font-medium text-gray-900">{{ event.location }}</p>
+              <p class="font-medium text-gray-900">{{ event.location || '-' }}</p>
             </div>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          <div class="flex items-start gap-3">
-            <svg
-              class="w-6 h-6 text-gray-400 mt-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-              />
-            </svg>
             <div>
-              <p class="text-sm text-gray-600">Organized by</p>
-              <p class="font-medium text-gray-900">{{ event.organizer.name }}</p>
-              <p class="text-sm text-gray-600">{{ event.organizer.contact }}</p>
+              <p class="text-sm text-gray-600">Organizer</p>
+              <p class="font-medium text-gray-900">{{ event.organizer || '-' }}</p>
             </div>
           </div>
 
-          <div class="flex items-start gap-3">
-            <svg
-              class="w-6 h-6 text-gray-400 mt-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-              />
-            </svg>
+          <div class="space-y-4">
             <div>
               <p class="text-sm text-gray-600">Capacity</p>
               <p class="font-medium text-gray-900">
-                {{ event.attendees.length }} / {{ event.capacity }} registered
+                {{ participantsCount }} / {{ event.capacity || 'Unlimited' }} registered
               </p>
               <p
                 :class="[
                   'text-sm font-medium',
-                  remainingSeats > 0 ? 'text-green-600' : 'text-red-600',
+                  !isFinite(remainingSeats) || remainingSeats > 0
+                    ? 'text-green-600'
+                    : 'text-red-600',
                 ]"
               >
-                {{ remainingSeats }} seats remaining
+                {{ seatsLabel }}
               </p>
             </div>
+            <div>
+              <p class="text-sm text-gray-600">Created</p>
+              <p class="font-medium text-gray-900">{{ formatDate(event.createdAt) }}</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- RSVP Button -->
-      <div class="flex justify-center gap-4 pt-6 border-t border-gray-200">
-        <BaseButton
-          v-if="!hasRSVP && eventsStore.getEventStatus(event) === 'upcoming'"
-          variant="primary"
-          size="lg"
-          :loading="loading"
-          :disabled="remainingSeats === 0"
-          @click="handleRSVP"
-        >
-          RSVP to Event
-        </BaseButton>
-        <BaseButton
-          v-else-if="hasRSVP && eventsStore.getEventStatus(event) === 'upcoming'"
-          variant="secondary"
-          size="lg"
-          :loading="loading"
-          @click="handleCancelRSVP"
-        >
-          Cancel RSVP
-        </BaseButton>
-        <div v-else-if="eventsStore.getEventStatus(event) === 'past'" class="text-gray-600">
-          This event has ended
-        </div>
         <div
-          v-else-if="eventsStore.getEventStatus(event) === 'ongoing'"
-          class="text-green-600 font-medium"
+          class="pt-6 border-t border-gray-200 flex flex-wrap gap-3 justify-between items-center"
         >
-          Event is currently ongoing
-        </div>
-      </div>
-
-      <!-- Edit/Delete Actions (Creator Only) -->
-      <div
-        v-if="authStore.user?.id === event.createdBy?.id"
-        class="flex gap-2 pt-4 border-t border-gray-200 mt-4"
-      >
-        <BaseButton variant="secondary" size="sm" @click="openEditModal">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-            />
-          </svg>
-          Edit Event
-        </BaseButton>
-        <BaseButton variant="danger" size="sm" @click="handleDelete" :loading="deleting">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-            />
-          </svg>
-          Delete Event
-        </BaseButton>
-      </div>
-
-      <!-- Report Button (For non-creators) -->
-      <div
-        v-if="authStore.user?.id !== event.createdBy?.id"
-        class="flex justify-end pt-4 border-t border-gray-200 mt-4"
-      >
-        <button
-          @click="showReportModal = true"
-          class="text-sm text-gray-500 hover:text-red-600 flex items-center transition-colors"
-        >
-          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
-          Report Event
-        </button>
-      </div>
-    </BaseCard>
-
-    <!-- Event Agenda/Rundown -->
-    <BaseCard v-if="event.agenda && event.agenda.length > 0">
-      <template #header>
-        <h2 class="text-2xl font-semibold">Event Agenda</h2>
-      </template>
-      <div class="space-y-3">
-        <div
-          v-for="(item, index) in event.agenda"
-          :key="index"
-          class="flex items-start gap-4 p-3 rounded-lg hover:bg-gray-50"
-        >
-          <div class="flex-shrink-0 w-20 text-right">
-            <span
-              class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-lg text-sm font-medium"
-            >
-              {{ item.time }}
-            </span>
+          <div class="flex items-center gap-3" v-if="canRegister">
+            <template v-if="!hasRSVP">
+              <BaseButton
+                variant="primary"
+                :loading="submitting"
+                :disabled="isRegisterDisabled"
+                @click="handleRSVP"
+              >
+                Register Event
+              </BaseButton>
+              <span v-if="isRegisterDisabled" class="text-sm text-gray-500"
+                >Registration unavailable for this event.</span
+              >
+            </template>
+            <BaseButton v-else variant="secondary" :loading="submitting" @click="handleCancelRSVP">
+              Cancel Registration
+            </BaseButton>
           </div>
-          <div class="flex-1">
-            <p class="text-gray-900 font-medium">{{ item.activity }}</p>
-          </div>
-        </div>
-      </div>
-    </BaseCard>
 
-    <!-- Attendees List -->
-    <BaseCard v-if="event.attendees.length > 0">
-      <template #header>
-        <h2 class="text-2xl font-semibold">Attendees ({{ event.attendees.length }})</h2>
-      </template>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-        <div
-          v-for="attendee in event.attendees"
-          :key="attendee.userId"
-          class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg"
-        >
-          <div
-            class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium"
+          <button
+            v-if="!isOwner"
+            @click="showReportModal = true"
+            class="text-sm text-gray-500 hover:text-red-600 transition-colors"
           >
-            {{ attendee.userName.charAt(0) }}
-          </div>
-          <span class="text-sm font-medium text-gray-900 truncate">{{ attendee.userName }}</span>
-        </div>
-      </div>
-    </BaseCard>
-
-    <!-- Edit Modal -->
-    <div
-      v-if="showEditModal"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-      @click.self="showEditModal = false"
-    >
-      <BaseCard class="max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <template #header>
-          <h3 class="text-xl font-semibold">Edit Event</h3>
-        </template>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Event Title</label>
-            <input v-model="editForm.title" type="text" class="input" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Image (optional)</label>
-            <input
-              type="file"
-              accept="image/*"
-              class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-              @change="handleImageUpload"
-            />
-            <p v-if="editForm.imageUrl" class="text-xs text-green-600 mt-1">Image selected</p>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea v-model="editForm.description" rows="4" class="input"></textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label>
-              <input v-model="editForm.date" type="datetime-local" class="input" />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Capacity</label>
-              <input v-model.number="editForm.capacity" type="number" min="1" class="input" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
-            <input v-model="editForm.location" type="text" class="input" />
-          </div>
-          <div class="flex justify-end gap-3">
-            <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleUpdate" :loading="updating">Save Changes</BaseButton>
-          </div>
+            Report Event
+          </button>
         </div>
       </BaseCard>
-    </div>
 
-    <!-- Error Modal -->
-    <BaseModal :show="showError" @close="showError = false">
-      <template #title>Unable to RSVP</template>
-      <p class="text-gray-700">{{ errorMessage }}</p>
-      <template #footer>
-        <BaseButton variant="primary" @click="showError = false">OK</BaseButton>
-      </template>
-    </BaseModal>
+      <BaseCard>
+        <template #header>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-2xl font-semibold">Event Agenda</h2>
+            <BaseButton v-if="isOwner" variant="outline" size="sm" @click="openAgendaFormForCreate">
+              Add Agenda
+            </BaseButton>
+          </div>
+        </template>
 
-    <!-- Report Modal -->
-    <ReportModal
-      :show="showReportModal"
-      :loading="reportingLoading"
-      @close="showReportModal = false"
-      @submit="handleReport"
-    />
+        <div v-if="event.agendas?.length" class="space-y-3">
+          <div
+            v-for="agenda in event.agendas"
+            :key="agenda.id"
+            class="p-3 rounded-lg border border-gray-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+          >
+            <div>
+              <p class="font-medium text-gray-900">{{ agenda.description }}</p>
+              <p class="text-sm text-gray-600">{{ formatTime(agenda.agendaTime) }}</p>
+            </div>
+            <div v-if="isOwner" class="flex items-center gap-2">
+              <BaseButton variant="ghost" size="sm" @click="openAgendaFormForEdit(agenda)"
+                >Edit</BaseButton
+              >
+              <BaseButton
+                variant="danger"
+                size="sm"
+                :loading="agendaDeletingId === agenda.id"
+                @click="handleDeleteAgenda(agenda.id)"
+              >
+                Delete
+              </BaseButton>
+            </div>
+          </div>
+        </div>
+        <EmptyState v-else title="No agenda yet" message="Agenda items will appear here." />
+      </BaseCard>
+
+      <BaseCard>
+        <template #header>
+          <h2 class="text-2xl font-semibold">Participants ({{ participantsCount }})</h2>
+        </template>
+
+        <template v-if="isOwner">
+          <p class="text-sm text-gray-600 mb-4">Total: {{ participantsCount }} participants</p>
+          <div
+            v-if="participantsData.length"
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
+          >
+            <div
+              v-for="participant in participantsData"
+              :key="participant.userId"
+              class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg"
+            >
+              <div
+                class="w-8 h-8 bg-linear-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white text-sm font-medium"
+              >
+                {{ participant.name.charAt(0) }}
+              </div>
+              <span class="text-sm font-medium text-gray-900 truncate">{{ participant.name }}</span>
+            </div>
+          </div>
+          <EmptyState
+            v-else
+            title="No participants yet"
+            message="Be the first one to register for this event."
+          />
+        </template>
+
+        <template v-else>
+          <p class="text-sm text-gray-600 mb-4">
+            {{ participantsCount }} people registered for this event
+          </p>
+          <div
+            v-if="displayedParticipants.length"
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
+          >
+            <div
+              v-for="participant in displayedParticipants"
+              :key="participant.userId"
+              class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg"
+            >
+              <div
+                class="w-8 h-8 bg-linear-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white text-sm font-medium"
+              >
+                {{ participant.name.charAt(0) }}
+              </div>
+              <span class="text-sm font-medium text-gray-900 truncate">{{ participant.name }}</span>
+            </div>
+          </div>
+          <p v-if="participantsData.length > 5" class="text-xs text-gray-500 mt-3">
+            Showing top 5 of {{ participantsCount }} participants
+          </p>
+          <EmptyState
+            v-if="!participantsData.length"
+            title="No participants yet"
+            message="Be the first one to register for this event."
+          />
+        </template>
+      </BaseCard>
+
+      <BaseModal v-model="showEditModal">
+        <template #title>Edit Event</template>
+        <div class="space-y-4">
+          <BaseInput v-model="editForm.title" label="Title" required />
+          <BaseInput v-model="editForm.organizer" label="Organizer" />
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+            <textarea v-model="editForm.description" class="input min-h-28" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <BaseInput v-model="editForm.startTime" type="datetime-local" label="Start Time" />
+            <BaseInput v-model="editForm.capacity" type="number" min="0" label="Capacity" />
+          </div>
+
+          <BaseInput v-model="editForm.location" label="Location" />
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Event Photo</label>
+            <input type="file" accept="image/*" class="input" @change="handleEditImageUpload" />
+          </div>
+        </div>
+
+        <template #actions>
+          <div class="flex justify-end gap-3">
+            <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
+            <BaseButton variant="primary" :loading="updating" @click="handleUpdate"
+              >Save Changes</BaseButton
+            >
+          </div>
+        </template>
+      </BaseModal>
+
+      <BaseModal v-model="showAgendaModal">
+        <template #title>{{ agendaForm.id ? 'Edit Agenda' : 'Add Agenda' }}</template>
+        <div class="space-y-4">
+          <BaseInput v-model="agendaForm.description" label="Description" required />
+          <BaseInput v-model="agendaForm.agendaTime" type="time" label="Agenda Time" required />
+        </div>
+        <template #actions>
+          <div class="flex justify-end gap-3">
+            <BaseButton variant="secondary" @click="showAgendaModal = false">Cancel</BaseButton>
+            <BaseButton variant="primary" :loading="agendaSubmitting" @click="handleAgendaSubmit">
+              {{ agendaForm.id ? 'Update Agenda' : 'Create Agenda' }}
+            </BaseButton>
+          </div>
+        </template>
+      </BaseModal>
+
+      <BaseModal v-model="showError">
+        <template #title>Action Failed</template>
+        <p class="text-gray-700">{{ errorMessage }}</p>
+        <template #actions>
+          <BaseButton variant="primary" @click="showError = false">Close</BaseButton>
+        </template>
+      </BaseModal>
+
+      <ReportModal
+        :show="showReportModal"
+        :loading="reportingLoading"
+        @close="showReportModal = false"
+        @submit="handleReport"
+      />
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEventsStore } from '@/stores/events'
 import { useAuthStore } from '@/stores/auth'
+import { apiFetch } from '@/utils/api'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
-import ReactionPicker from '@/components/common/ReactionPicker.vue'
-import { useReportsStore } from '@/stores/reports'
 
 const route = useRoute()
 const router = useRouter()
 const eventsStore = useEventsStore()
-
 const authStore = useAuthStore()
-const reportsStore = useReportsStore()
 
-const event = computed(() => eventsStore.getEventById(route.params.id))
-const remainingSeats = computed(() => eventsStore.getRemainingSeats(parseInt(route.params.id)))
-const hasRSVP = computed(() => eventsStore.hasRSVP(parseInt(route.params.id), authStore.user?.id))
+const loadingInitial = ref(true)
+const submitting = ref(false)
+const updating = ref(false)
+const deleting = ref(false)
+const reportingLoading = ref(false)
+const agendaSubmitting = ref(false)
+const agendaDeletingId = ref(null)
 
-const loading = ref(false)
+const showEditModal = ref(false)
+const showReportModal = ref(false)
 const showError = ref(false)
+const showAgendaModal = ref(false)
 const errorMessage = ref('')
 
+const editForm = ref({
+  title: '',
+  organizer: '',
+  description: '',
+  startTime: '',
+  location: '',
+  capacity: 0,
+  photoFile: null,
+})
+
+const agendaForm = ref({
+  id: null,
+  description: '',
+  agendaTime: '',
+  baseDate: '',
+})
+
+const event = computed(() => {
+  const id = Number(route.params.id)
+  return eventsStore.currentEvent?.id === id
+    ? eventsStore.currentEvent
+    : eventsStore.getEventById(id) || eventsStore.currentEvent
+})
+
+const participantsData = computed(() => {
+  return eventsStore.participants.map((participant) => ({
+    userId: participant?.userId,
+    name: participant?.name,
+  }))
+})
+
+const displayedParticipants = computed(() => {
+  return participantsData.value.slice(0, 5)
+})
+
+const participantsCount = computed(() => {
+  // Use store's normalized participantsCount which now prioritizes AttendantCount from backend
+  return event.value?.participantsCount || 0
+})
+
+const remainingSeats = computed(() => eventsStore.getRemainingSeats(Number(route.params.id)))
+
+const hasRSVP = computed(() => {
+  return eventsStore.hasRSVP(route.params.id, authStore.user?.id)
+})
+
+const isOwner = computed(() => {
+  return Number(authStore.user?.id) === Number(event.value?.ownerId)
+})
+
+const canRegister = computed(
+  () => ['student', 'alumni'].includes(authStore.user?.role) && !isOwner.value,
+)
+
+const currentStatus = computed(() => {
+  if (!event.value) return 'upcoming'
+  return eventsStore.getEventStatus(event.value)
+})
+
+const isRegisterDisabled = computed(() => {
+  if (!event.value) return true
+  if (['completed', 'cancelled', 'ongoing'].includes(currentStatus.value)) return true
+  if (event.value.capacity > 0 && remainingSeats.value <= 0) return true
+  return false
+})
+
+const prettyStatus = computed(() => currentStatus.value.replace('_', ' '))
+
 const statusBadgeClass = computed(() => {
-  if (!event.value) return 'badge-primary'
-  const status = eventsStore.getEventStatus(event.value)
   return (
     {
       upcoming: 'badge-primary',
       ongoing: 'badge-success',
-      past: 'badge-warning',
-    }[status] || 'badge-primary'
+      completed: 'badge-warning',
+      cancelled: 'badge-error',
+    }[currentStatus.value] || 'badge-primary'
   )
 })
 
-const handleRSVP = async () => {
-  loading.value = true
-  try {
-    await eventsStore.rsvpEvent(parseInt(route.params.id), authStore.user.id, authStore.user.name)
-  } catch (error) {
-    errorMessage.value = error
-    showError.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleCancelRSVP = () => {
-  eventsStore.cancelRSVP(parseInt(route.params.id), authStore.user.id)
-}
-
-const handleReactionToggle = (type) => {
-  eventsStore.toggleReaction(parseInt(route.params.id), type)
-}
-
-const showEditModal = ref(false)
-const showReportModal = ref(false)
-const reportingLoading = ref(false)
-const updating = ref(false)
-const deleting = ref(false)
-const editForm = ref({
-  title: '',
-  description: '',
-  date: '',
-  location: '',
-  capacity: 0,
-  imageUrl: '',
+const seatsLabel = computed(() => {
+  if (!isFinite(remainingSeats.value)) return 'Unlimited seats'
+  return `${remainingSeats.value} seats remaining`
 })
 
-const openEditModal = () => {
-  if (event.value) {
-    editForm.value = {
-      title: event.value.title,
-      description: event.value.description,
-      date: new Date(event.value.date).toISOString().slice(0, 16),
-      location: event.value.location,
-      capacity: event.value.capacity,
-      imageUrl: event.value.imageUrl,
-    }
-    showEditModal.value = true
+const reasonMap = {
+  Spam: 'spam',
+  Harassment: 'harassment',
+  'Inappropriate Content': 'inappropriate',
+  'False Information': 'misinformation',
+  Other: 'other',
+}
+
+const loadEvent = async () => {
+  loadingInitial.value = true
+  try {
+    await eventsStore.fetchEventById(route.params.id)
+    await eventsStore.fetchParticipants(route.params.id)
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to load event detail.'
+    showError.value = true
+  } finally {
+    loadingInitial.value = false
   }
+}
+
+onMounted(loadEvent)
+
+watch(
+  () => route.params.id,
+  async () => {
+    await loadEvent()
+  },
+)
+
+const handleRSVP = async () => {
+  submitting.value = true
+  try {
+    await eventsStore.rsvpEvent(route.params.id)
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to register for event.'
+    showError.value = true
+  } finally {
+    submitting.value = false
+  }
+}
+
+const handleCancelRSVP = async () => {
+  submitting.value = true
+  try {
+    await eventsStore.cancelRSVP(route.params.id)
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to cancel registration.'
+    showError.value = true
+  } finally {
+    submitting.value = false
+  }
+}
+
+const openEditModal = () => {
+  if (!event.value) return
+
+  editForm.value = {
+    title: event.value.title || '',
+    organizer: event.value.organizer || '',
+    description: event.value.description || '',
+    startTime: toDatetimeLocal(event.value.startTime),
+    location: event.value.location || '',
+    capacity: event.value.capacity || 0,
+    photoFile: null,
+  }
+  showEditModal.value = true
+}
+
+const handleEditImageUpload = (e) => {
+  editForm.value.photoFile = e.target.files?.[0] || null
 }
 
 const handleUpdate = async () => {
   updating.value = true
   try {
-    const success = await eventsStore.updateEvent(parseInt(route.params.id), editForm.value)
-    if (success) {
-      showEditModal.value = false
-    }
+    await eventsStore.updateEvent(route.params.id, {
+      title: editForm.value.title,
+      organizer: editForm.value.organizer,
+      description: editForm.value.description,
+      startTime: editForm.value.startTime ? new Date(editForm.value.startTime).toISOString() : null,
+      location: editForm.value.location,
+      capacity: Number(editForm.value.capacity || 0),
+      photoFile: editForm.value.photoFile,
+    })
+
+    await loadEvent()
+    showEditModal.value = false
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to update event.'
+    showError.value = true
   } finally {
     updating.value = false
   }
 }
 
-const handleImageUpload = (event) => {
-  const file = event.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      editForm.value.imageUrl = e.target.result
+const handleDelete = async () => {
+  if (!confirm('Delete this event? This action cannot be undone.')) return
+
+  deleting.value = true
+  try {
+    await eventsStore.deleteEvent(route.params.id)
+    router.push('/events')
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to delete event.'
+    showError.value = true
+  } finally {
+    deleting.value = false
+  }
+}
+
+const openAgendaFormForCreate = () => {
+  agendaForm.value = {
+    id: null,
+    description: '',
+    agendaTime: '',
+    baseDate: event.value?.startTime || new Date().toISOString(),
+  }
+  showAgendaModal.value = true
+}
+
+const openAgendaFormForEdit = (agenda) => {
+  agendaForm.value = {
+    id: agenda.id,
+    description: agenda.description,
+    agendaTime: toTimeInput(agenda.agendaTime),
+    baseDate: agenda.agendaTime || event.value?.startTime || new Date().toISOString(),
+  }
+  showAgendaModal.value = true
+}
+
+const handleAgendaSubmit = async () => {
+  if (!agendaForm.value.description || !agendaForm.value.agendaTime) {
+    errorMessage.value = 'Agenda description and time are required.'
+    showError.value = true
+    return
+  }
+
+  agendaSubmitting.value = true
+  try {
+    const payload = {
+      description: agendaForm.value.description,
+      agendaTime: combineDateWithTime(agendaForm.value.baseDate, agendaForm.value.agendaTime),
     }
-    reader.readAsDataURL(file)
+
+    if (agendaForm.value.id) {
+      await eventsStore.updateAgenda(agendaForm.value.id, payload, route.params.id)
+    } else {
+      await eventsStore.addAgenda(route.params.id, payload)
+    }
+
+    await loadEvent()
+    showAgendaModal.value = false
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to save agenda.'
+    showError.value = true
+  } finally {
+    agendaSubmitting.value = false
+  }
+}
+
+const handleDeleteAgenda = async (agendaId) => {
+  if (!confirm('Delete this agenda item?')) return
+
+  agendaDeletingId.value = agendaId
+  try {
+    await eventsStore.deleteAgenda(agendaId, route.params.id)
+    await loadEvent()
+  } catch (error) {
+    errorMessage.value = error?.message || 'Failed to delete agenda.'
+    showError.value = true
+  } finally {
+    agendaDeletingId.value = null
   }
 }
 
 const handleReport = async (reportData) => {
   reportingLoading.value = true
   try {
-    const success = await reportsStore.submitReport({
-      type: 'event',
-      contentId: event.value.id,
-      contentTitle: event.value.title,
-      reporterId: authStore.user.id,
-      reporterName: authStore.user.name,
-      ...reportData,
+    const reportType = reasonMap[reportData.reason] || 'other'
+
+    await apiFetch('/api/reports', {
+      method: 'POST',
+      body: JSON.stringify({
+        target_type: 'event',
+        target_id: Number(route.params.id),
+        report_type: reportType,
+        description:
+          reportType === 'other' ? reportData.description : reportData.description || null,
+      }),
     })
 
-    if (success) {
-      alert('Report submitted successfully.')
-      showReportModal.value = false
-    }
+    showReportModal.value = false
   } catch (error) {
-    alert('Failed to submit report.')
+    errorMessage.value = error?.message || 'Failed to submit report.'
+    showError.value = true
   } finally {
     reportingLoading.value = false
   }
 }
 
-const handleDelete = async () => {
-  if (confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
-    deleting.value = true
-    try {
-      const success = await eventsStore.deleteEvent(parseInt(route.params.id))
-      if (success) {
-        router.push('/events')
-      }
-    } finally {
-      deleting.value = false
-    }
-  }
-}
-
 const formatDate = (dateString) => {
+  if (!dateString) return '-'
+
   const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return '-'
+
   return date.toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -491,5 +613,50 @@ const formatDate = (dateString) => {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+const toDatetimeLocal = (dateString) => {
+  if (!dateString) return ''
+
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000
+  return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16)
+}
+
+const toTimeInput = (dateString) => {
+  if (!dateString) return ''
+
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return ''
+
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${hours}:${minutes}`
+}
+
+const formatTime = (dateString) => {
+  if (!dateString) return '-'
+
+  const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return '-'
+
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+const combineDateWithTime = (baseDateString, timeString) => {
+  const baseDate = new Date(baseDateString)
+  const [hours, minutes] = (timeString || '').split(':').map(Number)
+
+  if (Number.isNaN(baseDate.getTime()) || Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return new Date().toISOString()
+  }
+
+  baseDate.setHours(hours, minutes, 0, 0)
+  return baseDate.toISOString()
 }
 </script>
