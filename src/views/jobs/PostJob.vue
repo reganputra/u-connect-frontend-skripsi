@@ -18,7 +18,7 @@
         </svg>
         <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Restricted</h2>
         <p class="text-gray-600 mb-6">
-          Only alumni can post job listings. Students can browse and apply for jobs.
+          Only alumni and partners can post job listings. Students can browse and apply for jobs.
         </p>
         <BaseButton variant="primary" @click="$router.push('/jobs')"> Browse Jobs </BaseButton>
       </div>
@@ -33,6 +33,23 @@
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
+        <!-- Partner warning if no company profile -->
+        <div
+          v-if="authStore.user?.role === 'partner' && !partnerCompanyName"
+          class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3"
+        >
+          <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-amber-800">Company profile required</p>
+            <p class="text-sm text-amber-700 mt-0.5">
+              You need to set up a company profile before posting jobs.
+              <router-link to="/profile/company/edit" class="underline font-medium">Set up now →</router-link>
+            </p>
+          </div>
+        </div>
+
         <BaseInput
           id="title"
           v-model="form.title"
@@ -41,7 +58,25 @@
           required
         />
 
-        <BaseInput id="company" v-model="form.company_name" label="Company Name" required />
+        <!-- Company Name: auto-filled & read-only for partners -->
+        <div>
+          <label for="company" class="block text-sm font-medium text-gray-700 mb-2">
+            Company Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="company"
+            v-model="form.company_name"
+            type="text"
+            class="input"
+            :readonly="authStore.user?.role === 'partner'"
+            :class="{ 'bg-gray-50 cursor-not-allowed': authStore.user?.role === 'partner' }"
+            placeholder="Company name"
+            required
+          />
+          <p v-if="authStore.user?.role === 'partner'" class="mt-1 text-xs text-gray-500">
+            Automatically set from your company profile.
+          </p>
+        </div>
 
         <div class="mb-4">
           <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
@@ -79,12 +114,28 @@
           </div>
         </div>
 
-        <BaseInput
-          id="salary_range"
-          v-model="form.salary_range"
-          label="Salary Range (optional)"
-          placeholder="e.g., 5.000.000 - 8.000.000"
-        />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <BaseInput
+            id="salary_range"
+            v-model="form.salary_range"
+            label="Salary Range (optional)"
+            placeholder="e.g., 5.000.000 - 8.000.000"
+          />
+          <div>
+            <label for="openings" class="block text-sm font-medium text-gray-700 mb-2">
+              Number of Openings
+            </label>
+            <input
+              id="openings"
+              v-model.number="form.openings"
+              type="number"
+              min="1"
+              class="input"
+              placeholder="1"
+            />
+            <p class="mt-1 text-xs text-gray-500">Defaults to 1. Position closes automatically when filled.</p>
+          </div>
+        </div>
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2"> Job Image (optional) </label>
@@ -113,7 +164,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useJobsStore } from '@/stores/jobs'
 import { useAuthStore } from '@/stores/auth'
@@ -132,10 +183,33 @@ const form = ref({
   location: '',
   job_type: '',
   salary_range: '',
+  openings: 1,
+})
+
+// Reactive: reflects the freshest company_name from auth store after fetchCurrentUser()
+const partnerCompanyName = computed(() =>
+  authStore.user?.role === 'partner' ? (authStore.user?.company_name || '') : ''
+)
+
+// Keep form field in sync whenever partnerCompanyName updates (e.g. after fetchCurrentUser)
+watch(partnerCompanyName, (name) => {
+  if (authStore.user?.role === 'partner') {
+    form.value.company_name = name
+  }
+})
+
+onMounted(async () => {
+  // Refresh user — /api/me now returns company_name for partner accounts
+  await authStore.fetchCurrentUser()
+  if (authStore.user?.role === 'partner') {
+    form.value.company_name = authStore.user?.company_name || ''
+  }
 })
 
 const imagePreview = ref(null)
 const selectedFile = ref(null)
+
+const hasCompanyProfile = computed(() => !!partnerCompanyName.value)
 
 const handleImageChange = (event) => {
   const file = event.target.files[0]
@@ -158,6 +232,9 @@ const handleSubmit = async () => {
   formData.append('job_type', form.value.job_type)
   if (form.value.salary_range) {
     formData.append('salary_range', form.value.salary_range)
+  }
+  if (form.value.openings && form.value.openings > 0) {
+    formData.append('openings', form.value.openings)
   }
   
   if (selectedFile.value) {

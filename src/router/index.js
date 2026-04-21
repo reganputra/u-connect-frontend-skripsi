@@ -143,16 +143,6 @@ const router = createRouter({
           component: () => import('@/views/users/UserDirectory.vue'),
         },
         {
-          path: 'profile/:userId',
-          name: 'user-profile',
-          component: () => import('@/views/profile/UserProfile.vue'),
-        },
-        {
-          path: 'feed',
-          name: 'feed',
-          component: () => import('@/views/FeedPage.vue'),
-        },
-        {
           path: 'feed/:postId',
           name: 'post-detail',
           component: () => import('@/views/feed/PostDetail.vue'),

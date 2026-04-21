@@ -72,13 +72,15 @@ export const useAuthStore = defineStore('auth', () => {
             major: rawMe.major || rawMe.Major || user.value?.major,
             faculty: rawMe.faculty || rawMe.Faculty || user.value?.faculty,
             enrollmentYear: rawMe.year_enroll || rawMe.YearEnroll || user.value?.enrollmentYear,
-            nim: rawMe.nim || rawMe.NIM || user.value?.nim
+            nim: rawMe.nim || rawMe.NIM || user.value?.nim,
+            // company_name is included in /api/me for partner accounts
+            company_name: rawMe.company_name || rawMe.CompanyName || user.value?.company_name || null,
           }
           user.value = { ...user.value, ...mappedMe }
           localStorage.setItem('user', JSON.stringify(user.value))
        }
      } catch (error) {
-         console.warn("Session expired or invalid", error)
+         console.warn('Session expired or invalid', error)
          logout()
      }
   }
