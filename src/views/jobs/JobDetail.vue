@@ -16,8 +16,11 @@
           <div class="flex flex-wrap items-center gap-3">
             <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
             <span class="badge badge-primary">{{ job.Location || job.location }}</span>
-            <span :class="['badge', (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'badge-success' : 'badge-secondary']">
-              {{ (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'Open' : 'Closed' }}
+            <span :class="['badge', getStatusBadgeClass(job.Status || job.status)]">
+              {{ formatStatus(job.Status || job.status) }}
+            </span>
+            <span v-if="(job.Openings ?? job.openings) !== null && (job.Openings ?? job.openings) !== undefined" class="text-sm text-gray-500">
+              {{ job.Openings ?? job.openings }} opening{{ (job.Openings ?? job.openings) !== 1 ? 's' : '' }} remaining
             </span>
             <span class="text-sm text-gray-500">
               Posted by
@@ -26,13 +29,40 @@
             <span class="text-sm text-gray-500">{{ formatDate(job.CreatedAt || job.postedAt) }}</span>
           </div>
         </div>
-        <div v-if="!isOwner && ((job.Status || job.status) === 'open' || (job.Status || job.status) === 'active')">
-          <router-link :to="`/jobs/${job.ID || job.id}/apply`">
-            <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
-          </router-link>
-        </div>
-        <div v-else-if="!isOwner">
-          <BaseButton variant="secondary" size="lg" disabled> Position Closed </BaseButton>
+        <!-- Apply / Application status for non-owners -->
+        <div v-if="!isOwner">
+          <!-- Already applied: show status + optional withdraw -->
+          <div v-if="myApplication" class="text-right">
+            <div v-if="myApplication.Status === 'pending'" class="flex flex-col items-end gap-2">
+              <span class="badge badge-primary">Applied ✓</span>
+              <BaseButton
+                variant="danger"
+                size="sm"
+                :loading="withdrawing"
+                @click="handleWithdraw"
+              >
+                Withdraw Application
+              </BaseButton>
+            </div>
+            <div v-else class="flex flex-col items-end gap-2">
+              <span :class="['badge', myApplication.Status === 'accepted' ? 'badge-success' : myApplication.Status === 'rejected' ? 'badge-error' : 'badge-secondary']">
+                {{ myApplication.Status.charAt(0).toUpperCase() + myApplication.Status.slice(1) }}
+              </span>
+              <p class="text-xs text-gray-500">Your application status</p>
+            </div>
+          </div>
+          <!-- Not applied yet -->
+          <div v-else-if="isJobOpen">
+            <router-link :to="`/jobs/${job.ID || job.id}/apply`">
+              <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
+            </router-link>
+          </div>
+          <div v-else-if="(job.Status || job.status) === 'filled'">
+            <BaseButton variant="secondary" size="lg" disabled>Position Filled</BaseButton>
+          </div>
+          <div v-else>
+            <BaseButton variant="secondary" size="lg" disabled>Position Closed</BaseButton>
+          </div>
         </div>
       </div>
 
@@ -66,6 +96,8 @@
             variant="secondary"
             size="sm"
             :loading="jobsStore.loading"
+            :disabled="(job.Status || job.status) === 'filled'"
+            :title="(job.Status || job.status) === 'filled' ? 'Position is filled — cannot manually reopen' : ''"
             @click="handleToggleStatus"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -193,6 +225,11 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">Salary Range</label>
             <input v-model="editForm.salary_range" type="text" placeholder="e.g. 5.000.000 - 8.000.000" class="input" />
           </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Number of Openings</label>
+            <input v-model.number="editForm.openings" type="number" min="1" class="input" placeholder="1" />
+            <p class="mt-1 text-xs text-gray-500">Position closes automatically when all openings are filled.</p>
+          </div>
           <div class="flex justify-end gap-3 pt-4">
             <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
             <BaseButton variant="primary" @click="handleUpdate" :loading="jobsStore.loading">Save Changes</BaseButton>
@@ -239,6 +276,32 @@ const isOwner = computed(() => {
   return Number(authStore.user.id) === Number(job.value.UserID || job.value.postedBy?.id)
 })
 
+// Check if the current user has already applied to this job
+const myApplication = computed(() => {
+  if (!job.value || isOwner.value) return null
+  const jobId = job.value.ID || job.value.id
+  return jobsStore.myApplications.find(
+    (a) => String(a.JobID) === String(jobId)
+  ) || null
+})
+
+const withdrawing = ref(false)
+
+const handleWithdraw = async () => {
+  if (!confirm('Withdraw your application? This cannot be undone.')) return
+  const jobId = job.value.ID || job.value.id
+  withdrawing.value = true
+  try {
+    await jobsStore.withdrawApplication(jobId)
+    // Refresh so myApplication updates
+    await jobsStore.fetchMyApplications()
+  } catch (err) {
+    alert(err.message || 'Failed to withdraw application.')
+  } finally {
+    withdrawing.value = false
+  }
+}
+
 const showEditModal = ref(false)
 const showReportModal = ref(false)
 const reportingLoading = ref(false)
@@ -253,10 +316,20 @@ const editForm = ref({
   job_type: '',
   salary_range: '',
   image_url: '',
+  openings: 1,
+})
+
+const isJobOpen = computed(() => {
+  const s = job.value?.Status || job.value?.status
+  return s === 'open' || s === 'active'
 })
 
 onMounted(() => {
   jobsStore.fetchJobById(route.params.id)
+  // Fetch user's own applications to detect if already applied (enables withdraw UX)
+  if (authStore.user && authStore.user.role !== 'partner') {
+    jobsStore.fetchMyApplications()
+  }
 })
 
 
@@ -268,6 +341,9 @@ const handleUpdate = async () => {
   formData.append('location', editForm.value.location)
   formData.append('job_type', editForm.value.job_type)
   formData.append('salary_range', editForm.value.salary_range)
+  if (editForm.value.openings && editForm.value.openings > 0) {
+    formData.append('openings', editForm.value.openings)
+  }
   
   if (selectedFile.value) {
     formData.append('image', selectedFile.value)
@@ -297,11 +373,13 @@ const handleImageChange = (event) => {
 
 const handleToggleStatus = async () => {
   const currentStatus = job.value.Status || job.value.status
+  // Cannot manually toggle a filled job
+  if (currentStatus === 'filled') return
   const newStatus = (currentStatus === 'open' || currentStatus === 'active') ? 'closed' : 'open'
-  
+
   const formData = new FormData()
   formData.append('status', newStatus)
-  
+
   try {
     await jobsStore.updateJob(job.value.ID || job.value.id, formData)
   } catch (error) {
@@ -347,9 +425,23 @@ const openEditModal = () => {
       job_type: job.value.JobType || job.value.jobType,
       salary_range: job.value.SalaryRange || job.value.salary_range,
       image_url: job.value.ImageURL || job.value.imageUrl,
+      openings: job.value.Openings ?? job.value.openings ?? 1,
     }
     showEditModal.value = true
   }
+}
+
+const formatStatus = (status) => {
+  if (!status) return ''
+  if (status === 'open' || status === 'active') return 'Open'
+  if (status === 'filled') return 'Filled'
+  return 'Closed'
+}
+
+const getStatusBadgeClass = (status) => {
+  if (status === 'open' || status === 'active') return 'badge-success'
+  if (status === 'filled') return 'badge-warning'
+  return 'badge-secondary'
 }
 
 const formatType = (type) => {

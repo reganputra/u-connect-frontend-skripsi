@@ -55,7 +55,7 @@
                 </div>
 
                 <!-- Follow Button -->
-                <div v-if="authStore.user?.id !== userProfile.id">
+                <div v-if="authStore.user?.id !== userProfile.id && userProfile.role !== 'partner'">
                   <BaseButton
                     v-if="isFollowing"
                     variant="secondary"
@@ -76,11 +76,21 @@
                     Message
                   </BaseButton>
                 </div>
+
+                <!-- Partner: show company badge instead of follow -->
+                <div v-if="userProfile.role === 'partner'" class="mt-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    Industry Partner
+                  </span>
+                </div>
               </div>
             </div>
 
-            <!-- Academic Info (Students/Alumni) -->
-            <div v-if="userProfile.role !== 'company_employee'" class="space-y-2 text-gray-700">
+            <!-- Academic Info (Students/Alumni only) -->
+            <div v-if="userProfile.role === 'alumni' || userProfile.role === 'student'" class="space-y-2 text-gray-700">
               <div v-if="userProfile.major || userProfile.Major" class="flex items-center gap-2">
                 <svg
                   class="w-5 h-5 text-gray-400"
@@ -115,104 +125,55 @@
               </div>
             </div>
 
-            <!-- Company Info (Company Employees) -->
-            <div v-else class="space-y-2 text-gray-700">
-              <div v-if="userProfile.companyProfile?.industry" class="flex items-center gap-2">
-                <svg
-                  class="w-5 h-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                  />
+            <!-- Partner header info: company name + email -->
+            <div v-if="userProfile.role === 'partner'" class="space-y-2 text-gray-700">
+              <div v-if="userProfile.companyName" class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                <span>{{ userProfile.companyProfile.industry }}</span>
+                <span class="font-medium">{{ userProfile.companyName }}</span>
               </div>
-              <div v-if="userProfile.companyProfile?.location" class="flex items-center gap-2">
-                <svg
-                  class="w-5 h-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
+              <div v-if="userProfile.email" class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                <span>{{ userProfile.companyProfile.location }}</span>
+                <a :href="'mailto:' + userProfile.email" class="text-blue-600 hover:underline">{{ userProfile.email }}</a>
               </div>
             </div>
           </div>
         </div>
       </BaseCard>
 
-      <!-- Company Profile Section (Company Employees Only) -->
-      <BaseCard v-if="userProfile.role === 'company_employee' && userProfile.companyProfile">
+      <!-- Partner Company Info Card -->
+      <BaseCard v-if="userProfile.role === 'partner'">
         <template #header>
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">Company Profile</h2>
-            <router-link v-if="isOwnProfile" to="/profile/company/edit">
-              <BaseButton size="sm" variant="secondary">Edit Company Profile</BaseButton>
-            </router-link>
-          </div>
+          <h2 class="text-xl font-semibold">Company Information</h2>
         </template>
-
         <div class="space-y-4">
-          <!-- Company Logo -->
-          <div v-if="userProfile.companyProfile.logo" class="flex justify-center mb-4">
-            <img
-              :src="userProfile.companyProfile.logo"
-              alt="Company Logo"
-              class="w-32 h-32 object-contain rounded-lg border border-gray-200"
-            />
+          <div v-if="userProfile.companyName" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Company</p>
+              <p class="font-semibold text-gray-900">{{ userProfile.companyName }}</p>
+            </div>
           </div>
-
-          <!-- Company Description -->
-          <div v-if="userProfile.companyProfile.description">
-            <p class="text-gray-700">{{ userProfile.companyProfile.description }}</p>
-          </div>
-
-          <!-- Company Details Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-            <div v-if="userProfile.companyProfile.companySize">
-              <p class="text-sm text-gray-500">Company Size</p>
-              <p class="font-semibold text-gray-900">
-                {{ userProfile.companyProfile.companySize }} employees
-              </p>
-            </div>
-            <div v-if="userProfile.companyProfile.foundedYear">
-              <p class="text-sm text-gray-500">Founded</p>
-              <p class="font-semibold text-gray-900">
-                {{ userProfile.companyProfile.foundedYear }}
-              </p>
-            </div>
-            <div v-if="userProfile.companyProfile.website">
-              <p class="text-sm text-gray-500">Website</p>
-              <a
-                :href="userProfile.companyProfile.website"
-                target="_blank"
-                class="font-semibold text-blue-600 hover:text-blue-800"
-              >
-                {{ userProfile.companyProfile.website }}
-              </a>
-            </div>
+          <p v-if="!userProfile.companyName" class="text-gray-500 text-sm italic">Company information not yet set up.</p>
+          <div class="pt-2 border-t border-gray-100">
+            <p class="text-xs text-gray-400">
+              This partner account is authorized to post job listings on the platform.
+              Contact them at
+              <a v-if="userProfile.email" :href="'mailto:' + userProfile.email" class="text-blue-600 hover:underline">{{ userProfile.email }}</a>
+              <span v-else>their registered email</span>
+              for more information.
+            </p>
           </div>
         </div>
       </BaseCard>
+
 
 
         <!-- Bio & Location -->
@@ -436,14 +397,13 @@ const roleBadgeClass = computed(() => {
   const role = userProfile.value?.role
   if (role === 'admin') return 'badge-danger'
   if (role === 'alumni') return 'badge-primary'
+  if (role === 'partner') return 'badge-warning'
   return 'badge-secondary'
 })
 
 onMounted(async () => {
   const userId = parseInt(route.params.userId)
   const directoryStore = useDirectoryStore()
-
-  console.log('[UserProfile] Loading profile for userId:', userId)
 
   // Fetch profile, portfolio, and follow data in parallel
   const [raw, portfolio, followers, following] = await Promise.all([
@@ -456,27 +416,25 @@ onMounted(async () => {
   followerCount.value = followers.length
   followingCount.value = following.length
 
-  console.log('[UserProfile] raw profile response:', raw)
-  console.log('[UserProfile] portfolio response:', portfolio)
-
   if (raw) {
-    // Flat shape — same as GET /api/profile response
+    // Normalize — User sub-object may be missing (partner with minimal profile record)
     const u = raw.User || {}
-    console.log('[UserProfile] User sub-object:', u)
 
     userProfile.value = {
-      id: raw.UserID || raw.ID,
-      name: u.Name || u.name,
+      id: raw.UserID || raw.ID || u.ID || u.id,
+      name: u.Name || u.name || raw.Name || raw.name || 'Unknown User',
       email: u.Email || u.email,
-      role: u.Role || u.role,
+      role: u.Role || u.role || raw.Role || raw.role,
       photo: raw.ProfilePicture || raw.PictureURL || null,
       bio: raw.Bio || null,
       location: raw.Location || null,
+      // company_name for partners: account-level first, then profile-level
+      companyName: u.CompanyName || u.company_name || raw.CompanyName || null,
       // Academic
-      faculty: u.Faculty || null,
-      major: u.Major || null,
-      enrollmentYear: u.YearEnroll || null,
-      // Employment
+      faculty: u.Faculty || u.faculty || null,
+      major: u.Major || u.major || null,
+      enrollmentYear: u.YearEnroll || u.year_enroll || null,
+      // Employment (profile-level fields)
       jobStatus: raw.JobStatus || null,
       currentPosition: raw.Position || null,
       currentEmployer: raw.CompanyName || null,
@@ -501,10 +459,8 @@ onMounted(async () => {
       experiences: raw.Experiences || [],
       portfolio: portfolio,
     }
-
-    console.log('[UserProfile] mapped userProfile:', userProfile.value)
   } else {
-    console.warn('[UserProfile] No profile data returned — showing null state')
+    console.warn('[UserProfile] No profile data returned for userId:', userId)
     userProfile.value = null
   }
 

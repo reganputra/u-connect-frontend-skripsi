@@ -1,6 +1,34 @@
 <template>
   <div v-if="job" class="max-w-3xl mx-auto">
-    <BaseCard>
+    <!-- Job is filled or closed: show message instead of form -->
+    <BaseCard v-if="jobStatus === 'filled'">
+      <div class="text-center py-10">
+        <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Position Filled</h2>
+        <p class="text-gray-600 mb-6">All openings for this position have been filled. Applications are no longer accepted.</p>
+        <BaseButton variant="primary" @click="$router.push('/jobs')">Browse Other Jobs</BaseButton>
+      </div>
+    </BaseCard>
+
+    <BaseCard v-else-if="jobStatus === 'closed'">
+      <div class="text-center py-10">
+        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Position Closed</h2>
+        <p class="text-gray-600 mb-6">This job posting is no longer accepting applications.</p>
+        <BaseButton variant="primary" @click="$router.push('/jobs')">Browse Other Jobs</BaseButton>
+      </div>
+    </BaseCard>
+
+    <!-- Active apply form -->
+    <BaseCard v-else>
       <template #header>
         <div>
           <h2 class="text-2xl font-bold mb-2">Apply for {{ job.Title || job.title }}</h2>
@@ -105,6 +133,13 @@ const jobsStore = useJobsStore()
 const authStore = useAuthStore()
 
 const job = computed(() => jobsStore.currentJob)
+
+const jobStatus = computed(() => {
+  const s = job.value?.Status || job.value?.status
+  if (s === 'filled') return 'filled'
+  if (s === 'open' || s === 'active') return 'open'
+  return 'closed'
+})
 
 const form = ref({
   cvFile: null,

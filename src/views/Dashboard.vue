@@ -144,18 +144,33 @@
             <h3 class="font-medium text-gray-900">{{ app.Job?.Title || 'Job #' + app.JobID }}</h3>
             <p class="text-sm text-gray-600">{{ app.Job?.CompanyName }}</p>
           </div>
-          <div class="text-right">
-            <span
-              :class="[
-                'badge',
-                app.Status === 'accepted' ? 'badge-success' : (app.Status === 'rejected' ? 'badge-error' : 'badge-primary'),
-              ]"
+          <div class="flex items-center gap-3">
+            <!-- Withdraw button: only for pending applications -->
+            <BaseButton
+              v-if="app.Status === 'pending'"
+              size="sm"
+              variant="danger"
+              :loading="withdrawingId === app.ID"
+              @click.stop="handleWithdraw(app)"
             >
-              {{ app.Status || 'Pending' }}
-            </span>
-            <p class="text-xs text-gray-500 mt-1">
-              Applied {{ new Date(app.CreatedAt).toLocaleDateString() }}
-            </p>
+              Withdraw
+            </BaseButton>
+            <div class="text-right">
+              <span
+                :class="[
+                  'badge',
+                  app.Status === 'accepted' ? 'badge-success' :
+                  app.Status === 'rejected' ? 'badge-error' :
+                  app.Status === 'withdrawn' ? 'bg-gray-200 text-gray-600' :
+                  'badge-primary'
+                ]"
+              >
+                {{ app.Status || 'Pending' }}
+              </span>
+              <p class="text-xs text-gray-500 mt-1">
+                Applied {{ new Date(app.CreatedAt).toLocaleDateString() }}
+              </p>
+            </div>
           </div>
         </div>
         <div v-if="myJobApplications.length === 0" class="text-center py-8 text-gray-500">
@@ -407,18 +422,34 @@ const myEvents = computed(() => {
 })
 
 const activeTab = ref('applications')
+const withdrawingId = ref(null)
 const tabs = computed(() => {
   const t = []
-  if (!authStore.isCompanyEmployee) {
+  const role = authStore.user?.role
+  if (role === 'student' || role === 'alumni') {
     t.push({ id: 'applications', label: 'My Applications', count: myJobApplications.value.length })
   }
-  if (authStore.user?.role === 'alumni' || authStore.isCompanyEmployee) {
+  if (role === 'alumni' || role === 'partner') {
     t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value.length })
   }
   t.push({ id: 'threads', label: 'My Threads', count: myThreads.value.length })
   t.push({ id: 'events', label: 'My Events', count: myEvents.value.length })
   return t
 })
+
+const handleWithdraw = async (app) => {
+  if (!confirm(`Withdraw your application for "${app.Job?.Title || 'this job'}"? This cannot be undone.`)) return
+  withdrawingId.value = app.ID
+  try {
+    await jobsStore.withdrawApplication(app.JobID)
+    // Re-fetch to sync the updated status
+    await jobsStore.fetchMyApplications()
+  } catch (error) {
+    alert(error.message || 'Failed to withdraw application.')
+  } finally {
+    withdrawingId.value = null
+  }
+}
 
 const formatEventDate = (dateString) => {
   const date = new Date(dateString)
