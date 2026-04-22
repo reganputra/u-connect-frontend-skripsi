@@ -113,13 +113,18 @@ const router = createRouter({
         },
         {
           path: 'mentoring/find',
-          name: 'find-mentor',
+          name: 'mentor-list',
           component: () => import('@/views/mentoring/MentorList.vue'),
         },
         {
-          path: 'mentoring/request',
-          name: 'request-mentor',
-          component: () => import('@/views/mentoring/MentorshipRequestForm.vue'),
+          path: 'mentoring/mentors/:id',
+          name: 'mentor-detail',
+          component: () => import('@/views/mentoring/MentorDetail.vue'),
+        },
+        {
+          path: 'mentoring/sessions/:id',
+          name: 'session-detail',
+          component: () => import('@/views/mentoring/SessionDetail.vue'),
         },
         {
           path: 'mentoring/apply',

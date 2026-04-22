@@ -9,7 +9,7 @@
     <!-- Student View -->
     <div v-if="authStore.user?.role === 'student'" class="space-y-6">
       <!-- Navigation Tabs -->
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
         <nav class="flex space-x-1 p-2" aria-label="Mentoring navigation">
           <router-link
             to="/mentoring"
@@ -20,14 +20,6 @@
                 : 'text-gray-600 hover:bg-gray-100'
             "
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
-            </svg>
             Dashboard
           </router-link>
           <router-link
@@ -39,370 +31,405 @@
                 : 'text-gray-600 hover:bg-gray-100'
             "
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            Browse Mentors
-          </router-link>
-          <router-link
-            to="/mentoring/request"
-            class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors"
-            :class="
-              $route.path === '/mentoring/request'
-                ? 'bg-purple-100 text-purple-700'
-                : 'text-gray-600 hover:bg-gray-100'
-            "
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            Request Match
+            Find a Mentor
           </router-link>
         </nav>
       </div>
 
-      <div v-if="myMentors.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Student Top Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-6 text-white shadow-md transform transition duration-300 hover:scale-[1.02]">
+          <p class="text-blue-100 font-medium mb-1">Active Mentors</p>
+          <div class="flex items-end gap-2">
+            <span class="text-4xl font-bold">{{ mentoringStore.myApprovedMentors.length }}</span>
+            <span class="text-xl text-blue-200 mb-1">/ 2</span>
+          </div>
+          <div class="mt-4 w-full bg-blue-900/30 rounded-full h-1.5">
+            <div class="bg-white h-1.5 rounded-full transition-all duration-1000 ease-out" :style="{ width: `${(mentoringStore.myApprovedMentors.length / 2) * 100}%` }"></div>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-500">Upcoming Sessions</p>
+              <p class="text-3xl font-bold text-gray-900">{{ mentoringStore.studentSessions.filter(s => s.Status === 'scheduled').length }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center group hover:border-indigo-200 transition-colors">
+          <p class="text-sm font-medium text-gray-600 mb-3">Looking for more guidance?</p>
+          <router-link to="/mentoring/find" class="w-full">
+            <BaseButton variant="primary" class="w-full justify-center">Browse Mentors</BaseButton>
+          </router-link>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- My Mentors Card -->
         <BaseCard class="md:col-span-1">
           <template #header>
             <h2 class="text-xl font-bold">My Mentors</h2>
           </template>
-          <div class="space-y-8">
+          <div v-if="mentoringStore.myApprovedMentors.length > 0" class="space-y-8">
             <div
-              v-for="mentor in myMentors"
-              :key="mentor.id"
+              v-for="req in mentoringStore.myApprovedMentors"
+              :key="req.ID"
               class="text-center pb-6 border-b border-gray-100 last:border-0 last:pb-0"
             >
               <div
                 class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3"
               >
-                {{ mentor.name.charAt(0) }}
+                {{ req.Mentor?.User?.Name?.charAt(0) || 'M' }}
               </div>
-              <h3 class="text-lg font-semibold">{{ mentor.name }}</h3>
+              <h3 class="text-lg font-semibold">{{ req.Mentor?.User?.Name }}</h3>
               <p class="text-gray-600 mb-1 text-sm">
-                {{ mentor.jobTitle }} at {{ mentor.company }}
+                {{ req.Mentor?.Position }} <span v-if="req.Mentor?.CompanyName">at {{ req.Mentor.CompanyName }}</span>
               </p>
-              <div class="flex flex-wrap justify-center gap-2 mt-2">
-                <span
-                  v-for="skill in mentor.expertise"
-                  :key="skill"
-                  class="badge badge-primary text-xs"
-                  >{{ skill }}</span
-                >
-              </div>
               <div class="mt-4 flex justify-center gap-2">
-                <router-link :to="`/profile/${mentor.userId}`">
+                <router-link :to="`/mentoring/mentors/${req.MentorID}`">
                   <BaseButton size="xs" variant="secondary">Profile</BaseButton>
                 </router-link>
-                <BaseButton size="xs" variant="primary" @click="openScheduleForMentor(mentor)"
-                  >Schedule</BaseButton
-                >
+                <BaseButton size="xs" variant="primary" @click="openStudentScheduleModal(req.MentorID, req.Mentor?.User?.Name)">Schedule</BaseButton>
               </div>
-            </div>
-          </div>
-        </BaseCard>
-
-        <!-- Upcoming Sessions -->
-        <BaseCard class="md:col-span-2">
-          <template #header>
-            <h2 class="text-xl font-bold">Upcoming Sessions</h2>
-          </template>
-          <div v-if="sessions.length > 0" class="space-y-4">
-            <div
-              v-for="session in sessions"
-              :key="session.id"
-              class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-            >
-              <div>
-                <h4 class="font-semibold text-gray-900">{{ session.topic }}</h4>
-                <p class="text-sm text-gray-600">
-                  With {{ getMentorName(session.mentorId) }} •
-                  {{ new Date(session.date).toLocaleString() }}
-                </p>
-              </div>
-              <a
-                :href="session.meetLink"
-                target="_blank"
-                class="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                >Join Meeting</a
-              >
             </div>
           </div>
           <EmptyState
             v-else
-            title="No upcoming sessions"
-            message="Schedule a session with one of your mentors!"
-          />
-        </BaseCard>
-      </div>
-
-      <!-- Students Without Mentors - Empty Dashboard -->
-      <div v-else class="space-y-6">
-        <!-- My Mentors - Empty State -->
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-bold">My Mentors</h2>
-          </template>
-          <EmptyState
             title="No mentors yet"
-            message="Browse our directory to find a mentor or request admin assistance for a personalized match."
+            message="Find a mentor to start your journey."
           >
             <template #actions>
-              <div class="flex gap-3 justify-center">
-                <router-link to="/mentoring/find">
-                  <BaseButton variant="primary">Browse Mentors</BaseButton>
-                </router-link>
-                <router-link to="/mentoring/request">
-                  <BaseButton variant="secondary">Request Match</BaseButton>
-                </router-link>
-              </div>
+              <router-link to="/mentoring/find">
+                <BaseButton variant="primary">Browse Mentors</BaseButton>
+              </router-link>
             </template>
           </EmptyState>
         </BaseCard>
 
-        <!-- Upcoming Sessions - Empty State -->
-        <BaseCard>
-          <template #header>
-            <h2 class="text-xl font-bold">Upcoming Sessions</h2>
-          </template>
-          <EmptyState
-            title="No upcoming sessions"
-            message="Once you're matched with a mentor, you can schedule sessions here."
-          />
-        </BaseCard>
+        <!-- Sessions & Requests -->
+        <div class="md:col-span-2 space-y-6">
+          <!-- Upcoming Sessions -->
+          <BaseCard>
+            <template #header>
+              <h2 class="text-xl font-bold">My Sessions</h2>
+            </template>
+            <div v-if="mentoringStore.studentSessions.length > 0" class="space-y-4">
+              <div
+                v-for="session in sortedStudentSessions"
+                :key="session.ID"
+                class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
+              >
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <h4 class="font-semibold text-gray-900">{{ session.Topic }}</h4>
+                    <span class="badge" :class="sessionBadgeClass(session.Status)">{{ session.Status }}</span>
+                  </div>
+                  <p class="text-sm text-gray-600">
+                    With {{ session.Mentor?.User?.Name }} •
+                    {{ new Date(session.SessionDate).toLocaleString() }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <EmptyState
+              v-else
+              title="No sessions"
+              message="Schedule a session once you have an approved mentor."
+            />
+          </BaseCard>
+
+          <!-- My Requests -->
+          <BaseCard>
+            <template #header>
+              <h2 class="text-xl font-bold">My Requests</h2>
+            </template>
+            <div v-if="mentoringStore.myRequests.length > 0" class="space-y-4">
+              <div
+                v-for="req in mentoringStore.myRequests"
+                :key="req.ID"
+                class="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
+                :class="{ 'opacity-60 bg-gray-50': req.Status === 'withdrawn' }"
+              >
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <h4 class="font-semibold text-gray-900">{{ req.Mentor?.User?.Name }}</h4>
+                    <span class="badge" :class="requestBadgeClass(req.Status)">{{ req.Status }}</span>
+                  </div>
+                  <p class="text-xs text-gray-500">Sent on {{ new Date(req.CreatedAt).toLocaleDateString() }}</p>
+                </div>
+                <div v-if="req.Status === 'pending'">
+                  <BaseButton size="sm" variant="danger" @click="handleWithdrawRequest(req.ID)">Withdraw</BaseButton>
+                </div>
+              </div>
+            </div>
+            <p v-else class="text-sm text-gray-500 text-center py-4">No requests sent yet.</p>
+          </BaseCard>
+        </div>
       </div>
     </div>
 
     <!-- Alumni/Mentor View -->
     <div v-else-if="authStore.user?.role === 'alumni'" class="space-y-6">
       <!-- If already a mentor -->
-      <div v-if="myMentorProfile" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <BaseCard>
-            <p class="text-sm text-gray-500">Mentees</p>
-            <p class="text-3xl font-bold">
-              {{ myMentorProfile.currentMentees.length }} / {{ myMentorProfile.maxMentees }}
-            </p>
-          </BaseCard>
-          <BaseCard>
-            <p class="text-sm text-gray-500">Pending Requests</p>
-            <p class="text-3xl font-bold text-orange-500">{{ pendingRequests.length }}</p>
-          </BaseCard>
+      <div v-if="mentoringStore.myMentorProfile?.MentorQuota" class="space-y-6">
+        <!-- Alumni Top Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-6 text-white shadow-md">
+            <p class="text-indigo-100 font-medium mb-1">Mentees Quota</p>
+            <div class="flex items-end gap-2">
+              <span class="text-4xl font-bold">{{ activeMenteesCount }}</span>
+              <span class="text-xl text-indigo-200 mb-1">/ {{ mentoringStore.myMentorProfile.MentorQuota }}</span>
+            </div>
+            <div class="mt-4 w-full bg-indigo-900/30 rounded-full h-1.5">
+              <div class="bg-white h-1.5 rounded-full" :style="{ width: `${(activeMenteesCount / (mentoringStore.myMentorProfile.MentorQuota || 1)) * 100}%` }"></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500">Pending Requests</p>
+                <p class="text-3xl font-bold text-gray-900">{{ pendingRequestsCount }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center">
+            <p class="text-sm font-medium text-gray-600 mb-3">Taking a break?</p>
+            <BaseButton variant="danger" class="w-full justify-center" @click="handleUnregister" :disabled="activeMenteesCount > 0" :title="activeMenteesCount > 0 ? 'Cannot unregister with active mentees' : ''">
+              Stop Mentoring
+            </BaseButton>
+          </div>
         </div>
 
-        <!-- Pending Requests -->
-        <BaseCard v-if="pendingRequests.length > 0">
+        <!-- Incoming Requests -->
+        <BaseCard v-if="mentoringStore.incomingRequests.length > 0">
           <template #header>
-            <h2 class="text-xl font-bold">Mentorship Requests</h2>
+            <h2 class="text-xl font-bold">Incoming Requests</h2>
           </template>
           <div class="space-y-4">
             <div
-              v-for="request in pendingRequests"
-              :key="request.id"
+              v-for="request in sortedIncomingRequests"
+              :key="request.ID"
               class="p-4 border border-gray-200 rounded-lg"
+              :class="{ 'opacity-60 bg-gray-50': request.Status === 'withdrawn' || request.Status === 'rejected' }"
             >
               <div class="flex justify-between items-start mb-2">
                 <div>
-                  <h3 class="font-semibold text-gray-900">{{ request.menteeName }}</h3>
+                  <div class="flex items-center gap-2 mb-1">
+                    <h3 class="font-semibold text-gray-900">{{ request.Student?.User?.Name }}</h3>
+                    <span class="badge" :class="requestBadgeClass(request.Status)">{{ request.Status }}</span>
+                  </div>
                   <p class="text-xs text-gray-500">
-                    Sent on {{ new Date(request.createdAt).toLocaleDateString() }}
+                    Sent on {{ new Date(request.CreatedAt).toLocaleDateString() }}
                   </p>
                 </div>
-                <div class="flex gap-2">
-                  <BaseButton size="sm" variant="danger" @click="handleReject(request.id)"
-                    >Decline</BaseButton
-                  >
-                  <BaseButton size="sm" variant="success" @click="handleAccept(request.id)"
-                    >Accept</BaseButton
-                  >
+                <div v-if="request.Status === 'pending'" class="flex gap-2">
+                  <BaseButton size="sm" variant="danger" @click="openRejectModal(request.ID, request.Student?.User?.Name)">Decline</BaseButton>
+                  <BaseButton size="sm" variant="success" @click="handleAccept(request.ID)">Accept</BaseButton>
                 </div>
               </div>
-              <p class="text-gray-700 bg-gray-50 p-3 rounded text-sm italic">
-                "{{ request.message }}"
+              <p v-if="request.Message" class="text-gray-700 bg-gray-50 p-3 rounded text-sm italic mt-2">
+                "{{ request.Message }}"
               </p>
             </div>
           </div>
         </BaseCard>
 
-        <!-- Ongoing Mentorships (My Mentees) -->
-        <BaseCard v-if="myMentees.length > 0">
-          <template #header>
-            <h2 class="text-xl font-bold">My Mentees</h2>
-          </template>
-          <div class="space-y-4">
-            <div
-              v-for="mentee in myMentees"
-              :key="mentee.id"
-              class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg shadow-sm"
-            >
-              <div class="flex items-center gap-3">
-                <div
-                  class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold"
-                >
-                  {{ mentee.name.charAt(0) }}
-                </div>
-                <div>
-                  <h4 class="font-semibold text-gray-900">{{ mentee.name }}</h4>
-                  <p class="text-xs text-gray-500">{{ mentee.major || 'Student' }}</p>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <router-link :to="`/profile/${mentee.id}`">
-                  <BaseButton size="sm" variant="secondary">Profile</BaseButton>
-                </router-link>
-                <BaseButton size="sm" variant="primary" @click="openScheduleForMentee(mentee)"
-                  >Schedule</BaseButton
-                >
-                <BaseButton size="sm" variant="danger" @click="handleEndMentorship(mentee.id)"
-                  >End Mentorship</BaseButton
-                >
-              </div>
-            </div>
-          </div>
-        </BaseCard>
-
-        <!-- Upcoming Sessions (For Mentor) -->
-        <BaseCard v-if="sessions.length > 0">
-          <template #header>
-            <h2 class="text-xl font-bold">Upcoming Sessions</h2>
-          </template>
-          <div class="space-y-4">
-            <div
-              v-for="session in sessions"
-              :key="session.id"
-              class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-100"
-            >
-              <div>
-                <h4 class="font-semibold text-gray-900">{{ session.topic }}</h4>
-                <p class="text-sm text-gray-600">
-                  With {{ getMenteeName(session.menteeId) }} •
-                  {{ new Date(session.date).toLocaleString() }}
-                </p>
-              </div>
-              <a
-                :href="session.meetLink"
-                target="_blank"
-                class="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                >Join Meeting</a
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Active Mentees -->
+          <BaseCard>
+            <template #header>
+              <h2 class="text-xl font-bold">My Mentees</h2>
+            </template>
+            <div v-if="mentoringStore.mentees.length > 0" class="space-y-4">
+              <div
+                v-for="req in mentoringStore.mentees"
+                :key="req.ID"
+                class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg shadow-sm"
               >
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+                    {{ req.Student?.User?.Name?.charAt(0) || 'S' }}
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-900">{{ req.Student?.User?.Name }}</h4>
+                    <p class="text-xs text-gray-500">{{ req.Student?.Major || 'Student' }}</p>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <BaseButton size="sm" variant="primary" @click="openMentorScheduleModal(req.StudentID, req.Student?.User?.Name)">Schedule</BaseButton>
+                  <BaseButton size="xs" variant="secondary" @click="openEndMentorshipModal(req.ID, req.Student?.User?.Name)" class="text-gray-500 hover:text-red-600 hover:bg-red-50">End Mentorship</BaseButton>
+                </div>
+              </div>
             </div>
-          </div>
-        </BaseCard>
+            <p v-else class="text-sm text-gray-500 text-center py-4">No active mentees.</p>
+          </BaseCard>
+
+          <!-- Mentor Sessions -->
+          <BaseCard>
+            <template #header>
+              <h2 class="text-xl font-bold">My Sessions</h2>
+            </template>
+            <div v-if="mentoringStore.mentorSessions.length > 0" class="space-y-4">
+              <div
+                v-for="session in sortedMentorSessions"
+                :key="session.ID"
+                class="p-4 bg-gray-50 rounded-lg border border-gray-100"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <h4 class="font-semibold text-gray-900">{{ session.Topic }}</h4>
+                      <span class="badge" :class="sessionBadgeClass(session.Status)">{{ session.Status }}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">
+                      With {{ session.Student?.User?.Name }} •
+                      {{ new Date(session.SessionDate).toLocaleString() }}
+                    </p>
+                  </div>
+                </div>
+                <div v-if="session.Status === 'scheduled'" class="flex gap-2 justify-end mt-2">
+                  <BaseButton size="xs" variant="secondary" @click="updateSessionStatus(session.ID, 'cancelled')">Cancel</BaseButton>
+                  <BaseButton size="xs" variant="primary" @click="handleMarkComplete(session)" :disabled="new Date(session.SessionDate) > new Date()" :title="new Date(session.SessionDate) > new Date() ? 'Session date hasn\'t passed yet' : ''">Mark Complete</BaseButton>
+                </div>
+              </div>
+            </div>
+            <p v-else class="text-sm text-gray-500 text-center py-4">No scheduled sessions.</p>
+          </BaseCard>
+        </div>
       </div>
 
       <!-- Apply to become mentor -->
-      <div v-else class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200">
-        <div
-          class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4"
-        >
-          <svg
-            class="w-8 h-8 text-purple-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-            />
-          </svg>
+      <div v-else class="text-center py-16 px-6 bg-gradient-to-br from-indigo-50 via-white to-purple-50 rounded-2xl shadow-inner border border-purple-100/50">
+        <div class="max-w-3xl mx-auto">
+          <div class="w-20 h-20 bg-white rounded-2xl shadow-sm border border-purple-100 flex items-center justify-center mx-auto mb-8 transform -rotate-3 transition hover:rotate-0 duration-300">
+            <svg class="w-10 h-10 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Become a Mentor</h2>
+          <p class="text-lg text-gray-600 mb-10 leading-relaxed max-w-2xl mx-auto">
+            Give back to the community by sharing your expertise. Help the next generation of graduates navigate their careers, build essential skills, and achieve their goals.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12 text-left">
+             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100/80 hover:shadow-md transition-shadow">
+               <div class="text-purple-500 mb-3 bg-purple-50 w-10 h-10 rounded-lg flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div>
+               <h3 class="font-semibold text-gray-900 mb-1">Career Impact</h3>
+               <p class="text-sm text-gray-500 leading-snug">Shape the future of ambitious students and give back.</p>
+             </div>
+             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100/80 hover:shadow-md transition-shadow">
+               <div class="text-indigo-500 mb-3 bg-indigo-50 w-10 h-10 rounded-lg flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+               <h3 class="font-semibold text-gray-900 mb-1">Flexible Time</h3>
+               <p class="text-sm text-gray-500 leading-snug">You have full control over your schedule and mentee quota.</p>
+             </div>
+             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100/80 hover:shadow-md transition-shadow">
+               <div class="text-pink-500 mb-3 bg-pink-50 w-10 h-10 rounded-lg flex items-center justify-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+               <h3 class="font-semibold text-gray-900 mb-1">Networking</h3>
+               <p class="text-sm text-gray-500 leading-snug">Connect with highly motivated, upcoming talent.</p>
+             </div>
+          </div>
+          <router-link to="/mentoring/apply">
+            <BaseButton variant="primary" size="lg" class="px-8 py-3 text-lg font-semibold rounded-full shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all">Start Your Mentoring Journey</BaseButton>
+          </router-link>
         </div>
-        <h2 class="text-2xl font-bold text-gray-900 mb-2">Become a Mentor</h2>
-        <p class="text-gray-600 mb-8 max-w-lg mx-auto">
-          Share your expertise and help the next generation of graduates succeed.
-        </p>
-        <router-link to="/mentoring/apply">
-          <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
-        </router-link>
       </div>
     </div>
 
-    <!-- Schedule Session Modal -->
-    <BaseModal :show="showScheduleModal" @close="showScheduleModal = false">
-      <template #title>Schedule a Session</template>
-      <div class="space-y-4">
+    <!-- Modals -->
+
+    <!-- Schedule Session Modal (Student) -->
+    <BaseModal v-model="showStudentScheduleModal">
+      <template #title>Schedule Session with {{ scheduleTargetName }}</template>
+      <form @submit.prevent="submitStudentSession" class="space-y-4">
         <div>
-          <p v-if="selectedMentorForSession" class="text-sm text-gray-500 mb-2">
-            With Mentor: <strong>{{ selectedMentorForSession.name }}</strong>
-          </p>
-          <p v-if="selectedMentee" class="text-sm text-gray-500 mb-2">
-            With Mentee: <strong>{{ selectedMentee.name }}</strong>
-          </p>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+          <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Topic</label>
-          <input
-            v-model="sessionForm.topic"
-            type="text"
-            class="input"
-            placeholder="e.g. Code Review"
-          />
+          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time *</label>
+          <input v-model="sessionForm.date" type="datetime-local" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time</label>
-          <input v-model="sessionForm.date" type="datetime-local" class="input" />
+          <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+          <textarea v-model="sessionForm.notes" class="input" rows="3"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+          <BaseButton type="button" variant="secondary" @click="showStudentScheduleModal = false">Cancel</BaseButton>
+          <BaseButton type="submit" variant="primary" :loading="sessionSubmitting">Schedule</BaseButton>
+        </div>
+      </form>
+    </BaseModal>
+
+    <!-- Schedule Session Modal (Mentor) -->
+    <BaseModal v-model="showMentorScheduleModal">
+      <template #title>Schedule Session with {{ scheduleTargetName }}</template>
+      <form @submit.prevent="submitMentorSession" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+          <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Meeting Link</label>
-          <input
-            v-model="sessionForm.meetLink"
-            type="text"
-            class="input"
-            placeholder="Google Meet / Zoom URL"
-          />
+          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time *</label>
+          <input v-model="sessionForm.date" type="datetime-local" class="input" required />
         </div>
-      </div>
-      <template #footer>
-        <BaseButton variant="secondary" @click="showScheduleModal = false">Cancel</BaseButton>
-        <BaseButton variant="primary" @click="submitSession">Schedule</BaseButton>
-      </template>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+          <textarea v-model="sessionForm.notes" class="input" rows="3"></textarea>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+          <BaseButton type="button" variant="secondary" @click="showMentorScheduleModal = false">Cancel</BaseButton>
+          <BaseButton type="submit" variant="primary" :loading="sessionSubmitting">Schedule</BaseButton>
+        </div>
+      </form>
     </BaseModal>
 
     <!-- Decline Request Modal -->
-    <BaseModal :show="showDeclineModal" @close="showDeclineModal = false">
-      <template #title>Decline Mentorship Request</template>
+    <BaseModal v-model="showDeclineModal">
+      <template #title>Decline Request from {{ targetStudentName }}</template>
       <div class="space-y-4">
-        <p v-if="selectedRequest" class="text-sm text-gray-600">
-          Declining request from <strong>{{ selectedRequest.menteeName }}</strong>
-        </p>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Declining</label>
-          <textarea
-            v-model="declineReason"
-            rows="4"
-            class="input"
-            placeholder="Please provide a brief explanation (e.g., schedule conflicts, capacity full, expertise mismatch, etc.)"
-            required
-          ></textarea>
-          <p class="text-xs text-gray-500 mt-1">This message will be sent to the student</p>
+          <textarea v-model="declineReason" rows="4" class="input" placeholder="Optional brief explanation" required></textarea>
         </div>
       </div>
-      <template #footer>
+      <template #actions>
         <BaseButton variant="secondary" @click="showDeclineModal = false">Cancel</BaseButton>
-        <BaseButton variant="danger" @click="submitDecline">Confirm Decline</BaseButton>
+        <BaseButton variant="danger" @click="submitDecline" :loading="actionLoading">Confirm Decline</BaseButton>
+      </template>
+    </BaseModal>
+
+    <!-- End Mentorship Modal -->
+    <BaseModal v-model="showEndMentorshipModal">
+      <template #title>End Mentorship with {{ targetStudentName }}</template>
+      <div class="space-y-4">
+        <p class="text-sm text-gray-600">
+          This will end your active mentorship with this student. Any upcoming scheduled sessions will be automatically cancelled.
+        </p>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Reason (Optional)</label>
+          <textarea v-model="endReason" rows="4" class="input" placeholder="e.g. Program completed, goals achieved..."></textarea>
+        </div>
+      </div>
+      <template #actions>
+        <BaseButton variant="secondary" @click="showEndMentorshipModal = false">Cancel</BaseButton>
+        <BaseButton variant="danger" @click="submitEndMentorship" :loading="actionLoading">Confirm End Mentorship</BaseButton>
       </template>
     </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { computed, ref, onMounted, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMentoringStore } from '@/stores/mentoring'
-import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -411,142 +438,231 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 const router = useRouter()
 const authStore = useAuthStore()
 const mentoringStore = useMentoringStore()
-const userStore = useUserStore()
 
-const showScheduleModal = ref(false)
-const showDeclineModal = ref(false)
-const selectedRequest = ref(null)
-const declineReason = ref('')
-
-const sessionForm = reactive({
-  topic: '',
-  date: '',
-  meetLink: '',
+onMounted(async () => {
+  if (authStore.user?.role === 'student') {
+    await Promise.all([
+      mentoringStore.fetchMyApprovedMentors(),
+      mentoringStore.fetchMyRequests(),
+      mentoringStore.fetchStudentSessions()
+    ])
+  } else if (authStore.user?.role === 'alumni') {
+    await mentoringStore.fetchMentorProfile()
+    if (mentoringStore.myMentorProfile?.MentorQuota) {
+      await Promise.all([
+        mentoringStore.fetchIncomingRequests(),
+        mentoringStore.fetchMentees(),
+        mentoringStore.fetchMentorSessions()
+      ])
+    }
+  }
 })
 
-// For Students: Multiple Mentors
-const myMentors = computed(() => {
-  if (authStore.user?.role !== 'student') return []
-  return mentoringStore.getMyMentors(authStore.user.id)
-})
-
-// For Alumni/Mentors
-const myMentorProfile = computed(() => {
-  if (authStore.user?.role !== 'alumni') return null
-  return mentoringStore.getMentorByUserId(authStore.user.id)
-})
-
-const pendingRequests = computed(() => {
-  if (!myMentorProfile.value) return []
-  return mentoringStore.getRequestsForMentor(myMentorProfile.value.id)
-})
-
-const myMentees = computed(() => {
-  if (!myMentorProfile.value) return []
-  return mentoringStore.getMenteesDetails(myMentorProfile.value.id, userStore)
-})
-
-const sessions = computed(() => {
-  // Mock sessions for now
-  return mentoringStore.sessions.filter(
-    (s) =>
-      (authStore.user?.role === 'student' && s.menteeId === authStore.user.id) ||
-      (authStore.user?.role === 'alumni' && s.mentorId === myMentorProfile.value?.id),
-  )
-})
-
-const featuredMentors = computed(() => {
-  // Show first 3 approved mentors for students without mentors
-  return mentoringStore.mentors.filter((m) => m.status === 'approved').slice(0, 3)
-})
-
-const handleAccept = (requestId) => {
-  mentoringStore.respondToRequest(requestId, 'accepted')
-  alert('Request accepted! Student has been notified.')
-}
-
-const handleReject = (requestId) => {
-  // Find the request to show student name in modal
-  const request = mentoringStore.mentorshipRequests.find((r) => r.id === requestId)
-  if (request) {
-    selectedRequest.value = request
-    declineReason.value = ''
-    showDeclineModal.value = true
+// --- Shared Utilities ---
+const requestBadgeClass = (status) => {
+  return {
+    'badge-warning': status === 'pending',
+    'badge-success': status === 'approved',
+    'badge-danger': status === 'rejected',
+    'bg-gray-100 text-gray-800': status === 'withdrawn'
   }
 }
 
-const submitDecline = () => {
-  if (selectedRequest.value && declineReason.value.trim()) {
-    mentoringStore.respondToRequest(selectedRequest.value.id, 'rejected', declineReason.value)
-    alert('Request declined. Student will be notified with your message.')
-    showDeclineModal.value = false
-    selectedRequest.value = null
-    declineReason.value = ''
-  } else {
-    alert('Please provide a reason for declining')
+const sessionBadgeClass = (status) => {
+  return {
+    'badge-primary': status === 'scheduled',
+    'badge-success': status === 'completed',
+    'bg-gray-100 text-gray-800': status === 'cancelled'
   }
 }
 
-const getMenteeName = (menteeId) => {
-  const user = userStore.getUserById(menteeId)
-  return user ? user.name : 'Unknown Student'
-}
+// --- Student View Logic ---
+const sortedStudentSessions = computed(() => {
+  return [...mentoringStore.studentSessions].sort((a, b) => new Date(a.SessionDate) - new Date(b.SessionDate))
+})
 
-const getMentorName = (mentorId) => {
-  const mentor = mentoringStore.getMentorById(mentorId)
-  return mentor ? mentor.name : 'Unknown Mentor'
-}
-
-const selectedMentee = ref(null)
-const selectedMentorForSession = ref(null)
-
-const openScheduleForMentee = (mentee) => {
-  selectedMentee.value = mentee
-  selectedMentorForSession.value = null
-  showScheduleModal.value = true
-}
-
-const openScheduleForMentor = (mentor) => {
-  selectedMentorForSession.value = mentor
-  selectedMentee.value = null
-  showScheduleModal.value = true
-}
-
-const submitSession = () => {
-  let mentorId, menteeId
-
-  if (authStore.user.role === 'student' && selectedMentorForSession.value) {
-    mentorId = selectedMentorForSession.value.id
-    menteeId = authStore.user.id
-  } else if (authStore.user.role === 'alumni' && myMentorProfile.value) {
-    mentorId = myMentorProfile.value.id
-    menteeId = selectedMentee.value?.id
+const handleWithdrawRequest = async (id) => {
+  if (!confirm('Are you sure you want to withdraw this request?')) return
+  try {
+    await mentoringStore.withdrawRequest(id)
+  } catch (e) {
+    alert(e.message || 'Failed to withdraw request')
   }
+}
 
-  if (!mentorId || !menteeId) {
-    alert('Unable to schedule session. Please select a mentor/mentee first.')
-    return
-  }
+const showStudentScheduleModal = ref(false)
+const scheduleTargetId = ref(null)
+const scheduleTargetName = ref('')
+const sessionForm = reactive({ topic: '', date: '', notes: '' })
+const sessionSubmitting = ref(false)
 
-  mentoringStore.scheduleSession({
-    mentorId,
-    menteeId,
-    topic: sessionForm.topic,
-    date: sessionForm.date,
-    meetLink: sessionForm.meetLink,
-  })
-  showScheduleModal.value = false
+const openStudentScheduleModal = (mentorId, mentorName) => {
+  scheduleTargetId.value = mentorId
+  scheduleTargetName.value = mentorName
   sessionForm.topic = ''
   sessionForm.date = ''
-  sessionForm.meetLink = ''
-  selectedMentee.value = null
-  selectedMentorForSession.value = null
-  alert('Session Scheduled!')
+  sessionForm.notes = ''
+  showStudentScheduleModal.value = true
 }
 
-const handleEndMentorship = (menteeId) => {
-  if (confirm('Are you sure you want to end this mentorship?')) {
-    mentoringStore.endMentorship(myMentorProfile.value.id, menteeId)
+const submitStudentSession = async () => {
+  sessionSubmitting.value = true
+  try {
+    await mentoringStore.createStudentSession({
+      mentor_id: scheduleTargetId.value,
+      topic: sessionForm.topic,
+      session_date: new Date(sessionForm.date).toISOString(),
+      notes: sessionForm.notes
+    })
+    showStudentScheduleModal.value = false
+  } catch (e) {
+    alert(e.message || 'Failed to schedule session')
+  } finally {
+    sessionSubmitting.value = false
   }
 }
+
+// --- Alumni (Mentor) View Logic ---
+const activeMenteesCount = computed(() => mentoringStore.mentees.length)
+const pendingRequestsCount = computed(() => mentoringStore.incomingRequests.filter(r => r.Status === 'pending').length)
+
+const sortedIncomingRequests = computed(() => {
+  return [...mentoringStore.incomingRequests].sort((a, b) => {
+    if (a.Status === 'pending' && b.Status !== 'pending') return -1
+    if (a.Status !== 'pending' && b.Status === 'pending') return 1
+    return new Date(b.CreatedAt) - new Date(a.CreatedAt)
+  })
+})
+
+const sortedMentorSessions = computed(() => {
+  return [...mentoringStore.mentorSessions].sort((a, b) => {
+    if (a.Status === 'scheduled' && b.Status !== 'scheduled') return -1
+    if (a.Status !== 'scheduled' && b.Status === 'scheduled') return 1
+    return new Date(a.SessionDate) - new Date(b.SessionDate)
+  })
+})
+
+const actionLoading = ref(false)
+
+const handleAccept = async (id) => {
+  try {
+    actionLoading.value = true
+    await mentoringStore.approveRequest(id)
+  } catch (e) {
+    if (e.message?.includes('409') || e.status === 409) {
+      alert('Slot taken, please refresh or check quota.')
+    } else {
+      alert(e.message || 'Failed to approve request')
+    }
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+const showDeclineModal = ref(false)
+const declineTargetId = ref(null)
+const targetStudentName = ref('')
+const declineReason = ref('')
+
+const openRejectModal = (id, name) => {
+  declineTargetId.value = id
+  targetStudentName.value = name
+  declineReason.value = ''
+  showDeclineModal.value = true
+}
+
+const submitDecline = async () => {
+  if (!declineReason.value) {
+    alert('Please provide a reason')
+    return
+  }
+  try {
+    actionLoading.value = true
+    await mentoringStore.rejectRequest(declineTargetId.value, declineReason.value)
+    showDeclineModal.value = false
+  } catch (e) {
+    alert(e.message || 'Failed to decline request')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+const showEndMentorshipModal = ref(false)
+const endMentorshipTargetId = ref(null)
+const endReason = ref('')
+
+const openEndMentorshipModal = (id, name) => {
+  endMentorshipTargetId.value = id
+  targetStudentName.value = name
+  endReason.value = ''
+  showEndMentorshipModal.value = true
+}
+
+const submitEndMentorship = async () => {
+  try {
+    actionLoading.value = true
+    await mentoringStore.endMentorship(endMentorshipTargetId.value, endReason.value)
+    showEndMentorshipModal.value = false
+  } catch (e) {
+    alert(e.message || 'Failed to end mentorship')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+const handleUnregister = async () => {
+  if (activeMenteesCount.value > 0) return
+  if (!confirm('Are you sure you want to stop being a mentor?')) return
+  try {
+    await mentoringStore.unregisterAsMentor()
+  } catch (e) {
+    alert(e.message || 'Failed to unregister')
+  }
+}
+
+const showMentorScheduleModal = ref(false)
+
+const openMentorScheduleModal = (studentId, studentName) => {
+  scheduleTargetId.value = studentId
+  scheduleTargetName.value = studentName
+  sessionForm.topic = ''
+  sessionForm.date = ''
+  sessionForm.notes = ''
+  showMentorScheduleModal.value = true
+}
+
+const submitMentorSession = async () => {
+  sessionSubmitting.value = true
+  try {
+    await mentoringStore.createSession({
+      student_id: scheduleTargetId.value,
+      topic: sessionForm.topic,
+      session_date: new Date(sessionForm.date).toISOString(),
+      notes: sessionForm.notes
+    })
+    showMentorScheduleModal.value = false
+  } catch (e) {
+    alert(e.message || 'Failed to schedule session')
+  } finally {
+    sessionSubmitting.value = false
+  }
+}
+
+const updateSessionStatus = async (id, status) => {
+  if (!confirm(`Mark session as ${status}?`)) return
+  try {
+    await mentoringStore.updateSession(id, { status })
+  } catch (e) {
+    alert(e.message || 'Failed to update session')
+  }
+}
+
+const handleMarkComplete = (session) => {
+  if (new Date(session.SessionDate) > new Date()) {
+    alert('Cannot complete session before its scheduled time.')
+    return
+  }
+  updateSessionStatus(session.ID, 'completed')
+}
+
 </script>

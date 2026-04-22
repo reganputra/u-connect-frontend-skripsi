@@ -1,50 +1,77 @@
 <template>
   <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900">Mentor Application</h1>
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Become a Mentor</h1>
+        <p class="text-gray-600 mt-1">Share your expertise with the next generation of graduates.</p>
+      </div>
       <router-link to="/mentoring">
-        <BaseButton variant="secondary">Back to Dashboard</BaseButton>
+        <BaseButton variant="secondary">Back</BaseButton>
       </router-link>
     </div>
 
-    <BaseCard>
+    <!-- Already a mentor guard -->
+    <div v-if="alreadyMentor" class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3">
+      <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <div>
+        <p class="text-sm font-medium text-amber-800">You're already registered as a mentor.</p>
+        <p class="text-sm text-amber-700 mt-1">Manage your profile from the <router-link to="/mentoring" class="underline font-medium">Mentoring Dashboard</router-link>.</p>
+      </div>
+    </div>
+
+    <BaseCard v-else>
       <template #header>
-        <p class="text-sm text-gray-600">
-          Your profile information (job title, company, skills) will be automatically used for your
-          mentor profile.
-        </p>
-      </template>
-      <form @submit.prevent="submitApplication" class="space-y-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Max Mentees</label>
-          <select v-model.number="form.maxMentees" class="input" required>
-            <option value="1">1 Mentee</option>
-            <option value="2">2 Mentees</option>
-            <option value="3">3 Mentees</option>
-            <option value="5">5 Mentees</option>
+          <h2 class="text-lg font-semibold text-gray-900">Mentor Profile</h2>
+          <p class="text-sm text-gray-500 mt-1">
+            Your profile skills and work experience will automatically appear to students when they browse mentors.
+          </p>
+        </div>
+      </template>
+
+      <form @submit.prevent="submitApplication" class="space-y-6">
+        <!-- Quota -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Mentee Quota <span class="text-red-500">*</span>
+          </label>
+          <select v-model.number="form.mentor_quota" class="input" required>
+            <option value="" disabled>Select max mentees</option>
+            <option :value="1">1 Mentee</option>
+            <option :value="2">2 Mentees</option>
+            <option :value="3">3 Mentees</option>
+            <option :value="5">5 Mentees</option>
           </select>
-          <p class="text-xs text-gray-500 mt-1">How many students can you effectively mentor?</p>
+          <p class="text-xs text-gray-500 mt-1">How many students can you effectively mentor at once?</p>
         </div>
 
+        <!-- Bio -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Mentoring Bio</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Mentoring Bio <span class="text-red-500">*</span>
+          </label>
           <textarea
-            v-model="form.bio"
-            rows="4"
+            v-model="form.mentor_bio"
+            rows="5"
             class="input"
-            placeholder="Describe your mentoring approach, what you can help with, and what mentees can expect from working with you..."
+            placeholder="Describe your background, what topics you can help with, and what mentees can expect working with you..."
             required
           ></textarea>
           <p class="text-xs text-gray-500 mt-1">
-            This will be shown to students when they browse mentors
+            This bio is used by the recommendation engine along with your profile skills and interests.
           </p>
         </div>
 
+        <!-- Error -->
+        <div v-if="errorMsg" class="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+          {{ errorMsg }}
+        </div>
+
         <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <BaseButton type="button" variant="secondary" @click="$router.push('/mentoring')"
-            >Cancel</BaseButton
-          >
-          <BaseButton type="submit" variant="primary">Submit Application</BaseButton>
+          <BaseButton type="button" variant="secondary" @click="$router.push('/mentoring')">Cancel</BaseButton>
+          <BaseButton type="submit" variant="primary" :loading="submitting">Register as Mentor</BaseButton>
         </div>
       </form>
     </BaseCard>
@@ -52,34 +79,42 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 import { useMentoringStore } from '@/stores/mentoring'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const router = useRouter()
-const authStore = useAuthStore()
 const mentoringStore = useMentoringStore()
 
-const form = ref({
-  maxMentees: 2,
-  bio: '',
+const form = ref({ mentor_bio: '', mentor_quota: '' })
+const submitting = ref(false)
+const errorMsg = ref('')
+const alreadyMentor = ref(false)
+
+onMounted(async () => {
+  const profile = await mentoringStore.fetchMentorProfile()
+  if (profile && profile.MentorQuota) alreadyMentor.value = true
 })
 
-const submitApplication = () => {
-  // Pull data from user profile automatically
-  mentoringStore.applyToBecomeMentor({
-    userId: authStore.user.id,
-    name: authStore.user.name,
-    jobTitle: authStore.user.jobTitle || authStore.user.currentPosition || 'Not specified',
-    company: authStore.user.company || authStore.user.currentEmployer || 'Not specified',
-    maxMentees: form.value.maxMentees,
-    expertise: authStore.user.skills || [], // Use skills from profile
-    bio: form.value.bio,
-  })
-  alert('Application submitted successfully! You are now a mentor.')
-  router.push('/mentoring')
+const submitApplication = async () => {
+  if (!form.value.mentor_bio.trim() || !form.value.mentor_quota) {
+    errorMsg.value = 'Both bio and quota are required.'
+    return
+  }
+  submitting.value = true
+  errorMsg.value = ''
+  try {
+    await mentoringStore.registerAsMentor({
+      mentor_bio: form.value.mentor_bio.trim(),
+      mentor_quota: form.value.mentor_quota,
+    })
+    router.push('/mentoring')
+  } catch (e) {
+    errorMsg.value = e.message || 'Registration failed. Please try again.'
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
