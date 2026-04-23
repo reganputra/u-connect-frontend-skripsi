@@ -19,13 +19,19 @@
 
     <!-- Filters -->
     <BaseCard>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <input v-model="searchQuery" type="text" placeholder="Search jobs or company..." class="input" />
         <select v-model="selectedType" class="input">
           <option value="">All Job Types</option>
           <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
             {{ formatType(type) }}
           </option>
+        </select>
+        <select v-model="selectedStatus" class="input">
+          <option value="">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="filled">Filled</option>
+          <option value="closed">Closed</option>
         </select>
         <div class="flex items-center gap-2">
            <BaseButton variant="primary" @click="handleSearch" :loading="jobsStore.loading" class="flex-1">
@@ -64,7 +70,12 @@
             <h3 class="text-xl font-semibold text-gray-900 hover:text-blue-600 transition-colors">
               {{ job.Title || job.title }}
             </h3>
-            <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
+            <div class="flex gap-2 flex-shrink-0">
+              <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
+              <span :class="['badge', getStatusBadgeClass(job.Status || job.status)]">
+                {{ formatStatus(job.Status || job.status) }}
+              </span>
+            </div>
           </div>
           <p class="text-lg text-gray-700 mb-3">{{ job.CompanyName || job.company || job.company_name }}</p>
           <p class="text-gray-600 mb-4 line-clamp-2 flex-grow">{{ job.Description || job.description }}</p>
@@ -108,6 +119,7 @@ const jobsStore = useJobsStore()
 const authStore = useAuthStore()
 const searchQuery = ref('')
 const selectedType = ref('')
+const selectedStatus = ref('open')
 
 onMounted(() => {
   fetchJobs()
@@ -117,9 +129,9 @@ const fetchJobs = (page = 1) => {
   jobsStore.fetchJobs({
     search: searchQuery.value,
     job_type: selectedType.value,
+    status: selectedStatus.value,
     page: page,
     limit: 10,
-    status: 'open'
   })
 }
 
@@ -130,6 +142,7 @@ const handleSearch = () => {
 const resetFilters = () => {
   searchQuery.value = ''
   selectedType.value = ''
+  selectedStatus.value = 'open'
   fetchJobs(1)
 }
 
@@ -140,6 +153,19 @@ const handlePageChange = (page) => {
 const formatType = (type) => {
   if (!type) return ''
   return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+}
+
+const formatStatus = (status) => {
+  if (!status) return ''
+  if (status === 'open') return 'Open'
+  if (status === 'filled') return 'Filled'
+  return 'Closed'
+}
+
+const getStatusBadgeClass = (status) => {
+  if (status === 'open') return 'badge-success'
+  if (status === 'filled') return 'badge-warning'
+  return 'badge-secondary'
 }
 
 const formatDate = (dateString) => {

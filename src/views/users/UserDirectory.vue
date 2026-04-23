@@ -4,7 +4,7 @@
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
         <h1 class="text-3xl font-bold text-gray-900">User Directory</h1>
-        <p class="text-gray-600 mt-1">Connect with alumni and students</p>
+        <p class="text-gray-600 mt-1">Connect with alumni, students, and partners</p>
       </div>
       <div class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
         <div class="relative">
@@ -33,6 +33,7 @@
           <option value="all">All Roles</option>
           <option value="alumni">Alumni</option>
           <option value="student">Students</option>
+          <option value="partner">Partners</option>
         </select>
       </div>
     </div>
@@ -90,7 +91,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-semibold text-gray-900 text-sm leading-tight truncate">{{ user.name }}</span>
               <span :class="['badge text-xs flex-shrink-0', getRoleBadgeClass(user.role)]">
-                {{ user.role === 'alumni' ? 'Alumni' : 'Student' }}
+                {{ user.role === 'alumni' ? 'Alumni' : user.role === 'partner' ? 'Partner' : 'Student' }}
               </span>
             </div>
           </div>
@@ -98,11 +99,17 @@
 
         <!-- Body -->
         <div class="px-5 pb-4 space-y-2.5 flex-1">
-          <!-- Position @ Company -->
-          <p v-if="user.position || user.company" class="text-sm font-medium text-gray-800 truncate">
+          <!-- Position @ Company (alumni/student) -->
+          <p v-if="user.role !== 'partner' && (user.position || user.company)" class="text-sm font-medium text-gray-800 truncate">
             <span v-if="user.position">{{ user.position }}</span>
             <span v-if="user.position && user.company" class="text-gray-400 font-normal"> @ </span>
             <span v-if="user.company" class="text-gray-600">{{ user.company }}</span>
+          </p>
+
+          <!-- Company (partner) -->
+          <p v-if="user.role === 'partner' && user.company" class="text-sm font-medium text-gray-800 truncate flex items-center gap-1.5">
+            <span>🏢</span>
+            <span>{{ user.company }}</span>
           </p>
 
           <!-- Location -->
@@ -246,6 +253,7 @@ const changePage = (page) => {
 const getRoleBadgeClass = (role) => {
   if (role === 'alumni') return 'badge-primary'
   if (role === 'student') return 'badge-success'
+  if (role === 'partner') return 'badge-warning'
   return 'badge-gray'
 }
 

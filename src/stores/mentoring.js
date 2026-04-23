@@ -1,193 +1,276 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useMentoringStore = defineStore('mentoring', () => {
-  // Mock Data
-  const mentors = ref([
-    {
-      id: 1,
-      userId: 2, // Jane Smith (Alumni)
-      name: 'Jane Smith',
-      company: 'Tech Corp',
-      jobTitle: 'Senior Dev',
-      expertise: ['Frontend', 'Vue.js', 'Career Advice'],
-      bio: 'Experienced frontend developer with a passion for teaching.',
-      maxMentees: 3,
-      currentMentees: [], // User ID of mentees
-      status: 'approved', // pending, approved, rejected
-    },
-    {
-      id: 2,
-      userId: 3, // Bob Johnson (Alumni)
-      name: 'Bob Johnson',
-      company: 'Data Inc',
-      jobTitle: 'Data Scientist',
-      expertise: ['Data Science', 'Python', 'Machine Learning'],
-      bio: 'Data scientist helping students break into the field.',
-      maxMentees: 2,
-      currentMentees: [],
-      status: 'pending',
-    },
-  ])
+  // ─── State ───────────────────────────────────────────────────────────────
+  const myMentorProfile   = ref(null)   // alumni: own mentor profile (UserProfile shape)
+  const incomingRequests  = ref([])     // alumni: all requests sent to me
+  const mentees           = ref([])     // alumni: approved mentees (MentorRequest records)
+  const mentorSessions    = ref([])     // alumni: sessions where I am mentor
 
-  const mentorshipRequests = ref([
-    {
-      id: 1,
-      mentorId: 1,
-      menteeId: 4, // Some student
-      menteeName: 'Alice Student',
-      message: 'I would love to learn from your experience in Vue.js.',
-      status: 'pending', // pending, accepted, rejected
-      createdAt: '2024-02-01T10:00:00',
-    },
-  ])
+  const mentors           = ref([])     // student: paginated mentor list
+  const mentorsTotal      = ref(0)
+  const recommendations   = ref([])     // student: CBF ranked list
+  const myRequests        = ref([])     // student: all requests I sent
+  const myApprovedMentors = ref([])     // student: approved mentors
+  const studentSessions   = ref([])     // student: sessions where I am student
 
-  const sessions = ref([
-    {
-      id: 1,
-      mentorId: 1,
-      menteeId: 99, // Changed ID to ensure default student (ID 1) has no sessions
-      date: '2024-02-10T15:00:00',
-      topic: 'Portfolio Review',
-      notes: '',
-      status: 'scheduled', // scheduled, completed, cancelled
-      meetLink: 'https://meet.google.com/abc-defg-hij',
-    },
-  ])
+  const loading = ref(false)
+  const error   = ref(null)
 
-  // Getters
-  const getMentorByUserId = (userId) => mentors.value.find((m) => m.userId === userId)
-  const getMentorById = (id) => mentors.value.find((m) => m.id === id)
+  // ─── Helpers ─────────────────────────────────────────────────────────────
+  const setError = (e) => { error.value = e?.message || 'An error occurred' }
+  const clearError = () => { error.value = null }
 
-  const getRequestsForMentor = (mentorId) =>
-    mentorshipRequests.value.filter((r) => r.mentorId === mentorId && r.status === 'pending')
+  // ─── Alumni / Mentor Actions ──────────────────────────────────────────────
 
-  const getMyMentors = (studentId) => {
-    return mentors.value.filter((m) => m.currentMentees.includes(studentId))
-  }
-
-  const getMenteesDetails = (mentorId, userStore) => {
-    const mentor = getMentorById(mentorId)
-    if (!mentor) return []
-    return mentor.currentMentees.map((menteeId) => {
-      const user = userStore.getUserById(menteeId)
-      return user || { id: menteeId, name: 'Unknown Student' }
+  const registerAsMentor = async ({ mentor_bio, mentor_quota }) => {
+    clearError()
+    const res = await apiFetch('/api/mentor/register', {
+      method: 'POST',
+      body: JSON.stringify({ mentor_bio, mentor_quota }),
     })
+    myMentorProfile.value = res?.data || null
+    return res?.data
   }
 
-  // Actions
-  const applyToBecomeMentor = (applicationData) => {
-    const newApplication = {
-      id: mentors.value.length + 1,
-      ...applicationData,
-      currentMentees: [],
-      status: 'approved', // Auto-approved
-    }
-    mentors.value.push(newApplication)
-    return newApplication
-  }
-
-  const approveMentor = (mentorId) => {
-    const mentor = getMentorById(mentorId)
-    if (mentor) mentor.status = 'approved'
-  }
-
-  const requestMentorship = (requestData) => {
-    const newRequest = {
-      id: mentorshipRequests.value.length + 1,
-      ...requestData,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    }
-    mentorshipRequests.value.push(newRequest)
-    return newRequest
-  }
-
-  const respondToRequest = (requestId, status, declineReason = '') => {
-    const request = mentorshipRequests.value.find((r) => r.id === requestId)
-    if (!request) return
-
-    request.status = status
-    if (status === 'rejected' && declineReason) {
-      request.declineReason = declineReason
-    }
-    if (status === 'accepted') {
-      const mentor = getMentorById(request.mentorId)
-      if (mentor) {
-        mentor.currentMentees.push(request.menteeId)
+  const fetchMentorProfile = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/mentor/profile')
+      myMentorProfile.value = res?.data || null
+      return res?.data
+    } catch (e) {
+      // 404 means not registered as mentor yet — not a hard error
+      if (e?.status === 404 || e?.message?.includes('404')) {
+        myMentorProfile.value = null
+        return null
       }
+      setError(e)
+      return null
     }
   }
 
-  const endMentorship = (mentorId, menteeId) => {
-    const mentor = getMentorById(mentorId)
-    if (mentor) {
-      mentor.currentMentees = mentor.currentMentees.filter((id) => id !== menteeId)
+  const updateMentorProfile = async ({ mentor_bio, mentor_quota }) => {
+    clearError()
+    const res = await apiFetch('/api/mentor/profile', {
+      method: 'PUT',
+      body: JSON.stringify({ mentor_bio, mentor_quota }),
+    })
+    myMentorProfile.value = res?.data || myMentorProfile.value
+    return res?.data
+  }
+
+  const unregisterAsMentor = async () => {
+    clearError()
+    const res = await apiFetch('/api/mentor/unregister', { method: 'DELETE' })
+    myMentorProfile.value = null
+    return res?.data
+  }
+
+  const fetchIncomingRequests = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/mentor/requests')
+      incomingRequests.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      incomingRequests.value = []
     }
   }
 
-  const adminMentorshipRequests = ref([])
-
-  const submitAdminMentorshipRequest = (requestData) => {
-    const newRequest = {
-      id: adminMentorshipRequests.value.length + 1,
-      ...requestData,
-      status: 'pending', // pending, matched, rejected
-      createdAt: new Date().toISOString(),
-    }
-    adminMentorshipRequests.value.push(newRequest)
-    return newRequest
+  const approveRequest = async (id) => {
+    clearError()
+    const res = await apiFetch(`/api/mentor/requests/${id}/approve`, { method: 'PATCH' })
+    await fetchIncomingRequests()
+    await fetchMentees()
+    return res?.data
   }
 
-  const matchStudentWithMentor = (requestId, mentorId) => {
-    const request = adminMentorshipRequests.value.find((r) => r.id === requestId)
-    if (request) {
-      request.status = 'matched'
-      const mentor = getMentorById(mentorId)
-      if (mentor && !mentor.currentMentees.includes(request.studentId)) {
-        mentor.currentMentees.push(request.studentId)
-      }
-    }
+  const rejectRequest = async (id, reason = '') => {
+    clearError()
+    const res = await apiFetch(`/api/mentor/requests/${id}/reject`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason }),
+    })
+    await fetchIncomingRequests()
+    return res?.data
   }
 
-  const rejectAdminRequest = (requestId, rejectionReason = '') => {
-    const request = adminMentorshipRequests.value.find((r) => r.id === requestId)
-    if (request) {
-      request.status = 'rejected'
-      if (rejectionReason) {
-        request.rejectionReason = rejectionReason
-      }
+  const fetchMentees = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/mentor/mentees')
+      mentees.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      mentees.value = []
     }
   }
 
-  const scheduleSession = (sessionData) => {
-    const newSession = {
-      id: sessions.value.length + 1,
-      ...sessionData,
-      status: 'scheduled',
+  const endMentorship = async (requestId, reason = '') => {
+    clearError()
+    const res = await apiFetch(`/api/mentor/mentees/${requestId}/end`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason }),
+    })
+    await fetchMentees()
+    await fetchMentorSessions() // Refresh sessions as they might be cancelled
+    return res?.data
+  }
+
+  const createSession = async ({ student_id, topic, notes, session_date }) => {
+    clearError()
+    const res = await apiFetch('/api/mentor/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ student_id, topic, notes, session_date }),
+    })
+    await fetchMentorSessions()
+    return res?.data
+  }
+
+  const fetchMentorSessions = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/mentor/sessions')
+      mentorSessions.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      mentorSessions.value = []
     }
-    sessions.value.push(newSession)
-    return newSession
+  }
+
+  const updateSession = async (id, payload) => {
+    clearError()
+    const res = await apiFetch(`/api/mentor/sessions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+    await fetchMentorSessions()
+    return res?.data
+  }
+
+  // ─── Student Actions ──────────────────────────────────────────────────────
+
+  const fetchAvailableMentors = async ({ page = 1, limit = 10, search = '' } = {}) => {
+    clearError()
+    loading.value = true
+    try {
+      const params = new URLSearchParams({ page, limit })
+      if (search) params.set('search', search)
+      const res = await apiFetch(`/api/mentors?${params}`)
+      mentors.value = res?.data?.data || []
+      mentorsTotal.value = res?.data?.total || 0
+    } catch (e) {
+      setError(e)
+      mentors.value = []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchMentorDetail = async (id) => {
+    clearError()
+    const res = await apiFetch(`/api/mentors/${id}`)
+    return res?.data || null
+  }
+
+  const fetchRecommendations = async ({ q = '', top = 10 } = {}) => {
+    clearError()
+    loading.value = true
+    try {
+      const params = new URLSearchParams({ top })
+      if (q) params.set('q', q)
+      const res = await apiFetch(`/api/mentors/recommend?${params}`)
+      recommendations.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      recommendations.value = []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const requestMentoring = async (mentorId, { message = '', similarity_score = null } = {}) => {
+    clearError()
+    const body = {}
+    if (message) body.message = message
+    if (similarity_score !== null) body.similarity_score = similarity_score
+    const res = await apiFetch(`/api/mentors/${mentorId}/request`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    await fetchMyRequests()
+    return res?.data
+  }
+
+  const withdrawRequest = async (requestId) => {
+    clearError()
+    const res = await apiFetch(`/api/student/requests/${requestId}`, { method: 'DELETE' })
+    await fetchMyRequests()
+    return res?.data
+  }
+
+  const fetchMyApprovedMentors = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/student/mentors')
+      myApprovedMentors.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      myApprovedMentors.value = []
+    }
+  }
+
+  const fetchMyRequests = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/student/requests')
+      myRequests.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      myRequests.value = []
+    }
+  }
+
+  const createStudentSession = async ({ mentor_id, topic, notes, session_date }) => {
+    clearError()
+    const res = await apiFetch('/api/student/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ mentor_id, topic, notes, session_date }),
+    })
+    await fetchStudentSessions()
+    return res?.data
+  }
+
+  const fetchStudentSessions = async () => {
+    clearError()
+    try {
+      const res = await apiFetch('/api/student/sessions')
+      studentSessions.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      studentSessions.value = []
+    }
   }
 
   return {
-    mentors,
-    mentorshipRequests,
-    sessions,
-    getMentorByUserId,
-    getMentorById,
-    getRequestsForMentor,
-    getMyMentors,
-    applyToBecomeMentor,
-    approveMentor,
-    requestMentorship,
-    respondToRequest,
-    scheduleSession,
-    getMenteesDetails,
+    // State
+    myMentorProfile, incomingRequests, mentees, mentorSessions,
+    mentors, mentorsTotal, recommendations,
+    myRequests, myApprovedMentors, studentSessions,
+    loading, error,
+    // Alumni actions
+    registerAsMentor, fetchMentorProfile, updateMentorProfile, unregisterAsMentor,
+    fetchIncomingRequests, approveRequest, rejectRequest,
+    fetchMentees,
     endMentorship,
-    adminMentorshipRequests,
-    submitAdminMentorshipRequest,
-    matchStudentWithMentor,
-    rejectAdminRequest,
+    createSession, fetchMentorSessions, updateSession,
+    // Student actions
+    fetchAvailableMentors, fetchMentorDetail, fetchRecommendations,
+    requestMentoring, withdrawRequest,
+    fetchMyApprovedMentors, fetchMyRequests,
+    createStudentSession, fetchStudentSessions,
   }
 })

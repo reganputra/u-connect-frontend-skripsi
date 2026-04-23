@@ -1,157 +1,180 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useEventsStore = defineStore('events', () => {
-  const events = ref([
-    {
-      id: 1,
-      title: 'Alumni Networking Night',
-      description:
-        'Join us for an evening of networking with fellow alumni and industry professionals. This is a great opportunity to expand your professional network, share experiences, and discover new career opportunities. Light refreshments will be served.',
-      date: '2024-02-15T18:00:00',
-      location: 'Grand Ballroom, Campus Center',
-      capacity: 100,
-      imageUrl: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&h=400&fit=crop',
-      organizer: {
-        name: 'Alumni Relations Office',
-        contact: 'alumni@university.edu',
-      },
-      createdBy: { id: 1, name: 'John Doe' },
-      agenda: [
-        { time: '18:00', activity: 'Registration & Welcome Drinks' },
-        { time: '18:30', activity: 'Opening Remarks' },
-        { time: '19:00', activity: 'Networking Session' },
-        { time: '20:30', activity: 'Closing & Group Photo' },
-      ],
-      attendees: [
-        { userId: 1, userName: 'John Doe' },
-        { userId: 2, userName: 'Jane Smith' },
-      ],
-      reactions: {
-        like: 5,
-        love: 2,
-        celebrate: 1,
-        insightful: 0,
-      },
-      userReaction: null,
-    },
-    {
-      id: 2,
-      description:
-        'Learn how to craft a compelling resume that stands out to employers. Our expert career counselors will guide you through best practices, common mistakes to avoid, and how to tailor your resume for different industries.',
-      date: '2024-02-20T14:00:00',
-      location: 'Room 301, Engineering Building',
-      capacity: 50,
-      imageUrl: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=400&fit=crop',
-      organizer: {
-        name: 'Career Development Center',
-        contact: 'careers@university.edu',
-      },
-      createdBy: { id: 2, name: 'Jane Smith' },
-      agenda: [
-        { time: '14:00', activity: 'Introduction to Resume Writing' },
-        { time: '14:30', activity: 'Resume Structure & Format' },
-        { time: '15:00', activity: 'Hands-on Workshop' },
-        { time: '15:45', activity: 'Q&A Session' },
-      ],
-      attendees: [{ userId: 3, userName: 'Bob Johnson' }],
-      reactions: {
-        like: 10,
-        love: 0,
-        celebrate: 0,
-        insightful: 5,
-      },
-      userReaction: null,
-    },
-    {
-      id: 3,
-      title: 'Tech Talk: AI in Industry',
-      description:
-        'Industry experts discuss the latest trends in artificial intelligence and machine learning. Learn about real-world applications, career opportunities in AI, and how to prepare for the future of technology.',
-      date: '2024-03-01T16:00:00',
-      location: 'Auditorium A',
-      capacity: 200,
-      imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&h=400&fit=crop',
-      organizer: {
-        name: 'Computer Science Department',
-        contact: 'cs@university.edu',
-      },
-      createdBy: { id: 1, name: 'John Doe' },
-      agenda: [
-        { time: '16:00', activity: 'Welcome & Introduction' },
-        { time: '16:15', activity: 'Keynote: AI Trends 2024' },
-        { time: '17:00', activity: 'Panel Discussion' },
-        { time: '17:45', activity: 'Networking & Refreshments' },
-      ],
-      attendees: [],
-      reactions: {
-        like: 25,
-        love: 10,
-        celebrate: 5,
-        insightful: 20,
-      },
-      userReaction: null,
-    },
-    {
-      id: 4,
-      title: 'Annual Alumni Reunion 2024',
-      description:
-        'Celebrate with your fellow alumni at our annual reunion! Reconnect with old friends, meet new faces, and celebrate the achievements of our community. Special awards ceremony included.',
-      date: '2023-12-10T10:00:00',
-      location: 'University Stadium',
-      capacity: 500,
-      imageUrl: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&h=400&fit=crop',
-      organizer: {
-        name: 'Alumni Association',
-        contact: 'reunion@university.edu',
-      },
-      createdBy: { id: 1, name: 'John Doe' },
-      agenda: [
-        { time: '10:00', activity: 'Registration & Coffee' },
-        { time: '11:00', activity: 'Welcome Address' },
-        { time: '12:00', activity: 'Lunch & Networking' },
-        { time: '14:00', activity: 'Awards Ceremony' },
-        { time: '16:00', activity: 'Campus Tour' },
-      ],
-      attendees: [
-        { userId: 1, userName: 'John Doe' },
-        { userId: 2, userName: 'Jane Smith' },
-        { userId: 3, userName: 'Bob Johnson' },
-      ],
-      reactions: {
-        like: 45,
-        love: 30,
-        celebrate: 50,
-        insightful: 0,
-      },
-      userReaction: null,
-    },
-  ])
+  const events = ref([])
+  const currentEvent = ref(null)
+  const participants = ref([])
+  const pagination = ref({
+    total: 0,
+    page: 1,
+    limit: 10,
+  })
+  const loading = ref(false)
+
+  const getEventId = (event) => event?.id ?? event?.ID ?? event?.event_id
+
+  const normalizeAgenda = (item) => ({
+    id: item?.id ?? item?.ID,
+    description: item?.description ?? item?.Description ?? '',
+    agendaTime: item?.agenda_time ?? item?.AgendaTime ?? null,
+  })
+
+  const normalizeParticipant = (item) => ({
+    userId:
+      item?.user_id ??
+      item?.UserID ??
+      item?.userId ??
+      item?.id ??
+      item?.ID ??
+      item?.User?.ID ??
+      null,
+    name:
+      item?.name ?? item?.Name ?? item?.user_name ?? item?.UserName ?? item?.User?.Name ?? 'User',
+    raw: item,
+  })
+
+  const extractParticipants = (source) => {
+    if (Array.isArray(source)) return source
+
+    const directParticipants =
+      source?.participants ??
+      source?.Participants ??
+      source?.participants_list ??
+      source?.participantsList ??
+      source?.data ??
+      source?.Data ??
+      []
+
+    if (Array.isArray(directParticipants)) return directParticipants
+    if (directParticipants && typeof directParticipants === 'object') {
+      return extractParticipants(directParticipants)
+    }
+
+    return []
+  }
+
+  const syncEventState = (eventId, updates = {}) => {
+    const targetId = Number(eventId)
+
+    const mergeInto = (event) => {
+      if (!event || Number(event.id) !== targetId) return event
+      return {
+        ...event,
+        ...updates,
+      }
+    }
+
+    const index = events.value.findIndex((event) => Number(event.id) === targetId)
+    if (index !== -1) {
+      events.value[index] = mergeInto(events.value[index])
+    }
+
+    if (currentEvent.value && Number(currentEvent.value.id) === targetId) {
+      currentEvent.value = mergeInto(currentEvent.value)
+    }
+  }
+
+  const normalizeEvent = (item) => {
+    const normalized = {
+      id: getEventId(item),
+      title: item?.title ?? item?.Title ?? '',
+      organizer: item?.organizer ?? item?.Organizer ?? '',
+      description: item?.description ?? item?.Description ?? '',
+      location: item?.location ?? item?.Location ?? '',
+      capacity: item?.capacity ?? item?.Capacity ?? 0,
+      startTime: item?.start_time ?? item?.StartTime ?? null,
+      status: item?.status ?? item?.Status ?? null,
+      photoUrl: item?.photo_url ?? item?.PhotoURL ?? item?.imageUrl ?? '',
+      ownerId: item?.owner_id ?? item?.OwnerID ?? item?.UserID ?? null,
+      createdAt: item?.created_at ?? item?.CreatedAt ?? null,
+      agendas: (item?.agendas ?? item?.Agendas ?? []).map(normalizeAgenda),
+      participants: extractParticipants(item).map(normalizeParticipant),
+      attendantCount: item?.attendant_count ?? item?.AttendantCount ?? null,
+      seatLeft: item?.seat_left ?? item?.SeatLeft ?? null,
+      raw: item,
+    }
+
+    normalized.participantsCount =
+      normalized.attendantCount ??
+      item?.participant_count ??
+      item?.ParticipantCount ??
+      item?.registered_count ??
+      item?.RegisteredCount ??
+      item?.registeredCount ??
+      item?.attendees_count ??
+      item?.AttendeesCount ??
+      item?.attendeeCount ??
+      item?.attending_count ??
+      item?.AttendingCount ??
+      item?.attendee_count ??
+      item?.AttendeeCount ??
+      item?.attending_count ??
+      item?.AttendingCount ??
+      item?.attending ??
+      item?.Attending ??
+      normalized.participants.length ??
+      0
+
+    return normalized
+  }
 
   const getEventById = (id) => {
-    return events.value.find((e) => e.id === parseInt(id))
+    const targetId = parseInt(id)
+    if (currentEvent.value && currentEvent.value.id === targetId) {
+      return currentEvent.value
+    }
+    return events.value.find((e) => e.id === targetId)
   }
 
   const getRemainingSeats = (eventId) => {
     const event = getEventById(eventId)
     if (!event) return 0
-    return event.capacity - event.attendees.length
+
+    if (event.seatLeft !== null && event.seatLeft !== undefined) {
+      return event.seatLeft
+    }
+
+    if (!event.capacity || event.capacity <= 0) {
+      return Infinity
+    }
+
+    const usedSeats = event.participantsCount ?? event.participants?.length ?? 0
+    return Math.max(0, event.capacity - usedSeats)
   }
 
   const hasRSVP = (eventId, userId) => {
-    const event = getEventById(eventId)
+    if (!userId) return false
+    const targetId = parseInt(eventId)
+
+    // Check in participants list (most up-to-date for current event)
+    if (participants.value.length > 0 && targetId === Number(currentEvent.value?.id)) {
+      const foundInParticipants = participants.value.some(
+        (p) => Number(p?.userId) === Number(userId),
+      )
+      if (foundInParticipants) return true
+    }
+
+    const event = getEventById(targetId)
     if (!event) return false
-    return event.attendees.some((a) => a.userId === userId)
+
+    const eventParticipants = event.participants || []
+    return eventParticipants.some(
+      (p) => Number(p?.userId) === Number(userId),
+    )
   }
 
   const getEventStatus = (event) => {
+    if (event?.status) return event.status
+
     const now = new Date()
-    const eventDate = new Date(event.date)
-    const eventEndDate = new Date(eventDate.getTime() + 4 * 60 * 60 * 1000)
+    const eventDate = new Date(event.startTime || event.date)
+
+    if (Number.isNaN(eventDate.getTime())) return 'upcoming'
 
     if (now < eventDate) return 'upcoming'
-    if (now >= eventDate && now <= eventEndDate) return 'ongoing'
-    return 'past'
+    return 'completed'
   }
 
   const upcomingEvents = computed(() => {
@@ -163,130 +186,281 @@ export const useEventsStore = defineStore('events', () => {
   })
 
   const pastEvents = computed(() => {
-    return events.value.filter((e) => getEventStatus(e) === 'past')
+    return events.value.filter((e) => getEventStatus(e) === 'completed')
   })
 
-  const rsvpEvent = async (eventId, userId, userName) => {
-    const event = getEventById(eventId)
-    if (!event) throw 'Event not found'
+  const fetchEvents = async (params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
 
-    if (hasRSVP(eventId, userId)) {
-      throw 'Already registered for this event'
+      const query = queryParams.toString()
+      const endpoint = query ? `/api/events?${query}` : '/api/events'
+      const res = await apiFetch(endpoint)
+
+      const payload = res?.data || {}
+      const list = payload?.events || payload?.data || []
+
+      events.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+      pagination.value = {
+        total: payload?.total || events.value.length,
+        page: payload?.page || 1,
+        limit: payload?.limit || 10,
+      }
+    } catch (error) {
+      console.error('Failed to fetch events:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
-
-    if (getRemainingSeats(eventId) === 0) {
-      throw 'Event is full'
-    }
-
-    event.attendees.push({ userId, userName })
-
-    // Trigger notification
-    const { useNotificationsStore } = await import('./notifications')
-    const notificationsStore = useNotificationsStore()
-    notificationsStore.addNotification({
-      type: 'event',
-      title: 'Event RSVP Confirmed',
-      message: `You've successfully registered for "${event.title}"`,
-      link: `/events/${eventId}`,
-    })
   }
 
-  const cancelRSVP = (eventId, userId) => {
-    const event = getEventById(eventId)
-    if (!event) return
+  const fetchEventById = async (eventId) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/events/${eventId}`)
+      const normalized = normalizeEvent(res?.data || {})
+      currentEvent.value = normalized
 
-    const index = event.attendees.findIndex((a) => a.userId === userId)
-    if (index !== -1) {
-      event.attendees.splice(index, 1)
+      const index = events.value.findIndex((event) => event.id === normalized.id)
+      if (index !== -1) {
+        events.value[index] = normalized
+      }
+
+      participants.value = normalized.participants || []
+      return normalized
+    } catch (error) {
+      console.error('Failed to fetch event detail:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchParticipants = async (eventId, params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
+      const query = queryParams.toString()
+
+      const endpoint = query
+        ? `/api/events/${eventId}/participants?${query}`
+        : `/api/events/${eventId}/participants`
+
+      const res = await apiFetch(endpoint)
+      const payload = res?.data || {}
+      participants.value = extractParticipants(payload).map(normalizeParticipant)
+
+      syncEventState(eventId, {
+        participants: participants.value,
+        participantsCount: participants.value.length,
+      })
+
+      return participants.value
+    } catch (error) {
+      console.error('Failed to fetch participants:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
   }
 
   const createEvent = async (eventData) => {
-    const { useAuthStore } = await import('./auth')
-    const { useActivityStore } = await import('./activity')
+    loading.value = true
+    try {
+      const formData = new FormData()
+      formData.append('title', eventData.title)
+      if (eventData.organizer) formData.append('organizer', eventData.organizer)
+      if (eventData.description) formData.append('description', eventData.description)
+      if (eventData.location) formData.append('location', eventData.location)
+      if (eventData.capacity !== undefined && eventData.capacity !== null) {
+        formData.append('capacity', String(eventData.capacity))
+      }
+      if (eventData.startTime) formData.append('start_time', eventData.startTime)
+      if (eventData.photoFile) formData.append('photo', eventData.photoFile)
 
-    const authStore = useAuthStore()
-    const activityStore = useActivityStore()
+      const res = await apiFetch('/api/events', {
+        method: 'POST',
+        body: formData,
+      })
 
-    const newEvent = {
-      id: events.value.length + 1,
-      ...eventData,
-      createdBy: { id: authStore.user.id, name: authStore.user.name },
-      attendees: [],
-      reactions: {
-        like: 0,
-        love: 0,
-        celebrate: 0,
-        insightful: 0,
-      },
-      userReaction: null,
+      const createdEvent = normalizeEvent(res?.data || {})
+      events.value.unshift(createdEvent)
+      pagination.value.total += 1
+      return createdEvent
+    } catch (error) {
+      console.error('Failed to create event:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
-    events.value.unshift(newEvent)
-
-    // Log Activity
-    activityStore.logActivity(newEvent.createdBy.id, 'event', newEvent)
-
-    // Trigger notification
-    const { useNotificationsStore } = await import('./notifications')
-    const notificationsStore = useNotificationsStore()
-    notificationsStore.addNotification({
-      type: 'event',
-      title: 'New Event Created',
-      message: `Event "${newEvent.title}" has been created successfully`,
-      link: `/events/${newEvent.id}`,
-    })
-
-    return newEvent
   }
 
-  const updateEvent = (eventId, updates) => {
-    const event = getEventById(eventId)
-    if (!event) return false
+  const updateEvent = async (eventId, updates) => {
+    loading.value = true
+    try {
+      const formData = new FormData()
+      if (updates.title) formData.append('title', updates.title)
+      if (updates.organizer) formData.append('organizer', updates.organizer)
+      if (updates.description) formData.append('description', updates.description)
+      if (updates.location) formData.append('location', updates.location)
+      if (updates.capacity !== undefined && updates.capacity !== null) {
+        formData.append('capacity', String(updates.capacity))
+      }
+      if (updates.startTime) formData.append('start_time', updates.startTime)
+      if (updates.photoFile) formData.append('photo', updates.photoFile)
 
-    // Update allowed fields
-    if (updates.title) event.title = updates.title
-    if (updates.description) event.description = updates.description
-    if (updates.date) event.date = updates.date
-    if (updates.location) event.location = updates.location
-    if (updates.capacity) event.capacity = updates.capacity
+      const res = await apiFetch(`/api/events/${eventId}`, {
+        method: 'PUT',
+        body: formData,
+      })
 
-    return true
+      const updatedEvent = normalizeEvent(res?.data || {})
+      syncEventState(eventId, updatedEvent)
+
+      return updatedEvent
+    } catch (error) {
+      console.error('Failed to update event:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
   }
 
-  const deleteEvent = (eventId) => {
-    const index = events.value.findIndex((e) => e.id === parseInt(eventId))
-    if (index !== -1) {
-      events.value.splice(index, 1)
+  const deleteEvent = async (eventId) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/events/${eventId}`, {
+        method: 'DELETE',
+      })
+
+      if (res?.success) {
+        events.value = events.value.filter((event) => event.id !== Number(eventId))
+        if (currentEvent.value?.id === Number(eventId)) {
+          currentEvent.value = null
+        }
+        pagination.value.total = Math.max(0, pagination.value.total - 1)
+      }
+
       return true
+    } catch (error) {
+      console.error('Failed to delete event:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
-    return false
   }
 
-  const toggleReaction = (eventId, reactionType) => {
-    const event = getEventById(eventId)
-    if (!event) return
-
-    // Remove previous reaction if exists
-    if (event.userReaction) {
-      if (event.reactions && event.reactions[event.userReaction]) {
-        event.reactions[event.userReaction]--
-      }
+  const rsvpEvent = async (eventId) => {
+    loading.value = true
+    try {
+      await apiFetch(`/api/events/${eventId}/register`, {
+        method: 'POST',
+      })
+      // Clear local participants list to force refresh or just re-fetch
+      await Promise.all([fetchEventById(eventId), fetchParticipants(eventId)])
+      return true
+    } catch (error) {
+      console.error('Failed to register for event:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
+  }
 
-    // Toggle reaction
-    if (event.userReaction === reactionType) {
-      event.userReaction = null
-    } else {
-      event.userReaction = reactionType
-      if (!event.reactions) {
-        event.reactions = { like: 0, love: 0, celebrate: 0, insightful: 0 }
+  const cancelRSVP = async (eventId) => {
+    loading.value = true
+    try {
+      await apiFetch(`/api/events/${eventId}/register`, {
+        method: 'DELETE',
+      })
+      // When cancelling, the backend might remove the record.
+      // We re-fetch to get updated AttendantCount and participants list.
+      await Promise.all([fetchEventById(eventId), fetchParticipants(eventId)])
+      return true
+    } catch (error) {
+      console.error('Failed to cancel event registration:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const addAgenda = async (eventId, payload) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/events/${eventId}/agenda`, {
+        method: 'POST',
+        body: JSON.stringify({
+          description: payload.description,
+          agenda_time: payload.agendaTime,
+        }),
+      })
+
+      await fetchEventById(eventId)
+      return res?.data
+    } catch (error) {
+      console.error('Failed to add event agenda:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const updateAgenda = async (agendaId, payload, eventId) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/agenda/${agendaId}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          description: payload.description,
+          agenda_time: payload.agendaTime,
+        }),
+      })
+
+      if (eventId) {
+        await fetchEventById(eventId)
       }
-      event.reactions[reactionType]++
+
+      return res?.data
+    } catch (error) {
+      console.error('Failed to update agenda:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const deleteAgenda = async (agendaId, eventId) => {
+    loading.value = true
+    try {
+      await apiFetch(`/api/agenda/${agendaId}`, {
+        method: 'DELETE',
+      })
+
+      if (eventId) {
+        await fetchEventById(eventId)
+      }
+
+      return true
+    } catch (error) {
+      console.error('Failed to delete agenda:', error)
+      throw error
+    } finally {
+      loading.value = false
     }
   }
 
   return {
     events,
+    currentEvent,
+    participants,
+    pagination,
+    loading,
     upcomingEvents,
     ongoingEvents,
     pastEvents,
@@ -294,11 +468,16 @@ export const useEventsStore = defineStore('events', () => {
     getRemainingSeats,
     hasRSVP,
     getEventStatus,
+    fetchEvents,
+    fetchEventById,
+    fetchParticipants,
     rsvpEvent,
     cancelRSVP,
     createEvent,
     updateEvent,
     deleteEvent,
-    toggleReaction,
+    addAgenda,
+    updateAgenda,
+    deleteAgenda,
   }
 })

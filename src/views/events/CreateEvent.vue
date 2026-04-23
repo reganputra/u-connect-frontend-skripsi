@@ -11,7 +11,7 @@
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Event Image Upload -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Event Image</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Event Photo</label>
           <div
             class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors"
           >
@@ -23,7 +23,7 @@
               class="hidden"
             />
 
-            <div v-if="imagePreview" class="relative">
+            <div v-if="imagePreview" class="relative cursor-pointer" @click="triggerFilePicker">
               <img :src="imagePreview" alt="Preview" class="max-h-64 mx-auto rounded-lg" />
               <button
                 type="button"
@@ -41,7 +41,7 @@
               </button>
             </div>
 
-            <div v-else @click="$refs.fileInput.click()" class="cursor-pointer">
+            <div v-else @click="triggerFilePicker" class="cursor-pointer">
               <svg
                 class="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -56,12 +56,9 @@
                 />
               </svg>
               <p class="mt-2 text-sm text-gray-600">Click to upload event image</p>
-              <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+              <p class="text-xs text-gray-500">JPG, JPEG, PNG, WEBP</p>
             </div>
           </div>
-          <p class="text-xs text-gray-500 mt-1">
-            Note: This is a demo. Images will use placeholder URLs.
-          </p>
         </div>
 
         <!-- Event Title -->
@@ -70,6 +67,13 @@
           label="Event Title"
           placeholder="Enter event title"
           required
+        />
+
+        <!-- Organizer -->
+        <BaseInput
+          v-model="formData.organizer"
+          label="Organizer"
+          placeholder="Event organizer name"
         />
 
         <!-- Event Description -->
@@ -85,41 +89,27 @@
 
         <!-- Date & Time -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput v-model="formData.date" label="Date" type="datetime-local" required />
-          <BaseInput v-model="formData.capacity" label="Capacity" type="number" min="1" required />
+          <BaseInput v-model="formData.startTime" label="Start Time" type="datetime-local" />
+          <BaseInput
+            v-model="formData.capacity"
+            label="Capacity (0 = unlimited)"
+            type="number"
+            min="0"
+          />
         </div>
 
         <!-- Location -->
-        <BaseInput
-          v-model="formData.location"
-          label="Location"
-          placeholder="Event venue"
-          required
-        />
-
-        <!-- Organizer Info -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput
-            v-model="formData.organizerName"
-            label="Organizer Name"
-            placeholder="Organization or person"
-            required
-          />
-          <BaseInput
-            v-model="formData.organizerContact"
-            label="Contact Email"
-            type="email"
-            placeholder="contact@example.com"
-            required
-          />
-        </div>
+        <BaseInput v-model="formData.location" label="Location" placeholder="Event venue" />
 
         <!-- Agenda -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">Event Agenda</label>
+          <p class="text-xs text-gray-500 mb-3">
+            Agenda items are optional and will be created after the event is saved.
+          </p>
           <div class="space-y-3">
             <div v-for="(item, index) in formData.agenda" :key="index" class="flex gap-2">
-              <input v-model="item.time" type="time" class="input w-32" placeholder="Time" />
+              <input v-model="item.time" type="time" class="input w-40" placeholder="Time" />
               <input
                 v-model="item.activity"
                 type="text"
@@ -164,66 +154,84 @@
     </BaseCard>
 
     <!-- Success Modal -->
-    <BaseModal :show="showSuccess" @close="$router.push('/events')">
+    <BaseModal v-model="showSuccess">
       <template #title>Event Created!</template>
       <p class="text-gray-700">
         Your event has been created successfully and is now visible to all users.
       </p>
       <template #footer>
-        <BaseButton variant="primary" @click="$router.push('/events')">View Events</BaseButton>
+        <BaseButton variant="primary" @click="goToEvents">View Events</BaseButton>
+      </template>
+    </BaseModal>
+
+    <BaseModal v-model="showError">
+      <template #title>Failed to Create Event</template>
+      <p class="text-gray-700">{{ errorMessage }}</p>
+      <template #footer>
+        <BaseButton variant="primary" @click="showError = false">Close</BaseButton>
       </template>
     </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEventsStore } from '@/stores/events'
 import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 
 const router = useRouter()
 const eventsStore = useEventsStore()
 const authStore = useAuthStore()
 
 const fileInput = ref(null)
+const imageFile = ref(null)
 const imagePreview = ref(null)
 const loading = ref(false)
 const showSuccess = ref(false)
+const showError = ref(false)
+const errorMessage = ref('')
+const createdEventId = ref(null)
+
+onMounted(() => {
+  if (!['alumni', 'student'].includes(authStore.user?.role)) {
+    router.push('/events')
+  }
+})
 
 const formData = ref({
   title: '',
+  organizer: '',
   description: '',
-  date: '',
+  startTime: '',
   location: '',
-  capacity: 50,
-  organizerName: '',
-  organizerContact: '',
-  imageUrl: '',
+  capacity: 0,
   agenda: [{ time: '', activity: '' }],
 })
+
+const triggerFilePicker = () => {
+  fileInput.value?.click()
+}
 
 const handleImageSelect = (event) => {
   const file = event.target.files[0]
   if (file) {
+    imageFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {
       imagePreview.value = e.target.result
-      // In a real app, you would upload to a server here
-      // For demo, we'll use a placeholder
-      formData.value.imageUrl =
-        'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=400&fit=crop'
     }
     reader.readAsDataURL(file)
   }
 }
 
 const removeImage = () => {
+  imageFile.value = null
   imagePreview.value = null
-  formData.value.imageUrl = ''
   if (fileInput.value) {
     fileInput.value.value = ''
   }
@@ -241,34 +249,66 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    // Filter out empty agenda items
-    const agenda = formData.value.agenda.filter((item) => item.time && item.activity)
-
-    const eventData = {
+    const payload = {
       title: formData.value.title,
+      organizer: formData.value.organizer,
       description: formData.value.description,
-      date: formData.value.date,
+      startTime: formData.value.startTime ? new Date(formData.value.startTime).toISOString() : null,
       location: formData.value.location,
-      capacity: parseInt(formData.value.capacity),
-      imageUrl:
-        formData.value.imageUrl ||
-        'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&h=400&fit=crop',
-      organizer: {
-        name: formData.value.organizerName,
-        contact: formData.value.organizerContact,
-      },
-      agenda: agenda.length > 0 ? agenda : [{ time: '10:00', activity: 'Event starts' }],
-      author: { id: authStore.user.id, name: authStore.user.name },
-      attendees: [],
+      capacity: Number(formData.value.capacity || 0),
+      photoFile: imageFile.value,
     }
 
-    eventsStore.createEvent(eventData)
+    const createdEvent = await eventsStore.createEvent(payload)
+    createdEventId.value = createdEvent?.id || null
+
+    const agendaItems = formData.value.agenda.filter((item) => item.time && item.activity)
+    if (agendaItems.length > 0 && createdEvent?.id) {
+      const agendaBaseDate = createdEvent.startTime || payload.startTime || new Date().toISOString()
+
+      await Promise.all(
+        agendaItems.map((item) =>
+          eventsStore.addAgenda(createdEvent.id, {
+            description: item.activity,
+            agendaTime: combineDateWithTime(agendaBaseDate, item.time),
+          }),
+        ),
+      )
+    }
+
+    if (createdEvent?.id) {
+      router.push(`/events/${createdEvent.id}`)
+      return
+    }
+
     showSuccess.value = true
   } catch (error) {
     console.error('Error creating event:', error)
-    alert('Failed to create event. Please try again.')
+    errorMessage.value = error?.message || 'Failed to create event. Please try again.'
+    showError.value = true
   } finally {
     loading.value = false
   }
+}
+
+const goToEvents = () => {
+  if (createdEventId.value) {
+    router.push(`/events/${createdEventId.value}`)
+    return
+  }
+
+  router.push('/events')
+}
+
+const combineDateWithTime = (baseDateString, timeString) => {
+  const baseDate = new Date(baseDateString)
+  const [hours, minutes] = (timeString || '').split(':').map(Number)
+
+  if (Number.isNaN(baseDate.getTime()) || Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return new Date().toISOString()
+  }
+
+  baseDate.setHours(hours, minutes, 0, 0)
+  return baseDate.toISOString()
 }
 </script>

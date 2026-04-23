@@ -2,9 +2,10 @@
   <div v-if="job" class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Manage Applicants</h1>
-        <p class="text-gray-600">For {{ job.Title || job.title }}</p>
-      </div>
+      <h1 class="text-2xl font-bold text-gray-900">Manage Applicants</h1>
+      <p class="text-gray-600">For {{ job.Title || job.title }}</p>
+      <p class="text-xs text-gray-400 mt-1">Withdrawn applications are not shown here.</p>
+    </div>
       <router-link :to="`/jobs/${job.ID || job.id}`">
         <BaseButton variant="secondary">Back to Job</BaseButton>
       </router-link>
@@ -156,6 +157,8 @@ const getStatusBadge = (status) => {
       return 'badge-error'
     case 'reviewed':
       return 'badge-primary'
+    case 'withdrawn':
+      return 'bg-gray-200 text-gray-600'
     case 'pending':
     default:
       return 'bg-gray-100 text-gray-800'
@@ -164,6 +167,7 @@ const getStatusBadge = (status) => {
 
 const formatStatus = (status) => {
   if (!status) return ''
+  if (status === 'withdrawn') return 'Withdrawn'
   return status.charAt(0).toUpperCase() + status.slice(1)
 }
 

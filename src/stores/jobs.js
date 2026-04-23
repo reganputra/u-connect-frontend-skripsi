@@ -14,7 +14,7 @@ export const useJobsStore = defineStore('jobs', () => {
   const myApplications = ref([])
   const loading = ref(false)
 
-  const jobTypes = ['full-time', 'part-time', 'internship', 'freelance', 'remote']
+  const jobTypes = ['full-time', 'part-time', 'internship', 'contract', 'freelance']
 
   const fetchJobs = async (params = {}) => {
     loading.value = true
@@ -133,6 +133,21 @@ export const useJobsStore = defineStore('jobs', () => {
     }
   }
 
+  const withdrawApplication = async (jobId) => {
+    loading.value = true
+    try {
+      const res = await apiFetch(`/api/jobs/${jobId}/apply`, {
+        method: 'DELETE',
+      })
+      return res
+    } catch (error) {
+      console.error('Failed to withdraw application:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
   const fetchJobApplicants = async (jobId) => {
     loading.value = true
     try {
@@ -206,6 +221,7 @@ export const useJobsStore = defineStore('jobs', () => {
     updateJob,
     deleteJob,
     applyForJob,
+    withdrawApplication,
     fetchJobApplicants,
     fetchMyApplications,
     updateApplicationStatus,
