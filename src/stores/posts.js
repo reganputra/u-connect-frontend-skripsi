@@ -5,15 +5,6 @@ import { useAuthStore } from '@/stores/auth'
 
 export const usePostsStore = defineStore('posts', () => {
   const posts = ref([])
-  const categories = ref([
-    'Career',
-    'Education',
-    'Technology',
-    'Events',
-    'General',
-    'Networking',
-    'Opportunities',
-  ])
 
   // Internal mapper to convert API PascalCase format to frontend camelCase
   const mapComment = (c) => {
@@ -338,7 +329,6 @@ export const usePostsStore = defineStore('posts', () => {
 
   return {
     posts,
-    categories,
     allPosts,
     fetchFeed,
     getPostById,

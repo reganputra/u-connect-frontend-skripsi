@@ -20,7 +20,7 @@
         </div>
         <select v-model="selectedCategory" class="input w-48">
           <option value="">All Categories</option>
-          <option v-for="category in forumStore.categories" :key="category" :value="category">
+          <option v-for="category in categoriesStore.categoryNames" :key="category" :value="category">
             {{ category }}
           </option>
         </select>
@@ -121,17 +121,21 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useForumStore } from '@/stores/forum'
 import { useAuthStore } from '@/stores/auth'
+import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const forumStore = useForumStore()
 const authStore = useAuthStore()
+const categoriesStore = useCategoriesStore()
 const searchQuery = ref('')
 const selectedCategory = ref('')
+
+onMounted(() => categoriesStore.fetchCategories())
 
 const filteredThreads = computed(() => {
   let threads = forumStore.threads

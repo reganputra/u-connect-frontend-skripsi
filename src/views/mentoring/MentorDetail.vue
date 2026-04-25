@@ -26,17 +26,17 @@
       <BaseCard>
         <div class="flex flex-col md:flex-row gap-6">
           <div class="flex-shrink-0">
-            <img v-if="mentor.User?.ProfilePicture" :src="mentor.User.ProfilePicture" :alt="mentor.User.Name" class="w-32 h-32 rounded-full object-cover border-4 border-gray-100" />
-            <div v-else class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold">
-              {{ mentor.User?.Name?.charAt(0) || 'M' }}
+            <img v-if="getMentorPic(mentor)" :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md" />
+            <div v-else class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-md border-4 border-white">
+              {{ getMentorName(mentor).charAt(0) }}
             </div>
           </div>
           <div class="flex-1">
             <div class="flex justify-between items-start">
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ mentor.User?.Name }}</h1>
+                <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ getMentorName(mentor) }}</h1>
                 <p class="text-lg text-gray-600 mb-2">
-                  {{ mentor.Position }} <span v-if="mentor.CompanyName">at {{ mentor.CompanyName }}</span>
+                  {{ getMentorPosition(mentor) }} <span v-if="getMentorCompany(mentor)">at {{ getMentorCompany(mentor) }}</span>
                 </p>
               </div>
               <div class="text-right">
@@ -49,11 +49,11 @@
 
             <!-- Skills & Interests -->
             <div class="mt-4 space-y-3">
-              <div v-if="mentor.Skills" class="flex flex-wrap gap-2">
-                <span v-for="skill in mentor.Skills.split(',')" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
+              <div v-if="getMentorSkills(mentor)" class="flex flex-wrap gap-2">
+                <span v-for="skill in getMentorSkills(mentor).split(',')" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
               </div>
-              <div v-if="mentor.Interests" class="flex flex-wrap gap-2">
-                <span v-for="interest in mentor.Interests.split(',')" :key="interest" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">{{ interest.trim() }}</span>
+              <div v-if="getMentorInterests(mentor)" class="flex flex-wrap gap-2">
+                <span v-for="interest in getMentorInterests(mentor).split(',')" :key="interest" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">{{ interest.trim() }}</span>
               </div>
             </div>
 
@@ -74,21 +74,21 @@
 
       <BaseCard>
         <template #header><h2 class="text-xl font-bold">About Me as a Mentor</h2></template>
-        <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">{{ mentor.MentorDescription || 'No description provided.' }}</p>
+        <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">{{ mentor.MentorDescription || mentor.mentor_bio || 'No description provided.' }}</p>
       </BaseCard>
 
-      <BaseCard v-if="mentor.Experiences?.length > 0">
+      <BaseCard v-if="mentor.Experiences?.length > 0 || mentor.experiences?.length > 0">
         <template #header><h2 class="text-xl font-bold">Experience</h2></template>
         <div class="space-y-6">
-          <div v-for="exp in mentor.Experiences" :key="exp.ID" class="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0">
+          <div v-for="exp in (mentor.Experiences || mentor.experiences)" :key="exp.ID || exp.id" class="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0">
             <div class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1.5 border-2 border-white"></div>
-            <h3 class="font-semibold text-gray-900">{{ exp.JobTitle }}</h3>
-            <p class="text-sm text-indigo-600 font-medium mb-1">{{ exp.CompanyName }}</p>
+            <h3 class="font-semibold text-gray-900">{{ exp.JobTitle || exp.job_title }}</h3>
+            <p class="text-sm text-indigo-600 font-medium mb-1">{{ exp.CompanyName || exp.company_name }}</p>
             <p class="text-xs text-gray-500 mb-2">
-              {{ new Date(exp.StartDate).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) }} -
-              {{ exp.EndDate ? new Date(exp.EndDate).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) : 'Present' }}
+              {{ new Date(exp.StartDate || exp.start_date).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) }} -
+              {{ (exp.EndDate || exp.end_date) ? new Date(exp.EndDate || exp.end_date).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) : 'Present' }}
             </p>
-            <p v-if="exp.Description" class="text-sm text-gray-700">{{ exp.Description }}</p>
+            <p v-if="exp.Description || exp.description" class="text-sm text-gray-700">{{ exp.Description || exp.description }}</p>
           </div>
         </div>
       </BaseCard>
@@ -96,7 +96,7 @@
 
     <!-- Request Modal -->
     <BaseModal v-model="showRequestModal">
-      <template #title>Request Mentorship from {{ mentor?.User?.Name }}</template>
+      <template #title>Request Mentorship from {{ getMentorName(mentor) }}</template>
       <div class="space-y-4">
         <p class="text-gray-600 text-sm">
           Introduce yourself and explain why you'd like to be mentored.
@@ -137,6 +137,13 @@ const showRequestModal = ref(false)
 const requestMessage = ref('')
 const requesting = ref(false)
 
+const getMentorName = (m) => m?.User?.Name || m?.user?.name || m?.name || 'Unknown Mentor'
+const getMentorPic = (m) => m?.ProfilePicture || m?.profile_picture || m?.User?.ProfilePicture || m?.user?.profile_picture || ''
+const getMentorPosition = (m) => m?.Position || m?.position || 'Mentor'
+const getMentorCompany = (m) => m?.CompanyName || m?.company_name || ''
+const getMentorSkills = (m) => m?.Skills || m?.skills || ''
+const getMentorInterests = (m) => m?.Interests || m?.interests || ''
+
 onMounted(async () => {
   loading.value = true
   const id = route.params.id
@@ -148,17 +155,20 @@ onMounted(async () => {
 })
 
 const isMyApprovedMentor = computed(() => {
-  return mentoringStore.myRequests.some(r => r.MentorID == mentor.value?.UserID && r.Status === 'approved')
+  const mentorId = mentor.value?.UserID || mentor.value?.user_id
+  return mentoringStore.myRequests.some(r => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'approved')
 })
 
 const hasPendingRequest = computed(() => {
-  return mentoringStore.myRequests.some(r => r.MentorID == mentor.value?.UserID && r.Status === 'pending')
+  const mentorId = mentor.value?.UserID || mentor.value?.user_id
+  return mentoringStore.myRequests.some(r => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'pending')
 })
 
 const submitRequest = async () => {
   requesting.value = true
   try {
-    await mentoringStore.requestMentoring(mentor.value.UserID, { message: requestMessage.value })
+    const mentorId = mentor.value?.UserID || mentor.value?.user_id
+    await mentoringStore.requestMentoring(mentorId, { message: requestMessage.value })
     showRequestModal.value = false
     alert('Request sent successfully!')
   } catch (e) {

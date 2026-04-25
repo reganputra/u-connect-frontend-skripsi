@@ -286,7 +286,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useEventsStore } from '@/stores/events'
 import { useAuthStore } from '@/stores/auth'
-import { apiFetch } from '@/utils/api'
+import { useReportsStore } from '@/stores/reports'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -299,6 +299,7 @@ const route = useRoute()
 const router = useRouter()
 const eventsStore = useEventsStore()
 const authStore = useAuthStore()
+const reportsStore = useReportsStore()
 
 const loadingInitial = ref(true)
 const submitting = ref(false)
@@ -398,13 +399,6 @@ const seatsLabel = computed(() => {
   return `${remainingSeats.value} seats remaining`
 })
 
-const reasonMap = {
-  Spam: 'spam',
-  Harassment: 'harassment',
-  'Inappropriate Content': 'inappropriate',
-  'False Information': 'misinformation',
-  Other: 'other',
-}
 
 const loadEvent = async () => {
   loadingInitial.value = true
@@ -577,23 +571,21 @@ const handleDeleteAgenda = async (agendaId) => {
 const handleReport = async (reportData) => {
   reportingLoading.value = true
   try {
-    const reportType = reasonMap[reportData.reason] || 'other'
-
-    await apiFetch('/api/reports', {
-      method: 'POST',
-      body: JSON.stringify({
-        target_type: 'event',
-        target_id: Number(route.params.id),
-        report_type: reportType,
-        description:
-          reportType === 'other' ? reportData.description : reportData.description || null,
-      }),
+    await reportsStore.submitReport({
+      target_type: 'event',
+      target_id: Number(route.params.id),
+      report_type: reportData.report_type,
+      description: reportData.description || undefined,
     })
-
     showReportModal.value = false
-  } catch (error) {
-    errorMessage.value = error?.message || 'Failed to submit report.'
-    showError.value = true
+    alert('Report submitted successfully.')
+  } catch (e) {
+    if (e.status === 409) {
+      alert('You have already submitted a pending report for this event.')
+    } else {
+      errorMessage.value = e.message || 'Failed to submit report.'
+      showError.value = true
+    }
   } finally {
     reportingLoading.value = false
   }

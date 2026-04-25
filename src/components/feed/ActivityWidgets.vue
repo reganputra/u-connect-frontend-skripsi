@@ -100,17 +100,18 @@
       <div v-if="recentNotifications.length > 0" class="space-y-2">
         <div
           v-for="notification in recentNotifications.slice(0, 5)"
-          :key="notification.id"
+          :key="notification.ID"
           class="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-          :class="{ 'bg-blue-50': !notification.read }"
+          :class="{ 'bg-blue-50': !notification.IsRead }"
+          @click="$router.push('/notifications')"
         >
           <div
             class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
-            :class="notification.read ? 'bg-gray-300' : 'bg-blue-600'"
+            :class="notification.IsRead ? 'bg-gray-300' : 'bg-blue-600'"
           ></div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs text-gray-900">{{ notification.message }}</p>
-            <p class="text-xs text-gray-500 mt-0.5">{{ formatTime(notification.timestamp) }}</p>
+            <p class="text-xs text-gray-900 line-clamp-2">{{ notification.Title }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ formatTime(notification.CreatedAt) }}</p>
           </div>
         </div>
       </div>
@@ -140,6 +141,9 @@ onMounted(() => {
   if (jobsStore.jobs.length === 0) {
     jobsStore.fetchJobs({ status: 'open', limit: 10 })
   }
+  if (notificationsStore.notifications.length === 0) {
+    notificationsStore.fetchNotifications()
+  }
 })
 
 const upcomingEvents = computed(() => eventsStore.upcomingEvents)
@@ -161,8 +165,9 @@ const formatType = (type) => {
 }
 
 const recentNotifications = computed(() => {
-  return notificationsStore.notifications.sort(
-    (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
+  const notifs = Array.isArray(notificationsStore.notifications) ? notificationsStore.notifications : []
+  return [...notifs].sort(
+    (a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt),
   )
 })
 

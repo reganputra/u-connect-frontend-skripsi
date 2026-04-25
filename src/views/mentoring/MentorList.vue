@@ -156,33 +156,36 @@
       <div v-else-if="mentoringStore.mentors.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <BaseCard v-for="mentor in mentoringStore.mentors" :key="mentor.UserID" class="flex flex-col">
           <div class="flex-1 text-center">
-            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-              {{ mentor.User?.Name?.charAt(0) || 'M' }}
+            <div v-if="getMentorPic(mentor)" class="w-20 h-20 mx-auto mb-4">
+              <img :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-full h-full rounded-full object-cover shadow-sm border-2 border-purple-100" />
             </div>
-            <h3 class="text-lg font-semibold text-gray-900">{{ mentor.User?.Name }}</h3>
+            <div v-else class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm">
+              {{ getMentorName(mentor).charAt(0) }}
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ getMentorName(mentor) }}</h3>
             <p class="text-sm text-gray-600 mb-4">
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                Quota: {{ mentor.MentorQuota }} max
+                Quota: {{ mentor.MentorQuota || mentor.mentor_quota }} max
               </span>
             </p>
 
             <div class="flex flex-wrap justify-center gap-2 mb-4">
-              <span v-for="skill in (mentor.Skills ? mentor.Skills.split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
+              <span v-for="skill in (mentor.Skills || mentor.skills ? (mentor.Skills || mentor.skills).split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
             </div>
 
-            <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ mentor.MentorDescription }}</p>
+            <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ mentor.MentorDescription || mentor.mentor_bio }}</p>
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
-            <router-link :to="`/mentoring/mentors/${mentor.UserID}`">
+            <router-link :to="`/mentoring/mentors/${mentor.UserID || mentor.user_id}`">
               <BaseButton variant="secondary" class="w-full">View Profile</BaseButton>
             </router-link>
 
             <BaseButton
-              v-if="getRequestState(mentor.UserID) === 'approved'"
+              v-if="getRequestState(mentor.UserID || mentor.user_id) === 'approved'"
               variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
             <BaseButton
-              v-else-if="getRequestState(mentor.UserID) === 'pending'"
+              v-else-if="getRequestState(mentor.UserID || mentor.user_id) === 'pending'"
               variant="secondary" class="w-full" disabled>Request Sent</BaseButton>
             <BaseButton
               v-else
@@ -254,6 +257,14 @@ const hasProfileSkills = computed(() => {
   return !!(u.skills || u.interests || u.faculty)
 })
 
+const getMentorName = (mentor) => {
+  return mentor.User?.Name || mentor.user?.name || mentor.name || mentor.User?.name || 'Unknown Mentor'
+}
+
+const getMentorPic = (mentor) => {
+  return mentor.ProfilePicture || mentor.profile_picture || mentor.User?.ProfilePicture || mentor.user?.profile_picture || null
+}
+
 onMounted(async () => {
   await Promise.all([
     mentoringStore.fetchMyRequests(),
@@ -313,8 +324,8 @@ const requestMessage = ref('')
 const requesting = ref(false)
 
 const openRequestModal = (mentor, isCbf) => {
-  selectedMentorId.value = isCbf ? mentor.user_id : mentor.UserID
-  selectedMentorName.value = isCbf ? mentor.name : mentor.User?.Name
+  selectedMentorId.value = isCbf ? mentor.user_id : (mentor.UserID || mentor.user_id)
+  selectedMentorName.value = isCbf ? mentor.name : getMentorName(mentor)
   selectedMentorScore.value = isCbf ? mentor.similarity_score : null
   requestMessage.value = ''
   showRequestModal.value = true

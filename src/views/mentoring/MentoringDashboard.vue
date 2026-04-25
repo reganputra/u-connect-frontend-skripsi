@@ -81,20 +81,22 @@
               :key="req.ID"
               class="text-center pb-6 border-b border-gray-100 last:border-0 last:pb-0"
             >
+              <img v-if="getMentorPic(req)" :src="getMentorPic(req)" :alt="getMentorName(req)" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-purple-100 shadow-sm" />
               <div
-                class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3"
+                v-else
+                class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3 shadow-sm"
               >
-                {{ req.Mentor?.User?.Name?.charAt(0) || 'M' }}
+                {{ getMentorName(req).charAt(0) }}
               </div>
-              <h3 class="text-lg font-semibold">{{ req.Mentor?.User?.Name }}</h3>
+              <h3 class="text-lg font-semibold">{{ getMentorName(req) }}</h3>
               <p class="text-gray-600 mb-1 text-sm">
-                {{ req.Mentor?.Position }} <span v-if="req.Mentor?.CompanyName">at {{ req.Mentor.CompanyName }}</span>
+                {{ getMentorPosition(req) }} <span v-if="getMentorCompany(req)">at {{ getMentorCompany(req) }}</span>
               </p>
               <div class="mt-4 flex justify-center gap-2">
-                <router-link :to="`/mentoring/mentors/${req.MentorID}`">
+                <router-link :to="`/mentoring/mentors/${req.MentorID || req.mentor_id}`">
                   <BaseButton size="xs" variant="secondary">Profile</BaseButton>
                 </router-link>
-                <BaseButton size="xs" variant="primary" @click="openStudentScheduleModal(req.MentorID, req.Mentor?.User?.Name)">Schedule</BaseButton>
+                <BaseButton size="xs" variant="primary" @click="openStudentScheduleModal(req.MentorID || req.mentor_id, getMentorName(req))">Schedule</BaseButton>
               </div>
             </div>
           </div>
@@ -130,8 +132,8 @@
                     <span class="badge" :class="sessionBadgeClass(session.Status)">{{ session.Status }}</span>
                   </div>
                   <p class="text-sm text-gray-600">
-                    With {{ session.Mentor?.User?.Name }} •
-                    {{ new Date(session.SessionDate).toLocaleString() }}
+                    With {{ getMentorName(session) }} •
+                    {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                   </p>
                 </div>
               </div>
@@ -152,19 +154,35 @@
               <div
                 v-for="req in mentoringStore.myRequests"
                 :key="req.ID"
-                class="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
+                class="flex flex-col p-4 border border-gray-200 rounded-lg"
                 :class="{ 'opacity-60 bg-gray-50': req.Status === 'withdrawn' }"
               >
-                <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <h4 class="font-semibold text-gray-900">{{ req.Mentor?.User?.Name }}</h4>
-                    <span class="badge" :class="requestBadgeClass(req.Status)">{{ req.Status }}</span>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <img v-if="getMentorPic(req)" :src="getMentorPic(req)" :alt="getMentorName(req)" class="w-10 h-10 rounded-full object-cover border border-gray-200" />
+                    <div v-else class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+                      {{ getMentorName(req).charAt(0) }}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 mb-1">
+                        <h4 class="font-semibold text-gray-900">{{ getMentorName(req) }}</h4>
+                        <span class="badge" :class="requestBadgeClass(req.Status)">{{ req.Status }}</span>
+                      </div>
+                      <p class="text-xs text-gray-500">Sent on {{ new Date(req.CreatedAt || req.created_at).toLocaleDateString() }}</p>
+                    </div>
                   </div>
-                  <p class="text-xs text-gray-500">Sent on {{ new Date(req.CreatedAt).toLocaleDateString() }}</p>
+                  <div v-if="req.Status === 'pending'">
+                    <BaseButton size="sm" variant="danger" @click="handleWithdrawRequest(req.ID || req.id)">Withdraw</BaseButton>
+                  </div>
                 </div>
-                <div v-if="req.Status === 'pending'">
-                  <BaseButton size="sm" variant="danger" @click="handleWithdrawRequest(req.ID)">Withdraw</BaseButton>
-                </div>
+
+                <p v-if="req.Message" class="text-gray-700 bg-gray-50 p-3 rounded text-sm italic mt-3 border border-gray-100">
+                  Your message: "{{ req.Message }}"
+                </p>
+                
+                <p v-if="req.Status === 'rejected' && (req.RejectReason || req.reject_reason)" class="text-red-700 bg-red-50 p-3 rounded text-sm mt-3 border border-red-100">
+                  <span class="font-semibold">Declined reason:</span> {{ req.RejectReason || req.reject_reason }}
+                </p>
               </div>
             </div>
             <p v-else class="text-sm text-gray-500 text-center py-4">No requests sent yet.</p>
@@ -221,18 +239,24 @@
               :class="{ 'opacity-60 bg-gray-50': request.Status === 'withdrawn' || request.Status === 'rejected' }"
             >
               <div class="flex justify-between items-start mb-2">
-                <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <h3 class="font-semibold text-gray-900">{{ request.Student?.User?.Name }}</h3>
-                    <span class="badge" :class="requestBadgeClass(request.Status)">{{ request.Status }}</span>
+                <div class="flex items-center gap-3">
+                  <img v-if="getStudentPic(request)" :src="getStudentPic(request)" :alt="getStudentName(request)" class="w-10 h-10 rounded-full object-cover border border-gray-200" />
+                  <div v-else class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+                    {{ getStudentName(request).charAt(0) }}
                   </div>
-                  <p class="text-xs text-gray-500">
-                    Sent on {{ new Date(request.CreatedAt).toLocaleDateString() }}
-                  </p>
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <h3 class="font-semibold text-gray-900">{{ getStudentName(request) }}</h3>
+                      <span class="badge" :class="requestBadgeClass(request.Status)">{{ request.Status }}</span>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                      Sent on {{ new Date(request.CreatedAt || request.created_at).toLocaleDateString() }}
+                    </p>
+                  </div>
                 </div>
                 <div v-if="request.Status === 'pending'" class="flex gap-2">
-                  <BaseButton size="sm" variant="danger" @click="openRejectModal(request.ID, request.Student?.User?.Name)">Decline</BaseButton>
-                  <BaseButton size="sm" variant="success" @click="handleAccept(request.ID)">Accept</BaseButton>
+                  <BaseButton size="sm" variant="danger" @click="openRejectModal(request.ID || request.id, getStudentName(request))">Decline</BaseButton>
+                  <BaseButton size="sm" variant="success" @click="handleAccept(request.ID || request.id)">Accept</BaseButton>
                 </div>
               </div>
               <p v-if="request.Message" class="text-gray-700 bg-gray-50 p-3 rounded text-sm italic mt-2">
@@ -255,17 +279,18 @@
                 class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg shadow-sm"
               >
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
-                    {{ req.Student?.User?.Name?.charAt(0) || 'S' }}
+                  <img v-if="getStudentPic(req)" :src="getStudentPic(req)" :alt="getStudentName(req)" class="w-10 h-10 rounded-full object-cover border border-gray-200" />
+                  <div v-else class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+                    {{ getStudentName(req).charAt(0) }}
                   </div>
                   <div>
-                    <h4 class="font-semibold text-gray-900">{{ req.Student?.User?.Name }}</h4>
-                    <p class="text-xs text-gray-500">{{ req.Student?.Major || 'Student' }}</p>
+                    <h4 class="font-semibold text-gray-900">{{ getStudentName(req) }}</h4>
+                    <p class="text-xs text-gray-500">{{ getStudentMajor(req) }}</p>
                   </div>
                 </div>
                 <div class="flex flex-col gap-2">
-                  <BaseButton size="sm" variant="primary" @click="openMentorScheduleModal(req.StudentID, req.Student?.User?.Name)">Schedule</BaseButton>
-                  <BaseButton size="xs" variant="secondary" @click="openEndMentorshipModal(req.ID, req.Student?.User?.Name)" class="text-gray-500 hover:text-red-600 hover:bg-red-50">End Mentorship</BaseButton>
+                  <BaseButton size="sm" variant="primary" @click="openMentorScheduleModal(req.StudentID || req.student_id, getStudentName(req))">Schedule</BaseButton>
+                  <BaseButton size="xs" variant="secondary" @click="openEndMentorshipModal(req.ID || req.id, getStudentName(req))" class="text-gray-500 hover:text-red-600 hover:bg-red-50">End Mentorship</BaseButton>
                 </div>
               </div>
             </div>
@@ -290,14 +315,14 @@
                       <span class="badge" :class="sessionBadgeClass(session.Status)">{{ session.Status }}</span>
                     </div>
                     <p class="text-sm text-gray-600">
-                      With {{ session.Student?.User?.Name }} •
-                      {{ new Date(session.SessionDate).toLocaleString() }}
+                      With {{ getStudentName(session) }} •
+                      {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                     </p>
                   </div>
                 </div>
                 <div v-if="session.Status === 'scheduled'" class="flex gap-2 justify-end mt-2">
-                  <BaseButton size="xs" variant="secondary" @click="updateSessionStatus(session.ID, 'cancelled')">Cancel</BaseButton>
-                  <BaseButton size="xs" variant="primary" @click="handleMarkComplete(session)" :disabled="new Date(session.SessionDate) > new Date()" :title="new Date(session.SessionDate) > new Date() ? 'Session date hasn\'t passed yet' : ''">Mark Complete</BaseButton>
+                  <BaseButton size="xs" variant="secondary" @click="updateSessionStatus(session.ID || session.id, 'cancelled')">Cancel</BaseButton>
+                  <BaseButton size="xs" variant="primary" @click="handleMarkComplete(session)" :disabled="new Date(session.SessionDate || session.session_date) > new Date()" :title="new Date(session.SessionDate || session.session_date) > new Date() ? 'Session date hasn\'t passed yet' : ''">Mark Complete</BaseButton>
                 </div>
               </div>
             </div>
@@ -459,6 +484,15 @@ onMounted(async () => {
 })
 
 // --- Shared Utilities ---
+const getMentorName = (req) => req.Mentor?.Name || req.mentor?.name || req.mentor_name || req.mentorName || 'Mentor'
+const getMentorPic = (req) => req.Mentor?.Profile?.ProfilePicture || req.mentor?.profile?.profile_picture || null
+const getMentorPosition = (req) => req.Mentor?.Profile?.Position || req.mentor?.profile?.position || 'Mentor'
+const getMentorCompany = (req) => req.Mentor?.Profile?.CompanyName || req.mentor?.profile?.company_name || ''
+
+const getStudentName = (req) => req.Student?.Name || req.student?.name || req.student_name || req.studentName || 'Student'
+const getStudentPic = (req) => req.Student?.Profile?.ProfilePicture || req.student?.profile?.profile_picture || null
+const getStudentMajor = (req) => req.Student?.Profile?.Major || req.student?.profile?.major || 'Student'
+
 const requestBadgeClass = (status) => {
   return {
     'badge-warning': status === 'pending',
@@ -538,7 +572,7 @@ const sortedMentorSessions = computed(() => {
   return [...mentoringStore.mentorSessions].sort((a, b) => {
     if (a.Status === 'scheduled' && b.Status !== 'scheduled') return -1
     if (a.Status !== 'scheduled' && b.Status === 'scheduled') return 1
-    return new Date(a.SessionDate) - new Date(b.SessionDate)
+    return new Date(a.SessionDate || a.session_date) - new Date(b.SessionDate || b.session_date)
   })
 })
 
@@ -658,11 +692,11 @@ const updateSessionStatus = async (id, status) => {
 }
 
 const handleMarkComplete = (session) => {
-  if (new Date(session.SessionDate) > new Date()) {
+  if (new Date(session.SessionDate || session.session_date) > new Date()) {
     alert('Cannot complete session before its scheduled time.')
     return
   }
-  updateSessionStatus(session.ID, 'completed')
+  updateSessionStatus(session.ID || session.id, 'completed')
 }
 
 </script>

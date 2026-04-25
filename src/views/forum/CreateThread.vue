@@ -69,7 +69,7 @@
           </label>
           <select id="category" v-model="formData.category" class="input" required>
             <option value="">Select a category</option>
-            <option v-for="category in forumStore.categories" :key="category" :value="category">
+            <option v-for="category in categoriesStore.categoryNames" :key="category" :value="category">
               {{ category }}
             </option>
           </select>
@@ -111,10 +111,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useForumStore } from '@/stores/forum'
 import { useAuthStore } from '@/stores/auth'
+import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -122,6 +123,9 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 const router = useRouter()
 const forumStore = useForumStore()
 const authStore = useAuthStore()
+const categoriesStore = useCategoriesStore()
+
+onMounted(() => categoriesStore.fetchCategories())
 
 const fileInput = ref(null)
 const imagePreview = ref(null)

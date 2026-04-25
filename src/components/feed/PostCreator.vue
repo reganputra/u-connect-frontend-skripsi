@@ -82,7 +82,7 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option :value="null">No category</option>
-          <option v-for="cat in postsStore.categories" :key="cat" :value="cat">
+          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
             {{ cat }}
           </option>
         </select>
@@ -136,15 +136,19 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
+import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const authStore = useAuthStore()
 const postsStore = usePostsStore()
+const categoriesStore = useCategoriesStore()
+
+onMounted(() => categoriesStore.fetchCategories())
 
 const showModal = ref(false)
 const content = ref('')

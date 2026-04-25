@@ -209,7 +209,7 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option :value="null">No category</option>
-          <option v-for="cat in postsStore.categories" :key="cat" :value="cat">{{ cat }}</option>
+          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">{{ cat }}</option>
         </select>
       </div>
 
@@ -275,8 +275,8 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="">Select a reason</option>
-          <option v-for="reason in reportsStore.reportReasons" :key="reason" :value="reason">
-            {{ reason }}
+          <option v-for="reason in reportsStore.reportReasons" :key="reason.value" :value="reason.value">
+            {{ reason.label }}
           </option>
         </select>
       </div>
@@ -296,7 +296,12 @@
     </div>
     <template #actions>
       <BaseButton variant="secondary" @click="closeReportModal">Cancel</BaseButton>
-      <BaseButton variant="primary" @click="submitReport" :disabled="!reportReason">
+      <BaseButton
+        variant="primary"
+        @click="submitReport"
+        :loading="reportLoading"
+        :disabled="!reportReason || (reportReason === 'other' && !reportDescription.trim())"
+      >
         Submit Report
       </BaseButton>
     </template>
@@ -308,6 +313,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
 import { useReportsStore } from '@/stores/reports'
+import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -324,6 +330,7 @@ const props = defineProps({
 const authStore = useAuthStore()
 const postsStore = usePostsStore()
 const reportsStore = useReportsStore()
+const categoriesStore = useCategoriesStore()
 
 const showMenu = ref(false)
 const showComments = ref(false)
@@ -335,6 +342,7 @@ const editCategory = ref(null)
 const editImages = ref([])
 const reportReason = ref('')
 const reportDescription = ref('')
+const reportLoading = ref(false)
 
 const isAuthor = computed(() => authStore.user?.id === props.post.authorId)
 const userReaction = computed(() => postsStore.getUserReaction(props.post.id, authStore.user?.id))
@@ -453,20 +461,28 @@ const handleReport = () => {
   showMenu.value = false
 }
 
-const submitReport = () => {
-  reportsStore.submitReport({
-    type: 'post',
-    contentId: props.post.id,
-    contentTitle:
-      props.post.content.substring(0, 50) + (props.post.content.length > 50 ? '...' : ''),
-    reason: reportReason.value,
-    description: reportDescription.value,
-    reporterId: authStore.user.id,
-    reporterName: authStore.user.name,
-  })
-
-  alert('Thank you for your report. Our team will review it shortly.')
-  closeReportModal()
+const submitReport = async () => {
+  if (!reportReason.value) return
+  if (reportReason.value === 'other' && !reportDescription.value.trim()) return
+  reportLoading.value = true
+  try {
+    await reportsStore.submitReport({
+      target_type: 'post',
+      target_id: props.post.ID || props.post.id,
+      report_type: reportReason.value,
+      description: reportDescription.value,
+    })
+    alert('Thank you for your report. Our team will review it shortly.')
+    closeReportModal()
+  } catch (e) {
+    if (e.status === 409) {
+      alert('You have already submitted a pending report for this post.')
+    } else {
+      alert(e.message || 'Failed to submit report.')
+    }
+  } finally {
+    reportLoading.value = false
+  }
 }
 
 const closeReportModal = () => {

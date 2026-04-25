@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiFetch } from '@/utils/api'
+import { useNotificationsStore } from './notifications'
 
 export const useAuthStore = defineStore('auth', () => {
   const getLocalUser = () => {
@@ -33,6 +34,14 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.setItem('token', token.value)
         // Immediately fetch the user profile so we have full details 
         await fetchCurrentUser()
+
+        // Block deactivated accounts
+        if (user.value?.isActive === false) {
+          logout()
+          const err = new Error('Your account has been deactivated. Please contact the administrator.')
+          err.status = 403
+          throw err
+        }
       }
       
       return user.value
@@ -78,6 +87,10 @@ export const useAuthStore = defineStore('auth', () => {
           }
           user.value = { ...user.value, ...mappedMe }
           localStorage.setItem('user', JSON.stringify(user.value))
+
+          const notifStore = useNotificationsStore()
+          notifStore.fetchUnreadCount()
+          notifStore.initWebSocket(localStorage.getItem('token'))
        }
      } catch (error) {
          console.warn('Session expired or invalid', error)
@@ -90,6 +103,8 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+    const notifStore = useNotificationsStore()
+    notifStore.disconnectWebSocket()
   }
 
   function initAuth() {
