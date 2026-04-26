@@ -1,169 +1,186 @@
 <template>
-  <div v-if="job" class="max-w-4xl mx-auto space-y-6">
-    <BaseCard>
-      <!-- Job Image -->
-      <img
-        v-if="job.ImageURL || job.imageUrl"
-        :src="job.ImageURL || job.imageUrl"
-        :alt="job.Title || job.title"
-        class="w-full h-64 object-cover rounded-lg mb-6"
-      />
-
-      <div class="flex items-start justify-between mb-4">
-        <div class="flex-1">
-          <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ job.Title || job.title }}</h1>
-          <p class="text-xl text-gray-700 mb-4">{{ job.CompanyName || job.company || job.company_name }}</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
-            <span class="badge badge-primary">{{ job.Location || job.location }}</span>
-            <span :class="['badge', getStatusBadgeClass(job.Status || job.status)]">
-              {{ formatStatus(job.Status || job.status) }}
-            </span>
-            <span v-if="(job.Openings ?? job.openings) !== null && (job.Openings ?? job.openings) !== undefined" class="text-sm text-gray-500">
-              {{ job.Openings ?? job.openings }} opening{{ (job.Openings ?? job.openings) !== 1 ? 's' : '' }} remaining
-            </span>
-            <span class="text-sm text-gray-500">
-              Posted by
-              <UserLink :user-id="job.UserID || job.postedBy?.id" :user-name="job.User?.Name || job.postedBy?.name" color="gray" />
-            </span>
-            <span class="text-sm text-gray-500">{{ formatDate(job.CreatedAt || job.postedAt) }}</span>
-          </div>
-        </div>
-        <!-- Apply / Application status for non-owners -->
-        <div v-if="!isOwner">
-          <!-- Already applied: show status + optional withdraw -->
-          <div v-if="myApplication" class="text-right">
-            <div v-if="myApplication.Status === 'pending'" class="flex flex-col items-end gap-2">
-              <span class="badge badge-primary">Applied ✓</span>
-              <BaseButton
-                variant="danger"
-                size="sm"
-                :loading="withdrawing"
-                @click="handleWithdraw"
-              >
-                Withdraw Application
-              </BaseButton>
+  <div v-if="job" class="max-w-6xl mx-auto space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <!-- Main Content Area -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Header Card -->
+        <BaseCard class="relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+          
+          <div class="flex flex-col sm:flex-row items-start gap-5 pt-2">
+            <!-- Company Logo -->
+            <div v-if="job.ImageURL || job.imageUrl" class="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 shadow-sm">
+              <img :src="job.ImageURL || job.imageUrl" :alt="job.Title || job.title" class="w-full h-full object-cover" />
             </div>
-            <div v-else class="flex flex-col items-end gap-2">
-              <span :class="['badge', myApplication.Status === 'accepted' ? 'badge-success' : myApplication.Status === 'rejected' ? 'badge-error' : 'badge-secondary']">
-                {{ myApplication.Status.charAt(0).toUpperCase() + myApplication.Status.slice(1) }}
-              </span>
-              <p class="text-xs text-gray-500">Your application status</p>
+            <div v-else class="w-20 h-20 rounded-xl bg-gradient-to-br from-gray-800 to-black text-white flex items-center justify-center font-bold text-3xl flex-shrink-0 shadow-sm">
+              {{ (job.CompanyName || job.company || job.company_name || 'C').charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="flex-1">
+              <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-tight">{{ job.Title || job.title }}</h1>
+              <p class="text-lg text-gray-600 font-medium mb-3">
+                {{ job.CompanyName || job.company || job.company_name }}
+              </p>
+              
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="px-2.5 py-1 text-xs font-semibold rounded border border-blue-200 text-blue-600 bg-blue-50">
+                  {{ formatType(job.JobType || job.jobType) }}
+                </span>
+                <span class="text-sm text-gray-500 font-medium">Posted {{ formatDate(job.CreatedAt || job.postedAt) }}</span>
+              </div>
             </div>
           </div>
-          <!-- Not applied yet -->
-          <div v-else-if="isJobOpen">
-            <router-link :to="`/jobs/${job.ID || job.id}/apply`">
-              <BaseButton variant="primary" size="lg">Apply Now</BaseButton>
-            </router-link>
+        </BaseCard>
+
+        <!-- Job Description Card -->
+        <BaseCard>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Job Description</h2>
+          <div class="prose max-w-none text-gray-700 whitespace-pre-wrap leading-relaxed">
+            {{ job.Description || job.description }}
           </div>
-          <div v-else-if="(job.Status || job.status) === 'filled'">
-            <BaseButton variant="secondary" size="lg" disabled>Position Filled</BaseButton>
-          </div>
-          <div v-else>
-            <BaseButton variant="secondary" size="lg" disabled>Position Closed</BaseButton>
-          </div>
-        </div>
+        </BaseCard>
       </div>
 
-      <div class="space-y-6 mt-6">
-        <div>
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Job Description</h2>
-          <p class="text-gray-700 whitespace-pre-wrap">{{ job.Description || job.description }}</p>
-        </div>
+      <!-- Right Sidebar -->
+      <div class="lg:col-span-1">
+        <div class="sticky top-24 space-y-6">
+          <BaseCard>
+            <!-- Application Action -->
+            <div class="mb-6">
+              <div v-if="!isOwner">
+                <div v-if="myApplication" class="space-y-3">
+                   <div class="bg-gray-50 rounded-lg p-4 text-center border border-gray-100">
+                     <p class="text-sm text-gray-500 mb-1">Your Application Status</p>
+                     <span :class="['px-3 py-1 rounded-full text-sm font-bold inline-block mt-1', getApplicationBadgeClass(myApplication.Status)]">
+                       {{ myApplication.Status.charAt(0).toUpperCase() + myApplication.Status.slice(1) }}
+                     </span>
+                   </div>
+                   <BaseButton
+                     v-if="myApplication.Status === 'pending'"
+                     variant="danger"
+                     class="w-full"
+                     :loading="withdrawing"
+                     @click="handleWithdraw"
+                   >
+                     Withdraw Application
+                   </BaseButton>
+                </div>
+                <div v-else-if="isJobOpen">
+                  <router-link :to="`/jobs/${job.ID || job.id}/apply`">
+                    <BaseButton variant="primary" class="w-full py-3 text-lg font-bold shadow-md hover:shadow-lg transition-all">Apply Now</BaseButton>
+                  </router-link>
+                </div>
+                <div v-else-if="(job.Status || job.status) === 'filled'">
+                  <BaseButton variant="secondary" class="w-full" disabled>Position Filled</BaseButton>
+                </div>
+                <div v-else>
+                  <BaseButton variant="secondary" class="w-full" disabled>Position Closed</BaseButton>
+                </div>
+              </div>
+              <div v-else>
+                 <router-link :to="`/jobs/${job.ID || job.id}/applicants`">
+                    <BaseButton variant="primary" class="w-full">View Applicants</BaseButton>
+                 </router-link>
+              </div>
+            </div>
 
-        <div v-if="job.SalaryRange || job.salary_range">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Salary Range</h2>
-          <p class="text-gray-700">{{ job.SalaryRange || job.salary_range }}</p>
-        </div>
+            <hr class="border-gray-200 mb-6" />
 
-        <!-- Manage Applicants (Poster Only) -->
-        <div v-if="isOwner" class="pt-6 border-t border-gray-200">
-          <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-600">Manage this job posting</p>
-            <router-link :to="`/jobs/${job.ID || job.id}/applicants`">
-              <BaseButton variant="secondary" size="sm">View Applicants</BaseButton>
-            </router-link>
-          </div>
-        </div>
+            <!-- Job Summary -->
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Job Summary</h3>
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Location</p>
+                  <p class="text-sm text-gray-900 font-medium mt-0.5">{{ job.Location || job.location }}</p>
+                </div>
+              </li>
 
-        <!-- Edit/Delete Actions (Poster Only) -->
-        <div
-          v-if="isOwner"
-          class="flex gap-2 pt-6 border-t border-gray-200"
-        >
-          <BaseButton
-            variant="secondary"
-            size="sm"
-            :loading="jobsStore.loading"
-            :disabled="(job.Status || job.status) === 'filled'"
-            :title="(job.Status || job.status) === 'filled' ? 'Position is filled — cannot manually reopen' : ''"
-            @click="handleToggleStatus"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                v-if="(job.Status || job.status) === 'open' || (job.Status || job.status) === 'active'"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
-              />
-              <path
-                v-else
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            {{ (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'Close Job' : 'Reopen Job' }}
-          </BaseButton>
-          <BaseButton variant="secondary" size="sm" @click="openEditModal">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-              />
-            </svg>
-            Edit
-          </BaseButton>
-          <BaseButton variant="danger" size="sm" :loading="jobsStore.loading" @click="handleDelete">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-            Delete
-          </BaseButton>
-        </div>
+              <li v-if="job.SalaryRange || job.salary_range" class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Salary Range</p>
+                  <p class="text-sm text-gray-900 font-medium mt-0.5">{{ job.SalaryRange || job.salary_range }}</p>
+                </div>
+              </li>
 
-        <!-- Report Button (For non-posters) -->
-        <div
-          v-else-if="Number(authStore.user?.id) !== Number(job.UserID || job.postedBy?.id)"
-          class="flex gap-2 pt-6 border-t border-gray-200"
-        >
-          <button
-            @click="showReportModal = true"
-            class="text-sm text-gray-500 hover:text-red-600 flex items-center transition-colors"
-          >
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              />
-            </svg>
-            Report Job
-          </button>
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Job Type</p>
+                  <p class="text-sm text-gray-900 font-medium mt-0.5">{{ formatType(job.JobType || job.jobType) }}</p>
+                </div>
+              </li>
+              
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Openings</p>
+                  <p class="text-sm text-gray-900 font-medium mt-0.5">{{ job.Openings ?? job.openings }} available</p>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Status</p>
+                  <div class="mt-1">
+                     <span :class="['px-2.5 py-0.5 rounded text-xs font-bold inline-block', getStatusPillClass(job.Status || job.status)]">
+                        {{ formatStatus(job.Status || job.status) }}
+                     </span>
+                  </div>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <div>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Posted By</p>
+                  <div class="text-sm text-gray-900 font-medium mt-0.5">
+                    <UserLink :user-id="job.UserID || job.postedBy?.id" :user-name="job.User?.Name || job.postedBy?.name" />
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <!-- Admin / Secondary Actions -->
+            <div v-if="isOwner || Number(authStore.user?.id) !== Number(job.UserID || job.postedBy?.id)" class="pt-6 mt-6 border-t border-gray-100">
+              <div v-if="isOwner" class="space-y-3">
+                <BaseButton
+                  variant="outline"
+                  class="w-full flex justify-center"
+                  :loading="jobsStore.loading"
+                  :disabled="(job.Status || job.status) === 'filled'"
+                  :title="(job.Status || job.status) === 'filled' ? 'Position is filled — cannot manually reopen' : ''"
+                  @click="handleToggleStatus"
+                >
+                  {{ (job.Status || job.status) === 'open' || (job.Status || job.status) === 'active' ? 'Close Job' : 'Reopen Job' }}
+                </BaseButton>
+                <div class="flex gap-2">
+                  <BaseButton variant="secondary" class="flex-1 flex justify-center" @click="openEditModal">Edit</BaseButton>
+                  <BaseButton variant="danger" class="flex-1 flex justify-center" :loading="jobsStore.loading" @click="handleDelete">Delete</BaseButton>
+                </div>
+              </div>
+
+              <div v-else>
+                <button
+                  @click="showReportModal = true"
+                  class="text-sm text-gray-500 hover:text-red-600 flex items-center justify-center w-full transition-colors font-medium py-2"
+                >
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                  </svg>
+                  Report this Job
+                </button>
+              </div>
+            </div>
+            
+          </BaseCard>
         </div>
       </div>
-    </BaseCard>
+    </div>
 
     <!-- Edit Modal -->
     <div
@@ -271,12 +288,12 @@ const authStore = useAuthStore()
 const reportsStore = useReportsStore()
 
 const job = computed(() => jobsStore.currentJob)
+
 const isOwner = computed(() => {
   if (!job.value || !authStore.user) return false
   return Number(authStore.user.id) === Number(job.value.UserID || job.value.postedBy?.id)
 })
 
-// Check if the current user has already applied to this job
 const myApplication = computed(() => {
   if (!job.value || isOwner.value) return null
   const jobId = job.value.ID || job.value.id
@@ -285,23 +302,12 @@ const myApplication = computed(() => {
   ) || null
 })
 
+const isJobOpen = computed(() => {
+  const s = job.value?.Status || job.value?.status
+  return s === 'open' || s === 'active'
+})
+
 const withdrawing = ref(false)
-
-const handleWithdraw = async () => {
-  if (!confirm('Withdraw your application? This cannot be undone.')) return
-  const jobId = job.value.ID || job.value.id
-  withdrawing.value = true
-  try {
-    await jobsStore.withdrawApplication(jobId)
-    // Refresh so myApplication updates
-    await jobsStore.fetchMyApplications()
-  } catch (err) {
-    alert(err.message || 'Failed to withdraw application.')
-  } finally {
-    withdrawing.value = false
-  }
-}
-
 const showEditModal = ref(false)
 const showReportModal = ref(false)
 const reportingLoading = ref(false)
@@ -319,19 +325,26 @@ const editForm = ref({
   openings: 1,
 })
 
-const isJobOpen = computed(() => {
-  const s = job.value?.Status || job.value?.status
-  return s === 'open' || s === 'active'
-})
-
 onMounted(() => {
   jobsStore.fetchJobById(route.params.id)
-  // Fetch user's own applications to detect if already applied (enables withdraw UX)
   if (authStore.user && authStore.user.role !== 'partner') {
     jobsStore.fetchMyApplications()
   }
 })
 
+const handleWithdraw = async () => {
+  if (!confirm('Withdraw your application? This cannot be undone.')) return
+  const jobId = job.value.ID || job.value.id
+  withdrawing.value = true
+  try {
+    await jobsStore.withdrawApplication(jobId)
+    await jobsStore.fetchMyApplications()
+  } catch (err) {
+    alert(err.message || 'Failed to withdraw application.')
+  } finally {
+    withdrawing.value = false
+  }
+}
 
 const handleUpdate = async () => {
   const formData = new FormData()
@@ -373,7 +386,6 @@ const handleImageChange = (event) => {
 
 const handleToggleStatus = async () => {
   const currentStatus = job.value.Status || job.value.status
-  // Cannot manually toggle a filled job
   if (currentStatus === 'filled') return
   const newStatus = (currentStatus === 'open' || currentStatus === 'active') ? 'closed' : 'open'
 
@@ -431,6 +443,11 @@ const openEditModal = () => {
   }
 }
 
+const formatType = (type) => {
+  if (!type) return ''
+  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+}
+
 const formatStatus = (status) => {
   if (!status) return ''
   if (status === 'open' || status === 'active') return 'Open'
@@ -444,14 +461,26 @@ const getStatusBadgeClass = (status) => {
   return 'badge-secondary'
 }
 
-const formatType = (type) => {
-  if (!type) return ''
-  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+const getStatusPillClass = (status) => {
+  if (status === 'open' || status === 'active') return 'bg-green-50 text-green-600'
+  if (status === 'filled') return 'bg-yellow-50 text-yellow-600'
+  return 'bg-red-50 text-red-600'
+}
+
+const getApplicationBadgeClass = (status) => {
+  if (status === 'accepted') return 'bg-green-100 text-green-800'
+  if (status === 'rejected') return 'bg-red-100 text-red-800'
+  if (status === 'pending') return 'bg-blue-100 text-blue-800'
+  return 'bg-gray-100 text-gray-800'
 }
 
 const formatDate = (dateString) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
 }
 </script>

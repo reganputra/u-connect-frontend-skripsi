@@ -1,107 +1,157 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Job Board</h1>
-      <router-link v-if="authStore.user?.role !== 'student'" to="/jobs/post">
-        <BaseButton variant="primary">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          Post a Job
-        </BaseButton>
-      </router-link>
-    </div>
-
-    <!-- Filters -->
-    <BaseCard>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <input v-model="searchQuery" type="text" placeholder="Search jobs or company..." class="input" />
-        <select v-model="selectedType" class="input">
-          <option value="">All Job Types</option>
-          <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
-            {{ formatType(type) }}
-          </option>
-        </select>
-        <select v-model="selectedStatus" class="input">
-          <option value="">All Statuses</option>
-          <option value="open">Open</option>
-          <option value="filled">Filled</option>
-          <option value="closed">Closed</option>
-        </select>
-        <div class="flex items-center gap-2">
-           <BaseButton variant="primary" @click="handleSearch" :loading="jobsStore.loading" class="flex-1">
-             Search
-           </BaseButton>
-           <BaseButton variant="outline" @click="resetFilters">
-             Reset
-           </BaseButton>
-        </div>
-      </div>
-    </BaseCard>
-
-    <!-- Jobs List -->
-    <div v-if="jobsStore.loading && jobsStore.jobs.length === 0" class="flex justify-center py-12">
-      <LoadingSpinner />
-    </div>
+  <div class="flex flex-col lg:flex-row gap-8">
     
-    <div v-else class="space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <BaseCard
-          v-for="job in jobsStore.jobs"
-          :key="job.ID"
-          hover
-          class="cursor-pointer overflow-hidden flex flex-col"
-          @click="$router.push(`/jobs/${job.ID}`)"
-        >
-          <!-- Job Image -->
-          <img
-            v-if="job.ImageURL || job.imageUrl"
-            :src="job.ImageURL || job.imageUrl"
-            :alt="job.Title || job.title"
-            class="w-full h-48 object-cover -mt-6 -mx-6 mb-4"
-          />
+    <!-- Sidebar Filters (Left) -->
+    <aside class="w-full lg:w-64 flex-shrink-0 space-y-6">
+      <div class="flex items-center justify-between mb-2">
+        <h1 class="text-3xl font-bold text-gray-900">Jobs</h1>
+      </div>
+      
+      <div class="space-y-6">
+        <!-- Search -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Search</label>
+          <div class="relative">
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              placeholder="Job title or company..." 
+              class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50"
+              @input="debouncedSearch"
+            />
+            <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
 
-          <div class="flex items-start justify-between mb-2">
-            <h3 class="text-xl font-semibold text-gray-900 hover:text-blue-600 transition-colors">
-              {{ job.Title || job.title }}
-            </h3>
-            <div class="flex gap-2 flex-shrink-0">
-              <span class="badge badge-success">{{ formatType(job.JobType || job.jobType) }}</span>
-              <span :class="['badge', getStatusBadgeClass(job.Status || job.status)]">
-                {{ formatStatus(job.Status || job.status) }}
+        <hr class="border-gray-200" />
+
+        <!-- Job Type Checkboxes -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Job Type</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedType" value="" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">All Types</span>
+            </label>
+            <label v-for="type in jobsStore.jobTypes" :key="type" class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedType" :value="type" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">{{ formatType(type) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-gray-200" />
+
+        <!-- Status Checkboxes -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Status</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedStatus" value="" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">All Statuses</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedStatus" value="open" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">Open</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedStatus" value="filled" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">Filled</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group">
+              <input type="radio" v-model="selectedStatus" value="closed" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" @change="handleSearch" />
+              <span class="text-gray-700 group-hover:text-gray-900">Closed</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Main Content (Right) -->
+    <main class="flex-1 space-y-6">
+      
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-900">Featured <span class="text-blue-500">jobs</span></h2>
+        <router-link v-if="authStore.user?.role !== 'student'" to="/jobs/post">
+          <button class="text-blue-600 font-semibold text-sm hover:text-blue-700 transition-colors flex items-center gap-1">
+            Post a Job <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </router-link>
+      </div>
+
+      <!-- Jobs Grid -->
+      <div v-if="jobsStore.loading && jobsStore.jobs.length === 0" class="flex justify-center py-12">
+        <LoadingSpinner />
+      </div>
+      
+      <div v-else class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          
+          <div
+            v-for="job in jobsStore.jobs"
+            :key="job.ID"
+            class="bg-white border border-gray-200 rounded-lg p-5 flex flex-col hover:border-gray-300 hover:shadow-md transition-all cursor-pointer group"
+            @click="$router.push(`/jobs/${job.ID}`)"
+          >
+            <!-- Card Header: Logo & Type -->
+            <div class="flex items-start justify-between mb-4">
+              <div v-if="job.ImageURL || job.imageUrl" class="w-10 h-10 rounded-lg overflow-hidden border border-gray-100 flex-shrink-0">
+                <img :src="job.ImageURL || job.imageUrl" :alt="job.Title || job.title" class="w-full h-full object-cover" />
+              </div>
+              <div v-else class="w-10 h-10 rounded-lg bg-gradient-to-br from-gray-800 to-black text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+                {{ (job.CompanyName || job.company || job.company_name || 'C').charAt(0).toUpperCase() }}
+              </div>
+              
+              <span class="px-2.5 py-1 text-xs font-semibold rounded border border-blue-200 text-blue-600 bg-white">
+                {{ formatType(job.JobType || job.jobType) }}
               </span>
             </div>
-          </div>
-          <p class="text-lg text-gray-700 mb-3">{{ job.CompanyName || job.company || job.company_name }}</p>
-          <p class="text-gray-600 mb-4 line-clamp-2 flex-grow">{{ job.Description || job.description }}</p>
-          <div class="flex flex-wrap items-center gap-2 mt-auto">
-            <span v-if="job.Location || job.location" class="badge badge-primary">{{ job.Location || job.location }}</span>
-            <span class="text-sm text-gray-500">Posted {{ formatDate(job.CreatedAt || job.postedAt) }}</span>
-          </div>
-        </BaseCard>
-      </div>
 
-      <EmptyState
-        v-if="jobsStore.jobs.length === 0"
-        title="No jobs found"
-        message="Try adjusting your search or filters"
-      />
+            <!-- Card Body: Title, Company, Desc -->
+            <div class="mb-4 flex-grow">
+              <h3 class="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1 line-clamp-1">
+                {{ job.Title || job.title }}
+              </h3>
+              <p class="text-sm text-gray-500 mb-3 line-clamp-1">
+                {{ job.CompanyName || job.company || job.company_name }}
+                <span v-if="job.Location || job.location" class="mx-1">•</span>
+                {{ job.Location || job.location }}
+              </p>
+              
+              <p class="text-sm text-gray-500 line-clamp-2 leading-relaxed">
+                {{ job.Description || job.description }}
+              </p>
+            </div>
 
-      <!-- Pagination -->
-      <div v-if="jobsStore.pagination.total > jobsStore.pagination.limit" class="mt-8 flex justify-center">
-        <BasePagination
-          v-model:current-page="jobsStore.pagination.page"
-          :total-items="jobsStore.pagination.total"
-          :items-per-page="jobsStore.pagination.limit"
-          @update:current-page="handlePageChange"
+            <!-- Card Footer: "Categories" (Status/Date) -->
+            <div class="flex flex-wrap items-center gap-2 mt-auto pt-2">
+              <span :class="['px-3 py-1 rounded-full text-xs font-bold', getStatusPillClass(job.Status || job.status)]">
+                {{ formatStatus(job.Status || job.status) }}
+              </span>
+              <span class="text-xs text-gray-400 ml-auto font-medium">{{ formatDate(job.CreatedAt || job.postedAt) }}</span>
+            </div>
+          </div>
+
+        </div>
+
+        <EmptyState
+          v-if="jobsStore.jobs.length === 0"
+          title="No jobs found"
+          message="Try adjusting your search or filters"
         />
+
+        <!-- Pagination -->
+        <div v-if="jobsStore.pagination.total > jobsStore.pagination.limit" class="mt-8 flex justify-center pb-8">
+          <BasePagination
+            v-model:current-page="jobsStore.pagination.page"
+            :total-items="jobsStore.pagination.total"
+            :items-per-page="jobsStore.pagination.limit"
+            @update:current-page="handlePageChange"
+          />
+        </div>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -135,6 +185,14 @@ const fetchJobs = (page = 1) => {
   })
 }
 
+let searchTimeout = null
+const debouncedSearch = () => {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    fetchJobs(1)
+  }, 400)
+}
+
 const handleSearch = () => {
   fetchJobs(1)
 }
@@ -162,10 +220,10 @@ const formatStatus = (status) => {
   return 'Closed'
 }
 
-const getStatusBadgeClass = (status) => {
-  if (status === 'open') return 'badge-success'
-  if (status === 'filled') return 'badge-warning'
-  return 'badge-secondary'
+const getStatusPillClass = (status) => {
+  if (status === 'open') return 'bg-green-50 text-green-600'
+  if (status === 'filled') return 'bg-yellow-50 text-yellow-600'
+  return 'bg-red-50 text-red-600'
 }
 
 const formatDate = (dateString) => {
@@ -174,10 +232,10 @@ const formatDate = (dateString) => {
   const now = new Date()
   const diffInDays = Math.floor((now - date) / (1000 * 60 * 60 * 24))
 
-  if (diffInDays === 0) return 'today'
-  if (diffInDays === 1) return 'yesterday'
+  if (diffInDays === 0) return 'Today'
+  if (diffInDays === 1) return 'Yesterday'
   if (diffInDays < 7) return `${diffInDays} days ago`
-  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`
+  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)}w ago`
   return date.toLocaleDateString()
 }
 </script>
