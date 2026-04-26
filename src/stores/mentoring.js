@@ -180,9 +180,15 @@ export const useMentoringStore = defineStore('mentoring', () => {
     clearError()
     loading.value = true
     try {
-      const params = new URLSearchParams({ top })
-      if (q) params.set('q', q)
-      const res = await apiFetch(`/api/mentors/recommend?${params}`)
+      let res
+      if (q) {
+        res = await apiFetch(`/api/mentors/recommend/search`, {
+          method: 'POST',
+          body: JSON.stringify({ query: q, top })
+        })
+      } else {
+        res = await apiFetch(`/api/mentors/recommend?top=${top}`)
+      }
       recommendations.value = Array.isArray(res?.data) ? res.data : []
     } catch (e) {
       setError(e)

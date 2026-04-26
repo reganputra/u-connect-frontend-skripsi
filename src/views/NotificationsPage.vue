@@ -28,7 +28,7 @@
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
-                  v-if="['report_rejected', 'content_deleted_by_admin'].includes(notification.NotificationType) || notification.ReferenceType === 'report'"
+                  v-if="['report_rejected', 'report_resolved_deleted', 'content_deleted_by_admin'].includes(notification.NotificationType) || notification.ReferenceType === 'report'"
                   stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                 />
                 <path
@@ -107,13 +107,19 @@
           title="No notifications"
           message="You're all caught up!"
         />
+
+        <div v-if="notificationsStore.hasMore" class="flex justify-center pt-2">
+          <BaseButton variant="secondary" :loading="notificationsStore.loading" @click="loadMore">
+            Load More
+          </BaseButton>
+        </div>
       </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -123,10 +129,17 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 
 const router = useRouter()
 const notificationsStore = useNotificationsStore()
+const currentPage = ref(1)
 
 onMounted(() => {
-  notificationsStore.fetchNotifications()
+  currentPage.value = 1
+  notificationsStore.fetchNotifications(1)
 })
+
+const loadMore = () => {
+  currentPage.value++
+  notificationsStore.fetchNotifications(currentPage.value)
+}
 
 const handleNotificationClick = (notification) => {
   notificationsStore.markAsRead(notification.ID)
@@ -145,7 +158,7 @@ const notificationIconClass = (notification) => {
   const type = notification.ReferenceType
   const action = notification.NotificationType
   
-  if (['report_rejected', 'content_deleted_by_admin'].includes(action) || type === 'report') return 'bg-red-100 text-red-600'
+  if (['report_rejected', 'report_resolved_deleted', 'content_deleted_by_admin'].includes(action) || type === 'report') return 'bg-red-100 text-red-600'
   if (['post', 'forum', 'comment', 'group', 'group_article', 'group_comment'].includes(type)) return 'bg-blue-100 text-blue-600'
   if (['job', 'job_application'].includes(type)) return 'bg-green-100 text-green-600'
   if (type === 'event') return 'bg-purple-100 text-purple-600'

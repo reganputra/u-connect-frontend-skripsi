@@ -57,8 +57,20 @@
             <tr v-else v-for="report in reportsStore.reports" :key="report.ID" class="hover:bg-gray-50">
               <!-- Target -->
               <td class="px-6 py-4">
-                <span class="badge badge-primary uppercase text-xs">{{ report.TargetType }}</span>
-                <div class="text-xs text-gray-500 mt-1">ID: {{ report.TargetID }}</div>
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-primary uppercase text-xs">{{ report.TargetType }}</span>
+                  <span v-if="report.TargetExists === false" class="badge badge-danger text-xs">Deleted</span>
+                </div>
+                <div class="mt-1">
+                  <a
+                    v-if="report.TargetRedirectURL && report.TargetExists !== false"
+                    :href="report.TargetRedirectURL"
+                    target="_blank"
+                    class="text-xs text-blue-600 hover:underline font-medium"
+                    @click.stop
+                  >{{ report.TargetLabel || `ID: ${report.TargetID}` }} ↗</a>
+                  <span v-else class="text-xs text-gray-400 italic">{{ report.TargetLabel || `ID: ${report.TargetID}` }}</span>
+                </div>
               </td>
 
               <!-- Reason -->
@@ -111,9 +123,17 @@
     <BaseModal v-model="showResolveModal">
       <template #title>Resolve Report</template>
       <div class="space-y-4">
-        <p class="text-sm text-gray-600">
-          Resolving report on <strong class="capitalize">{{ resolveTarget?.TargetType }}</strong> #{{ resolveTarget?.TargetID }}.
-        </p>
+        <div class="text-sm text-gray-600 space-y-1">
+          <p>Resolving report on <strong class="capitalize">{{ resolveTarget?.TargetType }}</strong>:</p>
+          <a
+            v-if="resolveTarget?.TargetRedirectURL && resolveTarget?.TargetExists !== false"
+            :href="resolveTarget?.TargetRedirectURL"
+            target="_blank"
+            class="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium text-sm"
+          >{{ resolveTarget?.TargetLabel || `ID: ${resolveTarget?.TargetID}` }} ↗</a>
+          <span v-else class="text-gray-500 italic text-sm">{{ resolveTarget?.TargetLabel || `ID: ${resolveTarget?.TargetID}` }}</span>
+          <p v-if="resolveTarget?.TargetExists === false" class="text-amber-600 text-xs font-medium">⚠️ This content no longer exists. Deletion has no effect.</p>
+        </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Admin Note (optional)</label>
           <textarea v-model="resolveNote" rows="3" class="input" placeholder="e.g. Content violates community guidelines."></textarea>

@@ -7,19 +7,31 @@ export const useNotificationsStore = defineStore('notifications', () => {
   const unreadCount = ref(0)
   const loading = ref(false)
   const ws = ref(null)
+  const pagination = ref({ total: 0, page: 1, limit: 20 })
 
   const activeToast = ref(null)
   let toastTimer = null
+
+  const hasMore = computed(() => {
+    const { total, page, limit } = pagination.value
+    return page * limit < total
+  })
 
   async function fetchNotifications(page = 1, limit = 20) {
     loading.value = true
     try {
       const res = await apiFetch(`/api/notifications?page=${page}&limit=${limit}`)
-      const dataArray = res?.data?.notifications || (Array.isArray(res?.data) ? res.data : [])
+      const data = res?.data
+      const dataArray = data?.notifications || (Array.isArray(data) ? data : [])
       if (page === 1) {
         notifications.value = dataArray
       } else {
         notifications.value.push(...dataArray)
+      }
+      pagination.value = {
+        total: data?.total ?? 0,
+        page: data?.page ?? page,
+        limit: data?.limit ?? limit,
       }
     } catch (err) {
       console.error('Failed to fetch notifications:', err)
@@ -134,6 +146,8 @@ export const useNotificationsStore = defineStore('notifications', () => {
     notifications,
     unreadCount,
     loading,
+    pagination,
+    hasMore,
     activeToast,
     fetchNotifications,
     fetchUnreadCount,

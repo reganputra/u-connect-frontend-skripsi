@@ -40,7 +40,7 @@ import { useNotificationsStore } from '@/stores/notifications'
 const router = useRouter()
 const store = useNotificationsStore()
 
-const isReport = computed(() => store.activeToast?.ReferenceType === 'report' || ['report_rejected', 'content_deleted_by_admin'].includes(store.activeToast?.NotificationType))
+const isReport = computed(() => store.activeToast?.ReferenceType === 'report' || ['report_rejected', 'report_resolved_deleted', 'content_deleted_by_admin'].includes(store.activeToast?.NotificationType))
 const isForum = computed(() => ['post', 'comment', 'forum', 'group', 'group_article', 'group_comment'].includes(store.activeToast?.ReferenceType))
 const isJob = computed(() => ['job', 'job_application'].includes(store.activeToast?.ReferenceType))
 const isEvent = computed(() => store.activeToast?.ReferenceType === 'event')

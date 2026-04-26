@@ -37,16 +37,19 @@
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
             <label class="block text-sm font-medium text-gray-700 mb-1">Looking for specific expertise?</label>
-            <div class="relative">
+            <form @submit.prevent="fetchRecommendations" class="relative">
               <input
                 v-model="cbfQuery"
                 type="text"
-                class="input pl-10"
-                placeholder="e.g. 'python machine learning 3 years finance industry'"
-                @input="debouncedFetchRecommendations"
+                class="input pl-10 pr-24"
+                placeholder="e.g. 'mentor with 3 years experience in Data Science, skills in Go and Cloud'"
               />
               <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
+              <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center min-w-[70px]">
+                <span v-if="loadingCbf" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span v-else>Search</span>
+              </button>
+            </form>
             <p class="text-xs text-gray-500 mt-2">
               Our engine parses keywords, min-experience (e.g. '5 years'), and industry intent.
               <span v-if="!cbfQuery">Using your profile skills as fallback.</span>
@@ -273,16 +276,10 @@ onMounted(async () => {
   ])
 })
 
-// --- CBF Section ---
 const fetchRecommendations = async () => {
   loadingCbf.value = true
   await mentoringStore.fetchRecommendations({ q: cbfQuery.value, top: 6 })
   loadingCbf.value = false
-}
-
-const debouncedFetchRecommendations = () => {
-  clearTimeout(cbfTimeout)
-  cbfTimeout = setTimeout(fetchRecommendations, 500)
 }
 
 const scoreBadgeClass = (score) => {

@@ -279,6 +279,32 @@
       />
     </template>
   </div>
+
+  <!-- Registration Reminder Toast -->
+  <Transition name="reminder-toast">
+    <div
+      v-if="showReminderToast"
+      class="fixed bottom-4 left-4 z-[100] max-w-sm w-full bg-white rounded-xl shadow-2xl border border-green-100 overflow-hidden"
+    >
+      <div class="p-4 flex items-start gap-3">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-sm font-bold text-gray-900">Registration Successful! 🎉</h4>
+          <p class="text-sm text-gray-600 mt-0.5">You will be reminded 24 hours before the event starts.</p>
+        </div>
+        <button @click="showReminderToast = false" class="flex-shrink-0 text-gray-400 hover:text-gray-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="h-1 bg-green-500 animate-[shrink_6s_linear_forwards]"></div>
+    </div>
+  </Transition>
 </template>
 
 <script setup>
@@ -314,6 +340,8 @@ const showReportModal = ref(false)
 const showError = ref(false)
 const showAgendaModal = ref(false)
 const errorMessage = ref('')
+const showReminderToast = ref(false)
+let reminderToastTimer = null
 
 const editForm = ref({
   title: '',
@@ -426,6 +454,10 @@ const handleRSVP = async () => {
   submitting.value = true
   try {
     await eventsStore.rsvpEvent(route.params.id)
+    // Show 24-hour reminder info toast
+    if (reminderToastTimer) clearTimeout(reminderToastTimer)
+    showReminderToast.value = true
+    reminderToastTimer = setTimeout(() => { showReminderToast.value = false }, 6000)
   } catch (error) {
     errorMessage.value = error?.message || 'Failed to register for event.'
     showError.value = true
@@ -652,3 +684,23 @@ const combineDateWithTime = (baseDateString, timeString) => {
   return baseDate.toISOString()
 }
 </script>
+
+<style scoped>
+.reminder-toast-enter-active,
+.reminder-toast-leave-active {
+  transition: all 0.35s ease;
+}
+.reminder-toast-enter-from {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+.reminder-toast-leave-to {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+</style>
