@@ -262,6 +262,17 @@
       @close="showReportModal = false"
       @submit="handleReport"
     />
+
+    <!-- Image Cropper -->
+    <ImageCropper
+      v-model="showCropper"
+      :src="cropperSrc"
+      :aspect-ratio="1"
+      title="Crop Company Logo"
+      :show-skip="true"
+      @crop="handleCropComplete"
+      @skip="handleSkipCrop"
+    />
   </div>
 
   <div v-else class="max-w-4xl mx-auto flex justify-center py-12">
@@ -279,6 +290,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import UserLink from '@/components/ui/UserLink.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import ImageCropper from '@/components/ui/ImageCropper.vue'
 import { useReportsStore } from '@/stores/reports'
 
 const route = useRoute()
@@ -313,6 +325,11 @@ const showReportModal = ref(false)
 const reportingLoading = ref(false)
 const imagePreview = ref(null)
 const selectedFile = ref(null)
+
+// Cropper state
+const showCropper = ref(false)
+const cropperSrc = ref('')
+const pendingOriginalFile = ref(null)
 
 const editForm = ref({
   title: '',
@@ -374,14 +391,27 @@ const handleUpdate = async () => {
 
 const handleImageChange = (event) => {
   const file = event.target.files[0]
-  if (file) {
-    selectedFile.value = file
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      imagePreview.value = e.target.result
-    }
-    reader.readAsDataURL(file)
+  if (!file) return
+  event.target.value = ''
+  pendingOriginalFile.value = file
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    cropperSrc.value = e.target.result
+    showCropper.value = true
   }
+  reader.readAsDataURL(file)
+}
+
+const handleCropComplete = (result) => {
+  selectedFile.value = result.file
+  imagePreview.value = result.dataUrl
+  pendingOriginalFile.value = null
+}
+
+const handleSkipCrop = () => {
+  selectedFile.value = pendingOriginalFile.value
+  imagePreview.value = cropperSrc.value
+  pendingOriginalFile.value = null
 }
 
 const handleToggleStatus = async () => {

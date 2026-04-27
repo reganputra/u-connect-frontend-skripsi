@@ -133,6 +133,17 @@
       <BaseButton variant="primary" @click="handleSubmit" :disabled="!canPost"> Post </BaseButton>
     </template>
   </BaseModal>
+
+  <!-- Image Cropper -->
+  <ImageCropper
+    v-model="showCropper"
+    :src="cropperSrc"
+    :aspect-ratio="null"
+    title="Crop Photo"
+    :show-skip="true"
+    @crop="handleCropComplete"
+    @skip="handleSkipCrop"
+  />
 </template>
 
 <script setup>
@@ -140,9 +151,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
 import { useCategoriesStore } from '@/stores/categories'
-import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ImageCropper from '@/components/ui/ImageCropper.vue'
 
 const authStore = useAuthStore()
 const postsStore = usePostsStore()
@@ -153,10 +164,15 @@ onMounted(() => categoriesStore.fetchCategories())
 const showModal = ref(false)
 const content = ref('')
 const selectedCategory = ref(null)
-const images = ref([])          // base64 previews
-const selectedFiles = ref([])   // raw File objects sent to API
+const images = ref([])        // base64 previews
+const selectedFiles = ref([]) // File objects sent to API
 const submitting = ref(false)
 const maxLength = 5000
+
+// Cropper state
+const showCropper = ref(false)
+const cropperSrc = ref('')
+const pendingFiles = ref([]) // queue of raw File objects waiting to be cropped
 
 const canPost = computed(() => {
   return content.value.trim().length > 0 && content.value.length <= maxLength
@@ -164,12 +180,46 @@ const canPost = computed(() => {
 
 const handleImageUpload = (event) => {
   const files = Array.from(event.target.files)
-  files.forEach(file => {
+  if (!files.length) return
+  // Reset the input so the same file can be re-selected
+  event.target.value = ''
+
+  // Queue all selected files and start cropping from the first one
+  pendingFiles.value = files
+  openNextCrop()
+}
+
+const openNextCrop = () => {
+  if (!pendingFiles.value.length) return
+  const file = pendingFiles.value[0]
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    cropperSrc.value = e.target.result
+    showCropper.value = true
+  }
+  reader.readAsDataURL(file)
+}
+
+const handleCropComplete = (result) => {
+  // Push the cropped data
+  images.value.push(result.dataUrl)
+  selectedFiles.value.push(result.file)
+  // Move to next file in queue
+  pendingFiles.value.shift()
+  openNextCrop()
+}
+
+const handleSkipCrop = () => {
+  // Use original file without cropping
+  const file = pendingFiles.value[0]
+  if (file) {
     selectedFiles.value.push(file)
     const reader = new FileReader()
     reader.onload = (e) => images.value.push(e.target.result)
     reader.readAsDataURL(file)
-  })
+  }
+  pendingFiles.value.shift()
+  openNextCrop()
 }
 
 const removeImage = (index) => {
@@ -191,5 +241,6 @@ const closeModal = () => {
   selectedCategory.value = null
   images.value = []
   selectedFiles.value = []
+  pendingFiles.value = []
 }
 </script>

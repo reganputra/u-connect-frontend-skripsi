@@ -171,6 +171,17 @@
         <BaseButton variant="primary" @click="showError = false">Close</BaseButton>
       </template>
     </BaseModal>
+
+    <!-- Image Cropper -->
+    <ImageCropper
+      v-model="showCropper"
+      :src="cropperSrc"
+      :aspect-ratio="16 / 9"
+      title="Crop Event Banner"
+      :show-skip="true"
+      @crop="handleCropComplete"
+      @skip="handleSkipCrop"
+    />
   </div>
 </template>
 
@@ -183,6 +194,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import ImageCropper from '@/components/ui/ImageCropper.vue'
 
 const router = useRouter()
 const eventsStore = useEventsStore()
@@ -196,6 +208,11 @@ const showSuccess = ref(false)
 const showError = ref(false)
 const errorMessage = ref('')
 const createdEventId = ref(null)
+
+// Cropper state
+const showCropper = ref(false)
+const cropperSrc = ref('')
+const pendingOriginalFile = ref(null)
 
 onMounted(() => {
   if (!['alumni', 'student'].includes(authStore.user?.role)) {
@@ -219,14 +236,27 @@ const triggerFilePicker = () => {
 
 const handleImageSelect = (event) => {
   const file = event.target.files[0]
-  if (file) {
-    imageFile.value = file
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      imagePreview.value = e.target.result
-    }
-    reader.readAsDataURL(file)
+  if (!file) return
+  event.target.value = ''
+  pendingOriginalFile.value = file
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    cropperSrc.value = e.target.result
+    showCropper.value = true
   }
+  reader.readAsDataURL(file)
+}
+
+const handleCropComplete = (result) => {
+  imageFile.value = result.file
+  imagePreview.value = result.dataUrl
+  pendingOriginalFile.value = null
+}
+
+const handleSkipCrop = () => {
+  imageFile.value = pendingOriginalFile.value
+  imagePreview.value = cropperSrc.value
+  pendingOriginalFile.value = null
 }
 
 const removeImage = () => {
