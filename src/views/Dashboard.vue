@@ -159,10 +159,13 @@
               <span
                 :class="[
                   'badge',
-                  app.Status === 'accepted' ? 'badge-success' :
-                  app.Status === 'rejected' ? 'badge-error' :
-                  app.Status === 'withdrawn' ? 'bg-gray-200 text-gray-600' :
-                  'badge-primary'
+                  app.Status === 'accepted'
+                    ? 'badge-success'
+                    : app.Status === 'rejected'
+                      ? 'badge-error'
+                      : app.Status === 'withdrawn'
+                        ? 'bg-gray-200 text-gray-600'
+                        : 'badge-primary',
                 ]"
               >
                 {{ app.Status || 'Pending' }}
@@ -233,7 +236,8 @@
             <div>
               <h3 class="font-medium text-gray-900 mb-1">{{ event.title }}</h3>
               <p class="text-xs text-gray-600">
-                {{ new Date(event.date || event.startTime).toLocaleDateString() }} • {{ event.location }}
+                {{ new Date(event.date || event.startTime).toLocaleDateString() }} •
+                {{ event.location }}
               </p>
             </div>
             <span
@@ -265,7 +269,8 @@
             <div>
               <h3 class="font-medium text-gray-900 mb-1">{{ event.title }}</h3>
               <p class="text-xs text-gray-600">
-                {{ new Date(event.date || event.startTime).toLocaleDateString() }} • {{ event.location }}
+                {{ new Date(event.date || event.startTime).toLocaleDateString() }} •
+                {{ event.location }}
               </p>
             </div>
             <span
@@ -295,8 +300,10 @@
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.Name || group.name }}</h3>
-              <p class="text-xs text-gray-500">{{ group.Category || group.category }} • {{ group.MembersCount || group.members_count || 0 }} members</p>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.Title || 'Untitled Group' }}</h3>
+              <p class="text-xs text-gray-500">
+                {{ group.Category || 'General' }} • {{ group.member_count || 0 }} members
+              </p>
             </div>
           </div>
         </div>
@@ -315,8 +322,10 @@
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.Name || group.name }}</h3>
-              <p class="text-xs text-gray-500">{{ group.Category || group.category }} • {{ group.MembersCount || group.members_count || 0 }} members</p>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.Title || 'Untitled Group' }}</h3>
+              <p class="text-xs text-gray-500">
+                {{ group.Category || 'General' }} • {{ group.member_count || 0 }} members
+              </p>
             </div>
           </div>
         </div>
@@ -366,11 +375,25 @@
             </div>
             <div class="flex items-center gap-4 ml-11 mt-1 text-xs text-gray-500">
               <span class="flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path></svg>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
+                  ></path>
+                </svg>
                 {{ post.reactions?.length || 0 }}
               </span>
               <span class="flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  ></path>
+                </svg>
                 {{ post.comments?.length || 0 }}
               </span>
             </div>
@@ -390,17 +413,28 @@
         </template>
         <div class="space-y-3">
           <div
-            v-for="job in jobsStore.jobs.filter((j) => j.status === 'active').slice(0, 5)"
-            :key="job.id"
+            v-for="job in latestJobs"
+            :key="job.ID || job.id"
             class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-            @click="$router.push(`/jobs/${job.id}`)"
+            @click="$router.push(`/jobs/${job.ID || job.id}`)"
           >
-            <h3 class="font-medium text-gray-900 text-sm line-clamp-1">{{ job.title }}</h3>
-            <p class="text-xs text-gray-600 mb-2">{{ job.company }}</p>
+            <h3 class="font-medium text-gray-900 text-sm line-clamp-1">
+              {{ job.Title || job.title }}
+            </h3>
+            <p class="text-xs text-gray-600 mb-2">
+              {{ job.CompanyName || job.company || 'Company' }}
+            </p>
             <div class="flex items-center gap-2">
-              <span class="badge badge-success text-xs">{{ job.jobType }}</span>
-              <span class="text-xs text-gray-500">{{ job.location }}</span>
+              <span class="badge badge-success text-xs">{{
+                job.JobType || job.jobType || 'Full-time'
+              }}</span>
+              <span class="text-xs text-gray-500">{{
+                job.Location || job.location || 'Remote'
+              }}</span>
             </div>
+          </div>
+          <div v-if="latestJobs.length === 0" class="text-center py-4 text-gray-500">
+            No active job postings found.
           </div>
         </div>
       </BaseCard>
@@ -418,11 +452,13 @@
         <div class="space-y-3">
           <div
             v-for="event in eventsStore.upcomingEvents.slice(0, 5)"
-            :key="event.id"
+            :key="event.ID || event.id"
             class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-            @click="$router.push(`/events/${event.id}`)"
+            @click="$router.push(`/events/${event.ID || event.id}`)"
           >
-            <h3 class="font-medium text-gray-900 text-sm line-clamp-1">{{ event.title }}</h3>
+            <h3 class="font-medium text-gray-900 text-sm line-clamp-1">
+              {{ event.Title || event.title }}
+            </h3>
             <div class="flex items-center gap-2 text-xs text-gray-600 mt-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -432,7 +468,7 @@
                   d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                 />
               </svg>
-              <span>{{ formatEventDate(event.date) }}</span>
+              <span>{{ formatEventDate(event.startTime || event.start_time || event.date) }}</span>
             </div>
             <div class="flex items-center gap-2 text-xs text-gray-600 mt-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -443,18 +479,26 @@
                   d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
                 />
               </svg>
-              <span class="line-clamp-1">{{ event.location }}</span>
+              <span class="line-clamp-1">{{ event.Location || event.location || 'TBD' }}</span>
             </div>
             <div class="mt-2">
               <span
                 :class="[
                   'badge text-xs',
-                  eventsStore.getRemainingSeats(event.id) > 0 ? 'badge-success' : 'badge-error',
+                  eventsStore.getRemainingSeats(event.ID || event.id) > 0
+                    ? 'badge-success'
+                    : 'badge-error',
                 ]"
               >
-                {{ eventsStore.getRemainingSeats(event.id) }} seats left
+                {{ eventsStore.getRemainingSeats(event.ID || event.id) }} seats left
               </span>
             </div>
+          </div>
+          <div
+            v-if="eventsStore.upcomingEvents.length === 0"
+            class="text-center py-4 text-gray-500"
+          >
+            No upcoming events found.
           </div>
         </div>
       </BaseCard>
@@ -489,11 +533,11 @@ onMounted(() => {
   jobsStore.fetchJobs({ limit: 5, status: 'open' })
   postsStore.fetchFeed(1, 5)
   eventsStore.fetchEvents({ limit: 5 })
-  
+
   // Specific API fetches for My Activity tabs
   userStore.fetchActivitySummary()
   const role = authStore.user?.role
-  
+
   if (['alumni', 'student'].includes(role)) {
     jobsStore.fetchMyApplications()
     eventsStore.fetchMyRegisteredEvents()
@@ -522,15 +566,39 @@ const myRegisteredEvents = computed(() => eventsStore.myRegisteredEvents)
 const myJoinedGroups = computed(() => groupsStore.joinedGroups)
 const myOwnedGroups = computed(() => groupsStore.ownedGroups)
 
+const latestJobs = computed(() => {
+  return jobsStore.jobs
+    .filter(
+      (j) =>
+        j.status === 'active' ||
+        j.Status === 'active' ||
+        j.status === 'open' ||
+        j.Status === 'open',
+    )
+    .slice(0, 5)
+})
+
 const activeTab = ref('')
 const withdrawingId = ref(null)
 const tabs = computed(() => {
   const t = []
   const role = authStore.user?.role
   if (role === 'student' || role === 'alumni') {
-    t.push({ id: 'applications', label: 'My Applications', count: myJobApplications.value?.length || 0 })
-    t.push({ id: 'registered_events', label: 'Registered Events', count: myRegisteredEvents.value?.length || 0 })
-    t.push({ id: 'joined_groups', label: 'Joined Groups', count: myJoinedGroups.value?.length || 0 })
+    t.push({
+      id: 'applications',
+      label: 'My Applications',
+      count: myJobApplications.value?.length || 0,
+    })
+    t.push({
+      id: 'registered_events',
+      label: 'Registered Events',
+      count: myRegisteredEvents.value?.length || 0,
+    })
+    t.push({
+      id: 'joined_groups',
+      label: 'Joined Groups',
+      count: myJoinedGroups.value?.length || 0,
+    })
   }
   if (role === 'alumni' || role === 'partner') {
     t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value?.length || 0 })
@@ -544,14 +612,23 @@ const tabs = computed(() => {
 })
 
 import { watch } from 'vue'
-watch(tabs, (newTabs) => {
-  if (newTabs.length > 0 && !newTabs.find(t => t.id === activeTab.value)) {
-    activeTab.value = newTabs[0].id
-  }
-}, { immediate: true })
+watch(
+  tabs,
+  (newTabs) => {
+    if (newTabs.length > 0 && !newTabs.find((t) => t.id === activeTab.value)) {
+      activeTab.value = newTabs[0].id
+    }
+  },
+  { immediate: true },
+)
 
 const handleWithdraw = async (app) => {
-  if (!confirm(`Withdraw your application for "${app.Job?.Title || 'this job'}"? This cannot be undone.`)) return
+  if (
+    !confirm(
+      `Withdraw your application for "${app.Job?.Title || 'this job'}"? This cannot be undone.`,
+    )
+  )
+    return
   withdrawingId.value = app.ID
   try {
     await jobsStore.withdrawApplication(app.JobID)
@@ -565,12 +642,24 @@ const handleWithdraw = async (app) => {
 }
 
 const formatEventDate = (dateString) => {
+  if (!dateString) return 'Date TBD'
+
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+
+  // Check if date is invalid
+  if (Number.isNaN(date.getTime())) {
+    return 'Invalid Date'
+  }
+
+  try {
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  } catch (error) {
+    return 'Date Error'
+  }
 }
 </script>

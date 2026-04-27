@@ -1,17 +1,20 @@
 <template>
   <div class="flex gap-3 mt-3">
     <!-- Avatar -->
-    <div
-      class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-    >
-      {{ authorName.charAt(0) }}
-    </div>
+    <router-link :to="`/profile/${comment.UserID || comment.user_id || comment.userId || comment.User?.ID || comment.user?.id}`" class="block shrink-0">
+      <img v-if="comment.User?.picture_url || comment.user?.picture_url" :src="comment.User?.picture_url || comment.user?.picture_url" class="w-8 h-8 rounded-full object-cover border border-gray-100" />
+      <div v-else class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+        {{ authorName.charAt(0) }}
+      </div>
+    </router-link>
 
     <!-- Content Area -->
     <div class="flex-1">
       <!-- Comment Body -->
       <div class="bg-gray-100 rounded-lg px-3 py-2 inline-block min-w-[200px] w-full">
-        <p class="font-semibold text-sm text-gray-900">{{ authorName }}</p>
+        <router-link :to="`/profile/${comment.UserID || comment.user_id || comment.userId || comment.User?.ID || comment.user?.id}`" class="font-semibold text-sm text-gray-900 hover:text-blue-600 transition-colors">
+          {{ authorName }}
+        </router-link>
         <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.Content || comment.content }}</p>
       </div>
 
@@ -30,7 +33,8 @@
 
       <!-- Reply Form -->
       <div v-if="showReplyForm" class="mt-3 flex gap-2">
-        <div class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+        <img v-if="authStore.profileImage" :src="authStore.profileImage" class="w-6 h-6 rounded-full object-cover shrink-0 border border-gray-100" />
+        <div v-else class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
           {{ authStore.user?.name?.charAt(0) || 'U' }}
         </div>
         <div class="flex-1">

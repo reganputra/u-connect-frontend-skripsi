@@ -25,18 +25,41 @@
             :alt="event.title"
             class="w-full h-80 object-cover"
           />
-          <div v-else class="w-full h-48 bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center">
-             <svg class="w-16 h-16 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <div
+            v-else
+            class="w-full h-48 bg-linear-to-r from-blue-500 to-indigo-600 flex items-center justify-center"
+          >
+            <svg
+              class="w-16 h-16 text-white/50"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
           </div>
-          
+
           <div class="p-6 sm:p-8">
             <div class="flex flex-col gap-3 mb-6">
               <div class="flex items-center gap-3">
-                <span :class="['px-3 py-1 text-xs font-bold rounded uppercase tracking-wider', statusBadgeClass]">{{ prettyStatus }}</span>
+                <span
+                  :class="[
+                    'px-3 py-1 text-xs font-bold rounded uppercase tracking-wider',
+                    statusBadgeClass,
+                  ]"
+                  >{{ prettyStatus }}</span
+                >
               </div>
-              <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">{{ event.title }}</h1>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+                {{ event.title }}
+              </h1>
             </div>
-            
+
             <div class="prose max-w-none text-gray-700 text-lg leading-relaxed whitespace-pre-wrap">
               {{ event.description || 'No description provided.' }}
             </div>
@@ -48,7 +71,12 @@
           <template #header>
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-2xl font-bold text-gray-900">Event Agenda</h2>
-              <BaseButton v-if="isOwner" variant="outline" size="sm" @click="openAgendaFormForCreate">
+              <BaseButton
+                v-if="isOwner"
+                variant="outline"
+                size="sm"
+                @click="openAgendaFormForCreate"
+              >
                 Add Agenda
               </BaseButton>
             </div>
@@ -60,17 +88,30 @@
               :key="agenda.id"
               class="relative pl-6 pb-6 border-l-2 border-blue-200 last:border-l-0 last:pb-0 group"
             >
-              <div class="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1.5 group-hover:scale-125 transition-transform"></div>
-              <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div
+                class="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1.5 group-hover:scale-125 transition-transform"
+              ></div>
+              <div
+                class="bg-gray-50 rounded-xl p-4 border border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              >
                 <div>
                   <p class="font-bold text-gray-900 text-lg">{{ agenda.description }}</p>
                   <p class="text-sm font-medium text-blue-600 mt-1 flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
                     {{ formatTime(agenda.agendaTime) }}
                   </p>
                 </div>
                 <div v-if="isOwner" class="flex items-center gap-2">
-                  <BaseButton variant="secondary" size="sm" @click="openAgendaFormForEdit(agenda)">Edit</BaseButton>
+                  <BaseButton variant="secondary" size="sm" @click="openAgendaFormForEdit(agenda)"
+                    >Edit</BaseButton
+                  >
                   <BaseButton
                     variant="danger"
                     size="sm"
@@ -93,7 +134,17 @@
           </template>
 
           <template v-if="isOwner">
-            <p class="text-sm text-gray-600 mb-4">Total: {{ participantsCount }} participants</p>
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-sm text-gray-600">Total: {{ participantsCount }} participants</p>
+              <BaseButton
+                v-if="participantsCount > 0"
+                variant="outline"
+                size="sm"
+                @click="showParticipantsModal = true"
+              >
+                View All Participants
+              </BaseButton>
+            </div>
             <div
               v-if="participantsData.length"
               class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
@@ -101,15 +152,23 @@
               <div
                 v-for="participant in participantsData"
                 :key="participant.userId"
-                class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl hover:shadow-md transition-shadow"
+                @click="navigateToProfile(participant.userId)"
+                class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl hover:shadow-md hover:bg-gray-50 transition-all cursor-pointer"
               >
-                <img v-if="participant.profileImage" :src="participant.profileImage" class="w-10 h-10 flex-shrink-0 rounded-full object-cover shadow-sm" />
-                <div v-else
-                  class="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
+                <img
+                  v-if="participant.profileImage"
+                  :src="participant.profileImage"
+                  class="w-10 h-10 shrink-0 rounded-full object-cover shadow-sm"
+                />
+                <div
+                  v-else
+                  class="w-10 h-10 shrink-0 bg-linear-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
                 >
                   {{ participant.name.charAt(0) }}
                 </div>
-                <span class="text-sm font-semibold text-gray-900 truncate">{{ participant.name }}</span>
+                <span class="text-sm font-semibold text-gray-900 truncate">{{
+                  participant.name
+                }}</span>
               </div>
             </div>
             <EmptyState
@@ -120,25 +179,40 @@
           </template>
 
           <template v-else>
-            <p class="text-sm text-gray-600 mb-4">
-              {{ participantsCount }} people registered for this event
-            </p>
-            <div
-              v-if="displayedParticipants.length"
-              class="grid grid-cols-2 sm:grid-cols-3 gap-4"
-            >
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-sm text-gray-600">
+                {{ participantsCount }} people registered for this event
+              </p>
+              <BaseButton
+                v-if="participantsCount > 0"
+                variant="outline"
+                size="sm"
+                @click="showParticipantsModal = true"
+              >
+                View All Participants
+              </BaseButton>
+            </div>
+            <div v-if="displayedParticipants.length" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div
                 v-for="participant in displayedParticipants"
                 :key="participant.userId"
-                class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl"
+                @click="navigateToProfile(participant.userId)"
+                class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl hover:bg-gray-50 transition-all cursor-pointer"
               >
-                <img v-if="participant.profileImage" :src="participant.profileImage" class="w-10 h-10 flex-shrink-0 rounded-full object-cover shadow-sm" />
-                <div v-else
-                  class="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
+                <img
+                  v-if="participant.profileImage"
+                  :src="participant.profileImage"
+                  class="w-10 h-10 shrink-0 rounded-full object-cover shadow-sm"
+                />
+                <div
+                  v-else
+                  class="w-10 h-10 shrink-0 bg-linear-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
                 >
                   {{ participant.name.charAt(0) }}
                 </div>
-                <span class="text-sm font-semibold text-gray-900 truncate">{{ participant.name }}</span>
+                <span class="text-sm font-semibold text-gray-900 truncate">{{
+                  participant.name
+                }}</span>
               </div>
             </div>
             <p v-if="participantsData.length > 5" class="text-xs text-gray-500 mt-4 text-center">
@@ -170,22 +244,46 @@
                   >
                     Register Now
                   </BaseButton>
-                  <p v-if="isRegisterDisabled" class="text-sm text-red-500 text-center mt-3 font-medium">
+                  <p
+                    v-if="isRegisterDisabled"
+                    class="text-sm text-red-500 text-center mt-3 font-medium"
+                  >
                     Registration is unavailable for this event.
                   </p>
                 </template>
                 <div v-else class="space-y-4">
-                  <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center shadow-sm">
-                    <svg class="w-10 h-10 text-green-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <div
+                    class="bg-green-50 border border-green-200 rounded-xl p-4 text-center shadow-sm"
+                  >
+                    <svg
+                      class="w-10 h-10 text-green-500 mx-auto mb-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
                     <p class="font-bold text-green-800 text-lg">You are registered!</p>
                   </div>
-                  <BaseButton variant="danger" class="w-full font-bold py-2.5" :loading="submitting" @click="handleCancelRSVP">
+                  <BaseButton
+                    variant="danger"
+                    class="w-full font-bold py-2.5"
+                    :loading="submitting"
+                    @click="handleCancelRSVP"
+                  >
                     Cancel Registration
                   </BaseButton>
                 </div>
               </div>
               <div v-else-if="!isOwner">
-                 <BaseButton variant="secondary" class="w-full py-3" disabled>Log in as Student to Register</BaseButton>
+                <BaseButton variant="secondary" class="w-full py-3" disabled
+                  >Log in as Student to Register</BaseButton
+                >
               </div>
             </div>
 
@@ -195,34 +293,102 @@
             <h3 class="text-lg font-bold text-gray-900 mb-4">Event Summary</h3>
             <ul class="space-y-4">
               <li class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <svg
+                  class="w-5 h-5 text-gray-400 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Date & Time</p>
-                  <p class="text-sm font-medium text-gray-900 mt-0.5">{{ formatDate(event.startTime) }}</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
+                    Date & Time
+                  </p>
+                  <p class="text-sm font-medium text-gray-900 mt-0.5">
+                    {{ formatDate(event.startTime) }}
+                  </p>
                 </div>
               </li>
-              
+
               <li class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <svg
+                  class="w-5 h-5 text-gray-400 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Location</p>
-                  <p class="text-sm font-medium text-gray-900 mt-0.5">{{ event.location || '-' }}</p>
+                  <p class="text-sm font-medium text-gray-900 mt-0.5">
+                    {{ event.location || '-' }}
+                  </p>
                 </div>
               </li>
 
               <li class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                <svg
+                  class="w-5 h-5 text-gray-400 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                  />
+                </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Organizer</p>
-                  <p class="text-sm font-medium text-gray-900 mt-0.5">{{ event.organizer || '-' }}</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
+                    Organizer
+                  </p>
+                  <p class="text-sm font-medium text-gray-900 mt-0.5">
+                    {{ event.organizer || '-' }}
+                  </p>
                 </div>
               </li>
 
               <li class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <svg
+                  class="w-5 h-5 text-gray-400 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Availability</p>
-                  <p class="text-sm font-medium text-gray-900 mt-0.5">{{ participantsCount }} / {{ event.capacity || 'Unlimited' }} registered</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
+                    Availability
+                  </p>
+                  <p class="text-sm font-medium text-gray-900 mt-0.5">
+                    {{ participantsCount }} / {{ event.capacity || 'Unlimited' }} registered
+                  </p>
                   <p
                     :class="[
                       'text-xs font-bold mt-1.5 inline-block px-2.5 py-1 rounded',
@@ -239,8 +405,16 @@
 
             <!-- Admin / Owner Actions -->
             <div v-if="isOwner" class="pt-6 mt-6 border-t border-gray-100 space-y-3">
-              <BaseButton variant="outline" class="w-full justify-center" @click="openEditModal">Edit Event</BaseButton>
-              <BaseButton variant="danger" class="w-full justify-center" :loading="deleting" @click="handleDelete">Delete Event</BaseButton>
+              <BaseButton variant="outline" class="w-full justify-center" @click="openEditModal"
+                >Edit Event</BaseButton
+              >
+              <BaseButton
+                variant="danger"
+                class="w-full justify-center"
+                :loading="deleting"
+                @click="handleDelete"
+                >Delete Event</BaseButton
+              >
             </div>
 
             <!-- Report Button -->
@@ -250,7 +424,12 @@
                 class="text-sm font-medium text-gray-500 hover:text-red-600 flex items-center justify-center w-full transition-colors py-2"
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  />
                 </svg>
                 Report this Event
               </button>
@@ -328,6 +507,13 @@
       @submit="handleReport"
     />
 
+    <!-- Participants List Modal -->
+    <ParticipantsList
+      :show="showParticipantsModal"
+      :event-id="route.params.id"
+      @close="showParticipantsModal = false"
+    />
+
     <!-- Toast Notification (for RSVP) -->
     <Teleport to="body">
       <Transition name="reminder-toast">
@@ -335,10 +521,20 @@
           v-if="showReminderToast"
           class="fixed bottom-6 right-6 max-w-sm w-full bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden z-50 flex items-start gap-3 p-4"
         >
-          <div class="flex-shrink-0">
+          <div class="shrink-0">
             <div class="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center">
-              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              <svg
+                class="w-5 h-5 text-blue-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                />
               </svg>
             </div>
           </div>
@@ -350,10 +546,15 @@
           </div>
           <button
             @click="showReminderToast = false"
-            class="flex-shrink-0 text-gray-400 hover:text-gray-500 transition-colors"
+            class="shrink-0 text-gray-400 hover:text-gray-500 transition-colors"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -361,7 +562,6 @@
     </Teleport>
   </div>
 </template>
-
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
@@ -376,6 +576,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
+import ParticipantsList from '@/components/events/ParticipantsList.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -395,6 +596,7 @@ const showEditModal = ref(false)
 const showReportModal = ref(false)
 const showError = ref(false)
 const showAgendaModal = ref(false)
+const showParticipantsModal = ref(false)
 const errorMessage = ref('')
 const showReminderToast = ref(false)
 let reminderToastTimer = null
@@ -483,7 +685,6 @@ const seatsLabel = computed(() => {
   return `${remainingSeats.value} seats remaining`
 })
 
-
 const loadEvent = async () => {
   loadingInitial.value = true
   try {
@@ -513,7 +714,9 @@ const handleRSVP = async () => {
     // Show 24-hour reminder info toast
     if (reminderToastTimer) clearTimeout(reminderToastTimer)
     showReminderToast.value = true
-    reminderToastTimer = setTimeout(() => { showReminderToast.value = false }, 6000)
+    reminderToastTimer = setTimeout(() => {
+      showReminderToast.value = false
+    }, 6000)
   } catch (error) {
     errorMessage.value = error?.message || 'Failed to register for event.'
     showError.value = true
@@ -739,6 +942,12 @@ const combineDateWithTime = (baseDateString, timeString) => {
   baseDate.setHours(hours, minutes, 0, 0)
   return baseDate.toISOString()
 }
+
+const navigateToProfile = (userId) => {
+  if (userId) {
+    router.push(`/profile/${userId}`)
+  }
+}
 </script>
 
 <style scoped>
@@ -756,7 +965,11 @@ const combineDateWithTime = (baseDateString, timeString) => {
 }
 
 @keyframes shrink {
-  from { width: 100%; }
-  to { width: 0%; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
 }
 </style>

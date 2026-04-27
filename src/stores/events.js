@@ -35,7 +35,13 @@ export const useEventsStore = defineStore('events', () => {
     name:
       item?.name ?? item?.Name ?? item?.user_name ?? item?.UserName ?? item?.User?.Name ?? 'User',
     profileImage:
-      item?.User?.picture_url ?? item?.User?.PictureURL ?? item?.User?.ProfilePicture ?? null,
+      item?.User?.picture_url ??
+      item?.User?.PictureURL ??
+      item?.User?.ProfilePicture ??
+      item?.picture_url ??
+      item?.ProfilePicture ??
+      item?.ProfilePictureUrl ??
+      null,
     raw: item,
   })
 
@@ -164,9 +170,7 @@ export const useEventsStore = defineStore('events', () => {
     if (!event) return false
 
     const eventParticipants = event.participants || []
-    return eventParticipants.some(
-      (p) => Number(p?.userId) === Number(userId),
-    )
+    return eventParticipants.some((p) => Number(p?.userId) === Number(userId))
   }
 
   const getEventStatus = (event) => {

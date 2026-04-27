@@ -1,9 +1,7 @@
 <template>
   <BaseCard class="hover:shadow-md transition-shadow duration-200 group !p-0 overflow-hidden">
-
     <!-- Card Body -->
     <div class="p-4 sm:p-5">
-
       <!-- ── Post Header ── -->
       <div class="flex items-start justify-between mb-3">
         <div class="flex items-center gap-2.5">
@@ -14,20 +12,29 @@
               :alt="post.author?.name"
               class="w-10 h-10 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
             />
-            <div v-else class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-80 transition-opacity">
+            <div
+              v-else
+              class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-80 transition-opacity"
+            >
               {{ post.author?.name?.charAt(0)?.toUpperCase() || 'U' }}
             </div>
           </router-link>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <router-link :to="`/profile/${post.authorId}`" class="hover:underline">
-                <span class="font-semibold text-gray-900 text-sm leading-tight">{{ post.author?.name }}</span>
+                <span class="font-semibold text-gray-900 text-sm leading-tight">{{
+                  post.author?.name
+                }}</span>
               </router-link>
-              <span v-if="post.author?.role === 'alumni'" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700">Alumni</span>
+              <span
+                v-if="post.author?.role === 'alumni'"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700"
+                >Alumni</span
+              >
             </div>
             <div class="flex items-center gap-1.5 text-xs text-gray-400 mt-0.5 flex-wrap">
               <span>{{ formatDate(post.createdAt) }}</span>
-              <span v-if="post.updatedAt" class="text-gray-300">· Edited</span>
+              <span v-if="post.updatedAt" class="text-gray-300"></span>
               <template v-if="post.category">
                 <span class="text-gray-300">·</span>
                 <span class="text-blue-500 font-medium">{{ post.category }}</span>
@@ -43,32 +50,63 @@
             class="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-400 hover:text-gray-600"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+              <path
+                d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"
+              />
             </svg>
           </button>
           <div
             v-if="showMenu"
-            v-click-outside="() => showMenu = false"
+            v-click-outside="() => (showMenu = false)"
             class="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20 overflow-hidden"
           >
             <template v-if="isAuthor">
-              <button @click="handleEdit" class="w-full text-left px-4 py-2.5 hover:bg-gray-50 flex items-center gap-2.5 text-sm font-medium text-gray-700">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              <button
+                @click="handleEdit"
+                class="w-full text-left px-4 py-2.5 hover:bg-gray-50 flex items-center gap-2.5 text-sm font-medium text-gray-700"
+              >
+                <svg
+                  class="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
                 </svg>
                 Edit Post
               </button>
-              <button @click="handleDelete" class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600">
+              <button
+                @click="handleDelete"
+                class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
+              >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
                 </svg>
                 Delete Post
               </button>
             </template>
             <template v-else>
-              <button @click="handleReport" class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600">
+              <button
+                @click="handleReport"
+                class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
+              >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
+                  />
                 </svg>
                 Report Post
               </button>
@@ -82,7 +120,9 @@
         <p
           class="text-gray-800 whitespace-pre-wrap text-[15px] leading-relaxed"
           :class="{ 'line-clamp-3': !isExpanded && needsExpansion }"
-        >{{ post.content }}</p>
+        >
+          {{ post.content }}
+        </p>
         <button
           v-if="needsExpansion"
           @click.stop="isExpanded = !isExpanded"
@@ -91,8 +131,8 @@
           {{ isExpanded ? 'Show less' : '…see more' }}
         </button>
       </div>
-
-    </div><!-- end .p-4 -->
+    </div>
+    <!-- end .p-4 -->
 
     <!-- ── Post Images (full-bleed) ── -->
     <div
@@ -100,16 +140,11 @@
       class="mb-0 cursor-pointer overflow-hidden max-h-[480px] bg-gray-100"
       @click="$router.push(`/feed/${post.id}`)"
     >
-      <ImageCarousel
-        :images="post.images"
-        aspect-ratio="16/9"
-        class="w-full"
-      />
+      <ImageCarousel :images="post.images" aspect-ratio="16/9" class="w-full" />
     </div>
 
     <!-- ── Engagement + Actions ── -->
     <div class="px-4 sm:px-5 pb-2 pt-2">
-
       <!-- Stats row -->
       <div
         v-if="likeCount > 0 || upvoteCount > 0 || downvoteCount > 0 || post.commentCount > 0"
@@ -120,13 +155,18 @@
           <span v-if="likeCount > 0" class="flex items-center gap-1">
             <span class="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
               <svg class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
+                <path
+                  d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z"
+                />
               </svg>
             </span>
             <span class="font-medium text-gray-500">{{ likeCount }}</span>
           </span>
           <!-- Vote count -->
-          <span v-if="upvoteCount > 0 || downvoteCount > 0" class="flex items-center gap-1 font-medium text-gray-500">
+          <span
+            v-if="upvoteCount > 0 || downvoteCount > 0"
+            class="flex items-center gap-1 font-medium text-gray-500"
+          >
             <span class="text-green-500">↑{{ upvoteCount }}</span>
             <span class="text-red-400">↓{{ downvoteCount }}</span>
           </span>
@@ -143,16 +183,24 @@
 
       <!-- Action bar -->
       <div class="flex items-center gap-0.5 -mx-1">
-
         <!-- Upvote -->
         <button
           @click.stop="handleUpvote"
           class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
-          :class="hasUpvoted ? 'text-green-600 bg-green-50' : 'text-gray-500 hover:text-green-600 hover:bg-green-50'"
+          :class="
+            hasUpvoted
+              ? 'text-green-600 bg-green-50'
+              : 'text-gray-500 hover:text-green-600 hover:bg-green-50'
+          "
           title="Upvote"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              d="M5 15l7-7 7 7"
+            />
           </svg>
           <span class="hidden sm:inline">Upvote</span>
         </button>
@@ -161,11 +209,20 @@
         <button
           @click.stop="handleDownvote"
           class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
-          :class="hasDownvoted ? 'text-red-500 bg-red-50' : 'text-gray-500 hover:text-red-500 hover:bg-red-50'"
+          :class="
+            hasDownvoted
+              ? 'text-red-500 bg-red-50'
+              : 'text-gray-500 hover:text-red-500 hover:bg-red-50'
+          "
           title="Downvote"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
           <span class="hidden sm:inline">Downvote</span>
         </button>
@@ -177,7 +234,11 @@
         <button
           @click.stop="handleLike"
           class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
-          :class="hasLiked ? 'text-blue-600 bg-blue-50' : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'"
+          :class="
+            hasLiked
+              ? 'text-blue-600 bg-blue-50'
+              : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+          "
         >
           <svg
             class="w-4 h-4"
@@ -186,7 +247,11 @@
             stroke-width="2"
             viewBox="0 0 24 24"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
+            />
           </svg>
           <span>Like</span>
         </button>
@@ -196,18 +261,31 @@
           @click="$router.push(`/feed/${post.id}`)"
           class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-all active:scale-95"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            />
           </svg>
           <span>Comment</span>
         </button>
-
       </div>
     </div>
 
     <!-- ── Comments Section (inline, when opened from detail) ── -->
-    <CommentSection v-if="showComments" :post-id="post.id" :comments="comments" class="px-4 sm:px-5 pb-4" />
-
+    <CommentSection
+      v-if="showComments"
+      :post-id="post.id"
+      :comments="comments"
+      class="px-4 sm:px-5 pb-4"
+    />
   </BaseCard>
 
   <!-- ── Edit Post Modal ── -->
@@ -226,7 +304,9 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option :value="null">No category</option>
-          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">{{ cat }}</option>
+          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
+            {{ cat }}
+          </option>
         </select>
       </div>
 
@@ -245,9 +325,16 @@
           class="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
         >
           <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
           </svg>
-          <span class="text-sm text-gray-600">Add/Replace photos ({{ editImages.length }} selected)</span>
+          <span class="text-sm text-gray-600"
+            >Add/Replace photos ({{ editImages.length }} selected)</span
+          >
         </button>
       </div>
 
@@ -257,7 +344,9 @@
           <button
             @click="removeEditImage(index)"
             class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-          >×</button>
+          >
+            ×
+          </button>
         </div>
       </div>
     </div>
@@ -270,7 +359,9 @@
   <!-- ── Report Post Modal ── -->
   <BaseModal v-model="showReportModal" title="Report Post" size="md">
     <div class="space-y-4">
-      <p class="text-sm text-gray-600">Please select a reason for reporting this post. Our team will review it shortly.</p>
+      <p class="text-sm text-gray-600">
+        Please select a reason for reporting this post. Our team will review it shortly.
+      </p>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Reason *</label>
         <select
@@ -278,11 +369,19 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="">Select a reason</option>
-          <option v-for="reason in reportsStore.reportReasons" :key="reason.value" :value="reason.value">{{ reason.label }}</option>
+          <option
+            v-for="reason in reportsStore.reportReasons"
+            :key="reason.value"
+            :value="reason.value"
+          >
+            {{ reason.label }}
+          </option>
         </select>
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Additional Details (Optional)</label>
+        <label class="block text-sm font-medium text-gray-700 mb-2"
+          >Additional Details (Optional)</label
+        >
         <textarea
           v-model="reportDescription"
           placeholder="Provide more context about why you're reporting this post..."
@@ -299,10 +398,10 @@
         @click="submitReport"
         :loading="reportLoading"
         :disabled="!reportReason || (reportReason === 'other' && !reportDescription.trim())"
-      >Submit Report</BaseButton>
+        >Submit Report</BaseButton
+      >
     </template>
   </BaseModal>
-
 </template>
 
 <script setup>
@@ -351,7 +450,7 @@ const hasDownvoted = computed(() => postsStore.hasUserDownvoted(props.post.id, a
 
 const likeCount = computed(() => {
   if (!props.post?.reactions) return 0
-  return props.post.reactions.filter(r => r.emoji === 'like').length
+  return props.post.reactions.filter((r) => r.emoji === 'like').length
 })
 const upvoteCount = computed(() => props.post.upvotes?.length || 0)
 const downvoteCount = computed(() => props.post.downvotes?.length || 0)

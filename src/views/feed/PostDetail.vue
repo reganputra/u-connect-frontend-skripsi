@@ -1,13 +1,17 @@
 <template>
   <div v-if="post" class="max-w-2xl mx-auto space-y-4">
-
     <!-- Back Button -->
     <button
       @click="$router.push('/feed')"
       class="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors text-sm font-medium"
     >
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 19l-7-7m0 0l7-7m-7 7h18"
+        />
       </svg>
       Back to Feed
     </button>
@@ -22,7 +26,9 @@
       <!-- Add Comment -->
       <div class="mb-6">
         <div class="flex gap-3">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm flex-shrink-0">
+          <div
+            class="w-9 h-9 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shrink-0"
+          >
             {{ authStore.user?.name?.charAt(0)?.toUpperCase() }}
           </div>
           <div class="flex-1">
@@ -33,7 +39,12 @@
               placeholder="Write a comment…"
             ></textarea>
             <div class="flex justify-end mt-2">
-              <BaseButton variant="primary" @click="handleAddComment" :loading="isCommenting" :disabled="!newComment.trim()">
+              <BaseButton
+                variant="primary"
+                @click="handleAddComment"
+                :loading="isCommenting"
+                :disabled="!newComment.trim()"
+              >
                 Post Comment
               </BaseButton>
             </div>
@@ -54,7 +65,6 @@
         </div>
       </div>
     </BaseCard>
-
   </div>
 
   <!-- Loading State -->
@@ -78,7 +88,7 @@ const router = useRouter()
 const postsStore = usePostsStore()
 const authStore = useAuthStore()
 
-const post = computed(() => postsStore.posts.find(p => p.id === parseInt(route.params.postId)))
+const post = computed(() => postsStore.posts.find((p) => p.id === parseInt(route.params.postId)))
 const newComment = ref('')
 const isCommenting = ref(false)
 
