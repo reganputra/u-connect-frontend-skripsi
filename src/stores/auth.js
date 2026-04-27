@@ -78,6 +78,7 @@ export const useAuthStore = defineStore('auth', () => {
             role: rawMe.role || rawMe.Role || user.value?.role,
             isActive: rawMe.is_active !== undefined ? rawMe.is_active : (rawMe.IsActive !== undefined ? rawMe.IsActive : user.value?.isActive),
             photo: rawMe.picture_url || rawMe.PictureURL || user.value?.photo,
+            profileImage: rawMe.picture_url || rawMe.PictureURL || user.value?.profileImage || user.value?.photo,
             major: rawMe.major || rawMe.Major || user.value?.major,
             faculty: rawMe.faculty || rawMe.Faculty || user.value?.faculty,
             enrollmentYear: rawMe.year_enroll || rawMe.YearEnroll || user.value?.enrollmentYear,

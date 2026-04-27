@@ -6,6 +6,8 @@ export const useEventsStore = defineStore('events', () => {
   const events = ref([])
   const currentEvent = ref(null)
   const participants = ref([])
+  const myOwnedEvents = ref([])
+  const myRegisteredEvents = ref([])
   const pagination = ref({
     total: 0,
     page: 1,
@@ -32,6 +34,8 @@ export const useEventsStore = defineStore('events', () => {
       null,
     name:
       item?.name ?? item?.Name ?? item?.user_name ?? item?.UserName ?? item?.User?.Name ?? 'User',
+    profileImage:
+      item?.User?.picture_url ?? item?.User?.PictureURL ?? item?.User?.ProfilePicture ?? null,
     raw: item,
   })
 
@@ -211,6 +215,44 @@ export const useEventsStore = defineStore('events', () => {
       }
     } catch (error) {
       console.error('Failed to fetch events:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchMyOwnedEvents = async (params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
+
+      const res = await apiFetch(`/api/events/mine/owned?${queryParams.toString()}`)
+      const payload = res?.data || {}
+      const list = payload?.events || payload?.data || []
+      myOwnedEvents.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+    } catch (error) {
+      console.error('Failed to fetch my owned events:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchMyRegisteredEvents = async (params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
+
+      const res = await apiFetch(`/api/events/mine/registered?${queryParams.toString()}`)
+      const payload = res?.data || {}
+      const list = payload?.events || payload?.data || []
+      myRegisteredEvents.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+    } catch (error) {
+      console.error('Failed to fetch my registered events:', error)
       throw error
     } finally {
       loading.value = false
@@ -459,6 +501,8 @@ export const useEventsStore = defineStore('events', () => {
     events,
     currentEvent,
     participants,
+    myOwnedEvents,
+    myRegisteredEvents,
     pagination,
     loading,
     upcomingEvents,
@@ -469,6 +513,8 @@ export const useEventsStore = defineStore('events', () => {
     hasRSVP,
     getEventStatus,
     fetchEvents,
+    fetchMyOwnedEvents,
+    fetchMyRegisteredEvents,
     fetchEventById,
     fetchParticipants,
     rsvpEvent,

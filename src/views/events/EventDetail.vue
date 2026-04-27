@@ -103,7 +103,8 @@
                 :key="participant.userId"
                 class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl hover:shadow-md transition-shadow"
               >
-                <div
+                <img v-if="participant.profileImage" :src="participant.profileImage" class="w-10 h-10 flex-shrink-0 rounded-full object-cover shadow-sm" />
+                <div v-else
                   class="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
                 >
                   {{ participant.name.charAt(0) }}
@@ -131,7 +132,8 @@
                 :key="participant.userId"
                 class="flex items-center gap-3 p-3 bg-white border border-gray-100 shadow-sm rounded-xl"
               >
-                <div
+                <img v-if="participant.profileImage" :src="participant.profileImage" class="w-10 h-10 flex-shrink-0 rounded-full object-cover shadow-sm" />
+                <div v-else
                   class="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold"
                 >
                   {{ participant.name.charAt(0) }}

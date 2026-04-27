@@ -31,18 +31,18 @@
         </p>
 
         <!-- Stats -->
-        <div class="flex justify-around py-3 border-t border-gray-200 mt-3">
+        <div class="grid grid-cols-3 gap-2 py-3 border-t border-gray-200 mt-3">
           <div class="text-center">
-            <p class="text-sm font-semibold text-gray-900">{{ userStore.users.length }}</p>
-            <p class="text-xs text-gray-600">Connections</p>
+            <p class="text-sm font-semibold text-gray-900">{{ followersCount }}</p>
+            <p class="text-[10px] sm:text-xs text-gray-600 truncate">Followers</p>
           </div>
-          <div class="text-center">
+          <div class="text-center border-l border-r border-gray-100">
             <p class="text-sm font-semibold text-gray-900">{{ userPostsCount }}</p>
-            <p class="text-xs text-gray-600">Posts</p>
+            <p class="text-[10px] sm:text-xs text-gray-600 truncate">Posts</p>
           </div>
           <div class="text-center">
             <p class="text-sm font-semibold text-gray-900">{{ userGroupsCount }}</p>
-            <p class="text-xs text-gray-600">Groups</p>
+            <p class="text-[10px] sm:text-xs text-gray-600 truncate">Groups</p>
           </div>
         </div>
 
@@ -110,7 +110,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import { usePostsStore } from '@/stores/posts'
@@ -133,11 +133,22 @@ const employmentInfo = computed(() => {
   return null
 })
 
+const followersCount = computed(() => {
+  return userStore.followersOf[authStore.user?.id]?.length || 0
+})
+
 const userPostsCount = computed(() => {
-  return postsStore.posts.filter((p) => p.authorId === authStore.user?.id).length
+  return userStore.activitySummary?.posts_created || postsStore.posts.filter((p) => p.authorId === authStore.user?.id).length
 })
 
 const userGroupsCount = computed(() => {
-  return groupsStore.joinedGroupIds?.size || 0
+  return (userStore.activitySummary?.groups_joined || 0) + (userStore.activitySummary?.groups_owned || groupsStore.joinedGroupIds?.size || 0)
+})
+
+onMounted(() => {
+  userStore.fetchActivitySummary()
+  if (authStore.user?.id) {
+    userStore.fetchFollowers(authStore.user.id)
+  }
 })
 </script>

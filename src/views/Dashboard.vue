@@ -6,8 +6,8 @@
       <p class="text-blue-100">Track your applications, posts, and engagement</p>
     </div>
 
-    <!-- Quick Stats -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <!-- Quick Stats (Hidden for now until we migrate to activity summary API) -->
+    <div v-if="false" class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <BaseCard hover class="text-center">
         <div class="p-4">
           <div
@@ -221,7 +221,7 @@
         </div>
       </div>
 
-      <!-- My Events -->
+      <!-- My Owned Events -->
       <div v-if="activeTab === 'events'" class="space-y-4">
         <div
           v-for="event in myEvents"
@@ -233,7 +233,7 @@
             <div>
               <h3 class="font-medium text-gray-900 mb-1">{{ event.title }}</h3>
               <p class="text-xs text-gray-600">
-                {{ new Date(event.date).toLocaleDateString() }} • {{ event.location }}
+                {{ new Date(event.date || event.startTime).toLocaleDateString() }} • {{ event.location }}
               </p>
             </div>
             <span
@@ -252,43 +252,127 @@
           You haven't created any events.
         </div>
       </div>
+
+      <!-- My Registered Events -->
+      <div v-if="activeTab === 'registered_events'" class="space-y-4">
+        <div
+          v-for="event in myRegisteredEvents"
+          :key="event.id"
+          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/events/${event.id}`)"
+        >
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-medium text-gray-900 mb-1">{{ event.title }}</h3>
+              <p class="text-xs text-gray-600">
+                {{ new Date(event.date || event.startTime).toLocaleDateString() }} • {{ event.location }}
+              </p>
+            </div>
+            <span
+              :class="[
+                'badge',
+                eventsStore.getEventStatus(event) === 'upcoming'
+                  ? 'badge-primary'
+                  : 'badge-secondary',
+              ]"
+            >
+              {{ eventsStore.getEventStatus(event) }}
+            </span>
+          </div>
+        </div>
+        <div v-if="myRegisteredEvents.length === 0" class="text-center py-8 text-gray-500">
+          You haven't registered for any events.
+        </div>
+      </div>
+
+      <!-- My Joined Groups -->
+      <div v-if="activeTab === 'joined_groups'" class="space-y-4">
+        <div
+          v-for="group in myJoinedGroups"
+          :key="group.ID || group.id"
+          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/groups/${group.ID || group.id}`)"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.Name || group.name }}</h3>
+              <p class="text-xs text-gray-500">{{ group.Category || group.category }} • {{ group.MembersCount || group.members_count || 0 }} members</p>
+            </div>
+          </div>
+        </div>
+        <div v-if="myJoinedGroups.length === 0" class="text-center py-8 text-gray-500">
+          You haven't joined any groups yet.
+        </div>
+      </div>
+
+      <!-- My Owned Groups -->
+      <div v-if="activeTab === 'owned_groups'" class="space-y-4">
+        <div
+          v-for="group in myOwnedGroups"
+          :key="group.ID || group.id"
+          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
+          @click="$router.push(`/groups/${group.ID || group.id}`)"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.Name || group.name }}</h3>
+              <p class="text-xs text-gray-500">{{ group.Category || group.category }} • {{ group.MembersCount || group.members_count || 0 }} members</p>
+            </div>
+          </div>
+        </div>
+        <div v-if="myOwnedGroups.length === 0" class="text-center py-8 text-gray-500">
+          You haven't created any groups yet.
+        </div>
+      </div>
     </BaseCard>
 
     <!-- Activity Feed -->
 
     <!-- Recent Activities - 3 Columns -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Recent Forum Threads -->
+      <!-- Recent Posts -->
       <BaseCard>
         <template #header>
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">Recent Discussions</h2>
-            <router-link to="/forum" class="text-sm text-blue-600 hover:text-blue-700"
+            <h2 class="text-xl font-semibold">Recent Posts</h2>
+            <router-link to="/feed" class="text-sm text-blue-600 hover:text-blue-700"
               >View all</router-link
             >
           </div>
         </template>
         <div class="space-y-3">
           <div
-            v-for="thread in forumStore.threads.slice(0, 5)"
-            :key="thread.id"
+            v-for="post in postsStore.posts.slice(0, 5)"
+            :key="post.id"
             class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-            @click="$router.push(`/forum/${thread.id}`)"
+            @click="$router.push(`/feed/${post.id}`)"
           >
             <div class="flex items-start gap-3 mb-2">
+              <img
+                v-if="post.author?.profileImage"
+                :src="post.author.profileImage"
+                class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+              />
               <div
+                v-else
                 class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0"
               >
-                {{ thread.author.name.charAt(0) }}
+                {{ post.author?.name?.charAt(0) || 'U' }}
               </div>
               <div class="flex-1 min-w-0">
-                <h3 class="font-medium text-gray-900 text-sm line-clamp-1">{{ thread.title }}</h3>
-                <p class="text-xs text-gray-500">{{ thread.author.name }}</p>
+                <p class="font-medium text-gray-900 text-sm line-clamp-2">{{ post.content }}</p>
+                <p class="text-xs text-gray-500">{{ post.author?.name || 'Unknown User' }}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 ml-11">
-              <span class="badge badge-primary text-xs">{{ thread.category }}</span>
-              <span class="text-xs text-gray-500">{{ thread.replyCount }} replies</span>
+            <div class="flex items-center gap-4 ml-11 mt-1 text-xs text-gray-500">
+              <span class="flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path></svg>
+                {{ post.reactions?.length || 0 }}
+              </span>
+              <span class="flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                {{ post.comments?.length || 0 }}
+              </span>
             </div>
           </div>
         </div>
@@ -384,8 +468,9 @@ import { useAuthStore } from '@/stores/auth'
 import { useForumStore } from '@/stores/forum'
 import { useJobsStore } from '@/stores/jobs'
 import { useEventsStore } from '@/stores/events'
-import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
+import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
+import { usePostsStore } from '@/stores/posts'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -393,49 +478,77 @@ const authStore = useAuthStore()
 const forumStore = useForumStore()
 const jobsStore = useJobsStore()
 const eventsStore = useEventsStore()
-const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
+const groupsStore = useDiscussionGroupsStore()
+const postsStore = usePostsStore()
 
 const currentUser = computed(() => userStore.getUserById(authStore.user?.ID || authStore.user?.id))
 
 onMounted(() => {
-  jobsStore.fetchJobs({ limit: 10, status: 'open' })
-  jobsStore.fetchMyApplications()
-  // Other fetches if needed
+  // Global fetches for recent activity feed
+  jobsStore.fetchJobs({ limit: 5, status: 'open' })
+  postsStore.fetchFeed(1, 5)
+  eventsStore.fetchEvents({ limit: 5 })
+  
+  // Specific API fetches for My Activity tabs
+  userStore.fetchActivitySummary()
+  const role = authStore.user?.role
+  
+  if (['alumni', 'student'].includes(role)) {
+    jobsStore.fetchMyApplications()
+    eventsStore.fetchMyRegisteredEvents()
+    groupsStore.fetchJoinedGroups()
+  }
+  if (['alumni', 'partner'].includes(role)) {
+    jobsStore.fetchMyOwnedJobs()
+    eventsStore.fetchMyOwnedEvents()
+  }
+  if (role === 'alumni') {
+    groupsStore.fetchOwnedGroups()
+  }
 })
 
 const myJobApplications = computed(() => jobsStore.myApplications)
 
-const myJobPostings = computed(() => {
-  if (!authStore.user) return []
-  return jobsStore.jobs.filter((job) => (job.PosterID || job.postedBy?.id) === (authStore.user.ID || authStore.user.id))
-})
+const myJobPostings = computed(() => jobsStore.myOwnedJobs)
 
 const myThreads = computed(() => {
   if (!authStore.user) return []
   return forumStore.threads.filter((thread) => thread.author.id === authStore.user.id)
 })
 
-const myEvents = computed(() => {
-  if (!authStore.user) return []
-  return eventsStore.events.filter((event) => event.createdBy.id === authStore.user.id)
-})
+const myEvents = computed(() => eventsStore.myOwnedEvents)
+const myRegisteredEvents = computed(() => eventsStore.myRegisteredEvents)
+const myJoinedGroups = computed(() => groupsStore.joinedGroups)
+const myOwnedGroups = computed(() => groupsStore.ownedGroups)
 
-const activeTab = ref('applications')
+const activeTab = ref('')
 const withdrawingId = ref(null)
 const tabs = computed(() => {
   const t = []
   const role = authStore.user?.role
   if (role === 'student' || role === 'alumni') {
-    t.push({ id: 'applications', label: 'My Applications', count: myJobApplications.value.length })
+    t.push({ id: 'applications', label: 'My Applications', count: myJobApplications.value?.length || 0 })
+    t.push({ id: 'registered_events', label: 'Registered Events', count: myRegisteredEvents.value?.length || 0 })
+    t.push({ id: 'joined_groups', label: 'Joined Groups', count: myJoinedGroups.value?.length || 0 })
   }
   if (role === 'alumni' || role === 'partner') {
-    t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value.length })
+    t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value?.length || 0 })
+    t.push({ id: 'events', label: 'Owned Events', count: myEvents.value?.length || 0 })
   }
-  t.push({ id: 'threads', label: 'My Threads', count: myThreads.value.length })
-  t.push({ id: 'events', label: 'My Events', count: myEvents.value.length })
+  if (role === 'alumni') {
+    t.push({ id: 'owned_groups', label: 'Owned Groups', count: myOwnedGroups.value?.length || 0 })
+  }
+  t.push({ id: 'threads', label: 'My Threads', count: myThreads.value?.length || 0 })
   return t
 })
+
+import { watch } from 'vue'
+watch(tabs, (newTabs) => {
+  if (newTabs.length > 0 && !newTabs.find(t => t.id === activeTab.value)) {
+    activeTab.value = newTabs[0].id
+  }
+}, { immediate: true })
 
 const handleWithdraw = async (app) => {
   if (!confirm(`Withdraw your application for "${app.Job?.Title || 'this job'}"? This cannot be undone.`)) return

@@ -18,13 +18,15 @@ export const usePostsStore = defineStore('posts', () => {
        authorData = {
          id: u.ID || u.id,
          name: u.Name || u.name,
-         role: u.Role || u.role
+         role: u.Role || u.role,
+         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
        }
     } else if (authorId === authStore.user?.id) {
        authorData = {
          id: authStore.user.id,
          name: authStore.user.name,
-         role: authStore.user.role
+         role: authStore.user.role,
+         profileImage: authStore.user.profileImage || authStore.user.photo || null
        }
     }
 
@@ -57,13 +59,15 @@ export const usePostsStore = defineStore('posts', () => {
        authorData = {
          id: u.ID || u.id,
          name: u.Name || u.name,
-         role: u.Role || u.role
+         role: u.Role || u.role,
+         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
        }
     } else if (authorId === authStore.user?.id) {
        authorData = {
          id: authStore.user.id,
          name: authStore.user.name,
-         role: authStore.user.role
+         role: authStore.user.role,
+         profileImage: authStore.user.profileImage || authStore.user.photo || null
        }
     }
 

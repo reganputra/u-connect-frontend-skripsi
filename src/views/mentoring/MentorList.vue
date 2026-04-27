@@ -64,7 +64,12 @@
       </div>
 
       <div v-else-if="mentoringStore.recommendations.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <BaseCard v-for="mentor in mentoringStore.recommendations" :key="mentor.user_id" class="flex flex-col relative">
+        <BaseCard
+          v-for="mentor in mentoringStore.recommendations"
+          :key="mentor.user_id"
+          class="flex flex-col relative cursor-pointer hover:shadow-md transition-all"
+          @click="$router.push(`/mentoring/mentors/${mentor.user_id}`)"
+        >
           <!-- Score Badge & Tooltip -->
           <div class="absolute top-4 right-4 z-10 flex flex-col items-end group">
             <div class="cursor-help badge" :class="scoreBadgeClass(mentor.similarity_score)">
@@ -107,9 +112,7 @@
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
-            <router-link :to="`/mentoring/mentors/${mentor.user_id}`">
-              <BaseButton variant="secondary" class="w-full">View Profile</BaseButton>
-            </router-link>
+            <!-- View Profile removed as the card is now clickable -->
             <BaseButton
               v-if="getRequestState(mentor.user_id) === 'approved'"
               variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
@@ -121,7 +124,7 @@
               variant="secondary" class="w-full" disabled>Fully Booked</BaseButton>
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click="openRequestModal(mentor, true)">Request Mentorship</BaseButton>
+              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, true)">Request Mentorship</BaseButton>
           </div>
         </BaseCard>
       </div>
@@ -157,7 +160,12 @@
       </div>
 
       <div v-else-if="mentoringStore.mentors.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <BaseCard v-for="mentor in mentoringStore.mentors" :key="mentor.UserID" class="flex flex-col">
+        <BaseCard
+          v-for="mentor in mentoringStore.mentors"
+          :key="mentor.UserID"
+          class="flex flex-col cursor-pointer hover:shadow-md transition-all"
+          @click="$router.push(`/mentoring/mentors/${mentor.UserID || mentor.user_id}`)"
+        >
           <div class="flex-1 text-center">
             <div v-if="getMentorPic(mentor)" class="w-20 h-20 mx-auto mb-4">
               <img :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-full h-full rounded-full object-cover shadow-sm border-2 border-purple-100" />
@@ -180,9 +188,7 @@
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
-            <router-link :to="`/mentoring/mentors/${mentor.UserID || mentor.user_id}`">
-              <BaseButton variant="secondary" class="w-full">View Profile</BaseButton>
-            </router-link>
+            <!-- View Profile removed as the card is now clickable -->
 
             <BaseButton
               v-if="getRequestState(mentor.UserID || mentor.user_id) === 'approved'"
@@ -192,7 +198,7 @@
               variant="secondary" class="w-full" disabled>Request Sent</BaseButton>
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click="openRequestModal(mentor, false)">Request Mentorship</BaseButton>
+              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, false)">Request Mentorship</BaseButton>
           </div>
         </BaseCard>
       </div>

@@ -8,7 +8,13 @@
       <div class="flex items-start justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <router-link :to="`/profile/${post.authorId}`" class="flex-shrink-0">
-            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-80 transition-opacity">
+            <img
+              v-if="post.author?.profileImage"
+              :src="post.author.profileImage"
+              :alt="post.author?.name"
+              class="w-10 h-10 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
+            />
+            <div v-else class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-80 transition-opacity">
               {{ post.author?.name?.charAt(0)?.toUpperCase() || 'U' }}
             </div>
           </router-link>
