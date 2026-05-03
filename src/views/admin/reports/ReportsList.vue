@@ -1,201 +1,251 @@
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900">Content Reports</h1>
-      <div class="flex gap-2">
-        <select v-model="filterStatus" class="input py-2 px-4 w-40">
-          <option value="all">All Status</option>
-          <option value="pending">Pending</option>
-          <option value="resolved">Resolved</option>
-          <option value="rejected">Rejected</option>
-        </select>
+    <!-- Header -->
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Content Reports</h1>
+        <p class="text-gray-500 text-sm mt-1">
+          {{ reportsStore.pagination.total }} total reports
+        </p>
       </div>
     </div>
 
+    <!-- Filters -->
+    <div class="flex gap-3 flex-wrap">
+      <select v-model="filterStatus" @change="onFilterChange" class="input py-2 px-3 w-40">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="resolved">Resolved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+
+    <!-- Error -->
+    <div v-if="reportsStore.error" class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+      ⚠️ {{ reportsStore.error }}
+    </div>
+
+    <!-- Table -->
     <BaseCard>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Type
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Content
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Reason
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Reporter
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Status
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                Actions
-              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Target</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reporter</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="report in filteredReports" :key="report.id">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="badge badge-primary uppercase text-xs">{{ report.type }}</span>
-              </td>
+            <!-- Skeleton -->
+            <tr v-if="reportsStore.loading" v-for="i in 5" :key="i" class="animate-pulse">
+              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-28"></div></td>
+              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-20"></div></td>
+              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-24"></div></td>
+              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-20"></div></td>
+              <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
+              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-24 ml-auto"></div></td>
+            </tr>
+
+            <tr v-else-if="reportsStore.reports.length === 0">
+              <td colspan="6" class="px-6 py-12 text-center text-gray-400">No reports found.</td>
+            </tr>
+
+            <tr v-else v-for="report in reportsStore.reports" :key="report.ID" class="hover:bg-gray-50">
+              <!-- Target -->
               <td class="px-6 py-4">
-                <div class="text-sm font-medium text-gray-900">{{ report.contentTitle }}</div>
-                <div class="text-sm text-gray-500">ID: {{ report.contentId }}</div>
-              </td>
-              <td class="px-6 py-4">
-                <div class="text-sm text-gray-900">{{ report.reason }}</div>
-                <div class="text-xs text-gray-500 truncate max-w-xs">{{ report.description }}</div>
-                <div v-if="report.status === 'rejected'" class="mt-1 text-xs text-red-600">
-                  Rejected: {{ report.rejectionReason }}
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-primary uppercase text-xs">{{ report.TargetType }}</span>
+                  <span v-if="report.TargetExists === false" class="badge badge-danger text-xs">Deleted</span>
+                </div>
+                <div class="mt-1">
+                  <a
+                    v-if="report.TargetRedirectURL && report.TargetExists !== false"
+                    :href="report.TargetRedirectURL"
+                    target="_blank"
+                    class="text-xs text-blue-600 hover:underline font-medium"
+                    @click.stop
+                  >{{ report.TargetLabel || `ID: ${report.TargetID}` }} ↗</a>
+                  <span v-else class="text-xs text-gray-400 italic">{{ report.TargetLabel || `ID: ${report.TargetID}` }}</span>
                 </div>
               </td>
+
+              <!-- Reason -->
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-gray-900 capitalize">{{ report.ReportType?.replace('_', ' ') }}</div>
+                <div v-if="report.Description" class="text-xs text-gray-500 truncate max-w-xs">{{ report.Description }}</div>
+                <div v-if="report.AdminNote" class="text-xs text-indigo-600 mt-1 italic">Note: {{ report.AdminNote }}</div>
+              </td>
+
+              <!-- Reporter -->
               <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-900">{{ report.reporterName }}</div>
-                <div class="text-xs text-gray-500">ID: {{ report.reporterId }}</div>
+                <div class="text-sm text-gray-900">{{ report.Reporter?.Name || `User #${report.ReporterID}` }}</div>
+                <div class="text-xs text-gray-400">{{ report.Reporter?.Email || '' }}</div>
               </td>
+
+              <!-- Date -->
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ report.CreatedAt ? new Date(report.CreatedAt).toLocaleDateString() : '—' }}
+              </td>
+
+              <!-- Status -->
               <td class="px-6 py-4 whitespace-nowrap">
-                <span
-                  :class="[
-                    'px-2 inline-flex text-xs leading-5 font-semibold rounded-full',
-                    report.status === 'pending'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : report.status === 'resolved'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800',
-                  ]"
-                >
-                  {{ report.status }}
-                </span>
+                <span :class="['badge', statusBadgeClass(report.Status)]">{{ report.Status }}</span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <button
-                  v-if="report.status === 'pending'"
-                  @click="handleResolve(report.id)"
-                  class="text-green-600 hover:text-green-900 mr-4"
-                >
-                  Resolve
-                </button>
-                <button
-                  v-if="report.status === 'pending'"
-                  @click="initiateReject(report)"
-                  class="text-gray-600 hover:text-gray-900 mr-4"
-                >
-                  Reject
-                </button>
-                <button
-                  @click="handleDeleteContent(report)"
-                  class="text-red-600 hover:text-red-900"
-                >
-                  Delete Content
-                </button>
-              </td>
-            </tr>
-            <tr v-if="filteredReports.length === 0">
-              <td colspan="6" class="px-6 py-8 text-center text-gray-500">
-                No reports found matching your filter.
+
+              <!-- Actions -->
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-2">
+                <template v-if="report.Status === 'pending'">
+                  <button @click="openResolveModal(report)" class="text-green-600 hover:text-green-800 font-medium">Resolve</button>
+                  <button @click="openRejectModal(report)" class="text-gray-500 hover:text-gray-800 font-medium">Reject</button>
+                </template>
+                <span v-else class="text-gray-300">—</span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination -->
+      <div v-if="reportsStore.pagination.total > reportsStore.pagination.limit" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+        <p class="text-sm text-gray-500">Page {{ currentPage }} of {{ totalPages }}</p>
+        <div class="flex gap-2">
+          <BaseButton size="sm" variant="secondary" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">Previous</BaseButton>
+          <BaseButton size="sm" variant="secondary" :disabled="currentPage >= totalPages" @click="goToPage(currentPage + 1)">Next</BaseButton>
+        </div>
+      </div>
     </BaseCard>
 
+    <!-- Resolve Modal -->
+    <BaseModal v-model="showResolveModal">
+      <template #title>Resolve Report</template>
+      <div class="space-y-4">
+        <div class="text-sm text-gray-600 space-y-1">
+          <p>Resolving report on <strong class="capitalize">{{ resolveTarget?.TargetType }}</strong>:</p>
+          <a
+            v-if="resolveTarget?.TargetRedirectURL && resolveTarget?.TargetExists !== false"
+            :href="resolveTarget?.TargetRedirectURL"
+            target="_blank"
+            class="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium text-sm"
+          >{{ resolveTarget?.TargetLabel || `ID: ${resolveTarget?.TargetID}` }} ↗</a>
+          <span v-else class="text-gray-500 italic text-sm">{{ resolveTarget?.TargetLabel || `ID: ${resolveTarget?.TargetID}` }}</span>
+          <p v-if="resolveTarget?.TargetExists === false" class="text-amber-600 text-xs font-medium">⚠️ This content no longer exists. Deletion has no effect.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Admin Note (optional)</label>
+          <textarea v-model="resolveNote" rows="3" class="input" placeholder="e.g. Content violates community guidelines."></textarea>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer text-sm">
+          <input type="checkbox" v-model="deleteContent" class="rounded border-gray-300 text-red-600 focus:ring-red-500" />
+          <span class="text-red-600 font-medium">Also permanently delete the reported content</span>
+        </label>
+      </div>
+      <template #actions>
+        <BaseButton variant="secondary" @click="showResolveModal = false">Cancel</BaseButton>
+        <BaseButton :variant="deleteContent ? 'danger' : 'success'" @click="confirmResolve" :loading="actionLoading">
+          {{ deleteContent ? 'Resolve & Delete Content' : 'Mark Resolved' }}
+        </BaseButton>
+      </template>
+    </BaseModal>
+
     <!-- Reject Modal -->
-    <BaseModal :show="showRejectModal" @close="showRejectModal = false">
+    <BaseModal v-model="showRejectModal">
       <template #title>Reject Report</template>
       <div class="space-y-4">
         <p class="text-sm text-gray-600">Please provide a reason for rejecting this report.</p>
-        <textarea
-          v-model="rejectionReason"
-          rows="3"
-          class="input"
-          placeholder="Reason for rejection..."
-        ></textarea>
-        <div class="flex justify-end gap-3">
-          <BaseButton variant="secondary" @click="showRejectModal = false">Cancel</BaseButton>
-          <BaseButton variant="danger" :disabled="!rejectionReason.trim()" @click="confirmReject">
-            Reject Report
-          </BaseButton>
-        </div>
+        <textarea v-model="rejectNote" rows="3" class="input" placeholder="e.g. Does not violate our policies."></textarea>
       </div>
+      <template #actions>
+        <BaseButton variant="secondary" @click="showRejectModal = false">Cancel</BaseButton>
+        <BaseButton variant="danger" :disabled="!rejectNote.trim()" @click="confirmReject" :loading="actionLoading">Reject Report</BaseButton>
+      </template>
     </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import BaseCard from '@/components/ui/BaseCard.vue'
-import BaseModal from '@/components/ui/BaseModal.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useReportsStore } from '@/stores/reports'
+import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 
 const reportsStore = useReportsStore()
-const filterStatus = ref('all')
+const filterStatus = ref('pending')
+const currentPage = ref(1)
+const actionLoading = ref(false)
 
-const filteredReports = computed(() => {
-  let result = reportsStore.reports
-  if (filterStatus.value !== 'all') {
-    result = result.filter((r) => r.status === filterStatus.value)
-  }
-  return result.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+const totalPages = computed(() =>
+  Math.ceil(reportsStore.pagination.total / reportsStore.pagination.limit) || 1
+)
+
+const load = (page = 1) => {
+  currentPage.value = page
+  reportsStore.fetchAllReports({ status: filterStatus.value, page, limit: 10 })
+}
+const onFilterChange = () => load(1)
+const goToPage = (page) => load(page)
+
+const statusBadgeClass = (status) => ({
+  'badge-warning': status === 'pending',
+  'badge-success': status === 'resolved',
+  'badge-danger': status === 'rejected',
 })
 
-const handleResolve = (id) => {
-  if (confirm('Mark this report as resolved?')) {
-    reportsStore.resolveReport(id)
+// --- Resolve Modal ---
+const showResolveModal = ref(false)
+const resolveTarget = ref(null)
+const resolveNote = ref('')
+const deleteContent = ref(false)
+
+const openResolveModal = (report) => {
+  resolveTarget.value = report
+  resolveNote.value = ''
+  deleteContent.value = false
+  showResolveModal.value = true
+}
+
+const confirmResolve = async () => {
+  actionLoading.value = true
+  try {
+    await reportsStore.resolveReport(resolveTarget.value.ID, {
+      adminNote: resolveNote.value,
+      deleteContent: deleteContent.value,
+    })
+    showResolveModal.value = false
+  } catch (e) {
+    alert(e.message || 'Failed to resolve report')
+  } finally {
+    actionLoading.value = false
   }
 }
 
-const handleDeleteContent = (report) => {
-  if (
-    confirm(`Are you sure you want to delete this ${report.type}? This action cannot be undone.`)
-  ) {
-    const success = reportsStore.deleteContent(report.type, report.contentId)
-    if (success) {
-      alert('Content deleted and report resolved.')
-      reportsStore.resolveReport(report.id)
-    }
-  }
-}
-
+// --- Reject Modal ---
 const showRejectModal = ref(false)
-const rejectionReason = ref('')
-const selectedReport = ref(null)
+const rejectTarget = ref(null)
+const rejectNote = ref('')
 
-const initiateReject = (report) => {
-  selectedReport.value = report
-  rejectionReason.value = ''
+const openRejectModal = (report) => {
+  rejectTarget.value = report
+  rejectNote.value = ''
   showRejectModal.value = true
 }
 
-const confirmReject = () => {
-  if (selectedReport.value && rejectionReason.value.trim()) {
-    reportsStore.rejectReport(selectedReport.value.id, rejectionReason.value)
+const confirmReject = async () => {
+  if (!rejectNote.value.trim()) return
+  actionLoading.value = true
+  try {
+    await reportsStore.rejectReport(rejectTarget.value.ID, rejectNote.value)
     showRejectModal.value = false
-    selectedReport.value = null
-    rejectionReason.value = ''
+  } catch (e) {
+    alert(e.message || 'Failed to reject report')
+  } finally {
+    actionLoading.value = false
   }
 }
+
+onMounted(() => load())
 </script>

@@ -232,7 +232,8 @@ Notes:
       "picture_url": "",
       "faculty": "Engineering",
       "major": "Informatics",
-      "year_enroll": 2020
+      "year_enroll": 2020,
+      "company_name": null
     }
   }
 }
@@ -272,7 +273,8 @@ Notes:
       "picture_url": "",
       "faculty": "Engineering",
       "major": "Informatics",
-      "year_enroll": 2020
+      "year_enroll": 2020,
+      "company_name": null
     },
     "user_id": 1,
     "email": "regan@test.com",
@@ -282,12 +284,44 @@ Notes:
 ```
 
 > For backward compatibility, `user_id`, `email`, and `role` are still included at the top level of `data`.
+> For `partner` accounts, the nested `user` object also includes `company_name` so the frontend can detect company onboarding without an extra `/api/company` call.
+
+### GET `/api/me/activity/summary` — My Activity Summary
+
+**Auth required.**
+
+Returns lightweight counters used for dashboard/activity cards.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "events_owned": 4,
+    "events_registered": 11,
+    "jobs_owned": 3,
+    "jobs_applied": 7,
+    "groups_owned": 2,
+    "groups_joined": 9
+  }
+}
+```
+
+Notes:
+
+- `events_owned`: events created by current user
+- `events_registered`: events where current user is registered
+- `jobs_owned`: jobs posted by current user
+- `jobs_applied`: job applications submitted by current user
+- `groups_owned`: groups created by current user
+- `groups_joined`: groups where current user is an active member
 
 ---
 
 ## User Profile
 
-> `alumni` and `student` only. All create/update use `multipart/form-data`.
+> `alumni`, `student`, and `partner`. All create/update use `multipart/form-data`.
 
 | Method | Endpoint                      | Auth | Description             |
 | ------ | ----------------------------- | ---- | ----------------------- |
@@ -409,15 +443,15 @@ Notes:
 
 ## Directory
 
-> Browse profiles of students, alumni, and search by skills, company, or interests. Available to `student`, `alumni`, and `partner` roles.
+> Browse profiles of students, alumni, and partners; search by skills, company, or interests. Available to `student`, `alumni`, and `partner` roles.
 
-| Method | Endpoint                           | Auth | Description                              |
-| ------ | ---------------------------------- | ---- | ---------------------------------------- |
-| GET    | `/api/directory/:userID`           | ✅   | View a user's full public profile        |
-| GET    | `/api/directory/:userID/portfolio` | ✅   | View a user's public portfolio           |
-| GET    | `/api/directory`                   | ✅   | List all profiles (paginated)            |
-| GET    | `/api/directory/search?q=<query>`  | ✅   | Search profiles by name/skills/company   |
-| GET    | `/api/directory/role/:role`        | ✅   | Filter profiles by role (student/alumni) |
+| Method | Endpoint                           | Auth | Description                                      |
+| ------ | ---------------------------------- | ---- | ------------------------------------------------ |
+| GET    | `/api/directory/:userID`           | ✅   | View a user's full public profile                |
+| GET    | `/api/directory/:userID/portfolio` | ✅   | View a user's public portfolio                   |
+| GET    | `/api/directory`                   | ✅   | List all profiles (paginated)                    |
+| GET    | `/api/directory/search?q=<query>`  | ✅   | Search profiles by name/skills/company           |
+| GET    | `/api/directory/role/:role`        | ✅   | Filter profiles by role (student/alumni/partner) |
 
 #### GET `/api/directory/:userID` — View Public Profile
 
@@ -512,7 +546,7 @@ Returns portfolio items for a selected user.
 
 **Query params:** `?page=1&limit=20`
 
-Returns paginated list of all student and alumni profiles (newest first).
+Returns paginated list of all student, alumni, and partner profiles (newest first).
 
 **Response `200`:**
 
@@ -599,7 +633,7 @@ Searches profiles by name, skills, company name, or interests (case-insensitive)
 
 #### GET `/api/directory/role/:role` — Filter by Role
 
-Returns all profiles for a specific role (`student` or `alumni`).
+Returns all profiles for a specific role (`student`, `alumni`, or `partner`).
 
 **Query params:** `?page=1&limit=20`
 
@@ -608,7 +642,7 @@ Returns all profiles for a specific role (`student` or `alumni`).
 **Error cases:**
 | Status | Reason |
 |---|---|
-| `400` | Role is not `student` or `alumni` |
+| `400` | Role is not `student`, `alumni`, or `partner` |
 | `401` | Not authenticated |
 
 ---
@@ -628,6 +662,7 @@ Returns all profiles for a specific role (`student` or `alumni`).
 > Partners with the same `company_name` **share one profile**. POST returns `201` if created, `200` if joined.
 >
 > If partner account has no `company_name` yet, include it in the first `POST /api/company` request.
+> Company onboarding also ensures a minimal `user_profiles` record exists, so partner accounts can appear in directory listings.
 
 ### POST `/api/company` — Create or Join Company Profile
 
@@ -754,12 +789,15 @@ Behavior:
 
 **Content-Type:** `multipart/form-data`
 
-| Field      | Required | Notes                   |
-| ---------- | -------- | ----------------------- |
-| `title`    | ✅       | —                       |
-| `content`  | ✅       | —                       |
-| `category` | ❌       | Free text               |
-| `image`    | ❌       | Image file → Cloudinary |
+| Field      | Required | Notes                                                |
+| ---------- | -------- | ---------------------------------------------------- |
+| `title`    | ✅       | —                                                    |
+| `content`  | ✅       | —                                                    |
+| `category` | ❌       | Free text                                            |
+| `images`   | ❌       | Multiple image files (form array) → Cloudinary       |
+| `image`    | ❌       | Single image file (legacy, kept for backward compat) |
+
+> **Note:** You can send multiple images using the `images` field (e.g., `images[0]`, `images[1]`). The `image` field is still supported for backward compatibility with older clients. If both are provided, `images` takes precedence.
 
 ### GET `/api/feed` — List Posts (paginated)
 
@@ -774,23 +812,35 @@ Behavior:
     "total": 25,
     "page": 1,
     "limit": 10,
-    "posts": [
+    "data": [
       {
-        "ID": 3,
-        "UserID": 2,
-        "Title": "Hello everyone",
-        "Content": "My first post!",
-        "Category": "General",
-        "ImageURL": null,
-        "CommentCount": 4,
-        "ReactionCount": 7,
-        "VoteCount": 3,
-        "CreatedAt": "2026-03-04T19:25:24+07:00"
+        "id": 3,
+        "user_id": 2,
+        "user": {
+          "ID": 2,
+          "Name": "Regan Putra",
+          "Role": "alumni",
+          "picture_url": "https://res.cloudinary.com/.../profiles/regan.jpg"
+        },
+        "title": "Hello everyone",
+        "content": "My first post!",
+        "category": "General",
+        "image_url": "https://res.cloudinary.com/...",
+        "image_urls": [
+          "https://res.cloudinary.com/.../image1.jpg",
+          "https://res.cloudinary.com/.../image2.jpg"
+        ],
+        "comment_count": 4,
+        "reaction_count": 7,
+        "vote_count": 3,
+        "created_at": "2026-03-04T19:25:24+07:00"
       }
     ]
   }
 }
 ```
+
+> **Note:** `image_url` contains the first image (for backward compatibility). Use `image_urls` array for all images.
 
 ### GET `/api/feed/:id` — Post Detail
 
@@ -800,32 +850,86 @@ Behavior:
 {
   "success": true,
   "data": {
-    "ID": 3,
-    "Title": "Hello everyone",
-    "Content": "My first post!",
-    "User": { "ID": 2, "Name": "Regan Putra", "Role": "alumni" },
-    "Reactions": [{ "ID": 1, "UserID": 2, "Type": "like" }],
-    "Votes": [{ "ID": 1, "UserID": 3, "Value": 1 }],
-    "Comments": [
+    "id": 3,
+    "user_id": 2,
+    "title": "Hello everyone",
+    "content": "My first post!",
+    "category": "General",
+    "image_url": "https://res.cloudinary.com/.../image1.jpg",
+    "image_urls": [
+      "https://res.cloudinary.com/.../image1.jpg",
+      "https://res.cloudinary.com/.../image2.jpg"
+    ],
+    "user": {
+      "ID": 2,
+      "Name": "Regan Putra",
+      "Role": "alumni",
+      "picture_url": "https://res.cloudinary.com/.../profiles/regan.jpg"
+    },
+    "reactions": [{ "ID": 1, "UserID": 2, "Type": "like" }],
+    "votes": [{ "ID": 1, "UserID": 3, "Value": 1 }],
+    "comments": [
       {
-        "ID": 1,
-        "Content": "Great post!",
-        "User": { "ID": 3, "Name": "Ani" },
-        "Reactions": [],
-        "Votes": [],
-        "Replies": [
+        "id": 1,
+        "content": "Great post!",
+        "user": {
+          "ID": 3,
+          "Name": "Ani",
+          "picture_url": "https://res.cloudinary.com/.../profiles/ani.jpg"
+        },
+        "reactions": [],
+        "votes": [],
+        "replies": [
           {
-            "ID": 2,
-            "Content": "Agreed!",
-            "ParentCommentID": 1,
-            "Replies": []
+            "id": 2,
+            "content": "Agreed!",
+            "parent_comment_id": 1,
+            "replies": []
           }
         ]
       }
-    ]
+    ],
+    "created_at": "2026-03-04T19:25:24+07:00"
   }
 }
 ```
+
+> **Note:** `image_url` contains the first image (for backward compatibility). Use `image_urls` array for all images.
+> User objects in feed responses now also include `picture_url` when available.
+
+### PUT `/api/feed/:id` — Update Post
+
+**Content-Type:** `multipart/form-data`
+
+| Field      | Required | Notes                                                |
+| ---------- | -------- | ---------------------------------------------------- |
+| `title`    | ❌       | Updated title (if provided)                          |
+| `content`  | ❌       | Updated content (if provided)                        |
+| `category` | ❌       | Updated category (if provided)                       |
+| `images`   | ❌       | New multiple image files (replaces all old images)   |
+| `image`    | ❌       | Single image file (legacy, kept for backward compat) |
+
+> **Authentication:** Only the post owner can update.  
+> **Note:** If new images are provided, all previous images are deleted and replaced with the new ones.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 3,
+    "user_id": 2,
+    "title": "Updated title",
+    "content": "Updated content!",
+    "category": "General",
+    "image_url": "https://res.cloudinary.com/.../new-image.jpg",
+    "image_urls": ["https://res.cloudinary.com/.../new-image.jpg"]
+  }
+}
+```
+
+---
 
 ### POST `/api/feed/:id/react` — React to Post
 
@@ -871,36 +975,116 @@ To reply to an existing comment:
 
 ## Group Forum
 
-> All roles can read. `alumni` and `student` can create/join/interact.
+> All authenticated users can read group previews and group details. `alumni` and `student` can create/join/interact; `partner` and `admin` are blocked from join/create/member actions.
 
 ### Group Endpoints
 
-| Method | Endpoint                          | Auth | Body        | Description                    |
-| ------ | --------------------------------- | ---- | ----------- | ------------------------------ |
-| GET    | `/api/groups`                     | ✅   | —           | List all groups                |
-| POST   | `/api/groups`                     | ✅   | `form-data` | Create group                   |
-| GET    | `/api/groups/joined`              | ✅   | —           | Groups current user belongs to |
-| GET    | `/api/groups/:id`                 | ✅   | —           | Group detail                   |
-| PUT    | `/api/groups/:id`                 | ✅   | `form-data` | Update group (owner only)      |
-| DELETE | `/api/groups/:id`                 | ✅   | —           | Delete group + all data        |
-| POST   | `/api/groups/:id/join`            | ✅   | —           | Join group                     |
-| DELETE | `/api/groups/:id/leave`           | ✅   | —           | Leave group                    |
-| GET    | `/api/groups/:id/members`         | ✅   | —           | List members                   |
-| DELETE | `/api/groups/:id/members/:userID` | ✅   | —           | Kick member (owner only)       |
+| Method | Endpoint                          | Auth | Body        | Description                                          |
+| ------ | --------------------------------- | ---- | ----------- | ---------------------------------------------------- |
+| GET    | `/api/groups`                     | ✅   | —           | List all groups                                      |
+| POST   | `/api/groups`                     | ✅   | `form-data` | Create group                                         |
+| GET    | `/api/groups/joined`              | ✅   | —           | Groups current user belongs to (student/alumni only) |
+| GET    | `/api/groups/owned`               | ✅   | —           | Groups owned by current user (student/alumni only)   |
+| GET    | `/api/groups/:id`                 | ✅   | —           | Group detail                                         |
+| PUT    | `/api/groups/:id`                 | ✅   | `form-data` | Update group (owner only)                            |
+| DELETE | `/api/groups/:id`                 | ✅   | —           | Delete group + all data                              |
+| POST   | `/api/groups/:id/join`            | ✅   | —           | Join group (student/alumni only)                     |
+| DELETE | `/api/groups/:id/leave`           | ✅   | —           | Leave group (student/alumni only)                    |
+| GET    | `/api/groups/:id/members`         | ✅   | —           | List members                                         |
+| DELETE | `/api/groups/:id/members/:userID` | ✅   | —           | Kick member (owner only; student/alumni only)        |
+
+Pagination for group list endpoints:
+
+- `GET /api/groups?page=1&limit=20`
+- `GET /api/groups/joined?page=1&limit=20`
+- `GET /api/groups/owned?page=1&limit=20`
+- `GET /api/groups/:id/members?page=1&limit=20`
+
+Each paginated response includes `total`, `page`, and `limit`.
+
+- `GET /api/groups` response shape: `{ total, page, limit, data }`
+- `GET /api/groups/joined` response shape: `{ total, page, limit, data }`
+- `GET /api/groups/owned` response shape: `{ total, page, limit, data }`
+- `GET /api/groups/:id/members` response shape: `{ total, page, limit, members }`
+
+User payloads inside group responses now include avatar-ready fields:
+
+- `Owner.picture_url`
+- `Members[].User.picture_url`
+- `Articles[].User.picture_url`
+- `Articles[].Comments[].User.picture_url`
+- `GET /api/groups/articles/:id` comment tree user avatars are included in each nested `user`
+
+Frontend can use the returned user `ID` to navigate to the profile page route, for example `/directory/:id`.
 
 ### Group Article Endpoints
 
-| Method | Endpoint                            | Auth | Body        | Description                      |
-| ------ | ----------------------------------- | ---- | ----------- | -------------------------------- |
-| POST   | `/api/groups/:id/articles`          | ✅   | `form-data` | Create article (members only)    |
-| GET    | `/api/groups/articles/:id`          | ✅   | —           | Article detail + nested comments |
-| PUT    | `/api/groups/articles/:id`          | ✅   | `form-data` | Update own article               |
-| DELETE | `/api/groups/articles/:id`          | ✅   | —           | Delete own article               |
-| POST   | `/api/groups/articles/:id/comments` | ✅   | JSON        | Add comment or reply             |
-| POST   | `/api/groups/articles/:id/react`    | ✅   | JSON        | React to article (members only)  |
-| PUT    | `/api/groups/comments/:id`          | ✅   | JSON        | Update own comment               |
-| DELETE | `/api/groups/comments/:id`          | ✅   | —           | Delete own comment               |
-| POST   | `/api/groups/comments/:id/react`    | ✅   | JSON        | React to comment (members only)  |
+| Method | Endpoint                            | Auth | Body        | Description                                       |
+| ------ | ----------------------------------- | ---- | ----------- | ------------------------------------------------- |
+| POST   | `/api/groups/:id/articles`          | ✅   | `form-data` | Create article (student/alumni members only)      |
+| GET    | `/api/groups/articles/:id`          | ✅   | —           | Article detail (comments visible to members only) |
+| PUT    | `/api/groups/articles/:id`          | ✅   | `form-data` | Update own article (owner or group owner)         |
+| DELETE | `/api/groups/articles/:id`          | ✅   | —           | Delete own article (owner or group owner)         |
+| POST   | `/api/groups/articles/:id/comments` | ✅   | JSON        | Add comment or reply (members only)               |
+| POST   | `/api/groups/articles/:id/react`    | ✅   | JSON        | React to article (members only)                   |
+| PUT    | `/api/groups/comments/:id`          | ✅   | JSON        | Update own comment                                |
+| DELETE | `/api/groups/comments/:id`          | ✅   | —           | Delete own comment                                |
+| POST   | `/api/groups/comments/:id/react`    | ✅   | JSON        | React to comment (members only)                   |
+
+### Group/Article Count Fields
+
+- `GET /api/groups` includes per-group list item fields:
+  - `member_count` (total active members)
+  - `article_count` (total active articles)
+- `GET /api/groups/:id` includes:
+  - `member_count` (total active members)
+  - `article_count` (total active articles)
+  - `Articles[].comment_count` (total comments for each article in the `Articles` array)
+  - `Articles[].media_urls` (array of all image URLs for each article)
+  - `Owner.picture_url`, `Members[].User.picture_url`, and `Articles[].User.picture_url`
+- `GET /api/groups/articles/:id` includes:
+  - `comment_count` (total visible comments in the response)
+  - `media_urls` (array of all image URLs for the article)
+  - `user.picture_url` for the article author
+  - nested `comments[].user.picture_url` for visible comment threads
+
+### POST `/api/groups/:id/articles` — Create Article (form-data)
+
+| Field     | Required | Notes                                                |
+| --------- | -------- | ---------------------------------------------------- |
+| `title`   | ✅       | —                                                    |
+| `content` | ✅       | —                                                    |
+| `medias`  | ❌       | Multiple image files (form array) → Cloudinary       |
+| `media`   | ❌       | Single image file (legacy, kept for backward compat) |
+
+> **Note:** You can send multiple images using the `medias` field (e.g., `medias[0]`, `medias[1]`). The `media` field is still supported for backward compatibility with older clients. If both are provided, `medias` takes precedence.
+
+Accepted multipart key variants for multi-image upload:
+
+- `medias`
+- `medias[]`
+- `medias[0]`, `medias[1]`, etc.
+
+If one or more media files fail to upload or fail to persist, the API returns an error and the article creation is not treated as successful.
+
+### PUT `/api/groups/articles/:id` — Update Article (form-data)
+
+| Field     | Required | Notes                                                |
+| --------- | -------- | ---------------------------------------------------- |
+| `title`   | ❌       | Updated title (if provided)                          |
+| `content` | ❌       | Updated content (if provided)                        |
+| `medias`  | ❌       | New multiple image files (replaces all old images)   |
+| `media`   | ❌       | Single image file (legacy, kept for backward compat) |
+
+> **Note:** If new images are provided via `medias` or `media`, all previous images are deleted and replaced with the new ones.
+
+Accepted multipart key variants for multi-image upload:
+
+- `medias`
+- `medias[]`
+- `medias[0]`, `medias[1]`, etc.
+
+If one or more media files fail to upload or fail to persist, the API returns an error and the update is not treated as successful.
 
 ### POST `/api/groups` — Create Group (form-data)
 
@@ -932,8 +1116,11 @@ To reply to an existing comment:
 ### Business Rules
 
 - Non-members can only view group preview — cannot post or react
+- Group detail is public to authenticated users, but article comments are hidden for non-members
 - Group owner cannot leave their own group
 - When a group is deleted: articles, comments, reactions, memberships all cascade-deleted
+
+**Join behavior:** leaving a group and joining again is supported; the previous membership is restored rather than creating a duplicate record.
 
 ---
 
@@ -946,6 +1133,8 @@ To reply to an existing comment:
 | Method | Endpoint                       | Auth | Body        | Description                              |
 | ------ | ------------------------------ | ---- | ----------- | ---------------------------------------- |
 | GET    | `/api/events`                  | ✅   | —           | List events (paginated)                  |
+| GET    | `/api/events/mine/owned`       | ✅   | —           | List events created by current user      |
+| GET    | `/api/events/mine/registered`  | ✅   | —           | List events registered by current user   |
 | POST   | `/api/events`                  | ✅   | `form-data` | Create event                             |
 | GET    | `/api/events/:id`              | ✅   | —           | Event detail with agendas & participants |
 | PUT    | `/api/events/:id`              | ✅   | `form-data` | Update own event                         |
@@ -962,14 +1151,23 @@ To reply to an existing comment:
 | Field         | Required | Notes                                                        |
 | ------------- | -------- | ------------------------------------------------------------ |
 | `title`       | ✅       | —                                                            |
+| `organizer`   | ❌       | Event organizer name                                         |
 | `description` | ❌       | —                                                            |
 | `location`    | ❌       | —                                                            |
 | `capacity`    | ❌       | Integer ≥ 0 (0 = unlimited)                                  |
-| `start_time`  | ❌       | ISO 8601 date-time used by the reminder scheduler            |
+| `start_time`  | ❌       | ISO 8601 date-time; triggers auto-status transitions         |
+| `end_time`    | ❌       | ISO 8601 date-time; if omitted, defaults to start_time + 24h |
 | `status`      | ❌       | `upcoming` (default) · `ongoing` · `completed` · `cancelled` |
 | `photo`       | ❌       | Image file → Cloudinary                                      |
 
 > `PUT /api/events/:id` accepts the same form-data fields, including optional `start_time`.
+
+### Event Response Fields
+
+| Field            | Type          | Notes                                                                                                                  |
+| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `AttendantCount` | Integer       | Total registered attendants for the event                                                                              |
+| `SeatLeft`       | Integer\|null | Remaining seats (`capacity - AttendantCount`) when `capacity > 0`; `null` when unlimited (`capacity` is `null` or `0`) |
 
 **Response `201`:**
 
@@ -979,16 +1177,144 @@ To reply to an existing comment:
   "data": {
     "ID": 5,
     "Title": "Alumni Seminar 2026",
+    "Organizer": "Himpunan Alumni Teknik Informatika",
     "Location": "Aula Besar, Kampus A",
     "StartTime": "2026-06-01T09:00:00Z",
     "Capacity": 50,
+    "AttendantCount": 0,
+    "SeatLeft": 50,
     "Status": "upcoming",
     "PhotoURL": null,
-    "OwnerID": 2,
+    "UserID": 2,
     "CreatedAt": "2026-04-01T08:00:00+07:00"
   }
 }
 ```
+
+### GET `/api/events` — List Events
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 2,
+    "page": 1,
+    "limit": 10,
+    "events": [
+      {
+        "ID": 5,
+        "Title": "Alumni Seminar 2026",
+        "Capacity": 50,
+        "AttendantCount": 37,
+        "SeatLeft": 13,
+        "Status": "upcoming"
+      },
+      {
+        "ID": 9,
+        "Title": "Open Networking Night",
+        "Capacity": 0,
+        "AttendantCount": 120,
+        "SeatLeft": null,
+        "Status": "ongoing"
+      }
+    ]
+  }
+}
+```
+
+### GET `/api/events/mine/owned` — My Owned Events
+
+**Query params:** `?page=1&limit=10`
+
+Returns paginated events where `UserID` equals the authenticated user.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 4,
+    "page": 1,
+    "limit": 10,
+    "events": [
+      {
+        "ID": 5,
+        "Title": "Alumni Seminar 2026",
+        "UserID": 2,
+        "Status": "upcoming",
+        "AttendantCount": 37,
+        "SeatLeft": 13
+      }
+    ]
+  }
+}
+```
+
+### GET `/api/events/mine/registered` — My Registered Events
+
+**Query params:** `?page=1&limit=10`
+
+Returns paginated events where the authenticated user has an active registration.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 11,
+    "page": 1,
+    "limit": 10,
+    "events": [
+      {
+        "ID": 9,
+        "Title": "Open Networking Night",
+        "Status": "ongoing",
+        "AttendantCount": 120,
+        "SeatLeft": null
+      }
+    ]
+  }
+}
+```
+
+### GET `/api/events/:id` — Event Detail
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "ID": 5,
+    "Title": "Alumni Seminar 2026",
+    "Capacity": 50,
+    "AttendantCount": 37,
+    "SeatLeft": 13,
+    "Status": "upcoming",
+    "Agendas": [],
+    "Registrations": [
+      {
+        "ID": 21,
+        "EventID": 5,
+        "UserID": 8,
+        "ReminderSent": false,
+        "User": {
+          "ID": 8,
+          "Name": "Student Budi",
+          "Role": "student",
+          "picture_url": "https://res.cloudinary.com/.../profiles/budi.jpg"
+        }
+      }
+    ]
+  }
+}
+```
+
+> `Registrations[].User` now includes `picture_url` when a profile picture exists.
 
 ### POST `/api/events/:id/agenda` — Add Agenda (JSON)
 
@@ -1001,11 +1327,15 @@ To reply to an existing comment:
 
 ### Business Rules
 
+- Event status lifecycle: `upcoming` → `ongoing` (auto at start_time) → `completed` (auto at end_time or start_time + 24h)
 - Event reminders are scheduled from `start_time` approximately 24 hours before the event
-- `start_time` should be provided when you want reminder notifications to be generated
+- `start_time` triggers auto-transition to `ongoing`; provide both `start_time` and `end_time` for full auto-lifecycle
+- If `end_time` is omitted, events auto-complete 24 hours after `start_time`
+- Manual status override is allowed (e.g., organizer can set `status: ongoing` before start_time)
 - Registration blocked when `status` is `completed` or `cancelled`
 - Maximum registrations enforced when `capacity > 0`
-- Duplicate registration rejected
+- Duplicate registration rejected while user is still actively registered
+- Re-registration is allowed after user cancels registration
 - Only the creator can update, delete, and manage agendas
 - Delete cascades: all agendas + registrations removed
 
@@ -1013,7 +1343,8 @@ To reply to an existing comment:
 
 ## Notifications
 
-> Notifications are persisted in the database and delivered in real time over WebSocket when the recipient is online.
+> Notifications are persisted in the database first, then best-effort delivered over WebSocket when the recipient is online.
+> Missed notifications can always be fetched later through REST.
 
 ### Endpoints
 
@@ -1027,6 +1358,11 @@ To reply to an existing comment:
 ### GET `/api/notifications` — List My Notifications
 
 **Query params:** `?page=1&limit=20`
+
+- `page` defaults to `1` when missing or invalid
+- `limit` defaults to `20` when missing, invalid, or greater than `100`
+
+Returned notifications are sorted by newest first.
 
 **Response `200`:**
 
@@ -1046,6 +1382,7 @@ To reply to an existing comment:
         "Body": "Ani mulai mengikutimu",
         "ReferenceType": "follow",
         "ReferenceID": 5,
+        "RedirectURL": "/directory/5",
         "IsRead": false,
         "CreatedAt": "2026-04-04T10:30:00Z"
       }
@@ -1053,6 +1390,19 @@ To reply to an existing comment:
   }
 }
 ```
+
+**Notification fields:**
+
+- `ID`: notification record ID
+- `UserID`: recipient user ID
+- `NotificationType`: event key such as `new_follower` or `report_rejected`
+- `Title`: short headline shown in UI
+- `Body`: detail text
+- `ReferenceType`: related resource type such as `follow`, `post`, `mentor_request`, `report`, or `event`
+- `ReferenceID`: related resource ID
+- `RedirectURL`: frontend route hint generated by backend for click navigation
+- `IsRead`: read state scoped to the authenticated user
+- `CreatedAt`: creation timestamp
 
 ### GET `/api/notifications/unread` — Count Unread
 
@@ -1064,6 +1414,8 @@ To reply to an existing comment:
 
 ### PATCH `/api/notifications/:id/read` — Mark One as Read
 
+**Path params:** `id` = notification ID
+
 **Response `200`:**
 
 ```json
@@ -1072,6 +1424,14 @@ To reply to an existing comment:
   "data": { "message": "notifikasi berhasil ditandai sudah dibaca" }
 }
 ```
+
+**Error cases:**
+
+| Status | Reason                                                             |
+| ------ | ------------------------------------------------------------------ |
+| `400`  | Invalid notification ID                                            |
+| `401`  | Not authenticated                                                  |
+| `404`  | Notification does not belong to the current user or does not exist |
 
 ### PATCH `/api/notifications/read-all` — Mark All as Read
 
@@ -1084,71 +1444,163 @@ To reply to an existing comment:
 }
 ```
 
+### Real-Time Delivery
+
+Connected clients receive notification events through the WebSocket channel at `/api/ws?token=<jwt>`.
+
+Server envelope:
+
+```json
+{
+  "type": "notification",
+  "data": {
+    "ID": 1,
+    "UserID": 8,
+    "NotificationType": "new_follower",
+    "Title": "Pengikut baru",
+    "Body": "Ani mulai mengikutimu",
+    "ReferenceType": "follow",
+    "ReferenceID": 5,
+    "RedirectURL": "/directory/5",
+    "IsRead": false,
+    "CreatedAt": "2026-04-04T10:30:00Z"
+  }
+}
+```
+
+### Redirect Mapping
+
+Notification payloads now include `RedirectURL` so frontend can navigate directly when a notification is clicked.
+
+| ReferenceType     | RedirectURL format                    |
+| ----------------- | ------------------------------------- |
+| `post`            | `/feed/:id`                           |
+| `comment`         | `/feed/:postId`                       |
+| `group`           | `/groups/:id`                         |
+| `group_article`   | `/groups/:groupId/article/:articleId` |
+| `group_comment`   | `/groups/:groupId/article/:articleId` |
+| `event`           | `/events/:id`                         |
+| `job`             | `/jobs/:id`                           |
+| `job_application` | `/jobs/applications/mine`             |
+| `follow`          | `/directory/:id`                      |
+| `mentor_request`  | `/student/requests`                   |
+| `report`          | `/reports/mine`                       |
+| `message`         | `/messages/:partnerUserID`            |
+
+Delivery rules:
+
+- The notification is always inserted into the database first
+- WebSocket delivery is best-effort and does not block the request
+- If the recipient is offline, the event is not delivered live but remains available via REST
+- Marking as read is always done through the REST API, not through WebSocket ack
+- For `message`, backend resolves `partnerUserID` from the message sender/receiver pair for the notification recipient
+- For `report_rejected`, backend now sets `ReferenceType` and `ReferenceID` to the reported target content (for example `post` + post ID), so the notification click opens that content directly
+
 ### Notification Types
 
-| Type                      | Source                        |
-| ------------------------- | ----------------------------- |
-| `new_follower`            | Follow system                 |
-| `post_commented`          | Feed comment                  |
-| `post_reacted`            | Feed reaction                 |
-| `group_kicked`            | Group kick                    |
-| `job_application_updated` | Job application status update |
-| `mentor_request_received` | New mentor request            |
-| `mentor_request_approved` | Mentor approved request       |
-| `mentor_request_rejected` | Mentor rejected request       |
-| `new_session`             | Mentor scheduled session      |
-| `report_rejected`         | Admin rejected report         |
-| `new_message`             | WebSocket message delivery    |
-| `event_reminder`          | Event reminder scheduler      |
+| Type                        | Source                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `new_follower`              | Follow system                                                                                         |
+| `post_commented`            | Feed comment                                                                                          |
+| `post_replied`              | Feed comment reply                                                                                    |
+| `post_reacted`              | Feed reaction                                                                                         |
+| `group_article_commented`   | Group article comment                                                                                 |
+| `group_article_replied`     | Group article comment reply                                                                           |
+| `group_kicked`              | Group kick                                                                                            |
+| `content_deleted_by_admin`  | Admin removed user content (includes content title/name and deletion reason)                          |
+| `job_application_updated`   | Job application status update                                                                         |
+| `mentor_request_received`   | New mentor request                                                                                    |
+| `mentor_request_approved`   | Mentor approved request                                                                               |
+| `mentor_request_rejected`   | Mentor rejected request                                                                               |
+| `mentor_relationship_ended` | Mentor ended active mentorship                                                                        |
+| `new_session`               | Mentor scheduled session                                                                              |
+| `report_rejected`           | Admin rejected report (includes reported content title/name and clickable target)                     |
+| `report_resolved_deleted`   | Admin accepted report and deleted reported content (includes content title/name and clickable target) |
+| `new_message`               | WebSocket message delivery                                                                            |
+| `event_reminder`            | Event reminder scheduler                                                                              |
 
 ### Business Rules
 
 - Notifications are created on relevant domain actions and persisted even if WebSocket delivery fails
 - Unread counts and read flags are scoped to the authenticated user
 - WebSocket-delivered notifications are also retrievable later through REST
+- When admin resolves a report with `delete_content: true` and deletion succeeds, reporter receives `report_resolved_deleted`
 
 ---
 
 ## Jobs
 
 > `alumni` and `partner` can post jobs. `alumni` and `student` can apply.
+> Partners must already have an existing company profile before creating a job.
 
 ### Endpoints
 
 | Method | Endpoint                            | Auth | Body        | Description                            |
 | ------ | ----------------------------------- | ---- | ----------- | -------------------------------------- |
 | GET    | `/api/jobs`                         | ✅   | —           | List jobs (paginated + filters)        |
+| GET    | `/api/jobs/mine/owned`              | ✅   | —           | View jobs posted by current user       |
 | POST   | `/api/jobs`                         | ✅   | `form-data` | Create job posting                     |
 | GET    | `/api/jobs/:id`                     | ✅   | —           | Job detail                             |
 | PUT    | `/api/jobs/:id`                     | ✅   | `form-data` | Update own posting                     |
 | DELETE | `/api/jobs/:id`                     | ✅   | —           | Delete own posting                     |
 | POST   | `/api/jobs/:id/apply`               | ✅   | `form-data` | Apply for job                          |
+| DELETE | `/api/jobs/:id/apply`               | ✅   | —           | Withdraw own application               |
 | GET    | `/api/jobs/:id/applicants`          | ✅   | —           | View applicants (owner only)           |
 | GET    | `/api/jobs/applications/mine`       | ✅   | —           | View my applications                   |
 | PUT    | `/api/jobs/applications/:id/status` | ✅   | JSON        | Update application status (owner only) |
 
 ### GET `/api/jobs` — Query Parameters
 
-| Param      | Description                                                       |
-| ---------- | ----------------------------------------------------------------- |
-| `search`   | Search by title or company name                                   |
-| `job_type` | `full-time` · `part-time` · `internship` · `freelance` · `remote` |
-| `status`   | `open` · `closed`                                                 |
-| `page`     | Default: `1`                                                      |
-| `limit`    | Default: `10`                                                     |
+| Param      | Description                                                         |
+| ---------- | ------------------------------------------------------------------- |
+| `search`   | Search by title or company name                                     |
+| `job_type` | `full-time` · `part-time` · `internship` · `contract` · `freelance` |
+| `status`   | `open` · `closed` · `filled`                                        |
+| `page`     | Default: `1`                                                        |
+| `limit`    | Default: `10`                                                       |
+
+### GET `/api/jobs/mine/owned` — My Owned Jobs
+
+**Query params:** `?page=1&limit=10`
+
+Returns paginated jobs where `UserID` equals the authenticated user.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 3,
+    "page": 1,
+    "limit": 10,
+    "jobs": [
+      {
+        "ID": 14,
+        "UserID": 2,
+        "Title": "Backend Engineer",
+        "CompanyName": "PT Tech Indonesia",
+        "Status": "open",
+        "Openings": 2
+      }
+    ]
+  }
+}
+```
 
 ### POST `/api/jobs` — Create Job (form-data)
 
-| Field          | Required | Notes                                                             |
-| -------------- | -------- | ----------------------------------------------------------------- |
-| `title`        | ✅       | —                                                                 |
-| `company_name` | ✅       | —                                                                 |
-| `job_type`     | ✅       | `full-time` · `part-time` · `internship` · `freelance` · `remote` |
-| `description`  | ❌       | —                                                                 |
-| `location`     | ❌       | —                                                                 |
-| `salary_range` | ❌       | e.g. `"5.000.000 - 8.000.000"`                                    |
-| `status`       | ❌       | `open` (default) · `closed`                                       |
-| `image`        | ❌       | Image file → Cloudinary                                           |
+| Field          | Required | Notes                                                                |
+| -------------- | -------- | -------------------------------------------------------------------- |
+| `title`        | ✅       | —                                                                    |
+| `company_name` | ✅       | Must match the poster's company profile when the poster is a partner |
+| `openings`     | ❌       | Integer > 0; defaults to `1`                                         |
+| `job_type`     | ✅       | `full-time` · `part-time` · `internship` · `contract` · `freelance`  |
+| `description`  | ❌       | —                                                                    |
+| `location`     | ❌       | —                                                                    |
+| `salary_range` | ❌       | e.g. `"5.000.000 - 8.000.000"`                                       |
+| `status`       | ❌       | `open` (default) · `closed`                                          |
+| `image`        | ❌       | Image file → Cloudinary                                              |
 
 ### POST `/api/jobs/:id/apply` — Apply for Job (form-data)
 
@@ -1159,6 +1611,51 @@ To reply to an existing comment:
 | `cover_letter` | ❌       | Optional text               |
 
 > \*One of `resume` (file) or `resume_url` (link) is required.
+> Applications are only accepted while the job status is `open`.
+
+### DELETE `/api/jobs/:id/apply` — Withdraw Application
+
+> Applicants can withdraw only while their application is still `pending`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": { "message": "lamaran berhasil ditarik" }
+}
+```
+
+### GET `/api/jobs/:id/applicants` — Resume URL Contract
+
+- For Cloudinary-based resumes, `ResumeURL` is returned as a signed temporary download URL.
+- Signed URL validity is currently 1 hour from response time.
+- The URL may change on every request and should be opened immediately by frontend.
+- Frontend should not persist this signed URL for long-term reuse.
+
+**Example response snippet (`200`):**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "ID": 10,
+      "JobID": 7,
+      "UserID": 5,
+      "User": {
+        "ID": 5,
+        "Name": "Siti Rahma",
+        "picture_url": "https://res.cloudinary.com/.../profiles/siti.jpg"
+      },
+      "Status": "pending",
+      "ResumeURL": "https://api.cloudinary.com/v1_1/<cloud_name>/raw/download?public_id=alumni-platform/resumes/abc123&format=pdf&expires_at=1777000000&signature=..."
+    }
+  ]
+}
+```
+
+> Applicant rows include nested `User` info with `Name` and `picture_url` for avatar rendering.
 
 ### PUT `/api/jobs/applications/:id/status` — Update Status (JSON)
 
@@ -1167,6 +1664,8 @@ To reply to an existing comment:
 ```
 
 > Status values: `pending` · `reviewed` · `accepted` · `rejected`
+> `withdrawn` is set by the applicant withdrawal endpoint and appears in application history.
+> Accepting an application decreases the job's remaining openings; when openings reach `0`, the job status becomes `filled`.
 
 **Response `200`:**
 
@@ -1184,11 +1683,21 @@ To reply to an existing comment:
 }
 ```
 
+### Job Response Notes
+
+- `CompanyID` is stored on the job when the company profile exists.
+- `Openings` tracks remaining vacancies; default is `1`.
+- `CompanyName` remains the public display label.
+- `filled` jobs do not accept new applications.
+- Withdrawn applications are kept as `withdrawn` and are not shown in the owner applicant list.
+
 ---
 
 ## Content Reporting
 
 > `alumni`, `student`, and `admin` can submit reports.
+
+Reporting is a user-submitted moderation queue. Reports start as `pending`, can only be processed once, and are visible to the reporter through `GET /api/reports/mine`.
 
 | Method | Endpoint            | Auth | Description                |
 | ------ | ------------------- | ---- | -------------------------- |
@@ -1202,13 +1711,20 @@ To reply to an existing comment:
   "target_type": "post",
   "target_id": 12,
   "report_type": "spam",
-  "description": "Only required when report_type is 'other'"
+  "description": "Optional unless report_type is 'other'"
 }
 ```
 
 **`target_type` values:** `post` · `comment` · `group` · `group_article` · `event` · `job`
 
 **`report_type` values:** `harassment` · `violence` · `hate_speech` · `spam` · `inappropriate` · `misinformation` · `copyright` · `other`
+
+**Business rules:**
+
+- `description` is required when `report_type` is `other`
+- A user cannot submit more than one pending report for the same target
+- Report status flow is `pending` → `resolved` or `rejected`
+- Only admin users can process reports in the admin module
 
 **Response `201`:**
 
@@ -1228,21 +1744,57 @@ To reply to an existing comment:
 }
 ```
 
+### GET `/api/reports/mine` — View My Reports
+
+**Query params:** `?page=1&limit=10`
+
+Returns the authenticated user's own submitted reports in newest-first order.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 2,
+    "page": 1,
+    "limit": 10,
+    "reports": [
+      {
+        "ID": 8,
+        "ReporterID": 2,
+        "TargetType": "post",
+        "TargetID": 12,
+        "ReportType": "spam",
+        "Status": "pending",
+        "Description": null,
+        "AdminNote": null
+      }
+    ]
+  }
+}
+```
+
 ### Business Rules
 
 - Cannot submit a duplicate pending report on the same content
-- `description` is **required** when `report_type` is `"other"`
-- Report `Status`: `pending` → `resolved` | `rejected` (admin action)
+- `description` is required when `report_type` is `other`
+- Report `Status`: `pending` → `resolved` | `rejected`
+- Rejected reports create a `report_rejected` notification for the reporter
 
 ---
 
 ## Admin Module
 
-> `admin` role required for all endpoints (except `GET /api/categories`).
+> `admin` role required for all endpoints in this section, except `GET /api/categories`, which is readable by any authenticated user.
+
+The admin module covers dashboard statistics, user moderation, report moderation, direct content deletion, and category management.
 
 ### Dashboard
 
 #### GET `/api/admin/dashboard`
+
+Returns summary counts for core platform objects and pending moderation workload.
 
 **Response `200`:**
 
@@ -1264,6 +1816,8 @@ To reply to an existing comment:
 
 ### User Management
 
+Admins can inspect users, toggle account status, and change roles.
+
 | Method | Endpoint                      | Auth  | Description                                |
 | ------ | ----------------------------- | ----- | ------------------------------------------ |
 | GET    | `/api/admin/users`            | admin | List all users (paginated, filter by role) |
@@ -1272,6 +1826,28 @@ To reply to an existing comment:
 | PATCH  | `/api/admin/users/:id/role`   | admin | Change user role                           |
 
 **GET `/api/admin/users` query params:** `?page=1&limit=20&role=alumni`
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 42,
+    "page": 1,
+    "limit": 20,
+    "data": [
+      {
+        "ID": 5,
+        "Name": "Siti Rahma",
+        "Email": "siti@test.com",
+        "Role": "alumni",
+        "IsActive": true
+      }
+    ]
+  }
+}
+```
 
 **PATCH `/api/admin/users/:id/status`:**
 
@@ -1286,6 +1862,11 @@ To reply to an existing comment:
 ```
 
 > Valid roles: `alumni` · `student` · `partner` · `admin`
+
+**Business rules:**
+
+- `role` must be one of the valid roles above
+- Status updates and role updates both return the updated user object
 
 **Response `200` (status update):**
 
@@ -1306,6 +1887,8 @@ To reply to an existing comment:
 
 ### Report Moderation
 
+Admin report moderation supports list, detail, resolve, and reject flows. Reports can only be processed while they are still `pending`.
+
 | Method | Endpoint                         | Auth  | Description                                |
 | ------ | -------------------------------- | ----- | ------------------------------------------ |
 | GET    | `/api/admin/reports`             | admin | List all reports (filter by status)        |
@@ -1314,6 +1897,46 @@ To reply to an existing comment:
 | PATCH  | `/api/admin/reports/:id/reject`  | admin | Reject report with reason                  |
 
 **GET `/api/admin/reports` query params:** `?status=pending&page=1&limit=10`
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "total": 12,
+    "page": 1,
+    "limit": 10,
+    "data": [
+      {
+        "ID": 8,
+        "ReporterID": 2,
+        "TargetType": "post",
+        "TargetID": 12,
+        "TargetLabel": "Post \"Reportable Post\"",
+        "TargetRedirectURL": "/feed/12",
+        "TargetExists": true,
+        "ReportType": "spam",
+        "Status": "pending",
+        "AdminNote": null,
+        "ResolvedByID": null,
+        "ResolvedAt": null
+      }
+    ]
+  }
+}
+```
+
+Admin review helper fields:
+
+- `TargetLabel`: Human-readable label for the reported content (title/name/snippet)
+- `TargetRedirectURL`: Frontend route to open the reported content directly
+- `TargetExists`: `false` when the target content is already deleted/unavailable
+
+These helper fields are included in both:
+
+- `GET /api/admin/reports`
+- `GET /api/admin/reports/:id`
 
 **PATCH `/api/admin/reports/:id/resolve`:**
 
@@ -1325,6 +1948,16 @@ To reply to an existing comment:
 ```
 
 > `delete_content: true` → cascades-delete the reported post/group/event/job.
+>
+> Current implementation only cascades-delete `post`, `group`, `event`, and `job` targets. Reports can also be filed for `comment` and `group_article`, but those target types are not auto-deleted by this moderation action.
+
+**Business rules:**
+
+- A report must still be `pending` to be resolved or rejected
+- `admin_note` is optional for resolve, but required for reject
+- `delete_content` is best-effort; report processing still continues if the content delete call fails internally
+- Rejecting a report sends a `report_rejected` notification to the reporter
+- Resolving a report with `delete_content: true` sends `content_deleted_by_admin` to the content owner (for supported target types)
 
 **PATCH `/api/admin/reports/:id/reject`:**
 
@@ -1355,6 +1988,10 @@ To reply to an existing comment:
 
 > Delete content without a report. Same cascading cleanup as owner-level deletes.
 
+This is a separate admin-only moderation path for removing content directly when a report does not exist or is not needed.
+
+Each successful direct deletion sends `content_deleted_by_admin` to the deleted content owner.
+
 | Method | Endpoint                | Auth  | Description      |
 | ------ | ----------------------- | ----- | ---------------- |
 | DELETE | `/api/admin/posts/:id`  | admin | Delete any post  |
@@ -1371,6 +2008,14 @@ To reply to an existing comment:
 ---
 
 ## Categories
+
+Categories are readable by any authenticated user, but writes are admin-only.
+
+Category changes now propagate to content rows that store category as plain text:
+
+- renaming a category updates matching posts, groups, and portfolio items
+- deleting a category reassigns matching content to `General`
+- `General` is seeded automatically and treated as the fallback category
 
 | Method | Endpoint                    | Auth  | Description                                    |
 | ------ | --------------------------- | ----- | ---------------------------------------------- |
@@ -1408,13 +2053,13 @@ To reply to an existing comment:
 
 ### Role Matrix
 
-| Action                      | alumni           | student | partner | admin |
-| --------------------------- | ---------------- | ------- | ------- | ----- |
-| Register / manage as mentor | ✅               | ❌      | ❌      | ❌    |
-| Browse & request mentors    | ❌               | ✅      | ❌      | ❌    |
-| Get recommendations         | ❌               | ✅      | ❌      | ❌    |
-| Create / manage sessions    | ✅ (mentor side) | ❌      | ❌      | ❌    |
-| View own sessions           | ✅               | ✅      | ❌      | ❌    |
+| Action                      | alumni           | student            | partner | admin |
+| --------------------------- | ---------------- | ------------------ | ------- | ----- |
+| Register / manage as mentor | ✅               | ❌                 | ❌      | ❌    |
+| Browse & request mentors    | ❌               | ✅                 | ❌      | ❌    |
+| Get recommendations         | ❌               | ✅                 | ❌      | ❌    |
+| Create / manage sessions    | ✅ (mentor side) | ✅ (create + view) | ❌      | ❌    |
+| View own sessions           | ✅               | ✅                 | ❌      | ❌    |
 
 ---
 
@@ -1479,7 +2124,58 @@ To reply to an existing comment:
 
 #### GET `/api/mentor/requests` — View Incoming Requests
 
-Returns all mentoring requests (pending + approved + rejected) sent to this mentor.
+Returns all mentoring requests (pending + approved + rejected + withdrawn) sent to this mentor.
+Each record includes the full `Mentor` and `Student` objects, with their nested `Profile`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "ID": 5,
+      "CreatedAt": "2026-04-20T10:00:00Z",
+      "MentorID": 2,
+      "Mentor": {
+        "ID": 2,
+        "Name": "Alumni Regan",
+        "Email": "regan@example.com",
+        "Role": "alumni",
+        "Profile": {
+          "ID": 3,
+          "UserID": 2,
+          "ProfilePicture": "https://res.cloudinary.com/.../mentor-profile.jpg",
+          "Bio": "5+ years in backend and ML",
+          "Location": "Jakarta",
+          "Skills": "Go, Python, Docker",
+          "Interests": "AI, Distributed Systems",
+          "MentorQuota": 3,
+          "MentorDescription": "Happy to guide students in backend dev"
+        }
+      },
+      "StudentID": 8,
+      "Student": {
+        "ID": 8,
+        "Name": "Student Budi",
+        "Email": "budi@example.com",
+        "Role": "student",
+        "Profile": {
+          "ID": 9,
+          "UserID": 8,
+          "ProfilePicture": "https://res.cloudinary.com/.../student-profile.jpg",
+          "Bio": "Final year CS student",
+          "Skills": "React, Node.js",
+          "Interests": "Web development"
+        }
+      },
+      "Message": "Hi! I'd love to learn Go from you.",
+      "Status": "pending",
+      "SimilarityScore": 0.5263
+    }
+  ]
+}
+```
 
 ---
 
@@ -1490,6 +2186,7 @@ Returns all mentoring requests (pending + approved + rejected) sent to this ment
 - Request must be `pending`
 - Student must not already have 2 approved mentors
 - Mentor must have remaining quota capacity
+- Approval is executed transactionally to avoid race conditions under concurrent approvals
 
 **Response `200`:**
 
@@ -1520,7 +2217,10 @@ Returns all mentoring requests (pending + approved + rejected) sent to this ment
 
 #### GET `/api/mentor/mentees` — List Active Mentees
 
-Returns approved `MentorRequest` records (approved mentees only).
+Returns `MentorRequest` records where `Status = "approved"` for the current mentor.
+Each record includes the full `Mentor` and `Student` objects, with their nested `Profile`.
+
+**Response `200`:** same shape as `GET /api/mentor/requests` above, filtered to `Status: "approved"` records only.
 
 ---
 
@@ -1575,6 +2275,8 @@ Returns all sessions where the caller is the mentor. Preloads `Student`.
 
 > Valid `status` values: `scheduled` · `completed` · `cancelled`  
 > Only the owning mentor can update (403 for others).
+> Session in terminal state (`completed` or `cancelled`) cannot be edited again.
+> Completing a session before `session_date` is rejected when `session_date` is in the future.
 
 ---
 
@@ -1620,7 +2322,7 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 
 ---
 
-#### GET `/api/mentors/recommend` — Get Recommendations ⭐ NLP Engine
+#### GET `/api/mentors/recommend` — Auto Recommendations ⭐ NLP Engine
 
 > Uses **TF-IDF + Cosine Similarity** (pure Go, no external ML dependency) to rank mentors by relevance to the student's profile or a custom query.
 
@@ -1633,10 +2335,15 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 
 **How it works:**
 
-1. Tokenizes each mentor's `skills + interests + mentor_bio + position + company + industry`
-2. Tokenizes the student's query (or falls back to profile skills/interests)
-3. Builds a TF-IDF corpus (mentors + student query)
-4. Ranks mentors by cosine similarity to the student query vector
+1. Reads each mentor's `skills + interests + mentor_bio + position + company + industry + experiences`
+2. Parses lightweight constraints from free-text query, including:
+
+- `N years/tahun` minimum experience intent
+- `<keyword> industry` intent
+
+3. Applies matching filters (when detected) before scoring
+4. Builds TF-IDF corpus (mentors + student query)
+5. Computes hybrid score from text similarity + keyword overlap + experience/industry fit
 
 **NLP Pipeline:** case folding → special character removal → tokenization → Indonesian + English stopword removal → Indonesian suffix/prefix stemming
 
@@ -1656,6 +2363,14 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
       "position": "Senior Software Engineer",
       "company_name": "PT Tech Indonesia",
       "industry_name": "",
+      "years_experience": 5,
+      "matched_keywords": ["python", "cloud", "machine"],
+      "score_breakdown": {
+        "text_similarity": 0.61,
+        "keyword_overlap": 0.5,
+        "experience_fit": 1,
+        "industry_fit": 0
+      },
       "mentor_quota": 3,
       "similarity_score": 0.5263
     }
@@ -1667,7 +2382,44 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 
 ---
 
-#### POST `/api/mentors/:id/request` — Request Mentoring
+#### POST `/api/mentors/recommend/search` — Natural Language Search ⭐ NLP Engine
+
+> Uses the same **TF-IDF + Cosine Similarity** engine as auto-recommendations, but accepts a **free-text JSON body** instead of a URL query param — suitable for long or complex natural language queries sent from a search form.
+
+**Body (JSON):**
+
+| Field   | Required | Notes                                  |
+| ------- | -------- | -------------------------------------- |
+| `query` | ✅       | Free-text natural language description |
+| `top`   | ❌       | Max results to return (default: `10`)  |
+
+```json
+{
+  "query": "mentor with 3 year experience in Data Science, with skill of Big Data, Go, Cloud Computing, prefer with interest in machine learning, IoT, Data Mining",
+  "top": 10
+}
+```
+
+**How the query is parsed:**
+
+| Input phrase                                                                                               | Extracted as                                      |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `"3 year experience"`                                                                                      | `minYears = 3` (hard filter)                      |
+| `"Data Science industry"`                                                                                  | `industry` filter (if `industry` keyword follows) |
+| Remaining terms: `"Big Data"`, `"Go"`, `"Cloud Computing"`, `"machine learning"`, `"IoT"`, `"Data Mining"` | TF-IDF scored terms after tokenization + stemming |
+| Common words: `"mentor"`, `"skill"`, `"prefer"`, `"interest"`                                              | Filtered by stopword list — no effect on score    |
+
+**Response `200`:** same shape as `GET /api/mentors/recommend`.
+
+**Error cases:**
+
+| Status | Reason                            |
+| ------ | --------------------------------- |
+| `400`  | `query` field is missing or empty |
+| `401`  | Not authenticated                 |
+| `403`  | Not a `student` account           |
+
+---
 
 ```json
 {
@@ -1685,6 +2437,10 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 - Student may have **at most 2 approved mentors simultaneously**
 - Mentor's quota must not be exceeded
 
+**Error cases:**
+
+- `409 Conflict`: duplicate active request (`pending` or `approved`) for the same mentor
+
 **Response `201`:** returns `MentorRequest` with `Status: "pending"`.
 
 ---
@@ -1692,12 +2448,82 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 #### GET `/api/student/mentors` — My Approved Mentors
 
 Returns `MentorRequest` records where `Status = "approved"` for the current student.
+Each record includes the full `Mentor` and `Student` objects, with their nested `Profile`.
+
+**Response `200`:** same shape as `GET /api/mentor/requests` above, filtered to `Status: "approved"` records only.
 
 ---
 
 #### GET `/api/student/requests` — My Sent Requests
 
 Returns all `MentorRequest` records sent by the current student (all statuses).
+Each record includes the full `Mentor` and `Student` objects, with their nested `Profile`.
+
+**Response `200`:** same shape as `GET /api/mentor/requests` above, all statuses included.
+
+---
+
+#### DELETE `/api/student/requests/:id` — Withdraw Pending Request
+
+Withdraws a mentoring request sent by current student.
+
+**Business Rules:**
+
+- Only request owner can withdraw
+- Only `pending` requests can be withdrawn
+- Withdrawn requests remain in history with `Status = "withdrawn"`
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": { "message": "permintaan mentoring berhasil ditarik" }
+}
+```
+
+---
+
+#### PATCH `/api/mentor/mentees/:id/end` — End Mentorship
+
+Ends an active mentoring relationship for the current mentor.
+
+**Body:**
+
+```json
+{
+  "reason": "Program selesai"
+}
+```
+
+> `reason` is optional.
+
+**Business Rules:**
+
+- Only the mentor who owns the relationship can end it
+- Only `approved` relationships can be ended
+- The relationship becomes inactive with `Status = "ended"`
+- Any scheduled sessions for the same mentor-student pair are automatically cancelled
+- The end action is recorded with audit fields such as `EndedAt`
+
+**Response `200`:** returns the updated `MentorRequest` with `Status: "ended"`.
+
+---
+
+#### POST `/api/student/sessions` — Create Session (Student)
+
+```json
+{
+  "mentor_id": 2,
+  "topic": "Need help with Python fundamentals",
+  "notes": "Can we focus on OOP and API basics?",
+  "session_date": "2026-07-03T10:00:00Z"
+}
+```
+
+> `mentor_id` must have an **approved** mentoring request with the current student.
+
+**Response `201`:** returns `MentoringSession` with `status = "scheduled"`.
 
 ---
 
@@ -1709,17 +2535,18 @@ Returns all `MentoringSession` records where the caller is the student. Preloads
 
 ### Business Rules Summary
 
-| Rule                     | Detail                                                           |
-| ------------------------ | ---------------------------------------------------------------- |
-| Mentor role              | `alumni` only                                                    |
-| Mentor quota             | Must be `1`, `2`, `3`, or `5`                                    |
-| Mentee limit per student | Max **2 approved mentors** at a time                             |
-| Capacity enforcement     | Request blocked when mentor's active mentees ≥ quota             |
-| Duplicate request        | Only one `pending` or `approved` request per student-mentor pair |
-| Session guard            | Session can only be created if an **approved** request exists    |
-| Unregister guard         | Cannot unregister while active mentees exist                     |
-| Status flow (Request)    | `pending` → `approved` \| `rejected`                             |
-| Status flow (Session)    | `scheduled` → `completed` \| `cancelled`                         |
+| Rule                     | Detail                                                                     |
+| ------------------------ | -------------------------------------------------------------------------- |
+| Mentor role              | `alumni` only                                                              |
+| Mentor quota             | Must be `1`, `2`, `3`, or `5`                                              |
+| Mentee limit per student | Max **2 approved mentors** at a time                                       |
+| Capacity enforcement     | Request blocked when mentor's active mentees ≥ quota                       |
+| Duplicate request        | Only one active (`pending` or `approved`) request per student-mentor pair  |
+| Session guard            | Session can only be created if an **approved** request exists              |
+| Unregister guard         | Cannot unregister while active mentees exist                               |
+| Status flow (Request)    | `pending` → `approved` \| `rejected` \| `withdrawn` \| `ended`             |
+| Status flow (Session)    | `scheduled` → `completed` \| `cancelled` (terminal)                        |
+| End mentorship guard     | Only approved relationships can be ended; ended relationships are inactive |
 
 ---
 
@@ -1744,6 +2571,8 @@ messages persisted to DB first, then delivered live if recipient is connected
 ### Follow System — `/api/users`
 
 > Requires `student` or `alumni` role. Partners and admins are blocked.
+> The follow relationship is immediate and direct; there is no pending/request state.
+> Duplicate follow pairs are blocked by the database and surfaced as `409 Conflict`.
 
 | Method | Endpoint                   | Auth | Description                   |
 | ------ | -------------------------- | ---- | ----------------------------- |
@@ -1766,7 +2595,7 @@ messages persisted to DB first, then delivered live if recipient is connected
 | `400` | Self-follow or unfollowing someone not followed |
 | `401` | Not authenticated |
 | `403` | Role is not `student` or `alumni` |
-| `409` | Already following this user |
+| `409` | Already following this user (duplicate follow pair) |
 
 #### DELETE `/api/users/:id/follow` — Unfollow User
 
@@ -1811,6 +2640,7 @@ messages persisted to DB first, then delivered live if recipient is connected
     {
       "partner_id": 8,
       "partner_name": "Student Budi",
+      "partner_picture": "https://res.cloudinary.com/.../profiles/budi.jpg",
       "last_message": "Halo kak, ada waktu untuk diskusi?",
       "last_message_at": "2026-04-04T10:30:00Z",
       "unread_count": 3
@@ -1847,6 +2677,11 @@ Returns paginated messages newest-first between the caller and `:userID`.
         "ID": 15,
         "SenderID": 8,
         "ReceiverID": 2,
+        "Sender": {
+          "ID": 8,
+          "Name": "Student Budi",
+          "picture_url": "https://res.cloudinary.com/.../profiles/budi.jpg"
+        },
         "Content": "Halo kak!",
         "IsRead": true,
         "CreatedAt": "2026-04-04T10:30:00Z"
@@ -1855,6 +2690,8 @@ Returns paginated messages newest-first between the caller and `:userID`.
   }
 }
 ```
+
+> Conversation list includes `partner_picture`, and message history includes `Sender.picture_url` when available.
 
 #### PATCH `/api/messages/:userID/read` — Mark as Read
 
@@ -1875,7 +2712,7 @@ Marks all messages **from `:userID` to the caller** as read.
 
 #### `GET /api/ws` — Connect
 
-> Auth via query param (not header) because WebSocket upgrade is a GET request.
+> Auth via query param (not header) because WebSocket upgrade is a GET request and browsers cannot set custom headers for it.
 
 ```
 ws://localhost:8080/api/ws?token=<jwt>
@@ -1883,10 +2720,13 @@ ws://localhost:8080/api/ws?token=<jwt>
 
 **Connection flow:**
 
-1. Server validates JWT from `?token=`
-2. Verifies role is `student` or `alumni`
-3. Registers client in the Hub (one connection per user; old connection replaced)
-4. Starts write pump (Hub → client) and read pump (client → Hub → DB → recipient)
+1. Server validates JWT from `?token=` **before** the HTTP → WebSocket upgrade
+   - Missing or invalid token → `401 Unauthorized` HTTP response _(upgrade never attempted)_
+   - Role not `student` or `alumni` → `403 Forbidden` HTTP response _(upgrade never attempted)_
+2. Server upgrades the connection (`101 Switching Protocols`)
+3. Registers client in the Hub (one connection per user; existing connection is replaced)
+4. Keepalive starts: server sends a **Ping** frame every **30 s**; client must reply with a **Pong** within **60 s** or the connection is closed
+5. Starts write pump (Hub → client) and read pump (client → Hub → DB → recipient)
 
 #### Client → Server (send message)
 
@@ -1924,14 +2764,339 @@ ws://localhost:8080/api/ws?token=<jwt>
 }
 ```
 
-**Error cases over WebSocket:**
-| Cause | Error message |
-|---|---|
-| Not following recipient | `anda harus mengikuti pengguna ini sebelum mengirim pesan` |
-| Missing `receiver_id` or `content` | `receiver_id dan content wajib diisi` |
-| Invalid JSON | `format pesan tidak valid` |
-| Token missing or invalid | Connection closed immediately |
-| Wrong role | Connection closed immediately |
+**Error cases:**
+
+| Cause                              | How it surfaces                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Missing token                      | `401 Unauthorized` HTTP response — before upgrade                                                       |
+| Invalid or expired token           | `401 Unauthorized` HTTP response — before upgrade                                                       |
+| Role not `student` or `alumni`     | `403 Forbidden` HTTP response — before upgrade                                                          |
+| Not following recipient            | `{"type":"error","message":"anda harus mengikuti pengguna ini sebelum mengirim pesan"}` WebSocket frame |
+| Missing `receiver_id` or `content` | `{"type":"error","message":"receiver_id dan content wajib diisi"}` WebSocket frame                      |
+| Invalid JSON payload               | `{"type":"error","message":"format pesan tidak valid"}` WebSocket frame                                 |
+
+---
+
+#### Frontend Integration Example (JavaScript / React)
+
+> The examples below assume a **Vite + React** project. All three files work together:
+> `lib/chatSocket.js` → `hooks/useChat.js` → `components/ChatWindow.jsx`.
+>
+> **Ping / Pong is fully transparent** — the browser WebSocket API handles Pong replies automatically. Your JavaScript code never needs to deal with it.
+
+---
+
+##### `lib/chatSocket.js` — Standalone WebSocket class
+
+```javascript
+// lib/chatSocket.js
+//
+// Wraps the native WebSocket API with:
+//   • JWT auth via ?token= query param (no custom headers needed)
+//   • JSON message framing matching the server envelope
+//   • Automatic reconnect with exponential back-off (up to MAX_RETRIES)
+
+const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080'
+
+const MAX_RETRIES = 5
+const BASE_DELAY_MS = 1_000 // first reconnect delay; doubles each attempt
+
+export class ChatSocket {
+  #ws = null
+  #token
+  #retries = 0
+  #reconnectTimer = null
+  #intentionallyClosed = false
+
+  // ── Callbacks (assign before calling connect()) ───────────────────────────
+  /** Called with the persisted Message object when a new message arrives. */
+  onMessage = null // (msg)   => void
+  /** Called with the persisted Notification object when a notification arrives. */
+  onNotification = null // (notif) => void
+  /** Called with the server error string when an error frame arrives. */
+  onError = null // (text)  => void
+  /** Called whenever the connection status changes. */
+  onStatusChange = null // ('connecting'|'open'|'closed'|'error') => void
+
+  constructor(token) {
+    this.#token = token
+  }
+
+  // ── Public API ────────────────────────────────────────────────────────────
+
+  connect() {
+    if (this.#ws?.readyState === WebSocket.OPEN) return
+
+    this.#intentionallyClosed = false
+    this.#notify('connecting')
+
+    const url = `${WS_BASE_URL}/api/ws?token=${encodeURIComponent(this.#token)}`
+    this.#ws = new WebSocket(url)
+
+    this.#ws.onopen = () => {
+      this.#retries = 0
+      this.#notify('open')
+    }
+
+    this.#ws.onmessage = ({ data }) => {
+      let envelope
+      try {
+        envelope = JSON.parse(data)
+      } catch {
+        console.error('[ChatSocket] Unparseable frame:', data)
+        return
+      }
+
+      switch (envelope.type) {
+        case 'message':
+          this.onMessage?.(envelope.data)
+          break
+        case 'notification':
+          this.onNotification?.(envelope.data)
+          break
+        case 'error':
+          this.onError?.(envelope.message)
+          break
+        default:
+          console.warn('[ChatSocket] Unknown envelope type:', envelope.type)
+      }
+    }
+
+    // onerror always fires before onclose — notify status but let onclose drive reconnect.
+    this.#ws.onerror = () => this.#notify('error')
+
+    this.#ws.onclose = ({ code, reason, wasClean }) => {
+      console.log(`[ChatSocket] Closed — code: ${code}, clean: ${wasClean}, reason: "${reason}"`)
+      this.#notify('closed')
+      if (!this.#intentionallyClosed) this.#scheduleReconnect()
+    }
+  }
+
+  /**
+   * Send a chat message to a recipient.
+   * @param {number} receiverId  Target user's ID.
+   * @param {string} content     Message text (non-empty).
+   */
+  send(receiverId, content) {
+    if (this.#ws?.readyState !== WebSocket.OPEN) {
+      console.warn('[ChatSocket] Cannot send — socket is not open')
+      return
+    }
+    this.#ws.send(JSON.stringify({ receiver_id: receiverId, content }))
+  }
+
+  /** Permanently close the connection (no automatic reconnect). */
+  disconnect() {
+    this.#intentionallyClosed = true
+    clearTimeout(this.#reconnectTimer)
+    this.#ws?.close()
+    this.#ws = null
+  }
+
+  get isConnected() {
+    return this.#ws?.readyState === WebSocket.OPEN
+  }
+
+  // ── Private helpers ───────────────────────────────────────────────────────
+
+  #scheduleReconnect() {
+    if (this.#retries >= MAX_RETRIES) {
+      console.error('[ChatSocket] Max reconnect attempts reached — giving up')
+      return
+    }
+    const delay = BASE_DELAY_MS * 2 ** this.#retries
+    this.#retries++
+    console.log(
+      `[ChatSocket] Reconnecting in ${delay} ms (attempt ${this.#retries}/${MAX_RETRIES})`,
+    )
+    this.#reconnectTimer = setTimeout(() => this.connect(), delay)
+  }
+
+  #notify(status) {
+    this.onStatusChange?.(status)
+  }
+}
+```
+
+---
+
+##### `hooks/useChat.js` — React hook
+
+```javascript
+// hooks/useChat.js
+//
+// Manages a single shared WebSocket connection for the logged-in user.
+// Pass `token = null` (e.g. when the user is not authenticated) to skip connecting.
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChatSocket } from '../lib/chatSocket'
+
+/**
+ * @param {string|null} token  JWT obtained after login.
+ * @returns {{
+ *   messages:          Array,
+ *   send:              (receiverId: number, content: string) => void,
+ *   isConnected:       boolean,
+ *   connectionStatus:  string,
+ * }}
+ */
+export function useChat(token) {
+  const socketRef = useRef(null)
+  const [messages, setMessages] = useState([])
+  const [connectionStatus, setStatus] = useState('closed')
+
+  useEffect(() => {
+    if (!token) return
+
+    const socket = new ChatSocket(token)
+    socketRef.current = socket
+
+    // Append every incoming message to local state.
+    // Filter by partner in the component that renders the conversation.
+    socket.onMessage = (msg) => {
+      setMessages((prev) => {
+        // Avoid duplicate echo frames (sender receives its own message back)
+        const exists = prev.some((m) => m.ID === msg.ID)
+        return exists ? prev : [...prev, msg]
+      })
+    }
+
+    // Route notifications to your global notification store / toast system.
+    socket.onNotification = (notif) => {
+      console.log('[useChat] notification:', notif)
+      // e.g. notificationStore.add(notif);
+    }
+
+    socket.onError = (errMsg) => {
+      console.error('[useChat] server error:', errMsg)
+    }
+
+    socket.onStatusChange = setStatus
+
+    socket.connect()
+
+    return () => {
+      socket.disconnect()
+      socketRef.current = null
+    }
+  }, [token]) // reconnects automatically if the token changes (e.g. after refresh)
+
+  const send = useCallback((receiverId, content) => {
+    socketRef.current?.send(receiverId, content)
+  }, [])
+
+  return {
+    messages,
+    send,
+    isConnected: connectionStatus === 'open',
+    connectionStatus,
+  }
+}
+```
+
+---
+
+##### `components/ChatWindow.jsx` — Usage example
+
+```jsx
+// components/ChatWindow.jsx
+//
+// Renders a conversation with a single partner and lets the user send messages.
+// Assumes useAuthStore exposes the raw JWT string as `token`.
+
+import { useState } from 'react'
+import { useChat } from '../hooks/useChat'
+import { useAuthStore } from '../stores/authStore' // adjust to your auth solution
+
+/**
+ * @param {{ partnerId: number }} props
+ */
+export function ChatWindow({ partnerId }) {
+  const token = useAuthStore((s) => s.token)
+  const { messages, send, isConnected, connectionStatus } = useChat(token)
+  const [draft, setDraft] = useState('')
+
+  // Show only messages that belong to this conversation
+  const conversation = messages.filter(
+    (m) => m.SenderID === partnerId || m.ReceiverID === partnerId,
+  )
+
+  const handleSend = () => {
+    const text = draft.trim()
+    if (!text || !isConnected) return
+    send(partnerId, text)
+    setDraft('')
+  }
+
+  return (
+    <div className="chat-window">
+      {/* ── Connection status badge ── */}
+      <div className={`status status--${connectionStatus}`}>
+        {connectionStatus === 'open' && '🟢 Connected'}
+        {connectionStatus === 'connecting' && '🟡 Connecting…'}
+        {connectionStatus === 'closed' && '🔴 Disconnected'}
+        {connectionStatus === 'error' && '🔴 Connection error'}
+      </div>
+
+      {/* ── Message list ── */}
+      <ul className="message-list">
+        {conversation.map((m) => (
+          <li
+            key={m.ID}
+            className={m.SenderID === partnerId ? 'message--incoming' : 'message--outgoing'}
+          >
+            <span className="message__content">{m.Content}</span>
+            <span className="message__time">{new Date(m.CreatedAt).toLocaleTimeString()}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* ── Composer ── */}
+      <div className="composer">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
+          placeholder={isConnected ? 'Ketik pesan…' : 'Menghubungkan…'}
+          disabled={!isConnected}
+        />
+        <button onClick={handleSend} disabled={!isConnected || !draft.trim()}>
+          Kirim
+        </button>
+      </div>
+    </div>
+  )
+}
+```
+
+---
+
+##### Environment variable
+
+Add to your `.env` (Vite project):
+
+```env
+# Development
+VITE_WS_URL=ws://localhost:8080
+
+# Production
+VITE_WS_URL=wss://api.yourapp.com
+```
+
+> Use `wss://` (WebSocket Secure) in production — equivalent to HTTPS for WebSocket connections.
+
+---
+
+##### Key behaviours to know
+
+| Behaviour                | Detail                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth failure (401 / 403) | `onclose` fires immediately with `wasClean: false`; the class schedules a reconnect — check `onError` in your auth store and call `socket.disconnect()` instead if it's an auth error |
+| Duplicate echo frame     | The server echoes every sent message back to the sender as delivery confirmation; `useChat` deduplicates by `msg.ID`                                                                  |
+| Ping / Pong              | Handled silently by the browser — your JS code never sees raw Ping or Pong frames                                                                                                     |
+| Reconnect back-off       | 1 s → 2 s → 4 s → 8 s → 16 s, then gives up; reset on successful open                                                                                                                 |
+| Token refresh            | If your auth library refreshes the JWT, pass the new token to `useChat` — the effect re-runs and opens a fresh connection                                                             |
+| Missed messages          | If the user was offline, fetch history via `GET /api/messages/:userID` on reconnect                                                                                                   |
 
 ---
 
@@ -1954,16 +3119,16 @@ ws://localhost:8080/api/ws?token=<jwt>
 
 Every file field is **optional** — omit to skip upload. Accepted formats: `jpg` · `jpeg` · `png` · `webp`
 
-| Module           | Form field | Cloudinary folder                 | Endpoint                            |
-| ---------------- | ---------- | --------------------------------- | ----------------------------------- |
-| Profile picture  | `picture`  | `alumni-platform/profiles`        | POST/PUT `/api/profile`             |
-| Feed post image  | `image`    | `alumni-platform/feed`            | POST/PUT `/api/feed`                |
-| Group banner     | `banner`   | `alumni-platform/groups/banners`  | POST/PUT `/api/groups`              |
-| Group article    | `media`    | `alumni-platform/groups/articles` | POST/PUT `/api/groups/articles/:id` |
-| Portfolio item   | `media`    | `alumni-platform/portfolio`       | POST/PUT `/api/portfolio`           |
-| Event photo      | `photo`    | `alumni-platform/events`          | POST/PUT `/api/events`              |
-| Job image        | `image`    | `alumni-platform/jobs`            | POST/PUT `/api/jobs`                |
-| Job resume (PDF) | `resume`   | `alumni-platform/resumes`         | POST `/api/jobs/:id/apply`          |
+| Module           | Form field                           | Cloudinary folder                 | Endpoint                            |
+| ---------------- | ------------------------------------ | --------------------------------- | ----------------------------------- |
+| Profile picture  | `picture`                            | `alumni-platform/profiles`        | POST/PUT `/api/profile`             |
+| Feed post image  | `image`                              | `alumni-platform/feed`            | POST/PUT `/api/feed`                |
+| Group banner     | `banner`                             | `alumni-platform/groups/banners`  | POST/PUT `/api/groups`              |
+| Group article    | `medias` (array) or `media` (single) | `alumni-platform/groups/articles` | POST/PUT `/api/groups/articles/:id` |
+| Portfolio item   | `media`                              | `alumni-platform/portfolio`       | POST/PUT `/api/portfolio`           |
+| Event photo      | `photo`                              | `alumni-platform/events`          | POST/PUT `/api/events`              |
+| Job image        | `image`                              | `alumni-platform/jobs`            | POST/PUT `/api/jobs`                |
+| Job resume (PDF) | `resume`                             | `alumni-platform/resumes`         | POST `/api/jobs/:id/apply`          |
 
 ---
 
@@ -1994,4 +3159,4 @@ CORS_ALLOWED_ORIGINS=https://yourapp.com,https://www.yourapp.com
 ```
 
 Allowed methods: `GET, POST, PUT, PATCH, DELETE, OPTIONS`  
-Allowed headers: `Origin, Content-Type, Accept, Authorization`
+Allowed headers: `Origin, Content-Type, Accept, Authorization, Sec-WebSocket-Key, Sec-WebSocket-Version, Sec-WebSocket-Extensions, Connection, Upgrade`

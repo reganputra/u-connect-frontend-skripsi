@@ -7,7 +7,7 @@ export const useForumStore = defineStore('forum', () => {
   const activityStore = useActivityStore()
   const categoriesStore = useCategoriesStore()
 
-  const categories = computed(() => categoriesStore.forumCategories.map((c) => c.name))
+  const categories = computed(() => categoriesStore.categoryNames)
 
   const threads = ref([
     {

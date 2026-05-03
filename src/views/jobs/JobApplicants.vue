@@ -23,7 +23,7 @@
             <div
               class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden"
             >
-              <img v-if="applicant.User?.AvatarURL" :src="applicant.User.AvatarURL" class="w-full h-full object-cover" />
+              <img v-if="applicant.User?.picture_url" :src="applicant.User.picture_url" class="w-full h-full object-cover" />
               <span v-else>{{ (applicant.User?.Name || 'A').charAt(0) }}</span>
             </div>
             <div>

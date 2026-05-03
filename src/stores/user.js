@@ -9,6 +9,14 @@ export const useUserStore = defineStore('user', () => {
     tracerStudyData: []
   })
   const companyProfile = ref(null)
+  const activitySummary = ref({
+    events_owned: 0,
+    events_registered: 0,
+    jobs_owned: 0,
+    jobs_applied: 0,
+    groups_owned: 0,
+    groups_joined: 0
+  })
   
   // Expose users array mock so we don't break directory/search unexpectedly if it relies purely on this
   const users = ref([])
@@ -43,6 +51,19 @@ export const useUserStore = defineStore('user', () => {
       experiences: apiProfile.Experiences || [],
       portfolio: [],
       tracerStudyData: []
+    }
+  }
+
+  const fetchActivitySummary = async () => {
+    try {
+      const res = await apiFetch('/api/me/activity/summary')
+      if (res.success && res.data) {
+        activitySummary.value = res.data
+      }
+      return activitySummary.value
+    } catch (e) {
+      console.error('Failed to fetch activity summary:', e)
+      return null
     }
   }
 
@@ -244,7 +265,9 @@ export const useUserStore = defineStore('user', () => {
   return {
     profile,
     companyProfile,
+    activitySummary,
     users,
+    fetchActivitySummary,
     fetchMyProfile,
     updateProfile,
     fetchCompanyProfile,

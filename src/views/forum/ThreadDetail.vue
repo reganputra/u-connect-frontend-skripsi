@@ -149,7 +149,7 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
             <select v-model="editForm.category" class="input">
-              <option v-for="cat in forumStore.categories" :key="cat" :value="cat">
+              <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
                 {{ cat }}
               </option>
             </select>
@@ -227,6 +227,7 @@ import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useForumStore } from '@/stores/forum'
 import { useAuthStore } from '@/stores/auth'
+import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -240,6 +241,7 @@ const route = useRoute()
 const forumStore = useForumStore()
 const authStore = useAuthStore()
 const reportsStore = useReportsStore()
+const categoriesStore = useCategoriesStore()
 
 const thread = computed(() => forumStore.getThreadById(route.params.id))
 const newReply = ref('')
@@ -340,21 +342,20 @@ const handleDelete = async () => {
 const handleReport = async (reportData) => {
   reportingLoading.value = true
   try {
-    const success = await reportsStore.submitReport({
-      type: 'thread',
-      contentId: thread.value.id,
-      contentTitle: thread.value.title,
-      reporterId: authStore.user.id,
-      reporterName: authStore.user.name,
-      ...reportData,
+    await reportsStore.submitReport({
+      target_type: 'post',
+      target_id: thread.value.ID || thread.value.id,
+      report_type: reportData.report_type,
+      description: reportData.description,
     })
-
-    if (success) {
-      alert('Report submitted successfully. Administrators will review reporting.')
-      showReportModal.value = false
+    alert('Report submitted successfully. Administrators will review it shortly.')
+    showReportModal.value = false
+  } catch (e) {
+    if (e.status === 409) {
+      alert('You have already submitted a pending report for this thread.')
+    } else {
+      alert(e.message || 'Failed to submit report.')
     }
-  } catch (error) {
-    alert('Failed to submit report.')
   } finally {
     reportingLoading.value = false
   }

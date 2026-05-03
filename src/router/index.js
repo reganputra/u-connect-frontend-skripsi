@@ -42,6 +42,11 @@ const router = createRouter({
           component: () => import('@/views/profile/EditProfile.vue'),
         },
         {
+          path: 'profile/reports',
+          name: 'my-reports',
+          component: () => import('@/views/profile/MyReports.vue'),
+        },
+        {
           path: 'profile/:userId',
           name: 'user-profile',
           component: () => import('@/views/profile/UserProfile.vue'),
@@ -162,6 +167,16 @@ const router = createRouter({
           name: 'ChatWithUser',
           component: () => import('@/views/chat/ChatLayout.vue'),
         },
+        // Backend Notification RedirectURL Compatibility Aliases
+        { path: 'directory/:userId', redirect: to => `/profile/${to.params.userId}` },
+        { path: 'messages/:userId', redirect: to => `/chat/${to.params.userId}` },
+        { path: 'student/requests', redirect: '/mentoring' },
+        { path: 'reports/mine', redirect: '/profile/reports' },
+        { path: 'jobs/applications/mine', redirect: '/jobs' },
+        // Legacy backward compatibility for existing notifications in the database
+        { path: 'comments/:id', redirect: '/feed' },
+        { path: 'groups/articles/:id', redirect: '/groups' },
+        { path: 'groups/comments/:id', redirect: '/groups' },
       ],
     },
     {
@@ -204,6 +219,11 @@ const router = createRouter({
           name: 'admin-categories',
           component: () => import('@/views/admin/CategoryManagement.vue'),
         },
+        {
+          path: 'mentoring',
+          name: 'admin-mentoring',
+          component: () => import('@/views/admin/MentoringAdmin.vue'),
+        },
       ],
     },
   ],
@@ -214,6 +234,10 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next({ name: 'login' })
+  } else if (to.meta.requiresAuth && authStore.user?.isActive === false) {
+    // Deactivated accounts are force-logged out on next navigation
+    authStore.logout()
     next({ name: 'login' })
   } else if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
     next({ name: 'my-activity' })

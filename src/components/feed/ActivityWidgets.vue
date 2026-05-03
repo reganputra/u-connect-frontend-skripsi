@@ -13,15 +13,15 @@
       <div v-if="upcomingEvents.length > 0" class="space-y-3">
         <div
           v-for="event in upcomingEvents.slice(0, 3)"
-          :key="event.id"
+          :key="event.ID || event.id"
           class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
-          @click="$router.push(`/events/${event.id}`)"
+          @click="$router.push(`/events/${event.ID || event.id}`)"
         >
-          <h4 class="text-sm font-medium text-gray-900">{{ event.title }}</h4>
+          <h4 class="text-sm font-medium text-gray-900">{{ event.Title || event.title }}</h4>
           <p class="text-xs text-gray-600 mt-1">
-            {{ formatDate(event.date) }}
+            {{ formatDate(event.startTime || event.start_time || event.date) }}
           </p>
-          <p class="text-xs text-gray-500">{{ event.location }}</p>
+          <p class="text-xs text-gray-500">{{ event.Location || event.location || 'TBD' }}</p>
         </div>
       </div>
       <p v-else class="text-sm text-gray-500 text-center py-4">No upcoming events</p>
@@ -73,10 +73,16 @@
           class="cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors"
           @click="$router.push(`/groups/${group.ID || group.id}`)"
         >
-          <h4 class="text-sm font-medium text-gray-900">{{ group.Title || group.title || group.name }}</h4>
-          <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ group.Description || group.description }}</p>
+          <h4 class="text-sm font-medium text-gray-900">
+            {{ group.Title || group.title || group.name }}
+          </h4>
+          <p class="text-xs text-gray-600 mt-1 line-clamp-2">
+            {{ group.Description || group.description }}
+          </p>
           <div class="flex items-center gap-2 mt-1">
-            <span class="text-xs text-gray-500">{{ group.MemberCount ?? group.member_count ?? '—' }} members</span>
+            <span class="text-xs text-gray-500"
+              >{{ group.MemberCount ?? group.member_count ?? '—' }} members</span
+            >
             <span class="text-xs text-gray-400">•</span>
             <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
               {{ group.Category || group.category }}
@@ -100,17 +106,18 @@
       <div v-if="recentNotifications.length > 0" class="space-y-2">
         <div
           v-for="notification in recentNotifications.slice(0, 5)"
-          :key="notification.id"
+          :key="notification.ID"
           class="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
-          :class="{ 'bg-blue-50': !notification.read }"
+          :class="{ 'bg-blue-50': !notification.IsRead }"
+          @click="$router.push('/notifications')"
         >
           <div
             class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
-            :class="notification.read ? 'bg-gray-300' : 'bg-blue-600'"
+            :class="notification.IsRead ? 'bg-gray-300' : 'bg-blue-600'"
           ></div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs text-gray-900">{{ notification.message }}</p>
-            <p class="text-xs text-gray-500 mt-0.5">{{ formatTime(notification.timestamp) }}</p>
+            <p class="text-xs text-gray-900 line-clamp-2">{{ notification.Title }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ formatTime(notification.CreatedAt) }}</p>
           </div>
         </div>
       </div>
@@ -140,6 +147,12 @@ onMounted(() => {
   if (jobsStore.jobs.length === 0) {
     jobsStore.fetchJobs({ status: 'open', limit: 10 })
   }
+  if (notificationsStore.notifications.length === 0) {
+    notificationsStore.fetchNotifications()
+  }
+  if (eventsStore.events.length === 0) {
+    eventsStore.fetchEvents({ limit: 10 })
+  }
 })
 
 const upcomingEvents = computed(() => eventsStore.upcomingEvents)
@@ -157,18 +170,34 @@ const suggestedGroups = computed(() => {
 
 const formatType = (type) => {
   if (!type) return ''
-  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  return type
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
 }
 
 const recentNotifications = computed(() => {
-  return notificationsStore.notifications.sort(
-    (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
-  )
+  const notifs = Array.isArray(notificationsStore.notifications)
+    ? notificationsStore.notifications
+    : []
+  return [...notifs].sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt))
 })
 
 const formatDate = (dateString) => {
+  if (!dateString) return 'Date TBD'
+
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+
+  // Check if date is invalid
+  if (Number.isNaN(date.getTime())) {
+    return 'Invalid Date'
+  }
+
+  try {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  } catch (error) {
+    return 'Date Error'
+  }
 }
 
 const formatTime = (timestamp) => {

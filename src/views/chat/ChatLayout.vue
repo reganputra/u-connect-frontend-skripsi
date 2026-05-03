@@ -18,7 +18,13 @@
           ]"
         >
           <div class="flex items-center gap-3">
+            <img
+              v-if="conv.partner_picture"
+              :src="conv.partner_picture"
+              class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-100"
+            />
             <div
+              v-else
               class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 flex-shrink-0"
             >
               {{ conv.partner_name?.charAt(0) || '?' }}
@@ -55,7 +61,13 @@
       <div v-if="messagesStore.activePartnerId" class="flex-1 flex flex-col h-full">
         <!-- Header -->
         <div class="p-4 bg-white border-b border-gray-200 flex items-center gap-3">
+          <img
+            v-if="activePartnerProfile?.picture_url"
+            :src="activePartnerProfile.picture_url"
+            class="w-8 h-8 rounded-full object-cover border border-gray-100"
+          />
           <div
+            v-else
             class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
           >
             {{ activePartnerProfile?.name?.charAt(0) || 'U' }}
@@ -178,14 +190,15 @@ const retryWs = () => {
 const conversations = computed(() => messagesStore.conversationList)
 const activeMessages = computed(() => messagesStore.activeConversationHistory)
 const partnerName = ref('')
+const partnerPicture = ref(null)
 
 const activePartnerProfile = computed(() => {
   if (!messagesStore.activePartnerId) return null
   // First try conversation list (for existing chats)
   const fromList = conversations.value.find(c => c.partner_id === messagesStore.activePartnerId)
-  if (fromList?.partner_name) return { name: fromList.partner_name }
+  if (fromList?.partner_name) return { name: fromList.partner_name, picture_url: fromList.partner_picture }
   // Fall back to name resolved from directory on mount
-  return { name: partnerName.value || 'User' }
+  return { name: partnerName.value || 'User', picture_url: partnerPicture.value || null }
 })
 
 const selectConversation = async (partnerId) => {
@@ -247,6 +260,7 @@ onMounted(async () => {
       if (profile) {
         const u = profile.User || profile.user || {}
         partnerName.value = u.Name || u.name || `User ${targetUserId}`
+        partnerPicture.value = profile.ProfilePicture || profile.PictureURL || profile.picture_url || u.picture_url || null
       }
     } catch(e) {
       partnerName.value = `User ${targetUserId}`

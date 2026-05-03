@@ -2,7 +2,14 @@
   <div class="flex gap-3">
     <!-- Avatar -->
     <router-link :to="`/profile/${comment.authorId}`">
+      <img
+        v-if="comment.author?.profileImage"
+        :src="comment.author.profileImage"
+        :alt="comment.author?.name"
+        class="w-8 h-8 rounded-full object-cover flex-shrink-0 cursor-pointer hover:opacity-80"
+      />
       <div
+        v-else
         class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 cursor-pointer hover:opacity-80"
       >
         {{ comment.author?.name?.charAt(0) || 'U' }}
@@ -36,7 +43,13 @@
 
       <!-- Reply Form -->
       <div v-if="showReplyForm" class="mt-3 flex gap-2">
+        <img
+          v-if="authStore.user?.profileImage || authStore.user?.photo"
+          :src="authStore.user.profileImage || authStore.user.photo"
+          class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+        />
         <div
+          v-else
           class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
         >
           {{ authStore.user?.name?.charAt(0) || 'U' }}

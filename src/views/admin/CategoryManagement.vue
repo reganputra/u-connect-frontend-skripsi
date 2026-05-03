@@ -1,44 +1,85 @@
 <template>
-  <div class="max-w-6xl mx-auto space-y-6">
+  <div class="max-w-3xl mx-auto space-y-6">
+    <!-- Header -->
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Category Management</h1>
-      <BaseButton variant="primary" @click="openAddModal">
-        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 4v16m8-8H4"
-          />
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Category Management</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Categories are shared across posts, forum threads, and groups.
+          Renaming cascades to all content; deleting reassigns content to <strong>General</strong>.
+        </p>
+      </div>
+      <BaseButton variant="primary" @click="openCreate">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
         </svg>
         Add Category
       </BaseButton>
     </div>
 
-    <!-- Forum Categories -->
-    <BaseCard>
-      <template #header>
-        <h2 class="text-xl font-semibold">Forum Categories</h2>
-      </template>
-      <div class="space-y-2">
+    <!-- Error -->
+    <div v-if="categoriesStore.error" class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+      ⚠️ {{ categoriesStore.error }}
+    </div>
+
+    <!-- Skeleton -->
+    <BaseCard v-if="categoriesStore.loading">
+      <div class="divide-y divide-gray-100">
+        <div v-for="i in 5" :key="i" class="flex items-center justify-between py-4 animate-pulse">
+          <div class="space-y-2">
+            <div class="h-4 bg-gray-200 rounded w-32"></div>
+            <div class="h-3 bg-gray-200 rounded w-48"></div>
+          </div>
+          <div class="flex gap-2">
+            <div class="h-8 bg-gray-200 rounded w-16"></div>
+            <div class="h-8 bg-gray-200 rounded w-16"></div>
+          </div>
+        </div>
+      </div>
+    </BaseCard>
+
+    <!-- Category List -->
+    <BaseCard v-else-if="categoriesStore.categories.length">
+      <div class="divide-y divide-gray-100">
         <div
-          v-for="category in categoriesStore.forumCategories"
-          :key="category.id"
-          class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100"
+          v-for="cat in categoriesStore.categories"
+          :key="cat.ID || cat.id"
+          class="flex items-center justify-between py-4"
         >
-          <div class="flex items-center gap-4">
-            <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
+          <div class="flex items-center gap-3">
+            <!-- Deterministic color dot -->
+            <span
+              class="w-3 h-3 rounded-full flex-shrink-0"
+              :style="{ background: categoryColor(cat.Name || cat.name) }"
+            ></span>
             <div>
-              <h3 class="font-semibold text-gray-900">{{ category.name }}</h3>
-              <p class="text-sm text-gray-600">{{ category.description }}</p>
+              <p class="font-medium text-gray-900 flex items-center gap-2">
+                {{ cat.Name || cat.name }}
+                <!-- Lock icon for General -->
+                <svg
+                  v-if="(cat.Name || cat.name).toLowerCase() === 'general'"
+                  class="w-3.5 h-3.5 text-gray-400"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  title="Cannot be deleted"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </p>
+              <p v-if="cat.Description || cat.description" class="text-sm text-gray-500">
+                {{ cat.Description || cat.description }}
+              </p>
             </div>
           </div>
+
           <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-500">{{ getCategoryUsage(category.id) }} posts</span>
-            <BaseButton size="sm" variant="secondary" @click="openEditModal(category)">
-              Edit
-            </BaseButton>
-            <BaseButton size="sm" variant="danger" @click="handleDelete(category)">
+            <BaseButton size="sm" variant="secondary" @click="openEdit(cat)">Edit</BaseButton>
+            <BaseButton
+              size="sm"
+              variant="danger"
+              :disabled="(cat.Name || cat.name).toLowerCase() === 'general'"
+              @click="handleDelete(cat)"
+            >
               Delete
             </BaseButton>
           </div>
@@ -46,186 +87,172 @@
       </div>
     </BaseCard>
 
-    <!-- Job Categories -->
-    <BaseCard>
-      <template #header>
-        <h2 class="text-xl font-semibold">Job Categories</h2>
-      </template>
-      <div class="space-y-2">
-        <div
-          v-for="category in categoriesStore.jobCategories"
-          :key="category.id"
-          class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100"
-        >
-          <div class="flex items-center gap-4">
-            <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
-            <div>
-              <h3 class="font-semibold text-gray-900">{{ category.name }}</h3>
-              <p class="text-sm text-gray-600">{{ category.description }}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-500">{{ getCategoryUsage(category.id) }} jobs</span>
-            <BaseButton size="sm" variant="secondary" @click="openEditModal(category)">
-              Edit
-            </BaseButton>
-            <BaseButton size="sm" variant="danger" @click="handleDelete(category)">
-              Delete
-            </BaseButton>
-          </div>
-        </div>
+    <!-- Empty -->
+    <BaseCard v-else>
+      <div class="py-12 text-center text-gray-400">
+        <p class="text-sm">No categories yet. Add one to get started.</p>
       </div>
     </BaseCard>
 
-    <!-- Event Categories -->
-    <BaseCard>
-      <template #header>
-        <h2 class="text-xl font-semibold">Event Categories</h2>
-      </template>
-      <div class="space-y-2">
-        <div
-          v-for="category in categoriesStore.eventCategories"
-          :key="category.id"
-          class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100"
-        >
-          <div class="flex items-center gap-4">
-            <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
-            <div>
-              <h3 class="font-semibold text-gray-900">{{ category.name }}</h3>
-              <p class="text-sm text-gray-600">{{ category.description }}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-500">{{ getCategoryUsage(category.id) }} events</span>
-            <BaseButton size="sm" variant="secondary" @click="openEditModal(category)">
-              Edit
-            </BaseButton>
-            <BaseButton size="sm" variant="danger" @click="handleDelete(category)">
-              Delete
-            </BaseButton>
-          </div>
-        </div>
-      </div>
-    </BaseCard>
-
-    <!-- Add/Edit Modal -->
-    <BaseModal :show="showModal" @close="closeModal">
+    <!-- Create / Edit Modal -->
+    <BaseModal v-model="showModal" @close="closeModal">
       <template #title>{{ isEditing ? 'Edit Category' : 'Add Category' }}</template>
+
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div>
-          <label class="label">Category Name</label>
-          <input v-model="form.name" type="text" class="input" required />
+        <!-- Error in modal -->
+        <div v-if="formError" class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          {{ formError }}
         </div>
+
         <div>
-          <label class="label">Type</label>
-          <select v-model="form.type" class="input" required :disabled="isEditing">
-            <option value="forum">Forum</option>
-            <option value="job">Job</option>
-            <option value="event">Event</option>
-          </select>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            v-model="form.name"
+            type="text"
+            class="input w-full"
+            placeholder="e.g. Technology"
+            required
+            maxlength="64"
+          />
         </div>
+
         <div>
-          <label class="label">Description</label>
-          <textarea v-model="form.description" class="input" rows="3"></textarea>
-        </div>
-        <div>
-          <label class="label">Color</label>
-          <input v-model="form.color" type="color" class="input h-12" />
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea
+            v-model="form.description"
+            class="input w-full"
+            rows="3"
+            placeholder="Brief description (optional)"
+            maxlength="255"
+          ></textarea>
         </div>
       </form>
-      <template #footer>
-        <BaseButton variant="secondary" @click="closeModal">Cancel</BaseButton>
-        <BaseButton variant="primary" @click="handleSubmit">
+
+      <template #actions>
+        <BaseButton variant="secondary" @click="closeModal" :disabled="submitting">Cancel</BaseButton>
+        <BaseButton variant="primary" @click="handleSubmit" :loading="submitting">
           {{ isEditing ? 'Update' : 'Create' }}
         </BaseButton>
+      </template>
+    </BaseModal>
+
+    <!-- Delete Confirm Modal -->
+    <BaseModal v-model="showDeleteConfirm" @close="showDeleteConfirm = false">
+      <template #title>Delete Category</template>
+      <div class="space-y-3">
+        <p class="text-gray-700">
+          Are you sure you want to delete
+          <strong>{{ deletingCat?.Name || deletingCat?.name }}</strong>?
+        </p>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
+          ⚠️ All content in this category will be reassigned to <strong>General</strong>.
+        </div>
+      </div>
+      <template #actions>
+        <BaseButton variant="secondary" @click="showDeleteConfirm = false" :disabled="submitting">Cancel</BaseButton>
+        <BaseButton variant="danger" @click="confirmDelete" :loading="submitting">Delete</BaseButton>
       </template>
     </BaseModal>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { ref, onMounted } from 'vue'
 import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 
-const router = useRouter()
-const authStore = useAuthStore()
 const categoriesStore = useCategoriesStore()
 
-// Redirect if not admin
-if (authStore.user?.role !== 'admin') {
-  router.push('/')
-}
-
+// --- Modal state ---
 const showModal = ref(false)
 const isEditing = ref(false)
-const editingCategory = ref(null)
-const form = ref({
-  name: '',
-  type: 'forum',
-  description: '',
-  color: '#6B7280',
-})
+const editingId = ref(null)
+const submitting = ref(false)
+const formError = ref('')
 
-const openAddModal = () => {
+const form = ref({ name: '', description: '' })
+
+// --- Delete state ---
+const showDeleteConfirm = ref(false)
+const deletingCat = ref(null)
+
+// --- Helpers ---
+const categoryColor = (name = '') => {
+  let hash = 0
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) & 0xffff
+  const hue = hash % 360
+  return `hsl(${hue}, 65%, 50%)`
+}
+
+// --- Open/close ---
+const openCreate = () => {
   isEditing.value = false
-  editingCategory.value = null
-  form.value = {
-    name: '',
-    type: 'forum',
-    description: '',
-    color: '#6B7280',
-  }
+  editingId.value = null
+  form.value = { name: '', description: '' }
+  formError.value = ''
   showModal.value = true
 }
 
-const openEditModal = (category) => {
+const openEdit = (cat) => {
   isEditing.value = true
-  editingCategory.value = category
+  editingId.value = cat.ID || cat.id
   form.value = {
-    name: category.name,
-    type: category.type,
-    description: category.description,
-    color: category.color,
+    name: cat.Name || cat.name || '',
+    description: cat.Description || cat.description || '',
   }
+  formError.value = ''
   showModal.value = true
 }
 
 const closeModal = () => {
   showModal.value = false
-  isEditing.value = false
-  editingCategory.value = null
 }
 
-const handleSubmit = () => {
-  if (isEditing.value) {
-    categoriesStore.updateCategory(editingCategory.value.id, form.value)
-    alert('Category updated successfully!')
-  } else {
-    categoriesStore.addCategory(form.value)
-    alert('Category created successfully!')
-  }
-  closeModal()
-}
-
-const handleDelete = (category) => {
-  const usage = getCategoryUsage(category.id)
-  if (usage > 0) {
-    alert(`Cannot delete category "${category.name}" because it is being used by ${usage} posts.`)
+// --- Submit ---
+const handleSubmit = async () => {
+  if (!form.value.name.trim()) {
+    formError.value = 'Name is required.'
     return
   }
-
-  if (confirm(`Are you sure you want to delete the category "${category.name}"?`)) {
-    categoriesStore.deleteCategory(category.id)
-    alert('Category deleted successfully!')
+  submitting.value = true
+  formError.value = ''
+  try {
+    if (isEditing.value) {
+      await categoriesStore.updateCategory(editingId.value, form.value)
+    } else {
+      await categoriesStore.createCategory(form.value)
+    }
+    closeModal()
+  } catch (e) {
+    formError.value = e?.message || 'Failed to save category.'
+  } finally {
+    submitting.value = false
   }
 }
 
-const getCategoryUsage = (categoryId) => {
-  return categoriesStore.getCategoryUsageCount(categoryId)
+// --- Delete ---
+const handleDelete = (cat) => {
+  if ((cat.Name || cat.name).toLowerCase() === 'general') return
+  deletingCat.value = cat
+  showDeleteConfirm.value = true
 }
+
+const confirmDelete = async () => {
+  submitting.value = true
+  try {
+    await categoriesStore.deleteCategory(deletingCat.value.ID || deletingCat.value.id)
+    showDeleteConfirm.value = false
+    deletingCat.value = null
+  } catch (e) {
+    alert(e?.message || 'Failed to delete category.')
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(() => categoriesStore.forceRefresh())
 </script>

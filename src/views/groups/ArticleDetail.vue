@@ -40,11 +40,16 @@
     <BaseCard>
       <!-- Author Info -->
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
-          {{ authorName.charAt(0) }}
-        </div>
+        <router-link :to="`/profile/${article.UserID || article.user_id || article.userId}`" class="block shrink-0">
+          <img v-if="article.User?.picture_url || article.user?.picture_url" :src="article.User?.picture_url || article.user?.picture_url" class="w-12 h-12 rounded-full object-cover border border-gray-100" />
+          <div v-else class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
+            {{ authorName.charAt(0) }}
+          </div>
+        </router-link>
         <div>
-          <p class="font-medium text-gray-900">{{ authorName }}</p>
+          <router-link :to="`/profile/${article.UserID || article.user_id || article.userId}`" class="font-medium text-gray-900 hover:text-blue-600 transition-colors">
+            {{ authorName }}
+          </router-link>
           <p class="text-sm text-gray-500">{{ formatDate(createdAt) }}</p>
         </div>
       </div>
@@ -78,8 +83,9 @@
       <!-- Add Comment -->
       <div class="mb-6">
         <div class="flex gap-3">
-          <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
-            {{ authStore.user?.name?.charAt(0) }}
+          <img v-if="authStore.profileImage" :src="authStore.profileImage" class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-100" />
+          <div v-else class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 shrink-0">
+            {{ authStore.user?.name?.charAt(0) || 'U' }}
           </div>
           <div class="flex-1">
             <textarea v-model="newComment" class="input w-full" rows="3" placeholder="Write a comment..."></textarea>

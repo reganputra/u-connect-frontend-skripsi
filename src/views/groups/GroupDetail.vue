@@ -104,12 +104,17 @@
         >
           <!-- Article Header -->
           <div class="flex items-center gap-2 mb-2">
-            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-xs">
-              {{ (article.User?.Name || article.User?.name || '?').charAt(0) }}
-            </div>
+            <router-link :to="`/profile/${article.UserID || article.user_id || article.userId || article.User?.ID || article.user?.id}`" @click.stop class="block shrink-0">
+              <img v-if="article.User?.picture_url || article.user?.picture_url" :src="article.User?.picture_url || article.user?.picture_url" class="w-8 h-8 rounded-full object-cover border border-gray-100" />
+              <div v-else class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-xs">
+                {{ (article.User?.Name || article.User?.name || '?').charAt(0) }}
+              </div>
+            </router-link>
             <div>
-              <p class="text-sm font-medium text-gray-900 leading-none mb-0.5">{{ article.User?.Name || article.User?.name || 'Unknown' }}</p>
-              <p class="text-[10px] text-gray-400 leading-none">{{ formatDate(article.CreatedAt) }}</p>
+              <router-link :to="`/profile/${article.UserID || article.user_id || article.userId || article.User?.ID || article.user?.id}`" @click.stop class="block text-sm font-medium text-gray-900 leading-none mb-0.5 hover:text-blue-600 transition-colors">
+                {{ article.User?.Name || article.User?.name || 'Unknown' }}
+              </router-link>
+              <p class="text-[10px] text-gray-400 leading-none mt-0.5">{{ formatDate(article.CreatedAt) }}</p>
             </div>
           </div>
 
@@ -156,11 +161,16 @@
             class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors"
           >
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
-                {{ (member.Name || member.User?.Name || '?').charAt(0) }}
-              </div>
+              <router-link :to="`/profile/${member.UserID || member.User?.ID || member.ID}`" class="block shrink-0">
+                <img v-if="member.User?.picture_url" :src="member.User.picture_url" class="w-9 h-9 rounded-full object-cover border border-gray-100" />
+                <div v-else class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
+                  {{ (member.Name || member.User?.Name || '?').charAt(0) }}
+                </div>
+              </router-link>
               <div>
-                <p class="text-sm font-medium text-gray-900">{{ member.Name || member.User?.Name || 'Unknown' }}</p>
+                <router-link :to="`/profile/${member.UserID || member.User?.ID || member.ID}`" class="block text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors">
+                  {{ member.Name || member.User?.Name || 'Unknown' }}
+                </router-link>
                 <p class="text-xs text-gray-500">{{ (member.UserID || member.User?.ID || member.ID) === group.OwnerID ? 'Group Creator' : 'Member' }}</p>
               </div>
             </div>

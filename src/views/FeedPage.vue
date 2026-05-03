@@ -43,7 +43,7 @@
             class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option :value="null">All Categories</option>
-            <option v-for="cat in postsStore.categories" :key="cat" :value="cat">{{ cat }}</option>
+            <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">{{ cat }}</option>
           </select>
         </div>
 
@@ -75,6 +75,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { usePostsStore } from '@/stores/posts'
+import { useCategoriesStore } from '@/stores/categories'
 import { useRoute } from 'vue-router'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -85,6 +86,7 @@ import UserProfileSidebar from '@/components/feed/UserProfileSidebar.vue'
 import ActivityWidgets from '@/components/feed/ActivityWidgets.vue'
 
 const postsStore = usePostsStore()
+const categoriesStore = useCategoriesStore()
 const route = useRoute()
 
 const sortBy = ref('recent')
@@ -104,6 +106,7 @@ const loadFeed = async () => {
 
 onMounted(() => {
   loadFeed()
+  categoriesStore.fetchCategories()
 })
 
 // Re-fetch when navigating back to feed

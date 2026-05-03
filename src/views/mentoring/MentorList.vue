@@ -37,16 +37,19 @@
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
             <label class="block text-sm font-medium text-gray-700 mb-1">Looking for specific expertise?</label>
-            <div class="relative">
+            <form @submit.prevent="fetchRecommendations" class="relative">
               <input
                 v-model="cbfQuery"
                 type="text"
-                class="input pl-10"
-                placeholder="e.g. 'python machine learning 3 years finance industry'"
-                @input="debouncedFetchRecommendations"
+                class="input pl-10 pr-24"
+                placeholder="e.g. 'mentor with 3 years experience in Data Science, skills in Go and Cloud'"
               />
               <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
+              <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center min-w-[70px]">
+                <span v-if="loadingCbf" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span v-else>Search</span>
+              </button>
+            </form>
             <p class="text-xs text-gray-500 mt-2">
               Our engine parses keywords, min-experience (e.g. '5 years'), and industry intent.
               <span v-if="!cbfQuery">Using your profile skills as fallback.</span>
@@ -61,7 +64,12 @@
       </div>
 
       <div v-else-if="mentoringStore.recommendations.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <BaseCard v-for="mentor in mentoringStore.recommendations" :key="mentor.user_id" class="flex flex-col relative">
+        <BaseCard
+          v-for="mentor in mentoringStore.recommendations"
+          :key="mentor.user_id"
+          class="flex flex-col relative cursor-pointer hover:shadow-md transition-all"
+          @click="$router.push(`/mentoring/mentors/${mentor.user_id}`)"
+        >
           <!-- Score Badge & Tooltip -->
           <div class="absolute top-4 right-4 z-10 flex flex-col items-end group">
             <div class="cursor-help badge" :class="scoreBadgeClass(mentor.similarity_score)">
@@ -104,9 +112,7 @@
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
-            <router-link :to="`/mentoring/mentors/${mentor.user_id}`">
-              <BaseButton variant="secondary" class="w-full">View Profile</BaseButton>
-            </router-link>
+            <!-- View Profile removed as the card is now clickable -->
             <BaseButton
               v-if="getRequestState(mentor.user_id) === 'approved'"
               variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
@@ -118,7 +124,7 @@
               variant="secondary" class="w-full" disabled>Fully Booked</BaseButton>
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click="openRequestModal(mentor, true)">Request Mentorship</BaseButton>
+              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, true)">Request Mentorship</BaseButton>
           </div>
         </BaseCard>
       </div>
@@ -154,39 +160,45 @@
       </div>
 
       <div v-else-if="mentoringStore.mentors.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <BaseCard v-for="mentor in mentoringStore.mentors" :key="mentor.UserID" class="flex flex-col">
+        <BaseCard
+          v-for="mentor in mentoringStore.mentors"
+          :key="mentor.UserID"
+          class="flex flex-col cursor-pointer hover:shadow-md transition-all"
+          @click="$router.push(`/mentoring/mentors/${mentor.UserID || mentor.user_id}`)"
+        >
           <div class="flex-1 text-center">
-            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
-              {{ mentor.User?.Name?.charAt(0) || 'M' }}
+            <div v-if="getMentorPic(mentor)" class="w-20 h-20 mx-auto mb-4">
+              <img :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-full h-full rounded-full object-cover shadow-sm border-2 border-purple-100" />
             </div>
-            <h3 class="text-lg font-semibold text-gray-900">{{ mentor.User?.Name }}</h3>
+            <div v-else class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm">
+              {{ getMentorName(mentor).charAt(0) }}
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ getMentorName(mentor) }}</h3>
             <p class="text-sm text-gray-600 mb-4">
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                Quota: {{ mentor.MentorQuota }} max
+                Quota: {{ mentor.MentorQuota || mentor.mentor_quota }} max
               </span>
             </p>
 
             <div class="flex flex-wrap justify-center gap-2 mb-4">
-              <span v-for="skill in (mentor.Skills ? mentor.Skills.split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
+              <span v-for="skill in (mentor.Skills || mentor.skills ? (mentor.Skills || mentor.skills).split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
             </div>
 
-            <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ mentor.MentorDescription }}</p>
+            <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ mentor.MentorDescription || mentor.mentor_bio }}</p>
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
-            <router-link :to="`/mentoring/mentors/${mentor.UserID}`">
-              <BaseButton variant="secondary" class="w-full">View Profile</BaseButton>
-            </router-link>
+            <!-- View Profile removed as the card is now clickable -->
 
             <BaseButton
-              v-if="getRequestState(mentor.UserID) === 'approved'"
+              v-if="getRequestState(mentor.UserID || mentor.user_id) === 'approved'"
               variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
             <BaseButton
-              v-else-if="getRequestState(mentor.UserID) === 'pending'"
+              v-else-if="getRequestState(mentor.UserID || mentor.user_id) === 'pending'"
               variant="secondary" class="w-full" disabled>Request Sent</BaseButton>
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click="openRequestModal(mentor, false)">Request Mentorship</BaseButton>
+              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, false)">Request Mentorship</BaseButton>
           </div>
         </BaseCard>
       </div>
@@ -254,6 +266,14 @@ const hasProfileSkills = computed(() => {
   return !!(u.skills || u.interests || u.faculty)
 })
 
+const getMentorName = (mentor) => {
+  return mentor.User?.Name || mentor.user?.name || mentor.name || mentor.User?.name || 'Unknown Mentor'
+}
+
+const getMentorPic = (mentor) => {
+  return mentor.ProfilePicture || mentor.profile_picture || mentor.User?.ProfilePicture || mentor.user?.profile_picture || null
+}
+
 onMounted(async () => {
   await Promise.all([
     mentoringStore.fetchMyRequests(),
@@ -262,16 +282,10 @@ onMounted(async () => {
   ])
 })
 
-// --- CBF Section ---
 const fetchRecommendations = async () => {
   loadingCbf.value = true
   await mentoringStore.fetchRecommendations({ q: cbfQuery.value, top: 6 })
   loadingCbf.value = false
-}
-
-const debouncedFetchRecommendations = () => {
-  clearTimeout(cbfTimeout)
-  cbfTimeout = setTimeout(fetchRecommendations, 500)
 }
 
 const scoreBadgeClass = (score) => {
@@ -313,8 +327,8 @@ const requestMessage = ref('')
 const requesting = ref(false)
 
 const openRequestModal = (mentor, isCbf) => {
-  selectedMentorId.value = isCbf ? mentor.user_id : mentor.UserID
-  selectedMentorName.value = isCbf ? mentor.name : mentor.User?.Name
+  selectedMentorId.value = isCbf ? mentor.user_id : (mentor.UserID || mentor.user_id)
+  selectedMentorName.value = isCbf ? mentor.name : getMentorName(mentor)
   selectedMentorScore.value = isCbf ? mentor.similarity_score : null
   requestMessage.value = ''
   showRequestModal.value = true

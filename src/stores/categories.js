@@ -1,186 +1,80 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { apiFetch } from '@/utils/api'
 
 export const useCategoriesStore = defineStore('categories', () => {
-  const categories = ref([
-    // Forum Categories
-    {
-      id: 1,
-      name: 'General',
-      type: 'forum',
-      description: 'General discussions',
-      color: '#6B7280',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 2,
-      name: 'Career',
-      type: 'forum',
-      description: 'Career advice and job hunting',
-      color: '#3B82F6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 3,
-      name: 'Academic',
-      type: 'forum',
-      description: 'Academic discussions and study tips',
-      color: '#8B5CF6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 4,
-      name: 'Technology',
-      type: 'forum',
-      description: 'Tech discussions and programming',
-      color: '#10B981',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 5,
-      name: 'Events',
-      type: 'forum',
-      description: 'Event announcements and discussions',
-      color: '#F59E0B',
-      createdAt: '2024-01-01T00:00:00',
-    },
+  const categories = ref([])   // [{ ID, Name, Description }]
+  const loading = ref(false)
+  const error = ref(null)
 
-    // Job Categories
-    {
-      id: 6,
-      name: 'Full-time',
-      type: 'job',
-      description: 'Full-time positions',
-      color: '#3B82F6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 7,
-      name: 'Internship',
-      type: 'job',
-      description: 'Internship opportunities',
-      color: '#8B5CF6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 8,
-      name: 'Part-time',
-      type: 'job',
-      description: 'Part-time positions',
-      color: '#10B981',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 9,
-      name: 'Contract',
-      type: 'job',
-      description: 'Contract-based work',
-      color: '#F59E0B',
-      createdAt: '2024-01-01T00:00:00',
-    },
+  // Plain string names for dropdowns
+  const categoryNames = computed(() => categories.value.map((c) => c.Name || c.name))
 
-    // Event Categories
-    {
-      id: 10,
-      name: 'Networking',
-      type: 'event',
-      description: 'Networking events',
-      color: '#3B82F6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 11,
-      name: 'Workshop',
-      type: 'event',
-      description: 'Workshops and training',
-      color: '#8B5CF6',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 12,
-      name: 'Career Fair',
-      type: 'event',
-      description: 'Career fairs and job expos',
-      color: '#10B981',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 13,
-      name: 'Seminar',
-      type: 'event',
-      description: 'Seminars and talks',
-      color: '#F59E0B',
-      createdAt: '2024-01-01T00:00:00',
-    },
-    {
-      id: 14,
-      name: 'Social',
-      type: 'event',
-      description: 'Social gatherings',
-      color: '#EC4899',
-      createdAt: '2024-01-01T00:00:00',
-    },
-  ])
-
-  const getCategoriesByType = (type) => {
-    return categories.value.filter((cat) => cat.type === type)
-  }
-
-  const getCategoryById = (id) => {
-    return categories.value.find((cat) => cat.id === parseInt(id))
-  }
-
-  const forumCategories = computed(() => getCategoriesByType('forum'))
-  const jobCategories = computed(() => getCategoriesByType('job'))
-  const eventCategories = computed(() => getCategoriesByType('event'))
-
-  const addCategory = (categoryData) => {
-    const newCategory = {
-      id: Math.max(...categories.value.map((c) => c.id), 0) + 1,
-      name: categoryData.name,
-      type: categoryData.type,
-      description: categoryData.description || '',
-      color: categoryData.color || '#6B7280',
-      createdAt: new Date().toISOString(),
+  const fetchCategories = async () => {
+    if (categories.value.length) return   // already loaded — skip
+    loading.value = true
+    error.value = null
+    try {
+      const res = await apiFetch('/api/categories')
+      categories.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      error.value = e?.message || 'Failed to load categories'
+      categories.value = []
+    } finally {
+      loading.value = false
     }
-    categories.value.push(newCategory)
-    return newCategory
   }
 
-  const updateCategory = (id, updates) => {
-    const category = getCategoryById(id)
-    if (category) {
-      Object.assign(category, updates)
-      return true
+  const forceRefresh = async () => {
+    categories.value = []
+    await fetchCategories()
+  }
+
+  // Admin: create
+  const createCategory = async ({ name, description }) => {
+    const res = await apiFetch('/api/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify({ name, description }),
+    })
+    const created = res?.data
+    if (created) categories.value.push(created)
+    return created
+  }
+
+  // Admin: update
+  const updateCategory = async (id, { name, description }) => {
+    const res = await apiFetch(`/api/admin/categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name, description }),
+    })
+    const updated = res?.data
+    if (updated) {
+      const idx = categories.value.findIndex((c) => (c.ID || c.id) === id)
+      if (idx !== -1) categories.value[idx] = updated
     }
-    return false
+    return updated
   }
 
-  const deleteCategory = (id) => {
-    const index = categories.value.findIndex((cat) => cat.id === parseInt(id))
-    if (index !== -1) {
-      categories.value.splice(index, 1)
-      return true
-    }
-    return false
+  // Admin: delete
+  const deleteCategory = async (id) => {
+    await apiFetch(`/api/admin/categories/${id}`, { method: 'DELETE' })
+    categories.value = categories.value.filter((c) => (c.ID || c.id) !== id)
   }
 
-  const getCategoryUsageCount = (categoryId) => {
-    // This would check usage across forum, jobs, events
-    // For now, return mock data
-    return Math.floor(Math.random() * 20)
-  }
+  // Helpers kept for backward compat with CategoryManagement refs
+  const getCategoryById = (id) =>
+    categories.value.find((c) => (c.ID || c.id) === parseInt(id))
 
   return {
     categories,
-    forumCategories,
-    jobCategories,
-    eventCategories,
-    getCategoriesByType,
-    getCategoryById,
-    addCategory,
+    categoryNames,
+    loading,
+    error,
+    fetchCategories,
+    forceRefresh,
+    createCategory,
     updateCategory,
     deleteCategory,
-    getCategoryUsageCount,
+    getCategoryById,
   }
 })

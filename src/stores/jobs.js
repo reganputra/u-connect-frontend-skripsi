@@ -12,6 +12,7 @@ export const useJobsStore = defineStore('jobs', () => {
   const currentJob = ref(null)
   const applicants = ref([])
   const myApplications = ref([])
+  const myOwnedJobs = ref([])
   const loading = ref(false)
 
   const jobTypes = ['full-time', 'part-time', 'internship', 'contract', 'freelance']
@@ -180,6 +181,25 @@ export const useJobsStore = defineStore('jobs', () => {
     }
   }
 
+  const fetchMyOwnedJobs = async (params = {}) => {
+    loading.value = true
+    try {
+      const queryParams = new URLSearchParams()
+      if (params.page) queryParams.append('page', params.page)
+      if (params.limit) queryParams.append('limit', params.limit)
+
+      const res = await apiFetch(`/api/jobs/mine/owned?${queryParams.toString()}`)
+      if (res.success) {
+        myOwnedJobs.value = res.data.jobs || res.data.data || []
+      }
+    } catch (error) {
+      console.error('Failed to fetch owned jobs:', error)
+      throw error
+    } finally {
+      loading.value = false
+    }
+  }
+
   const updateApplicationStatus = async (applicationId, status) => {
     loading.value = true
     try {
@@ -213,6 +233,7 @@ export const useJobsStore = defineStore('jobs', () => {
     currentJob,
     applicants,
     myApplications,
+    myOwnedJobs,
     loading,
     jobTypes,
     fetchJobs,
@@ -224,6 +245,7 @@ export const useJobsStore = defineStore('jobs', () => {
     withdrawApplication,
     fetchJobApplicants,
     fetchMyApplications,
+    fetchMyOwnedJobs,
     updateApplicationStatus,
   }
 })

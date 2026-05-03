@@ -138,21 +138,20 @@ const reportingLoading = ref(false)
 const handleReport = async (reportData) => {
   reportingLoading.value = true
   try {
-    const success = await reportsStore.submitReport({
-      type: 'comment',
-      contentId: props.reply.id,
-      contentTitle: `Reply by ${props.reply.author.name}`,
-      reporterId: authStore.user.id,
-      reporterName: authStore.user.name,
-      ...reportData,
+    await reportsStore.submitReport({
+      target_type: 'comment',
+      target_id: props.reply.ID || props.reply.id,
+      report_type: reportData.report_type,
+      description: reportData.description,
     })
-
-    if (success) {
-      alert('Report submitted successfully.')
-      showReportModal.value = false
+    alert('Report submitted successfully.')
+    showReportModal.value = false
+  } catch (e) {
+    if (e.status === 409) {
+      alert('You have already submitted a pending report for this reply.')
+    } else {
+      alert(e.message || 'Failed to submit report.')
     }
-  } catch (error) {
-    alert('Failed to submit report.')
   } finally {
     reportingLoading.value = false
   }

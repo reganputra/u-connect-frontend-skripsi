@@ -5,15 +5,6 @@ import { useAuthStore } from '@/stores/auth'
 
 export const usePostsStore = defineStore('posts', () => {
   const posts = ref([])
-  const categories = ref([
-    'Career',
-    'Education',
-    'Technology',
-    'Events',
-    'General',
-    'Networking',
-    'Opportunities',
-  ])
 
   // Internal mapper to convert API PascalCase format to frontend camelCase
   const mapComment = (c) => {
@@ -27,13 +18,15 @@ export const usePostsStore = defineStore('posts', () => {
        authorData = {
          id: u.ID || u.id,
          name: u.Name || u.name,
-         role: u.Role || u.role
+         role: u.Role || u.role,
+         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
        }
     } else if (authorId === authStore.user?.id) {
        authorData = {
          id: authStore.user.id,
          name: authStore.user.name,
-         role: authStore.user.role
+         role: authStore.user.role,
+         profileImage: authStore.user.profileImage || authStore.user.photo || null
        }
     }
 
@@ -66,13 +59,15 @@ export const usePostsStore = defineStore('posts', () => {
        authorData = {
          id: u.ID || u.id,
          name: u.Name || u.name,
-         role: u.Role || u.role
+         role: u.Role || u.role,
+         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
        }
     } else if (authorId === authStore.user?.id) {
        authorData = {
          id: authStore.user.id,
          name: authStore.user.name,
-         role: authStore.user.role
+         role: authStore.user.role,
+         profileImage: authStore.user.profileImage || authStore.user.photo || null
        }
     }
 
@@ -338,7 +333,6 @@ export const usePostsStore = defineStore('posts', () => {
 
   return {
     posts,
-    categories,
     allPosts,
     fetchFeed,
     getPostById,

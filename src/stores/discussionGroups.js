@@ -7,6 +7,8 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const groups = ref([])           // list from GET /api/groups
   const groupsPagination = ref({ total: 0, page: 1, limit: 20 })
   const joinedGroupIds = ref(new Set()) // IDs from GET /api/groups/joined
+  const joinedGroups = ref([])          // array of joined groups
+  const ownedGroups = ref([])           // array of owned groups
   const joinedGroupsPagination = ref({ total: 0, page: 1, limit: 20 })
   const activeGroup = ref(null)    // from GET /api/groups/:id (includes Articles[])
   const activeGroupArticles = ref([]) // articles for the active group (dedicated ref)
@@ -75,10 +77,31 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
       }
 
       console.log('[Groups] fetchJoinedGroups data:', joinedData)
+      joinedGroups.value = joinedData
       joinedGroupIds.value = new Set(joinedData.map(g => parseInt(g.ID)))
       joinedGroupsPagination.value = pagination
     } catch (e) {
       console.error('[Groups] fetchJoinedGroups failed', e)
+    }
+  }
+
+  const fetchOwnedGroups = async (page = 1, limit = 20) => {
+    try {
+      const res = await apiFetch(`/api/groups/owned?page=${page}&limit=${limit}`)
+      let ownedData = []
+
+      if (res?.data) {
+        if (Array.isArray(res.data)) {
+          ownedData = res.data
+        } else if (res.data.data && Array.isArray(res.data.data)) {
+          ownedData = res.data.data
+        }
+      }
+
+      console.log('[Groups] fetchOwnedGroups data:', ownedData)
+      ownedGroups.value = ownedData
+    } catch (e) {
+      console.error('[Groups] fetchOwnedGroups failed', e)
     }
   }
 
@@ -283,6 +306,8 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   return {
     groups,
     joinedGroupIds,
+    joinedGroups,
+    ownedGroups,
     activeGroup,
     activeGroupArticles,
     activeArticle,
@@ -293,6 +318,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     // groups
     fetchGroups,
     fetchJoinedGroups,
+    fetchOwnedGroups,
     fetchGroupById,
     createGroup,
     updateGroup,
