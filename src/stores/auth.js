@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useNotificationsStore } from './notifications'
+import { extractField, normalizeUser } from '@/utils/normalizers'
 
 export const useAuthStore = defineStore('auth', () => {
   const getLocalUser = () => {
@@ -9,7 +10,9 @@ export const useAuthStore = defineStore('auth', () => {
       const item = localStorage.getItem('user')
       if (!item || item === 'undefined') return null
       return JSON.parse(item)
-    } catch(e) { return null }
+    } catch (e) {
+      return null
+    }
   }
   const user = ref(getLocalUser())
   const token = ref(localStorage.getItem('token') || null)
@@ -22,31 +25,33 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await apiFetch('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify(credentials)
+        body: JSON.stringify(credentials),
       })
-      
+
       const payload = response.data || response // Fallback if no data wrapper
-      
-      const rawToken = payload.token || payload.Token
+
+      const rawToken = extractField(payload, ['token', 'Token'], null)
       token.value = rawToken
 
       if (token.value) {
         localStorage.setItem('token', token.value)
-        // Immediately fetch the user profile so we have full details 
+        // Immediately fetch the user profile so we have full details
         await fetchCurrentUser()
 
         // Block deactivated accounts
         if (user.value?.isActive === false) {
           logout()
-          const err = new Error('Your account has been deactivated. Please contact the administrator.')
+          const err = new Error(
+            'Your account has been deactivated. Please contact the administrator.',
+          )
           err.status = 403
           throw err
         }
       }
-      
+
       return user.value
     } catch (error) {
-      console.error("Login failed:", error)
+      console.error('Login failed:', error)
       throw error
     }
   }
@@ -55,48 +60,52 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await apiFetch('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify(userData)
+        body: JSON.stringify(userData),
       })
-      
+
       return response.data
     } catch (error) {
-      console.error("Register failed:", error)
+      console.error('Register failed:', error)
       throw error
     }
   }
 
   async function fetchCurrentUser() {
-     try {
-       const response = await apiFetch('/api/me')
-       // The new backend returns data.user directly inside /api/me
-       const rawMe = response.data?.user || response.data
-       if (rawMe) {
-          const mappedMe = {
-            id: rawMe.id || rawMe.ID || user.value?.id,
-            name: rawMe.name || rawMe.Name || user.value?.name,
-            email: rawMe.email || rawMe.Email || user.value?.email,
-            role: rawMe.role || rawMe.Role || user.value?.role,
-            isActive: rawMe.is_active !== undefined ? rawMe.is_active : (rawMe.IsActive !== undefined ? rawMe.IsActive : user.value?.isActive),
-            photo: rawMe.picture_url || rawMe.PictureURL || user.value?.photo,
-            profileImage: rawMe.picture_url || rawMe.PictureURL || user.value?.profileImage || user.value?.photo,
-            major: rawMe.major || rawMe.Major || user.value?.major,
-            faculty: rawMe.faculty || rawMe.Faculty || user.value?.faculty,
-            enrollmentYear: rawMe.year_enroll || rawMe.YearEnroll || user.value?.enrollmentYear,
-            nim: rawMe.nim || rawMe.NIM || user.value?.nim,
-            // company_name is included in /api/me for partner accounts
-            company_name: rawMe.company_name || rawMe.CompanyName || user.value?.company_name || null,
-          }
-          user.value = { ...user.value, ...mappedMe }
-          localStorage.setItem('user', JSON.stringify(user.value))
+    try {
+      const response = await apiFetch('/api/me')
+      // The new backend returns data.user directly inside /api/me
+      const rawMe = response.data?.user || response.data
+      if (rawMe) {
+        const normalizedUser = normalizeUser(rawMe)
+        // Merge with existing user data and add extra fields not in normalizeUser
+        user.value = {
+          ...user.value,
+          ...normalizedUser,
+          // Extra fields specific to /api/me response
+          major: extractField(rawMe, ['major', 'Major'], user.value?.major),
+          faculty: extractField(rawMe, ['faculty', 'Faculty'], user.value?.faculty),
+          enrollmentYear: extractField(
+            rawMe,
+            ['year_enroll', 'YearEnroll', 'enrollment_year'],
+            user.value?.enrollmentYear,
+          ),
+          nim: extractField(rawMe, ['nim', 'NIM'], user.value?.nim),
+          company_name: extractField(
+            rawMe,
+            ['company_name', 'CompanyName'],
+            user.value?.company_name || null,
+          ),
+        }
+        localStorage.setItem('user', JSON.stringify(user.value))
 
-          const notifStore = useNotificationsStore()
-          notifStore.fetchUnreadCount()
-          notifStore.initWebSocket(localStorage.getItem('token'))
-       }
-     } catch (error) {
-         console.warn('Session expired or invalid', error)
-         logout()
-     }
+        const notifStore = useNotificationsStore()
+        notifStore.fetchUnreadCount()
+        notifStore.initWebSocket(localStorage.getItem('token'))
+      }
+    } catch (error) {
+      console.warn('Session expired or invalid', error)
+      logout()
+    }
   }
 
   function logout() {
@@ -124,6 +133,6 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     logout,
     initAuth,
-    fetchCurrentUser
+    fetchCurrentUser,
   }
 })
