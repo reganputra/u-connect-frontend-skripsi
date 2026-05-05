@@ -400,6 +400,12 @@ export function normalizeArticle(item) {
   // API docs: GET /api/groups/articles/:id uses lowercase 'user' not 'User'
   const userData = item.user || item.User || item.author || item.Author
 
+  const commentCount = extractCount(
+    item,
+    ['comment_count', 'CommentCount', 'comments_count', 'CommentsCount', 'Comment_Count'],
+    [(obj) => obj.Comments?.length, (obj) => obj.comments?.length, (obj) => obj.comments?.length],
+  )
+
   return {
     id: extractId(item, 'article_id', 'ArticleID'),
     title: extractField(item, ['Title', 'title'], ''),
@@ -407,11 +413,7 @@ export function normalizeArticle(item) {
     authorId,
     author: normalizeUser(userData || (authorId ? { UserID: authorId } : null)),
     groupId: extractId(item, 'GroupID', 'group_id'),
-    commentCount: extractCount(
-      item,
-      ['comment_count', 'CommentCount', 'comments_count', 'CommentsCount', 'Comment_Count'],
-      [(obj) => obj.Comments?.length, (obj) => obj.comments?.length, (obj) => obj.comments?.length],
-    ),
+    commentCount,
     comments: normalizedComments,
     mediaUrls: extractArray(item, 'media_urls', 'MediaURLs', 'mediaUrls', 'images', 'Images'),
     createdAt: extractDate(item),

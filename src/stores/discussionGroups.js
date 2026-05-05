@@ -181,6 +181,27 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     }
   }
 
+  const refreshArticleCommentCounts = async (groupId) => {
+    try {
+      // Fetch each article individually to get accurate comment counts
+      const updatedArticles = await Promise.all(
+        activeGroupArticles.value.map(async (article) => {
+          const res = await apiFetch(`/api/groups/articles/${article.id}`)
+          if (res?.data) {
+            const updatedArticle = normalizeArticle(res.data)
+            return updatedArticle
+          }
+          return article
+        }),
+      )
+      activeGroupArticles.value = updatedArticles
+      return updatedArticles
+    } catch (e) {
+      console.error('[Groups] refreshArticleCommentCounts failed:', e)
+      return activeGroupArticles.value
+    }
+  }
+
   const createArticle = async (groupId, formData) => {
     const res = await apiFetch(`/api/groups/${groupId}/articles`, {
       method: 'POST',
@@ -301,6 +322,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     kickMember,
     // articles
     fetchArticle,
+    refreshArticleCommentCounts,
     createArticle,
     updateArticle,
     deleteArticle,
