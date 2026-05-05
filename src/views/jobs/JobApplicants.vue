@@ -2,39 +2,48 @@
   <div v-if="job" class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
       <div>
-      <h1 class="text-2xl font-bold text-gray-900">Manage Applicants</h1>
-      <p class="text-gray-600">For {{ job.Title || job.title }}</p>
-      <p class="text-xs text-gray-400 mt-1">Withdrawn applications are not shown here.</p>
-    </div>
-      <router-link :to="`/jobs/${job.ID || job.id}`">
+        <h1 class="text-2xl font-bold text-gray-900">Manage Applicants</h1>
+        <p class="text-gray-600">For {{ job.title }}</p>
+        <p class="text-xs text-gray-400 mt-1">Withdrawn applications are not shown here.</p>
+      </div>
+      <router-link :to="`/jobs/${job.id}`">
         <BaseButton variant="secondary">Back to Job</BaseButton>
       </router-link>
     </div>
 
     <!-- Applicants List -->
-    <div v-if="jobsStore.loading && jobsStore.applicants.length === 0" class="flex justify-center py-12">
+    <div
+      v-if="jobsStore.loading && jobsStore.applicants.length === 0"
+      class="flex justify-center py-12"
+    >
       <LoadingSpinner />
     </div>
 
     <div v-else class="space-y-4">
-      <BaseCard v-for="applicant in jobsStore.applicants" :key="applicant.ID">
+      <BaseCard v-for="applicant in jobsStore.applicants" :key="applicant.id">
         <div class="flex items-start justify-between">
           <div class="flex gap-4">
             <div
               class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden"
             >
-              <img v-if="applicant.User?.picture_url" :src="applicant.User.picture_url" class="w-full h-full object-cover" />
-              <span v-else>{{ (applicant.User?.Name || 'A').charAt(0) }}</span>
+              <img
+                v-if="applicant.applicant?.picture"
+                :src="applicant.applicant.picture"
+                class="w-full h-full object-cover"
+              />
+              <span v-else>{{ (applicant.applicant?.name || 'A').charAt(0) }}</span>
             </div>
             <div>
-              <h3 class="text-lg font-semibold text-gray-900">{{ applicant.User?.Name || 'Unknown Applicant' }}</h3>
-              <p class="text-sm text-gray-600">{{ applicant.User?.Email }}</p>
+              <h3 class="text-lg font-semibold text-gray-900">
+                {{ applicant.applicant?.name || 'Unknown Applicant' }}
+              </h3>
+              <p class="text-sm text-gray-600">{{ applicant.applicant?.email }}</p>
               <div class="mt-2 flex items-center gap-2">
-                <span :class="['badge', getStatusBadge(applicant.Status)]">
-                  {{ formatStatus(applicant.Status) }}
+                <span :class="['badge', getStatusBadge(applicant.status)]">
+                  {{ formatStatus(applicant.status) }}
                 </span>
                 <span class="text-xs text-gray-500">
-                  Applied {{ formatDate(applicant.CreatedAt) }}
+                  Applied {{ formatDate(applicant.createdAt) }}
                 </span>
               </div>
             </div>
@@ -42,7 +51,7 @@
 
           <div class="flex flex-col gap-2">
             <button
-              v-if="applicant.ResumeURL"
+              v-if="applicant.resumeUrl"
               @click="downloadCV(applicant)"
               class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center gap-1"
             >
@@ -57,7 +66,7 @@
               View CV
             </button>
             <router-link
-              :to="`/profile/${applicant.UserID}`"
+              :to="`/profile/${applicant.userId}`"
               class="text-purple-600 hover:text-purple-800 text-sm font-medium flex items-center gap-1"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,16 +83,18 @@
         </div>
 
         <div class="mt-4 pt-4 border-t border-gray-100">
-          <div v-if="applicant.CoverLetter" class="mb-4">
-             <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Cover Letter</h4>
-             <p class="text-gray-700 text-sm whitespace-pre-wrap">{{ applicant.CoverLetter }}</p>
+          <div v-if="applicant.coverLetter" class="mb-4">
+            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+              Cover Letter
+            </h4>
+            <p class="text-gray-700 text-sm whitespace-pre-wrap">{{ applicant.coverLetter }}</p>
           </div>
 
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-gray-700">Set Status:</span>
             <select
-              :value="applicant.Status"
-              @change="(e) => updateStatus(applicant.ID, e.target.value)"
+              :value="applicant.status"
+              @change="(e) => updateStatus(applicant.id, e.target.value)"
               class="input py-1 px-2 w-auto text-sm"
               :disabled="jobsStore.loading"
             >
@@ -123,25 +134,26 @@ const jobsStore = useJobsStore()
 const job = computed(() => jobsStore.currentJob)
 
 onMounted(() => {
-  if (!jobsStore.currentJob || (jobsStore.currentJob.ID || jobsStore.currentJob.id) !== parseInt(route.params.id)) {
+  if (!jobsStore.currentJob || jobsStore.currentJob.id !== parseInt(route.params.id)) {
     jobsStore.fetchJobById(route.params.id)
   }
   jobsStore.fetchJobApplicants(route.params.id)
 })
 
 const downloadCV = (applicant) => {
-  if (!applicant.ResumeURL) return
+  if (!applicant.resumeUrl) return
   // If it's already a signed Cloudinary URL (contains cloudinary.com and signature/expires_at)
   // or a full URL that's NOT the restricted raw URL pattern
-  const isSigned = applicant.ResumeURL.includes('signature=') || applicant.ResumeURL.includes('expires_at=')
-  
+  const isSigned =
+    applicant.resumeUrl.includes('signature=') || applicant.resumeUrl.includes('expires_at=')
+
   if (isSigned) {
-    window.open(applicant.ResumeURL, '_blank')
+    window.open(applicant.resumeUrl, '_blank')
   } else {
     // Fallback/Safety: In case the URL is still the old raw one or if we want to ensure it works
     // though the backend should now be sending signed URLs.
     // If it's a relative path (unlikely given the issue description), prepend base URL
-    let url = applicant.ResumeURL
+    let url = applicant.resumeUrl
     if (!url.startsWith('http')) {
       url = `${import.meta.env.VITE_API_URL || 'http://localhost:8080'}${url}`
     }
@@ -180,7 +192,7 @@ const updateStatus = async (applicationId, newStatus) => {
   try {
     await jobsStore.updateApplicationStatus(applicationId, newStatus)
     // Refresh applicants to get the latest signed URLs if needed
-    // or just rely on the fact that the store update preserves the signed URL 
+    // or just rely on the fact that the store update preserves the signed URL
     // unless the backend response for PUT status also returns a signed URL.
   } catch (error) {
     alert(error.message || 'Failed to update status')

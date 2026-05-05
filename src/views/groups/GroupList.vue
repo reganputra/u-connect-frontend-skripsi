@@ -118,22 +118,22 @@
     >
       <div
         v-for="group in filteredGroups"
-        :key="group.ID"
+        :key="group.id"
         class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-        @click="$router.push(`/groups/${group.ID}`)"
+        @click="$router.push(`/groups/${group.id}`)"
       >
         <!-- Cover Image -->
         <div
-          v-if="group.BannerURL"
+          v-if="group.bannerUrl"
           class="h-32 bg-cover bg-center"
-          :style="{ backgroundImage: `url(${group.BannerURL})` }"
+          :style="{ backgroundImage: `url(${group.bannerUrl})` }"
         ></div>
         <div v-else class="h-32 bg-gradient-to-r from-blue-500 to-purple-500"></div>
 
         <!-- Group Info -->
         <div class="p-4">
-          <h3 class="font-semibold text-lg text-gray-900 mb-1">{{ group.Title }}</h3>
-          <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ group.Description }}</p>
+          <h3 class="font-semibold text-lg text-gray-900 mb-1">{{ group.title }}</h3>
+          <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ group.description }}</p>
 
           <!-- Stats -->
           <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
@@ -146,12 +146,7 @@
                   d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-              <span
-                >{{
-                  group.member_count ?? group.MemberCount ?? group.Members?.length ?? 0
-                }}
-                members</span
-              >
+              <span>{{ group.memberCount ?? 0 }} members</span>
             </div>
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -162,12 +157,7 @@
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <span
-                >{{
-                  group.article_count ?? group.ArticleCount ?? group.Articles?.length ?? 0
-                }}
-                articles</span
-              >
+              <span>{{ group.articleCount ?? 0 }} articles</span>
             </div>
           </div>
 
@@ -175,7 +165,7 @@
           <span
             class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded"
           >
-            {{ group.Category }}
+            {{ group.category }}
           </span>
         </div>
       </div>
@@ -191,11 +181,9 @@
 
     <!-- Pagination -->
     <BasePagination
-      v-if="groupsStore.groupsPagination.total > groupsStore.groupsPagination.limit"
-      :current-page="groupsStore.groupsPagination.page"
-      :total-pages="
-        Math.ceil(groupsStore.groupsPagination.total / groupsStore.groupsPagination.limit)
-      "
+      v-if="pagination && pagination.total > pagination.limit"
+      :current-page="pagination.page"
+      :total-pages="Math.ceil(pagination.total / pagination.limit)"
       :loading="loading"
       @change="handlePageChange"
     />
@@ -323,6 +311,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useGroupList } from '@/composables'
+import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -336,6 +325,9 @@ const authStore = useAuthStore()
 // Use extracted composable for group list management
 const { groups, loading, searchQuery, selectedCategory, pagination, clearFilters, init } =
   useGroupList()
+
+// Store for creating groups (not exposed by composable)
+const groupsStore = useDiscussionGroupsStore()
 
 // Form state (separate from list management)
 const showCreateModal = ref(false)
@@ -415,7 +407,7 @@ const handleCreateGroup = async () => {
     const group = await groupsStore.createGroup(fd)
     showCreateModal.value = false
     resetForm()
-    if (group?.ID) router.push(`/groups/${group.ID}`)
+    if (group?.id) router.push(`/groups/${group.id}`)
   } catch (e) {
     alert('Failed to create group. Please try again.')
   } finally {

@@ -13,11 +13,23 @@
         <PostCreator />
 
         <!-- Search + Filter bar -->
-        <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm">
+        <div
+          class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm"
+        >
           <!-- Search -->
           <div class="flex-1 min-w-[180px] relative">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               v-model="searchQuery"
@@ -43,7 +55,9 @@
             class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option :value="null">All Categories</option>
-            <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">{{ cat }}</option>
+            <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
+              {{ cat }}
+            </option>
           </select>
         </div>
 
@@ -53,6 +67,19 @@
         </div>
         <div v-else-if="filteredPosts.length > 0" class="space-y-3">
           <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" />
+
+          <!-- Load More Spinner -->
+          <div v-if="loadingMore" class="flex justify-center py-6">
+            <LoadingSpinner size="md" />
+          </div>
+
+          <!-- No More Posts Indicator -->
+          <div
+            v-else-if="!hasMorePosts && filteredPosts.length > 0"
+            class="text-center py-6 text-gray-500 text-sm"
+          >
+            You've reached the end of the feed
+          </div>
         </div>
 
         <!-- Empty State -->
@@ -73,7 +100,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
 import { usePostsStore } from '@/stores/posts'
 import { useCategoriesStore } from '@/stores/categories'
 import { useRoute } from 'vue-router'
@@ -93,27 +120,83 @@ const sortBy = ref('recent')
 const selectedCategory = ref(null)
 const searchQuery = ref('')
 const loading = ref(false)
+const loadingMore = ref(false)
+const currentPage = ref(1)
+const hasMorePosts = ref(true)
+const postsPerPage = 10
 
-const loadFeed = async () => {
+const loadFeed = async (reset = true) => {
   if (loading.value) return
-  loading.value = true
+
+  if (reset) {
+    currentPage.value = 1
+    hasMorePosts.value = true
+    loading.value = true
+  } else {
+    loadingMore.value = true
+  }
+
   try {
-    await postsStore.fetchFeed(1, 100)
+    const result = await postsStore.fetchFeed(currentPage.value, postsPerPage)
+    if (reset) {
+      currentPage.value = 1
+    }
+    // Check if there are more posts based on the response
+    if (result && result.posts) {
+      hasMorePosts.value =
+        result.hasMore !== undefined ? result.hasMore : result.posts.length === postsPerPage
+    } else {
+      hasMorePosts.value = false
+    }
   } finally {
     loading.value = false
+    loadingMore.value = false
+  }
+}
+
+const loadMorePosts = async () => {
+  if (loadingMore.value || !hasMorePosts.value) return
+
+  currentPage.value++
+  await loadFeed(false)
+}
+
+const handleScroll = () => {
+  if (loadingMore.value || !hasMorePosts.value) return
+
+  const scrollTop = window.scrollY || document.documentElement.scrollTop
+  const windowHeight = window.innerHeight
+  const documentHeight = document.documentElement.scrollHeight
+
+  // Load more posts when user is within 300px of the bottom
+  if (scrollTop + windowHeight >= documentHeight - 300) {
+    loadMorePosts()
   }
 }
 
 onMounted(() => {
   loadFeed()
   categoriesStore.fetchCategories()
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
 })
 
 // Re-fetch when navigating back to feed
-watch(() => route.path, (newPath) => {
-  if (newPath === '/feed') {
-    loadFeed()
-  }
+watch(
+  () => route.path,
+  (newPath) => {
+    if (newPath === '/feed') {
+      loadFeed()
+    }
+  },
+)
+
+// Reset pagination when filters change
+watch([sortBy, selectedCategory, searchQuery], () => {
+  loadFeed(true)
 })
 
 const filteredPosts = computed(() => {
@@ -123,16 +206,17 @@ const filteredPosts = computed(() => {
   // Search filter
   if (searchQuery.value && searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase()
-    posts = posts.filter(p =>
-      (p.content && p.content.toLowerCase().includes(q)) ||
-      (p.author && p.author.name && p.author.name.toLowerCase().includes(q)) ||
-      (p.category && p.category.toLowerCase().includes(q))
+    posts = posts.filter(
+      (p) =>
+        (p.content && p.content.toLowerCase().includes(q)) ||
+        (p.author && p.author.name && p.author.name.toLowerCase().includes(q)) ||
+        (p.category && p.category.toLowerCase().includes(q)),
     )
   }
 
   // Category filter
   if (selectedCategory.value) {
-    posts = posts.filter(p => p.category === selectedCategory.value)
+    posts = posts.filter((p) => p.category === selectedCategory.value)
   }
 
   // Sort
@@ -147,8 +231,10 @@ const filteredPosts = computed(() => {
       const now = new Date()
       const aAge = (now - new Date(a.createdAt)) / (1000 * 60 * 60)
       const bAge = (now - new Date(b.createdAt)) / (1000 * 60 * 60)
-      const aScore = ((a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)) / (aAge + 1)
-      const bScore = ((b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)) / (bAge + 1)
+      const aScore =
+        ((a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)) / (aAge + 1)
+      const bScore =
+        ((b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)) / (bAge + 1)
       return bScore - aScore
     })
   }

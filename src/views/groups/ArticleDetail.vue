@@ -3,32 +3,61 @@
     <!-- Back + Menu -->
     <div class="flex items-center justify-between">
       <button
-        @click="$router.push(`/groups/${group.ID}`)"
+        @click="$router.push(`/groups/${group.id}`)"
         class="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
         </svg>
-        Back to {{ group.Title }}
+        Back to {{ group.title }}
       </button>
 
       <!-- Article menu (own articles only) -->
       <div v-if="isArticleOwner" class="relative">
-        <button @click="showMenu = !showMenu" class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+        <button
+          @click="showMenu = !showMenu"
+          class="p-2 hover:bg-gray-100 rounded-full transition-colors"
+        >
           <svg class="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+            <path
+              d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"
+            />
           </svg>
         </button>
-        <div v-if="showMenu" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
-          <button @click="openEditModal" class="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2">
+        <div
+          v-if="showMenu"
+          class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10"
+        >
+          <button
+            @click="openEditModal"
+            class="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2"
+          >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              />
             </svg>
             Edit Article
           </button>
-          <button @click="handleDeleteArticle" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 flex items-center gap-2">
+          <button
+            @click="handleDeleteArticle"
+            class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 flex items-center gap-2"
+          >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
             </svg>
             Delete Article
           </button>
@@ -40,57 +69,90 @@
     <BaseCard>
       <!-- Author Info -->
       <div class="flex items-center gap-3 mb-4">
-        <router-link :to="`/profile/${article.UserID || article.user_id || article.userId}`" class="block shrink-0">
-          <img v-if="article.User?.picture_url || article.user?.picture_url" :src="article.User?.picture_url || article.user?.picture_url" class="w-12 h-12 rounded-full object-cover border border-gray-100" />
-          <div v-else class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
+        <router-link
+          :to="`/profile/${article.authorId || article.author?.id}`"
+          class="block shrink-0"
+        >
+          <img
+            v-if="authorPicture"
+            :src="authorPicture"
+            class="w-12 h-12 rounded-full object-cover border border-gray-100"
+          />
+          <div
+            v-else
+            class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
+          >
             {{ authorName.charAt(0) }}
           </div>
         </router-link>
         <div>
-          <router-link :to="`/profile/${article.UserID || article.user_id || article.userId}`" class="font-medium text-gray-900 hover:text-blue-600 transition-colors">
+          <router-link
+            :to="`/profile/${article.authorId || article.author?.id}`"
+            class="font-medium text-gray-900 hover:text-blue-600 transition-colors"
+          >
             {{ authorName }}
           </router-link>
-          <p class="text-sm text-gray-500">{{ formatDate(createdAt) }}</p>
+          <p class="text-sm text-gray-500">{{ formatDate(article.createdAt) }}</p>
         </div>
       </div>
 
-      <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ article.Title || article.title }}</h1>
+      <h1 class="text-2xl font-bold text-gray-900 mb-3 leading-tight">
+        {{ article.title || 'Untitled' }}
+      </h1>
 
-      <div class="prose max-w-none mb-4">
-        <p class="text-gray-700 whitespace-pre-wrap">{{ article.Content || article.content }}</p>
-      </div>
+      <p class="text-gray-800 leading-relaxed whitespace-pre-wrap mb-4">
+        {{ article.content || '' }}
+      </p>
 
       <!-- Images -->
-      <ImageCarousel
-        v-if="articleImageUrls.length > 0"
-        :images="articleImageUrls"
-        aspect-ratio="16/9"
-        class="mb-6"
-      />
+      <div v-if="article.mediaUrls?.length > 0" class="mb-4">
+        <ImageCarousel
+          :images="article.mediaUrls"
+          aspect-ratio="16/9"
+          class="rounded-xl overflow-hidden"
+        />
+      </div>
 
       <!-- Reactions summary + buttons -->
       <div class="border-t border-gray-200 mt-4 pt-3 flex items-center justify-end">
-        <div class="text-sm text-gray-600 font-medium">
-          {{ topLevelComments.length }} comments
-        </div>
+        <div class="text-sm text-gray-600 font-medium">{{ topLevelComments.length }} comments</div>
       </div>
     </BaseCard>
 
     <!-- Comments Section (members only per API rules) -->
     <BaseCard v-if="isMember || isCreator">
-      <h2 class="text-xl font-semibold text-gray-900 mb-4">Comments ({{ topLevelComments.length }})</h2>
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">
+        Comments ({{ topLevelComments.length }})
+      </h2>
 
       <!-- Add Comment -->
       <div class="mb-6">
         <div class="flex gap-3">
-          <img v-if="authStore.profileImage" :src="authStore.profileImage" class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-100" />
-          <div v-else class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 shrink-0">
+          <img
+            v-if="authStore.user?.photo || authStore.user?.picture"
+            :src="authStore.user?.photo || authStore.user?.picture"
+            class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-100"
+          />
+          <div
+            v-else
+            class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 shrink-0"
+          >
             {{ authStore.user?.name?.charAt(0) || 'U' }}
           </div>
           <div class="flex-1">
-            <textarea v-model="newComment" class="input w-full" rows="3" placeholder="Write a comment..."></textarea>
+            <textarea
+              v-model="newComment"
+              class="input w-full"
+              rows="3"
+              placeholder="Write a comment..."
+            ></textarea>
             <div class="flex justify-end mt-2">
-              <BaseButton variant="primary" @click="handleAddComment" :disabled="!newComment.trim()" :loading="commenting">
+              <BaseButton
+                variant="primary"
+                @click="handleAddComment"
+                :disabled="!newComment.trim()"
+                :loading="commenting"
+              >
                 Post Comment
               </BaseButton>
             </div>
@@ -102,7 +164,7 @@
       <div class="space-y-4">
         <ArticleComment
           v-for="comment in topLevelComments"
-          :key="comment.ID || comment.id"
+          :key="comment.id"
           :comment="comment"
           :all-comments="allComments"
           @reply="handleAddReply"
@@ -140,24 +202,48 @@
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
-        <input ref="editImageInput" type="file" accept="image/*" multiple @change="handleEditImageSelect" class="hidden" />
-        <button type="button" @click="editImageInput.click()" class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors">
+        <input
+          ref="editImageInput"
+          type="file"
+          accept="image/*"
+          multiple
+          @change="handleEditImageSelect"
+          class="hidden"
+        />
+        <button
+          type="button"
+          @click="editImageInput.click()"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+        >
           <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
           </svg>
           <span class="text-sm text-gray-600">Upload images</span>
         </button>
         <div v-if="editImagePreviews.length > 0" class="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
           <div v-for="(preview, idx) in editImagePreviews" :key="idx" class="relative">
             <img :src="preview" alt="Preview" class="w-full h-24 object-cover rounded-lg" />
-            <button type="button" @click="removeEditImage(idx)" class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 text-xs">×</button>
+            <button
+              type="button"
+              @click="removeEditImage(idx)"
+              class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 text-xs"
+            >
+              ×
+            </button>
           </div>
         </div>
       </div>
     </form>
     <template #actions>
       <BaseButton variant="secondary" @click="closeEditModal">Cancel</BaseButton>
-      <BaseButton variant="primary" @click="handleUpdateArticle" :loading="updating">Update Article</BaseButton>
+      <BaseButton variant="primary" @click="handleUpdateArticle" :loading="updating"
+        >Update Article</BaseButton
+      >
     </template>
   </BaseModal>
 </template>
@@ -200,46 +286,77 @@ const group = computed(() => groupsStore.activeGroup)
 
 // Membership state
 const isMember = computed(() => groupsStore.isMember(groupId.value))
-const isCreator = computed(() => group.value?.OwnerID === authStore.user?.id)
+const isCreator = computed(() => group.value?.ownerId === authStore.user?.id)
 
-// Support both PascalCase and snake_case models
+// Author name from normalized data or raw API fields
 const authorName = computed(() => {
-  return article.value?.User?.Name || article.value?.user?.Name || article.value?.user?.name || article.value?.user?.Name || 'Unknown'
+  const raw = article.value?.raw
+  const user = raw?.User || raw?.user
+  // Try normalized data first, then raw API fields with various naming conventions
+  return (
+    article.value?.author?.name ||
+    user?.Name ||
+    user?.name ||
+    user?.user_name ||
+    user?.UserName ||
+    raw?.author_name ||
+    raw?.authorName ||
+    raw?.AuthorName ||
+    raw?.user_name ||
+    raw?.username ||
+    'Unknown'
+  )
+})
+
+// Author picture from normalized data or raw API fields
+const authorPicture = computed(() => {
+  const raw = article.value?.raw
+  const user = raw?.User || raw?.user
+  return (
+    article.value?.author?.picture ||
+    user?.picture_url ||
+    user?.picture ||
+    user?.profile_picture ||
+    user?.ProfilePicture ||
+    raw?.picture_url ||
+    raw?.picture ||
+    null
+  )
 })
 
 const createdAt = computed(() => {
-  return article.value?.CreatedAt || article.value?.created_at || article.value?.createdAt
+  return article.value?.createdAt
 })
 
 const articleImageUrls = computed(() => {
-  return article.value?.media_urls || article.value?.MediaURLs || article.value?.MediaUrls || article.value?.ImageURLs || article.value?.image_urls || article.value?.imageUrls || []
+  return article.value?.mediaUrls || []
 })
 
-// Comments — API embeds them in article detail
-const allComments = computed(() => article.value?.Comments || article.value?.comments || [])
-const topLevelComments = computed(() => allComments.value.filter(c => !c.ParentID && !c.parent_comment_id && !c.parent_id))
+// Comments — normalized from API response
+const allComments = computed(() => article.value?.comments || [])
+const topLevelComments = computed(() => allComments.value.filter((c) => !c.parentId))
 
 const isArticleOwner = computed(() => {
   if (!article.value || !authStore.user) return false
-  const uid = article.value.UserID || article.value.user_id || article.value.userId
   // Article owner OR the group owner can edit/delete
-  return uid === authStore.user.id || group.value?.OwnerID === authStore.user.id
+  return article.value.authorId === authStore.user.id || group.value?.ownerId === authStore.user.id
 })
 
 const userReaction = computed(() => {
   if (!article.value || !authStore.user) return null
-  const reactions = article.value.Reactions || article.value.reactions || []
-  const match = reactions.find(
-    r => r.UserID === authStore.user.id || r.user_id === authStore.user.id || r.userId === authStore.user.id
-  )
-  return match ? (match.Emoji || match.emoji || match.type) : null
+  const reactions = article.value.reactions || []
+  const match = reactions.find((r) => r.userId === authStore.user.id)
+  return match ? match.emoji : null
 })
 
 const formatDate = (iso) => {
   if (!iso) return 'Invalid Date'
   return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 
@@ -272,7 +389,10 @@ const handleAddReply = async (parentId, text) => {
 // Edit modal
 const openEditModal = () => {
   showMenu.value = false
-  editArticle.value = { title: article.value.Title || article.value.title, content: article.value.Content || article.value.content }
+  editArticle.value = {
+    title: article.value.Title || article.value.title,
+    content: article.value.Content || article.value.content,
+  }
   editImagePreviews.value = articleImageUrls.value ? [...articleImageUrls.value] : []
   editImages.value = []
   showEditModal.value = true
@@ -288,10 +408,12 @@ const closeEditModal = () => {
 
 const handleEditImageSelect = (e) => {
   const files = Array.from(e.target.files)
-  files.forEach(file => {
+  files.forEach((file) => {
     editImages.value.push(file)
     const reader = new FileReader()
-    reader.onload = (ev) => { editImagePreviews.value.push(ev.target.result) }
+    reader.onload = (ev) => {
+      editImagePreviews.value.push(ev.target.result)
+    }
     reader.readAsDataURL(file)
   })
 }
@@ -314,7 +436,7 @@ const handleUpdateArticle = async () => {
     fd.append('title', editArticle.value.title)
     fd.append('content', editArticle.value.content)
     if (editImages.value.length > 0) {
-      editImages.value.forEach(f => fd.append('medias', f))
+      editImages.value.forEach((f) => fd.append('medias', f))
     }
     await groupsStore.updateArticle(articleId.value, fd)
     closeEditModal()

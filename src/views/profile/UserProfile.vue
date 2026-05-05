@@ -20,8 +20,8 @@
           <!-- Profile Image -->
           <div class="flex-shrink-0">
             <img
-              v-if="userProfile.photo"
-              :src="userProfile.photo"
+              v-if="userProfile.photo || userProfile.picture"
+              :src="userProfile.photo || userProfile.picture"
               :alt="userProfile.name"
               class="w-32 h-32 rounded-full object-cover border-4 border-gray-100"
             />
@@ -589,7 +589,7 @@ onMounted(async () => {
       name: u.Name || u.name || raw.Name || raw.name || 'Unknown User',
       email: u.Email || u.email,
       role: u.Role || u.role || raw.Role || raw.role,
-      photo: raw.ProfilePicture || raw.PictureURL || null,
+      photo: raw.ProfilePicture || raw.profile_picture || raw.PictureURL || raw.picture_url || null,
       bio: raw.Bio || null,
       location: raw.Location || null,
       // company_name for partners: account-level first, then profile-level
