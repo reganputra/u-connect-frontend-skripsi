@@ -9,9 +9,9 @@
         <!-- Profile Photo -->
         <div class="relative -mt-8 mb-3">
           <div
-            v-if="authStore.user?.profileImage"
+            v-if="authStore.user?.photo || authStore.user?.picture"
             class="w-16 h-16 rounded-full mx-auto border-4 border-white bg-cover bg-center"
-            :style="{ backgroundImage: `url(${authStore.user.profileImage})` }"
+            :style="{ backgroundImage: `url(${authStore.user?.photo || authStore.user?.picture})` }"
           ></div>
           <div
             v-else
@@ -138,11 +138,17 @@ const followersCount = computed(() => {
 })
 
 const userPostsCount = computed(() => {
-  return userStore.activitySummary?.posts_created || postsStore.posts.filter((p) => p.authorId === authStore.user?.id).length
+  return (
+    userStore.activitySummary?.posts_created ||
+    postsStore.posts.filter((p) => p.authorId === authStore.user?.id).length
+  )
 })
 
 const userGroupsCount = computed(() => {
-  return (userStore.activitySummary?.groups_joined || 0) + (userStore.activitySummary?.groups_owned || groupsStore.joinedGroupIds?.size || 0)
+  return (
+    (userStore.activitySummary?.groups_joined || 0) +
+    (userStore.activitySummary?.groups_owned || groupsStore.joinedGroupIds?.size || 0)
+  )
 })
 
 onMounted(() => {

@@ -34,14 +34,14 @@
             active-class="bg-blue-100 text-blue-700"
             >Groups</router-link
           >
-          <router-link 
-            to="/jobs" 
+          <router-link
+            to="/jobs"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
             >Jobs</router-link
           >
-          <router-link 
-            to="/events" 
+          <router-link
+            to="/events"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
             >Events</router-link
@@ -53,8 +53,8 @@
             active-class="bg-blue-100 text-blue-700"
             >Mentoring</router-link
           >
-          <router-link 
-            to="/directory" 
+          <router-link
+            to="/directory"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
             >Directory</router-link
@@ -97,7 +97,14 @@
               @click="showUserMenu = !showUserMenu"
               class="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
+              <img
+                v-if="authStore.user?.photo || authStore.user?.picture"
+                :src="authStore.user?.photo || authStore.user?.picture"
+                class="w-8 h-8 rounded-full object-cover"
+                alt="Profile"
+              />
               <div
+                v-else
                 class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-medium"
               >
                 {{ authStore.user?.name?.charAt(0) || 'U' }}
