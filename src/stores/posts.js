@@ -11,23 +11,34 @@ export const usePostsStore = defineStore('posts', () => {
     if (!c) return null
     const authStore = useAuthStore()
     const authorId = c.UserID || c.user_id || c.User?.ID || c.User?.id || c.author_id
-    
+
     let authorData = null
     if (c.User || c.user) {
-       const u = c.User || c.user
-       authorData = {
-         id: u.ID || u.id,
-         name: u.Name || u.name,
-         role: u.Role || u.role,
-         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
-       }
+      const u = c.User || c.user
+      const pic =
+        u.PictureURL ||
+        u.picture_url ||
+        u.ProfilePicture ||
+        u.profile_picture ||
+        u.picture ||
+        u.photo ||
+        null
+      authorData = {
+        id: u.ID || u.id,
+        name: u.Name || u.name,
+        role: u.Role || u.role,
+        picture: pic,
+        photo: pic,
+      }
     } else if (authorId === authStore.user?.id) {
-       authorData = {
-         id: authStore.user.id,
-         name: authStore.user.name,
-         role: authStore.user.role,
-         profileImage: authStore.user.profileImage || authStore.user.photo || null
-       }
+      const pic = authStore.user.picture || authStore.user.photo || null
+      authorData = {
+        id: authStore.user.id,
+        name: authStore.user.name,
+        role: authStore.user.role,
+        picture: pic,
+        photo: pic,
+      }
     }
 
     return {
@@ -37,38 +48,46 @@ export const usePostsStore = defineStore('posts', () => {
       author: authorData,
       content: c.Content || c.content || '',
       parentCommentId: c.ParentCommentID || c.parent_comment_id || null,
-      reactions: (c.Reactions || c.reactions || []).map(r => ({ userId: r.UserID || r.user_id, emoji: r.Type || r.type })),
-      upvotes: (c.Votes || c.votes || []).filter(v => (v.Value || v.value) === 1).map(v => v.UserID || v.user_id),
-      downvotes: (c.Votes || c.votes || []).filter(v => (v.Value || v.value) === -1).map(v => v.UserID || v.user_id),
+      reactions: (c.Reactions || c.reactions || []).map((r) => ({
+        userId: r.UserID || r.user_id,
+        emoji: r.Type || r.type,
+      })),
+      upvotes: (c.Votes || c.votes || [])
+        .filter((v) => (v.Value || v.value) === 1)
+        .map((v) => v.UserID || v.user_id),
+      downvotes: (c.Votes || c.votes || [])
+        .filter((v) => (v.Value || v.value) === -1)
+        .map((v) => v.UserID || v.user_id),
       replies: (c.Replies || c.replies || []).map(mapComment),
-      createdAt: c.CreatedAt || c.created_at || new Date().toISOString()
+      createdAt: c.CreatedAt || c.created_at || new Date().toISOString(),
     }
   }
 
   const mapPost = (p) => {
     if (!p) return null
     const authStore = useAuthStore()
-    
+
     // Fallbacks since endpoint casing can vary
     const authorId = p.UserID || p.user_id || p.User?.ID || p.User?.id || p.author_id
-    
+
     // Setup author object
     let authorData = null
     if (p.User || p.user) {
-       const u = p.User || p.user
-       authorData = {
-         id: u.ID || u.id,
-         name: u.Name || u.name,
-         role: u.Role || u.role,
-         profileImage: u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null
-       }
+      const u = p.User || p.user
+      authorData = {
+        id: u.ID || u.id,
+        name: u.Name || u.name,
+        role: u.Role || u.role,
+        profileImage:
+          u.PictureURL || u.picture_url || u.ProfilePicture || u.profile_picture || null,
+      }
     } else if (authorId === authStore.user?.id) {
-       authorData = {
-         id: authStore.user.id,
-         name: authStore.user.name,
-         role: authStore.user.role,
-         profileImage: authStore.user.profileImage || authStore.user.photo || null
-       }
+      authorData = {
+        id: authStore.user.id,
+        name: authStore.user.name,
+        role: authStore.user.role,
+        profileImage: authStore.user.profileImage || authStore.user.photo || null,
+      }
     }
 
     return {
@@ -85,19 +104,37 @@ export const usePostsStore = defineStore('posts', () => {
         const single = p.ImageURL || p.image_url
         return single ? [single] : []
       })(),
-      commentCount: p.CommentCount || p.comment_count || ((p.Comments || p.comments) ? (p.Comments || p.comments).length : 0),
-      reactionCount: p.ReactionCount || p.reaction_count || ((p.Reactions || p.reactions) ? (p.Reactions || p.reactions).length : 0),
-      voteCount: p.VoteCount !== undefined ? p.VoteCount : (p.vote_count !== undefined ? p.vote_count : ((p.Votes || p.votes) ? (p.Votes || p.votes).reduce((acc, v) => acc + ((v.Value || v.value) || 0), 0) : 0)),
-      reactions: (p.Reactions || p.reactions || []).map(r => ({
+      viewCount: p.ViewCount || p.view_count || 0,
+      commentCount:
+        p.CommentCount ||
+        p.comment_count ||
+        (p.Comments || p.comments ? (p.Comments || p.comments).length : 0),
+      reactionCount:
+        p.ReactionCount ||
+        p.reaction_count ||
+        (p.Reactions || p.reactions ? (p.Reactions || p.reactions).length : 0),
+      voteCount:
+        p.VoteCount !== undefined
+          ? p.VoteCount
+          : p.vote_count !== undefined
+            ? p.vote_count
+            : p.Votes || p.votes
+              ? (p.Votes || p.votes).reduce((acc, v) => acc + (v.Value || v.value || 0), 0)
+              : 0,
+      reactions: (p.Reactions || p.reactions || []).map((r) => ({
         id: r.ID || r.id,
         userId: r.UserID || r.user_id,
-        emoji: r.Type || r.type
+        emoji: r.Type || r.type,
       })),
-      upvotes: (p.Votes || p.votes || []).filter(v => (v.Value || v.value) === 1).map(v => v.UserID || v.user_id),
-      downvotes: (p.Votes || p.votes || []).filter(v => (v.Value || v.value) === -1).map(v => v.UserID || v.user_id),
+      upvotes: (p.Votes || p.votes || [])
+        .filter((v) => (v.Value || v.value) === 1)
+        .map((v) => v.UserID || v.user_id),
+      downvotes: (p.Votes || p.votes || [])
+        .filter((v) => (v.Value || v.value) === -1)
+        .map((v) => v.UserID || v.user_id),
       createdAt: p.CreatedAt || p.created_at || new Date().toISOString(),
       updatedAt: p.UpdatedAt || p.updated_at,
-      comments: (p.Comments || p.comments || []).map(mapComment)
+      comments: (p.Comments || p.comments || []).map(mapComment),
     }
   }
 
@@ -106,22 +143,31 @@ export const usePostsStore = defineStore('posts', () => {
   const fetchFeed = async (page = 1, limit = 10) => {
     try {
       const res = await apiFetch(`/api/feed?page=${page}&limit=${limit}`)
-      const rawData = res?.data?.posts || res?.data?.data || (Array.isArray(res?.data) ? res.data : null)
-      
+      const rawData =
+        res?.data?.posts || res?.data?.data || (Array.isArray(res?.data) ? res.data : null)
+
       // Ensure we have an array to work with
       const postsArray = Array.isArray(rawData) ? rawData : []
-      
+
       if (page === 1) {
         posts.value = postsArray.map(mapPost)
       } else {
         const mapped = postsArray.map(mapPost)
         // Simple deduplication by ID
-        mapped.forEach(newPost => {
-          const exists = posts.value.some(p => p.id === newPost.id)
+        mapped.forEach((newPost) => {
+          const exists = posts.value.some((p) => p.id === newPost.id)
           if (!exists) posts.value.push(newPost)
         })
       }
-      return res?.data
+
+      // Return the response data with pagination info
+      return {
+        posts: postsArray,
+        pagination: res?.data?.pagination || null,
+        total: res?.data?.total || postsArray.length,
+        currentPage: page,
+        hasMore: postsArray.length === limit,
+      }
     } catch (e) {
       console.error('Failed to fetch feed:', e)
       // Reset or keep existing on failure? usually better to keep existing if it's a pagination error
@@ -134,7 +180,7 @@ export const usePostsStore = defineStore('posts', () => {
       const res = await apiFetch(`/api/feed/${id}`)
       const mapped = mapPost(res?.data)
       if (mapped) {
-        const idx = posts.value.findIndex(p => p.id === id)
+        const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) {
           posts.value[idx] = mapped
         } else {
@@ -156,7 +202,7 @@ export const usePostsStore = defineStore('posts', () => {
       if (category) fd.append('category', category)
       // Support both single file (legacy) and array of files
       if (Array.isArray(selectedFiles)) {
-        selectedFiles.forEach(f => fd.append('images', f))
+        selectedFiles.forEach((f) => fd.append('images', f))
       } else if (selectedFiles) {
         fd.append('images', selectedFiles)
       }
@@ -178,7 +224,7 @@ export const usePostsStore = defineStore('posts', () => {
       fd.append('title', content.substring(0, 30))
       if (category) fd.append('category', category)
       if (Array.isArray(selectedFiles)) {
-        selectedFiles.forEach(f => fd.append('images', f))
+        selectedFiles.forEach((f) => fd.append('images', f))
       } else if (selectedFiles) {
         fd.append('images', selectedFiles)
       }
@@ -186,7 +232,7 @@ export const usePostsStore = defineStore('posts', () => {
       const res = await apiFetch(`/api/feed/${id}`, { method: 'PUT', body: fd })
       const updatedPost = mapPost(res?.data)
       if (updatedPost) {
-        const idx = posts.value.findIndex(p => p.id === id)
+        const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) posts.value[idx] = updatedPost
       }
       return updatedPost
@@ -199,7 +245,7 @@ export const usePostsStore = defineStore('posts', () => {
   const deletePost = async (id) => {
     try {
       await apiFetch(`/api/feed/${id}`, { method: 'DELETE' })
-      posts.value = posts.value.filter(p => p.id !== id)
+      posts.value = posts.value.filter((p) => p.id !== id)
       return true
     } catch (e) {
       console.error('Failed to delete post:', e)
@@ -208,12 +254,12 @@ export const usePostsStore = defineStore('posts', () => {
   }
 
   const reactionEmojiMap = {
-    'like': '👍',
-    'love': '❤️',
-    'haha': '😂',
-    'wow': '😮',
-    'sad': '😢',
-    'angry': '😡'
+    like: '👍',
+    love: '❤️',
+    haha: '😂',
+    wow: '😮',
+    sad: '😢',
+    angry: '😡',
   }
 
   const getReactionEmoji = (type) => reactionEmojiMap[type] || '👍'
@@ -222,8 +268,8 @@ export const usePostsStore = defineStore('posts', () => {
     try {
       let reactType = 'like'
       // Try to find the string from the emoji
-      const foundType = Object.keys(reactionEmojiMap).find(k => reactionEmojiMap[k] === emoji)
-      
+      const foundType = Object.keys(reactionEmojiMap).find((k) => reactionEmojiMap[k] === emoji)
+
       if (foundType) {
         reactType = foundType
       } else if (Object.keys(reactionEmojiMap).includes(emoji)) {
@@ -232,13 +278,13 @@ export const usePostsStore = defineStore('posts', () => {
 
       await apiFetch(`/api/feed/${id}/react`, {
         method: 'POST',
-        body: JSON.stringify({ type: reactType })
+        body: JSON.stringify({ type: reactType }),
       })
       // Refresh the post locally to ensure reactivity sync in PostCard list
       const updatedPostData = await apiFetch(`/api/feed/${id}`)
       const mapped = mapPost(updatedPostData?.data)
       if (mapped) {
-        const idx = posts.value.findIndex(p => p.id === id)
+        const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) posts.value[idx] = mapped
       }
       return mapped
@@ -251,21 +297,21 @@ export const usePostsStore = defineStore('posts', () => {
   }
 
   const removeReaction = async (id) => {
-    // Relying on backend logic toggling or resending same to remove. 
-    return await addReaction(id, "")
+    // Relying on backend logic toggling or resending same to remove.
+    return await addReaction(id, '')
   }
 
   const upvotePost = async (id) => {
     try {
       await apiFetch(`/api/feed/${id}/vote`, {
         method: 'POST',
-        body: JSON.stringify({ value: 1 })
+        body: JSON.stringify({ value: 1 }),
       })
       // Refresh the post locally to ensure reactivity sync in PostCard list
       const updatedPostData = await apiFetch(`/api/feed/${id}`)
       const mapped = mapPost(updatedPostData?.data)
       if (mapped) {
-        const idx = posts.value.findIndex(p => p.id === id)
+        const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) posts.value[idx] = mapped
       }
       return mapped
@@ -278,13 +324,13 @@ export const usePostsStore = defineStore('posts', () => {
     try {
       await apiFetch(`/api/feed/${id}/vote`, {
         method: 'POST',
-        body: JSON.stringify({ value: -1 })
+        body: JSON.stringify({ value: -1 }),
       })
       // Refresh the post locally to ensure reactivity sync in PostCard list
       const updatedPostData = await apiFetch(`/api/feed/${id}`)
       const mapped = mapPost(updatedPostData?.data)
       if (mapped) {
-        const idx = posts.value.findIndex(p => p.id === id)
+        const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) posts.value[idx] = mapped
       }
       return mapped
@@ -297,13 +343,13 @@ export const usePostsStore = defineStore('posts', () => {
     try {
       await apiFetch(`/api/feed/${postId}/comments`, {
         method: 'POST',
-        body: JSON.stringify({ content, parent_comment_id: parentCommentId })
+        body: JSON.stringify({ content, parent_comment_id: parentCommentId }),
       })
       // Refresh the post locally to ensure reactivity sync in PostCard list
       const updatedPostData = await apiFetch(`/api/feed/${postId}`)
       const mapped = mapPost(updatedPostData?.data)
       if (mapped) {
-        const idx = posts.value.findIndex(p => p.id === postId)
+        const idx = posts.value.findIndex((p) => p.id === postId)
         if (idx !== -1) posts.value[idx] = mapped
       }
       return mapped
@@ -348,6 +394,6 @@ export const usePostsStore = defineStore('posts', () => {
     hasUserUpvoted,
     hasUserDownvoted,
     reactionEmojiMap,
-    getReactionEmoji
+    getReactionEmoji,
   }
 })

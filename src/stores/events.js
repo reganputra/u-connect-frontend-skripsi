@@ -134,9 +134,9 @@ export const useEventsStore = defineStore('events', () => {
       const list = extractArray(res?.data, 'events', 'Events')
       events.value = list.map(normalizeEventWithStoreId)
       pagination.value = {
-        total: payload?.total || events.value.length,
-        page: payload?.page || 1,
-        limit: payload?.limit || 10,
+        total: res?.data?.total || events.value.length,
+        page: res?.data?.page || 1,
+        limit: res?.data?.limit || 10,
       }
     } catch (error) {
       console.error('Failed to fetch events:', error)

@@ -168,8 +168,8 @@ const router = createRouter({
           component: () => import('@/views/chat/ChatLayout.vue'),
         },
         // Backend Notification RedirectURL Compatibility Aliases
-        { path: 'directory/:userId', redirect: to => `/profile/${to.params.userId}` },
-        { path: 'messages/:userId', redirect: to => `/chat/${to.params.userId}` },
+        { path: 'directory/:userId', redirect: (to) => `/profile/${to.params.userId}` },
+        { path: 'messages/:userId', redirect: (to) => `/chat/${to.params.userId}` },
         { path: 'student/requests', redirect: '/mentoring' },
         { path: 'reports/mine', redirect: '/profile/reports' },
         { path: 'jobs/applications/mine', redirect: '/jobs' },
@@ -223,6 +223,11 @@ const router = createRouter({
           path: 'mentoring',
           name: 'admin-mentoring',
           component: () => import('@/views/admin/MentoringAdmin.vue'),
+        },
+        {
+          path: 'analytics',
+          name: 'admin-analytics',
+          component: () => import('@/views/admin/AnalyticsDashboard.vue'),
         },
       ],
     },

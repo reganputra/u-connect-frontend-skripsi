@@ -5,16 +5,16 @@ export async function apiFetch(endpoint, options = {}) {
   const headers = {
     ...options.headers,
   }
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`
   }
-  
+
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = headers['Content-Type'] || 'application/json'
   } else {
     // If it's FormData, let the browser set the Content-Type with the boundary
-    delete headers['Content-Type'];
+    delete headers['Content-Type']
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

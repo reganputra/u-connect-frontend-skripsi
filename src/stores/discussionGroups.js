@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
-import { extractArray, extractField, normalizeGroup, normalizeArticle } from '@/utils/normalizers'
+import {
+  extractArray,
+  extractField,
+  normalizeGroup,
+  normalizeArticle,
+  normalizeMember,
+} from '@/utils/normalizers'
 
 export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   // ── State ─────────────────────────────────────────────────────────────────
@@ -62,6 +68,11 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
 
       console.log('[Groups] fetchOwnedGroups data:', ownedData)
       ownedGroups.value = ownedData
+      // Add owned groups to joinedGroupIds (owners are members of their own groups)
+      const ownedIds = ownedData.map((g) => g.id)
+      console.log('[Groups] fetchOwnedGroups ownedIds:', ownedIds)
+      joinedGroupIds.value = new Set([...joinedGroupIds.value, ...ownedIds])
+      console.log('[Groups] fetchOwnedGroups joinedGroupIds:', [...joinedGroupIds.value])
     } catch (e) {
       console.error('[Groups] fetchOwnedGroups failed', e)
     }
@@ -70,12 +81,26 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchGroupById = async (id) => {
     try {
       const res = await apiFetch(`/api/groups/${id}`)
-      activeGroup.value = res?.data || null
+      activeGroup.value = res?.data ? normalizeGroup(res.data) : null
       // NOTE: Backend returns 'Articles: null' in GET /api/groups/:id even when articles exist.
       // This is a backend bug — the query does not JOIN articles. Until fixed, activeGroupArticles
       // is only populated via the optimistic insert in createArticle (survives current session only).
       const embedded = extractArray(res?.data, 'Articles', 'articles')
       if (embedded.length > 0) activeGroupArticles.value = embedded.map(normalizeArticle)
+      // Also extract embedded Members array if present
+      const embeddedMembers = extractArray(res?.data, 'Members', 'members')
+      console.log(
+        '[Groups] fetchGroupById embeddedMembers:',
+        embeddedMembers.length,
+        embeddedMembers,
+      )
+      if (embeddedMembers.length > 0) {
+        const normalizedMembers = embeddedMembers.map(normalizeMember)
+        console.log('[Groups] fetchGroupById normalizedMembers:', normalizedMembers)
+        membersMap.value = { ...membersMap.value, [id]: normalizedMembers }
+      }
+      console.log('[Groups] fetchGroupById activeGroup:', activeGroup.value)
+      console.log('[Groups] fetchGroupById ownerId:', activeGroup.value?.ownerId)
       return activeGroup.value
     } catch (e) {
       console.error('[Groups] fetchGroupById failed', e)
@@ -86,7 +111,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const createGroup = async (formData) => {
     const res = await apiFetch('/api/groups', { method: 'POST', body: formData })
     await fetchGroups()
-    return res?.data
+    return res?.data ? normalizeGroup(res.data) : null
   }
 
   const updateGroup = async (id, formData) => {
@@ -97,8 +122,8 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
 
   const deleteGroup = async (id) => {
     await apiFetch(`/api/groups/${id}`, { method: 'DELETE' })
-    groups.value = groups.value.filter((g) => g.ID !== id)
-    if (activeGroup.value?.ID === id) activeGroup.value = null
+    groups.value = groups.value.filter((g) => g.id !== id)
+    if (activeGroup.value?.id === id) activeGroup.value = null
   }
 
   const joinGroup = async (id) => {
@@ -117,17 +142,22 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchMembers = async (id, page = 1, limit = 20) => {
     try {
       const res = await apiFetch(`/api/groups/${id}/members?page=${page}&limit=${limit}`)
+      console.log('[Groups] fetchMembers raw response:', res)
 
-      const memberList = extractArray(res, 'members', 'Members', 'data', 'Data').map((m) =>
-        normalizeGroup(m)?.ownerId ? normalizeGroup(m) : m,
+      const memberList = extractArray(res, 'data.members', 'members', 'Data', 'data').map(
+        normalizeMember,
       )
+      console.log('[Groups] fetchMembers memberList:', memberList.length, memberList)
 
-      membersMap.value[id] = memberList
-      membersPagination.value[id] = extractPagination(res?.data || res, page, limit)
+      membersMap.value = { ...membersMap.value, [id]: memberList }
+      membersPagination.value = {
+        ...membersPagination.value,
+        [id]: extractPagination(res?.data || res, page, limit),
+      }
       return memberList
     } catch (e) {
       console.error('[Groups] fetchMembers failed', e)
-      membersMap.value[id] = []
+      membersMap.value = { ...membersMap.value, [id]: [] }
       return []
     }
   }
@@ -143,7 +173,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     try {
       const res = await apiFetch(`/api/groups/articles/${id}`)
       console.log('[Groups] fetchArticle data:', res?.data)
-      activeArticle.value = res?.data || null
+      activeArticle.value = res?.data ? normalizeArticle(res.data) : null
       return activeArticle.value
     } catch (e) {
       console.error('[Groups] fetchArticle failed', e)

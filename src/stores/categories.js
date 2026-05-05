@@ -12,8 +12,8 @@ const normalizeCategory = (item) => ({
   raw: item,
 })
 
-// Create store using factory
-const useBaseCategoriesStore = createBaseStore('categories', {
+// Create store using factory (use unique name to avoid collision)
+const useBaseCategoriesStore = createBaseStore('categories-base', {
   endpoint: '/api/categories',
   normalize: normalizeCategory,
   idField: 'id',
@@ -25,11 +25,11 @@ export const useCategoriesStore = defineStore('categories', () => {
   const base = useBaseCategoriesStore()
 
   // Custom computed for category names (backward compatible)
-  const categoryNames = computed(() => base.items.value.map((c) => c.name))
+  const categoryNames = computed(() => base.items.map((c) => c.name))
 
   // Custom fetch with caching
   const fetchCategories = async () => {
-    if (base.items.value.length) return // already loaded — skip
+    if (base.items.length) return // already loaded — skip
     return base.fetchItems()
   }
 
@@ -47,7 +47,7 @@ export const useCategoriesStore = defineStore('categories', () => {
     })
     const created = normalizeCategory(res?.data)
     if (created.id) {
-      base.items.value.push(created)
+      base.items.push(created)
     }
     return created
   }
@@ -59,19 +59,19 @@ export const useCategoriesStore = defineStore('categories', () => {
     })
     const updated = normalizeCategory(res?.data)
     if (updated.id) {
-      const idx = base.items.value.findIndex((c) => c.id === parseInt(id))
-      if (idx !== -1) base.items.value[idx] = updated
+      const idx = base.items.findIndex((c) => c.id === parseInt(id))
+      if (idx !== -1) base.items[idx] = updated
     }
     return updated
   }
 
   const deleteCategory = async (id) => {
     await apiFetch(`/api/admin/categories/${id}`, { method: 'DELETE' })
-    base.items.value = base.items.value.filter((c) => c.id !== parseInt(id))
+    base.items = base.items.filter((c) => c.id !== parseInt(id))
   }
 
   // Backward compatible helper
-  const getCategoryById = (id) => base.items.value.find((c) => c.id === parseInt(id))
+  const getCategoryById = (id) => base.items.find((c) => c.id === parseInt(id))
 
   return {
     // Base store (mapped for backward compatibility)
