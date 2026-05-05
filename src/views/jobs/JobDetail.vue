@@ -11,13 +11,13 @@
             <!-- Company Logo -->
             <div
               v-if="job.imageUrl"
-              class="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 shadow-sm"
+              class="w-20 h-20 rounded-xl overflow-hidden border border-gray-100 shrink-0 shadow-sm"
             >
               <img :src="job.imageUrl" :alt="job.title" class="w-full h-full object-cover" />
             </div>
             <div
               v-else
-              class="w-20 h-20 rounded-xl bg-gradient-to-br from-gray-800 to-black text-white flex items-center justify-center font-bold text-3xl flex-shrink-0 shadow-sm"
+              class="w-20 h-20 rounded-xl bg-linear-to-br from-gray-800 to-black text-white flex items-center justify-center font-bold text-3xl shrink-0 shadow-sm"
             >
               {{ (job.companyName || 'Company').charAt(0).toUpperCase() }}
             </div>
@@ -116,34 +116,6 @@
             <!-- Job Summary -->
             <h3 class="text-lg font-bold text-gray-900 mb-4">Job Summary</h3>
             <ul class="space-y-4">
-              <li class="flex items-start gap-3">
-                <svg
-                  class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                </svg>
-                <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Views</p>
-                  <p class="text-sm font-medium text-gray-900 mt-0.5">
-                    {{ formatCount(job.viewCount || 0) }}
-                  </p>
-                </div>
-              </li>
-
               <li class="flex items-start gap-3">
                 <svg
                   class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0"
