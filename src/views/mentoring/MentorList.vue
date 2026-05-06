@@ -11,14 +11,29 @@
     </div>
 
     <!-- Nudge if no skills/interests -->
-    <div v-if="authStore.user?.role === 'student' && !hasProfileSkills" class="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
+    <div
+      v-if="authStore.user?.role === 'student' && !hasProfileSkills"
+      class="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between"
+    >
       <div class="flex gap-3">
-        <svg class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg
+          class="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
         <div>
           <p class="text-sm font-medium text-blue-800">Improve your recommendations</p>
-          <p class="text-sm text-blue-700 mt-1">Add skills and interests to your profile to get personalized mentor matches.</p>
+          <p class="text-sm text-blue-700 mt-1">
+            Add skills and interests to your profile to get personalized mentor matches.
+          </p>
         </div>
       </div>
       <router-link to="/profile/edit">
@@ -30,13 +45,18 @@
     <section>
       <div class="flex items-center gap-2 mb-4">
         <h2 class="text-xl font-bold text-gray-900">Recommended for You</h2>
-        <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-purple-200">AI Powered</span>
+        <span
+          class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-purple-200"
+          >AI Powered</span
+        >
       </div>
 
       <BaseCard class="mb-6">
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Looking for specific expertise?</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Looking for specific expertise?</label
+            >
             <form @submit.prevent="fetchRecommendations" class="relative">
               <input
                 v-model="cbfQuery"
@@ -44,9 +64,27 @@
                 class="input pl-10 pr-24"
                 placeholder="e.g. 'mentor with 3 years experience in Data Science, skills in Go and Cloud'"
               />
-              <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-              <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center min-w-[70px]">
-                <span v-if="loadingCbf" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+              <svg
+                class="w-5 h-5 text-gray-400 absolute left-3 top-2.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              <button
+                type="submit"
+                class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center min-w-[70px]"
+              >
+                <span
+                  v-if="loadingCbf"
+                  class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+                ></span>
                 <span v-else>Search</span>
               </button>
             </form>
@@ -59,11 +97,16 @@
       </BaseCard>
 
       <div v-if="loadingCbf" class="text-center py-8">
-        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"
+        ></div>
         <p class="text-sm text-gray-500 mt-2">Finding the best matches...</p>
       </div>
 
-      <div v-else-if="mentoringStore.recommendations.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-else-if="mentoringStore.recommendations.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
         <BaseCard
           v-for="mentor in mentoringStore.recommendations"
           :key="mentor.user_id"
@@ -76,36 +119,70 @@
               {{ (mentor.similarity_score * 100).toFixed(0) }}% Match
             </div>
             <!-- Tooltip -->
-            <div class="invisible group-hover:visible absolute top-full right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs z-20">
+            <div
+              class="invisible group-hover:visible absolute top-full right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs z-20"
+            >
               <p class="font-bold text-gray-900 mb-2 border-b pb-1">Score Breakdown</p>
               <div class="space-y-1 mb-2">
-                <div class="flex justify-between"><span class="text-gray-600">Text Similarity:</span> <span class="font-medium">{{ mentor.score_breakdown?.text_similarity?.toFixed(2) || '0.00' }}</span></div>
-                <div class="flex justify-between"><span class="text-gray-600">Keyword Overlap:</span> <span class="font-medium">{{ mentor.score_breakdown?.keyword_overlap?.toFixed(2) || '0.00' }}</span></div>
-                <div class="flex justify-between"><span class="text-gray-600">Experience Fit:</span> <span class="font-medium">{{ mentor.score_breakdown?.experience_fit || 0 }}</span></div>
-                <div class="flex justify-between"><span class="text-gray-600">Industry Fit:</span> <span class="font-medium">{{ mentor.score_breakdown?.industry_fit || 0 }}</span></div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Text Similarity:</span>
+                  <span class="font-medium">{{
+                    mentor.score_breakdown?.text_similarity?.toFixed(2) || '0.00'
+                  }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Keyword Overlap:</span>
+                  <span class="font-medium">{{
+                    mentor.score_breakdown?.keyword_overlap?.toFixed(2) || '0.00'
+                  }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Experience Fit:</span>
+                  <span class="font-medium">{{ mentor.score_breakdown?.experience_fit || 0 }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Industry Fit:</span>
+                  <span class="font-medium">{{ mentor.score_breakdown?.industry_fit || 0 }}</span>
+                </div>
               </div>
               <div v-if="mentor.matched_keywords?.length > 0">
                 <p class="text-gray-600 mb-1">Matched Keywords:</p>
                 <div class="flex flex-wrap gap-1">
-                  <span v-for="kw in mentor.matched_keywords" :key="kw" class="px-1.5 py-0.5 bg-green-100 text-green-800 rounded font-medium">{{ kw }}</span>
+                  <span
+                    v-for="kw in mentor.matched_keywords"
+                    :key="kw"
+                    class="px-1.5 py-0.5 bg-green-100 text-green-800 rounded font-medium"
+                    >{{ kw }}</span
+                  >
                 </div>
               </div>
             </div>
           </div>
 
           <div class="flex-1 text-center mt-2">
-            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
+            <div
+              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4"
+            >
               {{ mentor.name?.charAt(0) || 'M' }}
             </div>
             <h3 class="text-lg font-semibold text-gray-900">{{ mentor.name }}</h3>
             <p class="text-sm text-gray-600 mb-2">
-              {{ mentor.position }} <span v-if="mentor.company_name">at {{ mentor.company_name }}</span>
+              {{ mentor.position }}
+              <span v-if="mentor.company_name">at {{ mentor.company_name }}</span>
             </p>
-            <p v-if="mentor.years_experience > 0" class="text-xs text-indigo-600 font-medium mb-3">{{ mentor.years_experience }} years experience</p>
 
             <div class="flex flex-wrap justify-center gap-2 mb-4">
-              <span v-for="skill in (mentor.skills ? mentor.skills.split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
-              <span v-if="mentor.skills && mentor.skills.split(',').length > 3" class="text-xs text-gray-500">+{{ mentor.skills.split(',').length - 3 }}</span>
+              <span
+                v-for="skill in mentor.skills ? mentor.skills.split(',').slice(0, 3) : []"
+                :key="skill"
+                class="badge badge-primary text-xs"
+                >{{ skill.trim() }}</span
+              >
+              <span
+                v-if="mentor.skills && mentor.skills.split(',').length > 3"
+                class="text-xs text-gray-500"
+                >+{{ mentor.skills.split(',').length - 3 }}</span
+              >
             </div>
 
             <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ mentor.mentor_bio }}</p>
@@ -115,16 +192,32 @@
             <!-- View Profile removed as the card is now clickable -->
             <BaseButton
               v-if="getRequestState(mentor.user_id) === 'approved'"
-              variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Already your mentor</BaseButton
+            >
             <BaseButton
               v-else-if="getRequestState(mentor.user_id) === 'pending'"
-              variant="secondary" class="w-full" disabled>Request Sent</BaseButton>
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Request Sent</BaseButton
+            >
             <BaseButton
               v-else-if="isFullyBooked(mentor.user_id)"
-              variant="secondary" class="w-full" disabled>Fully Booked</BaseButton>
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Fully Booked</BaseButton
+            >
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, true)">Request Mentorship</BaseButton>
+              variant="primary"
+              class="w-full"
+              @click.stop="openRequestModal(mentor, true)"
+              >Request Mentorship</BaseButton
+            >
           </div>
         </BaseCard>
       </div>
@@ -151,7 +244,19 @@
             placeholder="Search by name, company, or skills..."
             @input="debouncedFetchAll"
           />
-          <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <svg
+            class="w-5 h-5 text-gray-400 absolute left-3 top-2.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
         </div>
       </BaseCard>
 
@@ -159,7 +264,10 @@
         <p class="text-gray-500">Loading mentors...</p>
       </div>
 
-      <div v-else-if="mentoringStore.mentors.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-else-if="mentoringStore.mentors.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
         <BaseCard
           v-for="mentor in mentoringStore.mentors"
           :key="mentor.UserID"
@@ -168,23 +276,41 @@
         >
           <div class="flex-1 text-center">
             <div v-if="getMentorPic(mentor)" class="w-20 h-20 mx-auto mb-4">
-              <img :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-full h-full rounded-full object-cover shadow-sm border-2 border-purple-100" />
+              <img
+                :src="getMentorPic(mentor)"
+                :alt="getMentorName(mentor)"
+                class="w-full h-full rounded-full object-cover shadow-sm border-2 border-purple-100"
+              />
             </div>
-            <div v-else class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm">
+            <div
+              v-else
+              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm"
+            >
               {{ getMentorName(mentor).charAt(0) }}
             </div>
             <h3 class="text-lg font-semibold text-gray-900">{{ getMentorName(mentor) }}</h3>
             <p class="text-sm text-gray-600 mb-4">
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+              <span
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
+              >
                 Quota: {{ mentor.MentorQuota || mentor.mentor_quota }} max
               </span>
             </p>
 
             <div class="flex flex-wrap justify-center gap-2 mb-4">
-              <span v-for="skill in (mentor.Skills || mentor.skills ? (mentor.Skills || mentor.skills).split(',').slice(0, 3) : [])" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
+              <span
+                v-for="skill in mentor.Skills || mentor.skills
+                  ? (mentor.Skills || mentor.skills).split(',').slice(0, 3)
+                  : []"
+                :key="skill"
+                class="badge badge-primary text-xs"
+                >{{ skill.trim() }}</span
+              >
             </div>
 
-            <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ mentor.MentorDescription || mentor.mentor_bio }}</p>
+            <p class="text-gray-600 text-sm mb-4 line-clamp-3">
+              {{ mentor.MentorDescription || mentor.mentor_bio }}
+            </p>
           </div>
 
           <div class="border-t border-gray-100 pt-4 mt-auto space-y-2">
@@ -192,13 +318,25 @@
 
             <BaseButton
               v-if="getRequestState(mentor.UserID || mentor.user_id) === 'approved'"
-              variant="secondary" class="w-full" disabled>Already your mentor</BaseButton>
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Already your mentor</BaseButton
+            >
             <BaseButton
               v-else-if="getRequestState(mentor.UserID || mentor.user_id) === 'pending'"
-              variant="secondary" class="w-full" disabled>Request Sent</BaseButton>
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Request Sent</BaseButton
+            >
             <BaseButton
               v-else
-              variant="primary" class="w-full" @click.stop="openRequestModal(mentor, false)">Request Mentorship</BaseButton>
+              variant="primary"
+              class="w-full"
+              @click.stop="openRequestModal(mentor, false)"
+              >Request Mentorship</BaseButton
+            >
           </div>
         </BaseCard>
       </div>
@@ -208,6 +346,16 @@
         title="No mentors found"
         message="No available mentors match your search."
       />
+
+      <!-- Pagination -->
+      <div v-if="totalPages > 1" class="mt-8 flex justify-center">
+        <BasePagination
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          :loading="loadingAll"
+          @change="handlePageChange"
+        />
+      </div>
     </section>
 
     <!-- Request Modal -->
@@ -229,7 +377,9 @@
       </div>
       <template #actions>
         <BaseButton variant="secondary" @click="showRequestModal = false">Cancel</BaseButton>
-        <BaseButton variant="primary" @click="submitRequest" :loading="requesting">Send Request</BaseButton>
+        <BaseButton variant="primary" @click="submitRequest" :loading="requesting"
+          >Send Request</BaseButton
+        >
       </template>
     </BaseModal>
   </div>
@@ -244,6 +394,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePagination from '@/components/ui/BasePagination.vue'
 
 const router = useRouter()
 const mentoringStore = useMentoringStore()
@@ -257,6 +408,11 @@ const searchQuery = ref('')
 const loadingAll = ref(false)
 let allTimeout = null
 
+// Pagination state
+const currentPage = ref(1)
+const mentorsPerPage = ref(12)
+const totalPages = computed(() => Math.ceil(mentoringStore.mentorsTotal / mentorsPerPage.value))
+
 const hasProfileSkills = computed(() => {
   const u = authStore.user
   if (!u) return false
@@ -267,19 +423,23 @@ const hasProfileSkills = computed(() => {
 })
 
 const getMentorName = (mentor) => {
-  return mentor.User?.Name || mentor.user?.name || mentor.name || mentor.User?.name || 'Unknown Mentor'
+  return (
+    mentor.User?.Name || mentor.user?.name || mentor.name || mentor.User?.name || 'Unknown Mentor'
+  )
 }
 
 const getMentorPic = (mentor) => {
-  return mentor.ProfilePicture || mentor.profile_picture || mentor.User?.ProfilePicture || mentor.user?.profile_picture || null
+  return (
+    mentor.ProfilePicture ||
+    mentor.profile_picture ||
+    mentor.User?.ProfilePicture ||
+    mentor.user?.profile_picture ||
+    null
+  )
 }
 
 onMounted(async () => {
-  await Promise.all([
-    mentoringStore.fetchMyRequests(),
-    fetchRecommendations(),
-    fetchAll()
-  ])
+  await Promise.all([mentoringStore.fetchMyRequests(), fetchRecommendations(), fetchAll()])
 })
 
 const fetchRecommendations = async () => {
@@ -295,20 +455,34 @@ const scoreBadgeClass = (score) => {
 }
 
 // --- Browse All Section ---
-const fetchAll = async () => {
+const fetchAll = async (resetPage = true) => {
   loadingAll.value = true
-  await mentoringStore.fetchAvailableMentors({ search: searchQuery.value, limit: 12 })
+  if (resetPage) {
+    currentPage.value = 1
+  }
+  await mentoringStore.fetchAvailableMentors({
+    search: searchQuery.value,
+    page: currentPage.value,
+    limit: mentorsPerPage.value,
+  })
   loadingAll.value = false
 }
 
 const debouncedFetchAll = () => {
   clearTimeout(allTimeout)
-  allTimeout = setTimeout(fetchAll, 500)
+  allTimeout = setTimeout(() => fetchAll(), 500)
+}
+
+const handlePageChange = (page) => {
+  currentPage.value = page
+  fetchAll(false) // Don't reset page when changing pages
 }
 
 // --- Request State ---
 const getRequestState = (mentorId) => {
-  const req = mentoringStore.myRequests.find(r => r.MentorID == mentorId && (r.Status === 'pending' || r.Status === 'approved'))
+  const req = mentoringStore.myRequests.find(
+    (r) => r.MentorID == mentorId && (r.Status === 'pending' || r.Status === 'approved'),
+  )
   return req ? req.Status : null
 }
 
@@ -327,7 +501,7 @@ const requestMessage = ref('')
 const requesting = ref(false)
 
 const openRequestModal = (mentor, isCbf) => {
-  selectedMentorId.value = isCbf ? mentor.user_id : (mentor.UserID || mentor.user_id)
+  selectedMentorId.value = isCbf ? mentor.user_id : mentor.UserID || mentor.user_id
   selectedMentorName.value = isCbf ? mentor.name : getMentorName(mentor)
   selectedMentorScore.value = isCbf ? mentor.similarity_score : null
   requestMessage.value = ''
@@ -339,7 +513,7 @@ const submitRequest = async () => {
   try {
     await mentoringStore.requestMentoring(selectedMentorId.value, {
       message: requestMessage.value,
-      similarity_score: selectedMentorScore.value
+      similarity_score: selectedMentorScore.value,
     })
     showRequestModal.value = false
     alert('Request sent successfully!')
