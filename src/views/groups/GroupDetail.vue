@@ -4,55 +4,104 @@
     <BaseCard padding="tight">
       <!-- Cover Image -->
       <div
-        v-if="group.BannerURL"
+        v-if="group.bannerUrl"
         class="h-48 bg-cover bg-center rounded-t-lg -mx-4 -mt-4 mb-4"
-        :style="{ backgroundImage: `url(${group.BannerURL})` }"
+        :style="{ backgroundImage: `url(${group.bannerUrl})` }"
       ></div>
-      <div v-else class="h-48 bg-gradient-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-4"></div>
+      <div
+        v-else
+        class="h-48 bg-gradient-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-4"
+      ></div>
 
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-2 mb-1">
-            <h1 class="text-2xl font-bold text-gray-900 leading-tight">{{ group.Title }}</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700 rounded uppercase tracking-wider">{{ group.Category }}</span>
+            <h1 class="text-2xl font-bold text-gray-900 leading-tight">{{ group.title }}</h1>
+            <span
+              class="px-1.5 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700 rounded uppercase tracking-wider"
+              >{{ group.category }}</span
+            >
           </div>
-          <p class="text-gray-600 mb-3 text-sm">{{ group.Description }}</p>
+          <p class="text-gray-600 mb-3 text-sm">{{ group.description }}</p>
 
           <!-- Stats -->
           <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
             <div class="flex items-center gap-1">
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              <svg
+                class="w-4 h-4 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                />
               </svg>
-              <span>{{ group.member_count ?? group.MemberCount ?? members.length }} members</span>
+              <span>{{ group.memberCount ?? members.length }} members</span>
             </div>
             <div class="flex items-center gap-1">
-              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <svg
+                class="w-4 h-4 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
-              <span>{{ group.article_count ?? group.ArticleCount ?? articles.length }} articles</span>
+              <span>{{ group.articleCount ?? articles.length }} articles</span>
             </div>
           </div>
 
           <!-- Rules -->
-          <div v-if="group.Rules" class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm">
+          <div
+            v-if="group.rules"
+            class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm"
+          >
             <p class="font-medium text-yellow-900 mb-1">Group Rules:</p>
-            <p class="text-yellow-800">{{ group.Rules }}</p>
+            <p class="text-yellow-800">{{ group.rules }}</p>
           </div>
         </div>
 
         <!-- Actions -->
         <div class="flex gap-2 ml-4">
-          <BaseButton v-if="!isMember && !isCreator" variant="primary" @click="handleJoinGroup" :loading="joining">
+          <BaseButton
+            v-if="!isMember && !isCreator"
+            variant="primary"
+            @click="handleJoinGroup"
+            :loading="joining"
+          >
             Join Group
           </BaseButton>
-          <BaseButton v-else-if="isMember && !isCreator" variant="secondary" @click="handleLeaveGroup" :loading="leaving">
+          <BaseButton
+            v-else-if="isMember && !isCreator"
+            variant="secondary"
+            @click="handleLeaveGroup"
+            :loading="leaving"
+          >
             Leave Group
           </BaseButton>
           <BaseButton v-if="isCreator" variant="outline" @click="showSettingsModal = true">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
           </BaseButton>
         </div>
@@ -65,7 +114,11 @@
         v-for="tab in ['Articles', 'Members']"
         :key="tab"
         class="px-6 py-3 text-sm font-medium border-b-2 transition-colors"
-        :class="activeTab === tab ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+        :class="
+          activeTab === tab
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+        "
         @click="activeTab = tab"
       >
         {{ tab }}
@@ -79,7 +132,12 @@
         <div class="relative flex-1">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
           </span>
           <input
@@ -89,7 +147,13 @@
             placeholder="Search articles..."
           />
         </div>
-        <BaseButton v-if="isMember || isCreator" variant="primary" size="sm" class="h-10 px-6 shrink-0" @click="showCreateModal = true">
+        <BaseButton
+          v-if="isMember || isCreator"
+          variant="primary"
+          size="sm"
+          class="h-10 px-6 shrink-0"
+          @click="showCreateModal = true"
+        >
           Create Article
         </BaseButton>
       </div>
@@ -98,33 +162,76 @@
       <div v-if="filteredArticles.length > 0" class="space-y-3">
         <div
           v-for="article in filteredArticles"
-          :key="article.ID"
+          :key="article.id"
           class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
-          @click="$router.push(`/groups/${group.ID}/article/${article.ID}`)"
+          @click="$router.push(`/groups/${groupId}/article/${article.id}`)"
         >
           <!-- Article Header -->
           <div class="flex items-center gap-2 mb-2">
-            <router-link :to="`/profile/${article.UserID || article.user_id || article.userId || article.User?.ID || article.user?.id}`" @click.stop class="block shrink-0">
-              <img v-if="article.User?.picture_url || article.user?.picture_url" :src="article.User?.picture_url || article.user?.picture_url" class="w-8 h-8 rounded-full object-cover border border-gray-100" />
-              <div v-else class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-xs">
-                {{ (article.User?.Name || article.User?.name || '?').charAt(0) }}
+            <router-link
+              :to="`/profile/${article.authorId || article.author?.id}`"
+              @click.stop
+              class="block shrink-0"
+            >
+              <img
+                v-if="
+                  article.author?.picture ||
+                  article.raw?.User?.picture_url ||
+                  article.raw?.user?.picture_url
+                "
+                :src="
+                  article.author?.picture ||
+                  article.raw?.User?.picture_url ||
+                  article.raw?.user?.picture_url
+                "
+                class="w-8 h-8 rounded-full object-cover border border-gray-100"
+              />
+              <div
+                v-else
+                class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-xs"
+              >
+                {{
+                  (
+                    article.author?.name ||
+                    article.raw?.User?.Name ||
+                    article.raw?.User?.name ||
+                    article.raw?.user?.Name ||
+                    article.raw?.user?.name ||
+                    '?'
+                  ).charAt(0)
+                }}
               </div>
             </router-link>
             <div>
-              <router-link :to="`/profile/${article.UserID || article.user_id || article.userId || article.User?.ID || article.user?.id}`" @click.stop class="block text-sm font-medium text-gray-900 leading-none mb-0.5 hover:text-blue-600 transition-colors">
-                {{ article.User?.Name || article.User?.name || 'Unknown' }}
+              <router-link
+                :to="`/profile/${article.authorId || article.author?.id}`"
+                @click.stop
+                class="block text-sm font-medium text-gray-900 leading-none mb-0.5 hover:text-blue-600 transition-colors"
+              >
+                {{
+                  article.author?.name ||
+                  article.raw?.User?.Name ||
+                  article.raw?.User?.name ||
+                  article.raw?.user?.Name ||
+                  article.raw?.user?.name ||
+                  'Unknown'
+                }}
               </router-link>
-              <p class="text-[10px] text-gray-400 leading-none mt-0.5">{{ formatDate(article.CreatedAt) }}</p>
+              <p class="text-[10px] text-gray-400 leading-none mt-0.5">
+                {{ formatDate(article.createdAt) }}
+              </p>
             </div>
           </div>
 
-          <h2 class="text-lg font-semibold text-gray-900 mb-1 leading-tight">{{ article.Title }}</h2>
-          <p class="text-sm text-gray-700 mb-2 line-clamp-2">{{ article.Content }}</p>
+          <h2 class="text-lg font-semibold text-gray-900 mb-1 leading-tight">
+            {{ article.title }}
+          </h2>
+          <p class="text-sm text-gray-700 mb-2 line-clamp-2">{{ article.content }}</p>
 
           <!-- Article Images (Reduced height for tighter layout) -->
-          <div v-if="(article.media_urls || article.MediaURLs || article.MediaUrls || article.ImageURLs || article.imageUrls)?.length > 0" class="mb-2">
+          <div v-if="article.mediaUrls?.length > 0" class="mb-2">
             <ImageCarousel
-              :images="article.media_urls || article.MediaURLs || article.MediaUrls || article.ImageURLs || article.imageUrls || []"
+              :images="article.mediaUrls || []"
               aspect-ratio="21/9"
               class="rounded-lg overflow-hidden"
             />
@@ -134,9 +241,14 @@
           <div class="flex items-center gap-4 text-xs text-gray-500">
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                />
               </svg>
-              <span>{{ article.CommentCount ?? article.comment_count ?? article.Comments?.length ?? article.comments?.length ?? 0 }} comments</span>
+              <span>{{ article.commentCount ?? 0 }} comments</span>
             </div>
           </div>
         </div>
@@ -146,7 +258,13 @@
       <BaseCard v-else padding="tight">
         <EmptyState
           :title="searchQuery ? 'No matching articles' : 'No articles yet'"
-          :message="searchQuery ? 'Try adjusting your search keywords.' : (isMember || isCreator ? 'Be the first to publish an article!' : 'Join the group to post articles')"
+          :message="
+            searchQuery
+              ? 'Try adjusting your search keywords.'
+              : isMember || isCreator
+                ? 'Be the first to publish an article!'
+                : 'Join the group to post articles'
+          "
         />
       </BaseCard>
     </div>
@@ -157,28 +275,40 @@
         <div class="space-y-1">
           <div
             v-for="member in members"
-            :key="member.UserID || member.User?.ID || member.ID"
+            :key="member.id"
             class="flex items-center justify-between p-2 hover:bg-gray-50 rounded transition-colors"
           >
             <div class="flex items-center gap-3">
-              <router-link :to="`/profile/${member.UserID || member.User?.ID || member.ID}`" class="block shrink-0">
-                <img v-if="member.User?.picture_url" :src="member.User.picture_url" class="w-9 h-9 rounded-full object-cover border border-gray-100" />
-                <div v-else class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
-                  {{ (member.Name || member.User?.Name || '?').charAt(0) }}
+              <router-link :to="`/profile/${member.id}`" class="block shrink-0">
+                <img
+                  v-if="member.picture"
+                  :src="member.picture"
+                  class="w-9 h-9 rounded-full object-cover border border-gray-100"
+                />
+                <div
+                  v-else
+                  class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
+                >
+                  {{ (member.name || '?').charAt(0) }}
                 </div>
               </router-link>
               <div>
-                <router-link :to="`/profile/${member.UserID || member.User?.ID || member.ID}`" class="block text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors">
-                  {{ member.Name || member.User?.Name || 'Unknown' }}
+                <router-link
+                  :to="`/profile/${member.id}`"
+                  class="block text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors"
+                >
+                  {{ member.name || 'Unknown' }}
                 </router-link>
-                <p class="text-xs text-gray-500">{{ (member.UserID || member.User?.ID || member.ID) === group.OwnerID ? 'Group Creator' : 'Member' }}</p>
+                <p class="text-xs text-gray-500">
+                  {{ member.id === group.ownerId ? 'Group Creator' : 'Member' }}
+                </p>
               </div>
             </div>
             <BaseButton
-              v-if="isCreator && (member.UserID || member.User?.ID || member.ID) !== group.OwnerID"
+              v-if="isCreator && member.id !== group.ownerId"
               variant="danger"
               size="sm"
-              @click="handleKickMember(member.UserID || member.User?.ID || member.ID)"
+              @click="handleKickMember(member.id)"
             >
               Remove
             </BaseButton>
@@ -187,9 +317,17 @@
 
         <!-- Pagination -->
         <BasePagination
-          v-if="groupsStore.membersPagination[groupId]?.total > groupsStore.membersPagination[groupId]?.limit"
+          v-if="
+            groupsStore.membersPagination[groupId]?.total >
+            groupsStore.membersPagination[groupId]?.limit
+          "
           :current-page="groupsStore.membersPagination[groupId]?.page"
-          :total-pages="Math.ceil(groupsStore.membersPagination[groupId]?.total / groupsStore.membersPagination[groupId]?.limit)"
+          :total-pages="
+            Math.ceil(
+              groupsStore.membersPagination[groupId]?.total /
+                groupsStore.membersPagination[groupId]?.limit,
+            )
+          "
           @change="handleMemberPageChange"
         />
       </BaseCard>
@@ -200,31 +338,69 @@
       <form @submit.prevent="handleCreateArticle" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-          <input v-model="newArticle.title" type="text" class="input w-full" placeholder="Enter article title..." required />
+          <input
+            v-model="newArticle.title"
+            type="text"
+            class="input w-full"
+            placeholder="Enter article title..."
+            required
+          />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
-          <textarea v-model="newArticle.content" class="input w-full" rows="6" placeholder="Write your article content..." required></textarea>
+          <textarea
+            v-model="newArticle.content"
+            class="input w-full"
+            rows="6"
+            placeholder="Write your article content..."
+            required
+          ></textarea>
         </div>
 
         <!-- Image Upload -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
-          <input ref="articleImageInput" type="file" accept="image/*" multiple @change="handleArticleImageSelect" class="hidden" />
+          <input
+            ref="articleImageInput"
+            type="file"
+            accept="image/*"
+            multiple
+            @change="handleArticleImageSelect"
+            class="hidden"
+          />
           <button
             type="button"
             @click="articleImageInput.click()"
             class="w-full flex items-center justify-center gap-2 px-4 py-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
           >
-            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <svg
+              class="w-6 h-6 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
             </svg>
             <span class="text-sm text-gray-600">Upload images</span>
           </button>
-          <div v-if="articleImagePreviews.length > 0" class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div
+            v-if="articleImagePreviews.length > 0"
+            class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3"
+          >
             <div v-for="(preview, idx) in articleImagePreviews" :key="idx" class="relative group">
-              <img :src="preview" alt="Preview" class="w-full h-24 object-cover rounded-lg shadow-sm" />
-              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 rounded-lg">
+              <img
+                :src="preview"
+                alt="Preview"
+                class="w-full h-24 object-cover rounded-lg shadow-sm"
+              />
+              <div
+                class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 rounded-lg"
+              >
                 <button
                   type="button"
                   @click="triggerCropArticleImage(idx)"
@@ -232,7 +408,12 @@
                   title="Crop Image"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"
+                    />
                   </svg>
                 </button>
                 <button
@@ -242,7 +423,12 @@
                   title="Remove Image"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               </div>
@@ -252,7 +438,9 @@
 
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">
           <BaseButton variant="secondary" @click="cancelCreateArticle">Cancel</BaseButton>
-          <BaseButton variant="primary" type="submit" :loading="publishing">Publish Article</BaseButton>
+          <BaseButton variant="primary" type="submit" :loading="publishing"
+            >Publish Article</BaseButton
+          >
         </div>
       </form>
     </BaseModal>
@@ -267,7 +455,11 @@
             :key="tab"
             @click="settingTab = tab"
             class="px-5 py-3 text-sm font-medium transition-colors border-b-2"
-            :class="settingTab === tab ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+            :class="
+              settingTab === tab
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            "
           >
             {{ tab }}
           </button>
@@ -279,7 +471,12 @@
           <div v-if="settingTab === 'General'" class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Group Name</label>
-              <input v-model="editGroup.title" type="text" class="input w-full" placeholder="Group name" />
+              <input
+                v-model="editGroup.title"
+                type="text"
+                class="input w-full"
+                placeholder="Group name"
+              />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
@@ -296,10 +493,17 @@
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Rules</label>
-              <textarea v-model="editGroup.rules" class="input w-full" rows="4" placeholder="Enter group rules..."></textarea>
+              <textarea
+                v-model="editGroup.rules"
+                class="input w-full"
+                rows="4"
+                placeholder="Enter group rules..."
+              ></textarea>
             </div>
             <div class="pt-2">
-              <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup">Save Changes</BaseButton>
+              <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup"
+                >Save Changes</BaseButton
+              >
             </div>
           </div>
 
@@ -307,11 +511,22 @@
           <div v-if="settingTab === 'Appearance'" class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Cover Image</label>
-              <input ref="editCoverInput" type="file" accept="image/*" @change="handleEditCoverSelect" class="hidden" />
+              <input
+                ref="editCoverInput"
+                type="file"
+                accept="image/*"
+                @change="handleEditCoverSelect"
+                class="hidden"
+              />
               <div class="flex flex-col gap-4">
                 <BaseButton variant="outline" @click="editCoverInput.click()" class="w-full">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
                   </svg>
                   {{ editCoverPreview ? 'Change Cover' : 'Upload Cover' }}
                 </BaseButton>
@@ -319,7 +534,11 @@
                 <div v-if="editCoverPreview" class="space-y-2">
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Preview</p>
                   <div class="relative group rounded-lg overflow-hidden border border-gray-200">
-                    <img :src="editCoverPreview" alt="Cover Preview" class="w-full h-48 object-cover" />
+                    <img
+                      :src="editCoverPreview"
+                      alt="Cover Preview"
+                      class="w-full h-48 object-cover"
+                    />
                     <button
                       type="button"
                       @click="removeEditCover"
@@ -332,39 +551,58 @@
               </div>
             </div>
             <div class="pt-2 border-t border-gray-100">
-              <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup">Save Changes</BaseButton>
+              <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup"
+                >Save Changes</BaseButton
+              >
             </div>
           </div>
 
           <!-- Tab 3: Members -->
           <div v-if="settingTab === 'Members'" class="space-y-4">
-            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Members ({{ members.length }})</h3>
+            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">
+              Members ({{ members.length }})
+            </h3>
             <div class="divide-y divide-gray-100 border rounded-lg overflow-hidden">
               <div
                 v-for="member in members"
-                :key="member.UserID || member.User?.ID || member.ID"
+                :key="member.id"
                 class="flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
               >
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 shadow-sm border border-white">
-                    {{ (member.Name || member.User?.Name || '?').charAt(0) }}
+                  <div
+                    class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600 shadow-sm border border-white"
+                  >
+                    {{ (member.name || '?').charAt(0) }}
                   </div>
                   <div>
-                    <p class="text-sm font-semibold text-gray-900">{{ member.Name || member.User?.Name || 'Unknown' }}</p>
-                    <p class="text-xs text-gray-500">{{ (member.UserID || member.User?.ID || member.ID) === group.OwnerID ? 'Creator' : 'Member' }}</p>
+                    <p class="text-sm font-semibold text-gray-900">
+                      {{ member.name || 'Unknown' }}
+                    </p>
+                    <p class="text-xs text-gray-500">
+                      {{ member.id === group.ownerId ? 'Creator' : 'Member' }}
+                    </p>
                   </div>
                 </div>
 
                 <!-- Member Actions -->
-                <div v-if="(member.UserID || member.User?.ID || member.ID) !== group.OwnerID" class="relative group/menu">
-                  <button class="p-1.5 hover:bg-gray-200 rounded-lg transition-colors text-gray-500">
+                <div v-if="member.id !== group.ownerId" class="relative group/menu">
+                  <button
+                    class="p-1.5 hover:bg-gray-200 rounded-lg transition-colors text-gray-500"
+                  >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                      />
                     </svg>
                   </button>
-                  <div class="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-10 invisible group-hover/menu:visible opacity-0 group-hover/menu:opacity-100 transition-all transform scale-95 group-hover/menu:scale-100">
+                  <div
+                    class="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-10 invisible group-hover/menu:visible opacity-0 group-hover/menu:opacity-100 transition-all transform scale-95 group-hover/menu:scale-100"
+                  >
                     <button
-                      @click="handleKickMember(member.UserID || member.User?.ID || member.ID)"
+                      @click="handleKickMember(member.id)"
                       class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
                       Remove
@@ -380,9 +618,15 @@
             <div class="bg-red-50 border border-red-100 rounded-xl p-6">
               <h3 class="text-lg font-bold text-red-700 mb-2">Delete Group</h3>
               <p class="text-sm text-red-600 mb-6">
-                Permanently remove this group, all of its articles, and members. This action cannot be undone.
+                Permanently remove this group, all of its articles, and members. This action cannot
+                be undone.
               </p>
-              <BaseButton variant="danger" @click="handleDeleteGroup" class="w-full sm:w-auto" :loading="deleting">
+              <BaseButton
+                variant="danger"
+                @click="handleDeleteGroup"
+                class="w-full sm:w-auto"
+                :loading="deleting"
+              >
                 Delete Group
               </BaseButton>
             </div>
@@ -459,9 +703,25 @@ const editGroup = ref({ title: '', description: '', category: '', rules: '' })
 // Computed from store
 const group = computed(() => groupsStore.activeGroup)
 const groupId = computed(() => parseInt(route.params.groupId))
-const members = computed(() => groupsStore.membersMap[groupId.value] || [])
-const isMember = computed(() => groupsStore.isMember(groupId.value))
-const isCreator = computed(() => group.value?.OwnerID === authStore.user?.id)
+const members = computed(() => {
+  const list = groupsStore.membersMap[groupId.value] || []
+  console.log('[GroupDetail] members computed:', list.length, list)
+  return list
+})
+const isMember = computed(() => {
+  const result = groupsStore.isMember(groupId.value)
+  console.log('[GroupDetail] isMember:', result, 'groupId:', groupId.value)
+  return result
+})
+const isCreator = computed(() => {
+  const ownerId = group.value?.ownerId
+  const userId = authStore.user?.id
+  console.log('[GroupDetail] isCreator check - ownerId:', ownerId, 'userId:', userId)
+  if (!ownerId || !userId) return false
+  const result = String(ownerId) === String(userId)
+  console.log('[GroupDetail] isCreator result:', result)
+  return result
+})
 
 // Articles — use dedicated ref (populated from embed OR optimistically on create)
 const articles = computed(() => groupsStore.activeGroupArticles)
@@ -469,9 +729,8 @@ const articles = computed(() => groupsStore.activeGroupArticles)
 const filteredArticles = computed(() => {
   if (!searchQuery.value.trim()) return articles.value
   const q = searchQuery.value.toLowerCase()
-  return articles.value.filter(a =>
-    a.Title?.toLowerCase().includes(q) ||
-    a.Content?.toLowerCase().includes(q)
+  return articles.value.filter(
+    (a) => a.title?.toLowerCase().includes(q) || a.content?.toLowerCase().includes(q),
   )
 })
 
@@ -480,10 +739,25 @@ const formatDate = (iso) => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+const formatCount = (num) => {
+  if (!num) return '0'
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M'
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'k'
+  }
+  return num.toString()
+}
+
 const handleJoinGroup = async () => {
   if (!authStore.user) return
   joining.value = true
-  try { await groupsStore.joinGroup(groupId.value) } finally { joining.value = false }
+  try {
+    await groupsStore.joinGroup(groupId.value)
+  } finally {
+    joining.value = false
+  }
 }
 
 const handleLeaveGroup = async () => {
@@ -493,7 +767,9 @@ const handleLeaveGroup = async () => {
   try {
     await groupsStore.leaveGroup(groupId.value)
     router.push('/groups')
-  } finally { leaving.value = false }
+  } finally {
+    leaving.value = false
+  }
 }
 
 // Article image handling
@@ -503,7 +779,7 @@ const handleArticleImageSelect = (e) => {
 
   // If multiple files, add them all directly (no crop by default for multiple)
   if (files.length > 1) {
-    files.forEach(file => {
+    files.forEach((file) => {
       const reader = new FileReader()
       reader.onload = (ev) => {
         articleImages.value.push(file)
@@ -524,7 +800,7 @@ const handleArticleImageSelect = (e) => {
     }
     reader.readAsDataURL(file)
   }
-  
+
   // Reset input so same file can be selected again
   e.target.value = ''
 }
@@ -575,7 +851,8 @@ const triggerCropArticleImage = (idx) => {
 const removeArticleImage = (idx) => {
   articleImages.value.splice(idx, 1)
   articleImagePreviews.value.splice(idx, 1)
-  if (articleImageInput.value && articleImages.value.length === 0) articleImageInput.value.value = ''
+  if (articleImageInput.value && articleImages.value.length === 0)
+    articleImageInput.value.value = ''
 }
 
 const cancelCreateArticle = () => {
@@ -594,7 +871,7 @@ const handleCreateArticle = async () => {
     fd.append('title', newArticle.value.title)
     fd.append('content', newArticle.value.content)
     if (articleImages.value.length > 0) {
-      articleImages.value.forEach(f => fd.append('medias', f))
+      articleImages.value.forEach((f) => fd.append('medias', f))
     }
     await groupsStore.createArticle(groupId.value, fd)
     showCreateModal.value = false
@@ -613,7 +890,7 @@ const handleCreateArticle = async () => {
 const handleEditCoverSelect = (e) => {
   const file = e.target.files[0]
   if (!file) return
-  
+
   currentFile.value = file
   const reader = new FileReader()
   reader.onload = (ev) => {
@@ -623,7 +900,7 @@ const handleEditCoverSelect = (e) => {
     showCropper.value = true
   }
   reader.readAsDataURL(file)
-  
+
   e.target.value = ''
 }
 
@@ -678,12 +955,12 @@ const handleDeleteGroup = async () => {
 watch(showSettingsModal, (open) => {
   if (open && group.value) {
     editGroup.value = {
-      title: group.value.Title || '',
-      description: group.value.Description || '',
-      category: group.value.Category || '',
-      rules: group.value.Rules || '',
+      title: group.value.title || '',
+      description: group.value.description || '',
+      category: group.value.category || '',
+      rules: group.value.rules || '',
     }
-    editCoverPreview.value = group.value.BannerURL || ''
+    editCoverPreview.value = group.value.bannerUrl || ''
     editCoverFile.value = null
   }
 })
@@ -693,9 +970,12 @@ onMounted(async () => {
   // Clear stale articles from previous group immediately
   groupsStore.activeGroupArticles = []
   await Promise.all([
-    groupsStore.fetchGroupById(id),
-    groupsStore.fetchJoinedGroups(),
-    groupsStore.fetchMembers(id),
+    groupsStore.fetchGroupById(groupId.value),
+    groupsStore.fetchMembers(groupId.value),
   ])
+  // Refresh comment counts since backend returns incorrect counts in list view
+  if (groupsStore.activeGroupArticles.length > 0) {
+    await groupsStore.refreshArticleCommentCounts(groupId.value)
+  }
 })
 </script>

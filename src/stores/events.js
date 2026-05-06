@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiFetch } from '@/utils/api'
+import {
+  extractField,
+  extractArray,
+  normalizeEvent,
+  normalizeParticipant,
+  normalizeAgenda,
+} from '@/utils/normalizers'
 
 export const useEventsStore = defineStore('events', () => {
   const events = ref([])
@@ -15,55 +22,7 @@ export const useEventsStore = defineStore('events', () => {
   })
   const loading = ref(false)
 
-  const getEventId = (event) => event?.id ?? event?.ID ?? event?.event_id
-
-  const normalizeAgenda = (item) => ({
-    id: item?.id ?? item?.ID,
-    description: item?.description ?? item?.Description ?? '',
-    agendaTime: item?.agenda_time ?? item?.AgendaTime ?? null,
-  })
-
-  const normalizeParticipant = (item) => ({
-    userId:
-      item?.user_id ??
-      item?.UserID ??
-      item?.userId ??
-      item?.id ??
-      item?.ID ??
-      item?.User?.ID ??
-      null,
-    name:
-      item?.name ?? item?.Name ?? item?.user_name ?? item?.UserName ?? item?.User?.Name ?? 'User',
-    profileImage:
-      item?.User?.picture_url ??
-      item?.User?.PictureURL ??
-      item?.User?.ProfilePicture ??
-      item?.picture_url ??
-      item?.ProfilePicture ??
-      item?.ProfilePictureUrl ??
-      null,
-    raw: item,
-  })
-
-  const extractParticipants = (source) => {
-    if (Array.isArray(source)) return source
-
-    const directParticipants =
-      source?.participants ??
-      source?.Participants ??
-      source?.participants_list ??
-      source?.participantsList ??
-      source?.data ??
-      source?.Data ??
-      []
-
-    if (Array.isArray(directParticipants)) return directParticipants
-    if (directParticipants && typeof directParticipants === 'object') {
-      return extractParticipants(directParticipants)
-    }
-
-    return []
-  }
+  const getEventId = (event) => extractField(event, ['id', 'ID', 'event_id'], null)
 
   const syncEventState = (eventId, updates = {}) => {
     const targetId = Number(eventId)
@@ -86,47 +45,11 @@ export const useEventsStore = defineStore('events', () => {
     }
   }
 
-  const normalizeEvent = (item) => {
-    const normalized = {
-      id: getEventId(item),
-      title: item?.title ?? item?.Title ?? '',
-      organizer: item?.organizer ?? item?.Organizer ?? '',
-      description: item?.description ?? item?.Description ?? '',
-      location: item?.location ?? item?.Location ?? '',
-      capacity: item?.capacity ?? item?.Capacity ?? 0,
-      startTime: item?.start_time ?? item?.StartTime ?? null,
-      status: item?.status ?? item?.Status ?? null,
-      photoUrl: item?.photo_url ?? item?.PhotoURL ?? item?.imageUrl ?? '',
-      ownerId: item?.owner_id ?? item?.OwnerID ?? item?.UserID ?? null,
-      createdAt: item?.created_at ?? item?.CreatedAt ?? null,
-      agendas: (item?.agendas ?? item?.Agendas ?? []).map(normalizeAgenda),
-      participants: extractParticipants(item).map(normalizeParticipant),
-      attendantCount: item?.attendant_count ?? item?.AttendantCount ?? null,
-      seatLeft: item?.seat_left ?? item?.SeatLeft ?? null,
-      raw: item,
-    }
-
-    normalized.participantsCount =
-      normalized.attendantCount ??
-      item?.participant_count ??
-      item?.ParticipantCount ??
-      item?.registered_count ??
-      item?.RegisteredCount ??
-      item?.registeredCount ??
-      item?.attendees_count ??
-      item?.AttendeesCount ??
-      item?.attendeeCount ??
-      item?.attending_count ??
-      item?.AttendingCount ??
-      item?.attendee_count ??
-      item?.AttendeeCount ??
-      item?.attending_count ??
-      item?.AttendingCount ??
-      item?.attending ??
-      item?.Attending ??
-      normalized.participants.length ??
-      0
-
+  // Use centralized normalizer with store-specific ID extraction
+  const normalizeEventWithStoreId = (item) => {
+    const normalized = normalizeEvent(item)
+    // Override ID if needed
+    normalized.id = getEventId(item) || normalized.id
     return normalized
   }
 
@@ -208,14 +131,12 @@ export const useEventsStore = defineStore('events', () => {
       const endpoint = query ? `/api/events?${query}` : '/api/events'
       const res = await apiFetch(endpoint)
 
-      const payload = res?.data || {}
-      const list = payload?.events || payload?.data || []
-
-      events.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+      const list = extractArray(res?.data, 'events', 'Events')
+      events.value = list.map(normalizeEventWithStoreId)
       pagination.value = {
-        total: payload?.total || events.value.length,
-        page: payload?.page || 1,
-        limit: payload?.limit || 10,
+        total: res?.data?.total || events.value.length,
+        page: res?.data?.page || 1,
+        limit: res?.data?.limit || 10,
       }
     } catch (error) {
       console.error('Failed to fetch events:', error)
@@ -234,8 +155,8 @@ export const useEventsStore = defineStore('events', () => {
 
       const res = await apiFetch(`/api/events/mine/owned?${queryParams.toString()}`)
       const payload = res?.data || {}
-      const list = payload?.events || payload?.data || []
-      myOwnedEvents.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+      const list = extractArray(res?.data, 'events', 'Events')
+      myOwnedEvents.value = list.map(normalizeEventWithStoreId)
     } catch (error) {
       console.error('Failed to fetch my owned events:', error)
       throw error
@@ -253,8 +174,8 @@ export const useEventsStore = defineStore('events', () => {
 
       const res = await apiFetch(`/api/events/mine/registered?${queryParams.toString()}`)
       const payload = res?.data || {}
-      const list = payload?.events || payload?.data || []
-      myRegisteredEvents.value = Array.isArray(list) ? list.map(normalizeEvent) : []
+      const list = extractArray(res?.data, 'events', 'Events')
+      myRegisteredEvents.value = list.map(normalizeEventWithStoreId)
     } catch (error) {
       console.error('Failed to fetch my registered events:', error)
       throw error
@@ -267,7 +188,7 @@ export const useEventsStore = defineStore('events', () => {
     loading.value = true
     try {
       const res = await apiFetch(`/api/events/${eventId}`)
-      const normalized = normalizeEvent(res?.data || {})
+      const normalized = normalizeEventWithStoreId(res?.data)
       currentEvent.value = normalized
 
       const index = events.value.findIndex((event) => event.id === normalized.id)
@@ -299,7 +220,8 @@ export const useEventsStore = defineStore('events', () => {
 
       const res = await apiFetch(endpoint)
       const payload = res?.data || {}
-      participants.value = extractParticipants(payload).map(normalizeParticipant)
+      const participantList = extractArray(payload, 'participants', 'Participants', 'data', 'Data')
+      participants.value = participantList.map(normalizeParticipant)
 
       syncEventState(eventId, {
         participants: participants.value,
@@ -334,7 +256,7 @@ export const useEventsStore = defineStore('events', () => {
         body: formData,
       })
 
-      const createdEvent = normalizeEvent(res?.data || {})
+      const createdEvent = normalizeEventWithStoreId(res?.data)
       events.value.unshift(createdEvent)
       pagination.value.total += 1
       return createdEvent
@@ -365,7 +287,7 @@ export const useEventsStore = defineStore('events', () => {
         body: formData,
       })
 
-      const updatedEvent = normalizeEvent(res?.data || {})
+      const updatedEvent = normalizeEventWithStoreId(res?.data)
       syncEventState(eventId, updatedEvent)
 
       return updatedEvent

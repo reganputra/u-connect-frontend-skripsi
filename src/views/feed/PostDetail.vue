@@ -26,8 +26,14 @@
       <!-- Add Comment -->
       <div class="mb-6">
         <div class="flex gap-3">
+          <img
+            v-if="authStore.user?.photo || authStore.user?.picture"
+            :src="authStore.user?.photo || authStore.user?.picture"
+            class="w-9 h-9 rounded-full object-cover shrink-0"
+          />
           <div
-            class="w-9 h-9 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shrink-0"
+            v-else
+            class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shrink-0"
           >
             {{ authStore.user?.name?.charAt(0)?.toUpperCase() }}
           </div>

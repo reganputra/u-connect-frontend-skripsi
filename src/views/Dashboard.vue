@@ -136,21 +136,21 @@
       <div v-if="activeTab === 'applications'" class="space-y-4">
         <div
           v-for="app in myJobApplications"
-          :key="app.ID"
+          :key="app.id"
           class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/jobs/${app.JobID}`)"
+          @click="$router.push(`/jobs/${app.jobId}`)"
         >
           <div>
-            <h3 class="font-medium text-gray-900">{{ app.Job?.Title || 'Job #' + app.JobID }}</h3>
-            <p class="text-sm text-gray-600">{{ app.Job?.CompanyName }}</p>
+            <h3 class="font-medium text-gray-900">{{ app.job?.title || 'Job #' + app.jobId }}</h3>
+            <p class="text-sm text-gray-600">{{ app.job?.companyName || 'Unknown Company' }}</p>
           </div>
           <div class="flex items-center gap-3">
             <!-- Withdraw button: only for pending applications -->
             <BaseButton
-              v-if="app.Status === 'pending'"
+              v-if="app.status === 'pending'"
               size="sm"
               variant="danger"
-              :loading="withdrawingId === app.ID"
+              :loading="withdrawingId === app.id"
               @click.stop="handleWithdraw(app)"
             >
               Withdraw
@@ -159,19 +159,20 @@
               <span
                 :class="[
                   'badge',
-                  app.Status === 'accepted'
+                  app.status === 'accepted'
                     ? 'badge-success'
-                    : app.Status === 'rejected'
+                    : app.status === 'rejected'
                       ? 'badge-error'
-                      : app.Status === 'withdrawn'
+                      : app.status === 'withdrawn'
                         ? 'bg-gray-200 text-gray-600'
                         : 'badge-primary',
                 ]"
               >
-                {{ app.Status || 'Pending' }}
+                {{ app.status || 'Pending' }}
               </span>
               <p class="text-xs text-gray-500 mt-1">
-                Applied {{ new Date(app.CreatedAt).toLocaleDateString() }}
+                Applied
+                {{ app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'Unknown' }}
               </p>
             </div>
           </div>
@@ -185,17 +186,17 @@
       <div v-if="activeTab === 'jobs'" class="space-y-4">
         <div
           v-for="job in myJobPostings"
-          :key="job.ID || job.id"
+          :key="job.id"
           class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/jobs/${job.ID || job.id}`)"
+          @click="$router.push(`/jobs/${job.id}`)"
         >
           <div>
-            <h3 class="font-medium text-gray-900">{{ job.Title || job.title }}</h3>
+            <h3 class="font-medium text-gray-900">{{ job.title }}</h3>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-xs text-gray-500">{{ job.Location || job.location }}</span>
+              <span class="text-xs text-gray-500">{{ job.location }}</span>
             </div>
           </div>
-          <router-link :to="`/jobs/${job.ID || job.id}/applicants`" @click.stop>
+          <router-link :to="`/jobs/${job.id}/applicants`" @click.stop>
             <BaseButton size="sm" variant="secondary">Manage</BaseButton>
           </router-link>
         </div>
@@ -294,15 +295,15 @@
       <div v-if="activeTab === 'joined_groups'" class="space-y-4">
         <div
           v-for="group in myJoinedGroups"
-          :key="group.ID || group.id"
+          :key="group.id"
           class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/groups/${group.ID || group.id}`)"
+          @click="$router.push(`/groups/${group.id}`)"
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.Title || 'Untitled Group' }}</h3>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.title || 'Untitled Group' }}</h3>
               <p class="text-xs text-gray-500">
-                {{ group.Category || 'General' }} • {{ group.member_count || 0 }} members
+                {{ group.category || 'General' }} • {{ group.memberCount || 0 }} members
               </p>
             </div>
           </div>
@@ -316,15 +317,15 @@
       <div v-if="activeTab === 'owned_groups'" class="space-y-4">
         <div
           v-for="group in myOwnedGroups"
-          :key="group.ID || group.id"
+          :key="group.id"
           class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/groups/${group.ID || group.id}`)"
+          @click="$router.push(`/groups/${group.id}`)"
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.Title || 'Untitled Group' }}</h3>
+              <h3 class="font-medium text-gray-900 mb-1">{{ group.title || 'Untitled Group' }}</h3>
               <p class="text-xs text-gray-500">
-                {{ group.Category || 'General' }} • {{ group.member_count || 0 }} members
+                {{ group.category || 'General' }} • {{ group.memberCount || 0 }} members
               </p>
             </div>
           </div>
@@ -625,13 +626,13 @@ watch(
 const handleWithdraw = async (app) => {
   if (
     !confirm(
-      `Withdraw your application for "${app.Job?.Title || 'this job'}"? This cannot be undone.`,
+      `Withdraw your application for "${app.job?.title || 'this job'}"? This cannot be undone.`,
     )
   )
     return
-  withdrawingId.value = app.ID
+  withdrawingId.value = app.id
   try {
-    await jobsStore.withdrawApplication(app.JobID)
+    await jobsStore.withdrawApplication(app.jobId)
     // Re-fetch to sync the updated status
     await jobsStore.fetchMyApplications()
   } catch (error) {

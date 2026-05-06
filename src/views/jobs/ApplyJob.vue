@@ -3,22 +3,38 @@
     <!-- Job is filled or closed: show message instead of form -->
     <BaseCard v-if="jobStatus === 'filled'">
       <div class="text-center py-10">
-        <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div
+          class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
           <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         </div>
         <h2 class="text-xl font-bold text-gray-900 mb-2">Position Filled</h2>
-        <p class="text-gray-600 mb-6">All openings for this position have been filled. Applications are no longer accepted.</p>
+        <p class="text-gray-600 mb-6">
+          All openings for this position have been filled. Applications are no longer accepted.
+        </p>
         <BaseButton variant="primary" @click="$router.push('/jobs')">Browse Other Jobs</BaseButton>
       </div>
     </BaseCard>
 
     <BaseCard v-else-if="jobStatus === 'closed'">
       <div class="text-center py-10">
-        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div
+          class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
           <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+            />
           </svg>
         </div>
         <h2 class="text-xl font-bold text-gray-900 mb-2">Position Closed</h2>
@@ -31,16 +47,20 @@
     <BaseCard v-else>
       <template #header>
         <div>
-          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.Title || job.title }}</h2>
-          <p class="text-gray-600">{{ job.CompanyName || job.company || job.company_name }}</p>
+          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.title }}</h2>
+          <p class="text-gray-600">{{ job.companyName || 'Unknown Company' }}</p>
         </div>
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
           <h3 class="font-semibold text-gray-900 mb-2">Applicant Information</h3>
-          <p class="text-sm text-gray-600">Name: {{ authStore.user?.Name || authStore.user?.name }}</p>
-          <p class="text-sm text-gray-600">Email: {{ authStore.user?.Email || authStore.user?.email }}</p>
+          <p class="text-sm text-gray-600">
+            Name: {{ authStore.user?.Name || authStore.user?.name }}
+          </p>
+          <p class="text-sm text-gray-600">
+            Email: {{ authStore.user?.Email || authStore.user?.email }}
+          </p>
         </div>
 
         <div class="mb-4">
@@ -57,7 +77,12 @@
           <p class="mt-1 text-sm text-gray-500">PDF format only, max 5MB</p>
           <p v-if="fileError" class="mt-1 text-sm text-red-600 flex items-center gap-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
             </svg>
             {{ fileError }}
           </p>
@@ -77,10 +102,15 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-4">
-          <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.ID || job.id}`)">
+          <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.id}`)">
             Cancel
           </BaseButton>
-          <BaseButton type="submit" variant="primary" :loading="jobsStore.loading" :disabled="!form.cvFile">
+          <BaseButton
+            type="submit"
+            variant="primary"
+            :loading="jobsStore.loading"
+            :disabled="!form.cvFile"
+          >
             Submit Application
           </BaseButton>
         </div>
@@ -135,7 +165,7 @@ const authStore = useAuthStore()
 const job = computed(() => jobsStore.currentJob)
 
 const jobStatus = computed(() => {
-  const s = job.value?.Status || job.value?.status
+  const s = job.value?.status
   if (s === 'filled') return 'filled'
   if (s === 'open' || s === 'active') return 'open'
   return 'closed'
@@ -150,7 +180,7 @@ const showSuccess = ref(false)
 const fileError = ref('')
 
 onMounted(() => {
-  if (!jobsStore.currentJob || (jobsStore.currentJob.ID || jobsStore.currentJob.id) !== parseInt(route.params.id)) {
+  if (!jobsStore.currentJob || jobsStore.currentJob.id !== parseInt(route.params.id)) {
     jobsStore.fetchJobById(route.params.id)
   }
 })

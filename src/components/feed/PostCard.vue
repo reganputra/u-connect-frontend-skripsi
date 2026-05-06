@@ -147,10 +147,39 @@
     <div class="px-4 sm:px-5 pb-2 pt-2">
       <!-- Stats row -->
       <div
-        v-if="likeCount > 0 || upvoteCount > 0 || downvoteCount > 0 || post.commentCount > 0"
+        v-if="
+          post.viewCount > 0 ||
+          likeCount > 0 ||
+          upvoteCount > 0 ||
+          downvoteCount > 0 ||
+          post.commentCount > 0
+        "
         class="flex items-center justify-between py-1.5 text-xs text-gray-400 border-b border-gray-100 mb-1"
       >
         <div class="flex items-center gap-3">
+          <!-- View count -->
+          <span v-if="post.viewCount > 0" class="flex items-center gap-1">
+            <svg
+              class="w-4 h-4 text-blue-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              />
+            </svg>
+            <span class="font-medium text-gray-500">{{ formatCount(post.viewCount) }}</span>
+          </span>
           <!-- Like count -->
           <span v-if="likeCount > 0" class="flex items-center gap-1">
             <span class="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
@@ -477,6 +506,17 @@ const formatDate = (dateString) => {
   if (hours > 0) return `${hours}h ago`
   if (minutes > 0) return `${minutes}m ago`
   return 'Just now'
+}
+
+const formatCount = (num) => {
+  if (!num) return '0'
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M'
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'k'
+  }
+  return num.toString()
 }
 
 // Actions

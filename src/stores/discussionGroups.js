@@ -1,22 +1,35 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
+import {
+  extractArray,
+  extractField,
+  normalizeGroup,
+  normalizeArticle,
+  normalizeMember,
+} from '@/utils/normalizers'
 
 export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   // ── State ─────────────────────────────────────────────────────────────────
-  const groups = ref([])           // list from GET /api/groups
+  const groups = ref([]) // list from GET /api/groups
   const groupsPagination = ref({ total: 0, page: 1, limit: 20 })
   const joinedGroupIds = ref(new Set()) // IDs from GET /api/groups/joined
-  const joinedGroups = ref([])          // array of joined groups
-  const ownedGroups = ref([])           // array of owned groups
+  const joinedGroups = ref([]) // array of joined groups
+  const ownedGroups = ref([]) // array of owned groups
   const joinedGroupsPagination = ref({ total: 0, page: 1, limit: 20 })
-  const activeGroup = ref(null)    // from GET /api/groups/:id (includes Articles[])
+  const activeGroup = ref(null) // from GET /api/groups/:id (includes Articles[])
   const activeGroupArticles = ref([]) // articles for the active group (dedicated ref)
-  const activeArticle = ref(null)  // from GET /api/groups/articles/:id (includes Comments[])
-  const membersMap = ref({})       // groupId → members[]
+  const activeArticle = ref(null) // from GET /api/groups/articles/:id (includes Comments[])
+  const membersMap = ref({}) // groupId → members[]
   const membersPagination = ref({}) // groupId → { total, page, limit }
 
   // ── Group operations ──────────────────────────────────────────────────────
+
+  const extractPagination = (res, defaultPage, defaultLimit) => ({
+    total: extractField(res, ['total', 'Total'], 0),
+    page: extractField(res, ['page', 'Page', 'current_page'], defaultPage),
+    limit: extractField(res, ['limit', 'Limit', 'per_page', 'page_size'], defaultLimit),
+  })
 
   const fetchGroups = async (page = 1, limit = 20, search = '', category = '') => {
     try {
@@ -24,32 +37,10 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
       if (search) url += `&search=${encodeURIComponent(search)}`
       if (category) url += `&category=${encodeURIComponent(category)}`
       const res = await apiFetch(url)
-      
-      // Handle both paginated and non-paginated responses
-      if (res?.data) {
-        if (Array.isArray(res.data)) {
-          // Simple list format: { success: true, data: [] }
-          groups.value = res.data
-          groupsPagination.value = {
-            total: res.total || res.data.length || 0,
-            page: res.page || page,
-            limit: res.limit || limit
-          }
-        } else if (res.data.data && Array.isArray(res.data.data)) {
-          // Paginated format: { success: true, data: { total, data: [] } }
-          groups.value = res.data.data
-          groupsPagination.value = {
-            total: res.data.total || 0,
-            page: res.data.page || page,
-            limit: res.data.limit || limit
-          }
-        } else {
-          // Fallback
-          groups.value = []
-        }
-      } else {
-        groups.value = []
-      }
+
+      const groupList = extractArray(res?.data, 'data', 'Data', 'groups', 'Groups')
+      groups.value = groupList.map(normalizeGroup)
+      groupsPagination.value = extractPagination(res?.data || res, page, limit)
     } catch (e) {
       console.error('[Groups] fetchGroups failed', e)
       groups.value = []
@@ -59,27 +50,12 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchJoinedGroups = async (page = 1, limit = 20) => {
     try {
       const res = await apiFetch(`/api/groups/joined?page=${page}&limit=${limit}`)
-      let joinedData = []
-      let pagination = { total: 0, page, limit }
-
-      if (res?.data) {
-        if (Array.isArray(res.data)) {
-          joinedData = res.data
-          pagination.total = res.total || res.data.length || 0
-        } else if (res.data.data && Array.isArray(res.data.data)) {
-          joinedData = res.data.data
-          pagination = {
-            total: res.data.total || 0,
-            page: res.data.page || page,
-            limit: res.data.limit || limit
-          }
-        }
-      }
+      const joinedData = extractArray(res?.data, 'data', 'Data').map(normalizeGroup)
 
       console.log('[Groups] fetchJoinedGroups data:', joinedData)
       joinedGroups.value = joinedData
-      joinedGroupIds.value = new Set(joinedData.map(g => parseInt(g.ID)))
-      joinedGroupsPagination.value = pagination
+      joinedGroupIds.value = new Set(joinedData.map((g) => g.id))
+      joinedGroupsPagination.value = extractPagination(res?.data || res, page, limit)
     } catch (e) {
       console.error('[Groups] fetchJoinedGroups failed', e)
     }
@@ -88,18 +64,15 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchOwnedGroups = async (page = 1, limit = 20) => {
     try {
       const res = await apiFetch(`/api/groups/owned?page=${page}&limit=${limit}`)
-      let ownedData = []
-
-      if (res?.data) {
-        if (Array.isArray(res.data)) {
-          ownedData = res.data
-        } else if (res.data.data && Array.isArray(res.data.data)) {
-          ownedData = res.data.data
-        }
-      }
+      const ownedData = extractArray(res?.data, 'data', 'Data').map(normalizeGroup)
 
       console.log('[Groups] fetchOwnedGroups data:', ownedData)
       ownedGroups.value = ownedData
+      // Add owned groups to joinedGroupIds (owners are members of their own groups)
+      const ownedIds = ownedData.map((g) => g.id)
+      console.log('[Groups] fetchOwnedGroups ownedIds:', ownedIds)
+      joinedGroupIds.value = new Set([...joinedGroupIds.value, ...ownedIds])
+      console.log('[Groups] fetchOwnedGroups joinedGroupIds:', [...joinedGroupIds.value])
     } catch (e) {
       console.error('[Groups] fetchOwnedGroups failed', e)
     }
@@ -108,12 +81,26 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchGroupById = async (id) => {
     try {
       const res = await apiFetch(`/api/groups/${id}`)
-      activeGroup.value = res?.data || null
+      activeGroup.value = res?.data ? normalizeGroup(res.data) : null
       // NOTE: Backend returns 'Articles: null' in GET /api/groups/:id even when articles exist.
       // This is a backend bug — the query does not JOIN articles. Until fixed, activeGroupArticles
       // is only populated via the optimistic insert in createArticle (survives current session only).
-      const embedded = res?.data?.Articles || res?.data?.articles || null
-      if (Array.isArray(embedded)) activeGroupArticles.value = embedded
+      const embedded = extractArray(res?.data, 'Articles', 'articles')
+      if (embedded.length > 0) activeGroupArticles.value = embedded.map(normalizeArticle)
+      // Also extract embedded Members array if present
+      const embeddedMembers = extractArray(res?.data, 'Members', 'members')
+      console.log(
+        '[Groups] fetchGroupById embeddedMembers:',
+        embeddedMembers.length,
+        embeddedMembers,
+      )
+      if (embeddedMembers.length > 0) {
+        const normalizedMembers = embeddedMembers.map(normalizeMember)
+        console.log('[Groups] fetchGroupById normalizedMembers:', normalizedMembers)
+        membersMap.value = { ...membersMap.value, [id]: normalizedMembers }
+      }
+      console.log('[Groups] fetchGroupById activeGroup:', activeGroup.value)
+      console.log('[Groups] fetchGroupById ownerId:', activeGroup.value?.ownerId)
       return activeGroup.value
     } catch (e) {
       console.error('[Groups] fetchGroupById failed', e)
@@ -124,7 +111,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const createGroup = async (formData) => {
     const res = await apiFetch('/api/groups', { method: 'POST', body: formData })
     await fetchGroups()
-    return res?.data
+    return res?.data ? normalizeGroup(res.data) : null
   }
 
   const updateGroup = async (id, formData) => {
@@ -135,8 +122,8 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
 
   const deleteGroup = async (id) => {
     await apiFetch(`/api/groups/${id}`, { method: 'DELETE' })
-    groups.value = groups.value.filter(g => g.ID !== id)
-    if (activeGroup.value?.ID === id) activeGroup.value = null
+    groups.value = groups.value.filter((g) => g.id !== id)
+    if (activeGroup.value?.id === id) activeGroup.value = null
   }
 
   const joinGroup = async (id) => {
@@ -155,41 +142,22 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   const fetchMembers = async (id, page = 1, limit = 20) => {
     try {
       const res = await apiFetch(`/api/groups/${id}/members?page=${page}&limit=${limit}`)
-      
-      let memberList = []
-      let pagination = { total: 0, page, limit }
+      console.log('[Groups] fetchMembers raw response:', res)
 
-      if (res?.members && Array.isArray(res.members)) {
-        // Some endpoints use 'members' field directly
-        memberList = res.members
-        pagination.total = res.total || res.members.length || 0
-      } else if (res?.data) {
-        if (Array.isArray(res.data)) {
-          memberList = res.data
-          pagination.total = res.total || res.data.length || 0
-        } else if (res.data.members && Array.isArray(res.data.members)) {
-          memberList = res.data.members
-          pagination = {
-            total: res.data.total || 0,
-            page: res.data.page || page,
-            limit: res.data.limit || limit
-          }
-        } else if (res.data.data && Array.isArray(res.data.data)) {
-          memberList = res.data.data
-          pagination = {
-            total: res.data.total || 0,
-            page: res.data.page || page,
-            limit: res.data.limit || limit
-          }
-        }
+      const memberList = extractArray(res, 'data.members', 'members', 'Data', 'data').map(
+        normalizeMember,
+      )
+      console.log('[Groups] fetchMembers memberList:', memberList.length, memberList)
+
+      membersMap.value = { ...membersMap.value, [id]: memberList }
+      membersPagination.value = {
+        ...membersPagination.value,
+        [id]: extractPagination(res?.data || res, page, limit),
       }
-
-      membersMap.value[id] = memberList
-      membersPagination.value[id] = pagination
       return memberList
     } catch (e) {
       console.error('[Groups] fetchMembers failed', e)
-      membersMap.value[id] = []
+      membersMap.value = { ...membersMap.value, [id]: [] }
       return []
     }
   }
@@ -205,7 +173,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     try {
       const res = await apiFetch(`/api/groups/articles/${id}`)
       console.log('[Groups] fetchArticle data:', res?.data)
-      activeArticle.value = res?.data || null
+      activeArticle.value = res?.data ? normalizeArticle(res.data) : null
       return activeArticle.value
     } catch (e) {
       console.error('[Groups] fetchArticle failed', e)
@@ -213,12 +181,37 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     }
   }
 
+  const refreshArticleCommentCounts = async (groupId) => {
+    try {
+      // Fetch each article individually to get accurate comment counts
+      const updatedArticles = await Promise.all(
+        activeGroupArticles.value.map(async (article) => {
+          const res = await apiFetch(`/api/groups/articles/${article.id}`)
+          if (res?.data) {
+            const updatedArticle = normalizeArticle(res.data)
+            return updatedArticle
+          }
+          return article
+        }),
+      )
+      activeGroupArticles.value = updatedArticles
+      return updatedArticles
+    } catch (e) {
+      console.error('[Groups] refreshArticleCommentCounts failed:', e)
+      return activeGroupArticles.value
+    }
+  }
+
   const createArticle = async (groupId, formData) => {
-    const res = await apiFetch(`/api/groups/${groupId}/articles`, { method: 'POST', body: formData })
+    const res = await apiFetch(`/api/groups/${groupId}/articles`, {
+      method: 'POST',
+      body: formData,
+    })
     const newArticle = res?.data
     if (newArticle) {
       // Optimistically add to list immediately so UI updates without waiting for refetch
-      activeGroupArticles.value = [newArticle, ...activeGroupArticles.value]
+      const normalizedArticle = normalizeArticle(newArticle)
+      activeGroupArticles.value = [normalizedArticle, ...activeGroupArticles.value]
     }
     // Refetch in background to sync any server-side changes
     fetchGroupById(groupId)
@@ -268,16 +261,16 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
   // ── Reaction operations ───────────────────────────────────────────────────
 
   const reactionEmojiMap = {
-    'like': '👍',
-    'love': '❤️',
-    'haha': '😂',
-    'wow': '😮',
-    'sad': '😢',
-    'angry': '😡'
+    like: '👍',
+    love: '❤️',
+    haha: '😂',
+    wow: '😮',
+    sad: '😢',
+    angry: '😡',
   }
 
   const getReactionType = (emoji) => {
-    return Object.keys(reactionEmojiMap).find(k => reactionEmojiMap[k] === emoji) || 'like'
+    return Object.keys(reactionEmojiMap).find((k) => reactionEmojiMap[k] === emoji) || 'like'
   }
 
   const reactToArticle = async (articleId, emoji) => {
@@ -329,6 +322,7 @@ export const useDiscussionGroupsStore = defineStore('discussionGroups', () => {
     kickMember,
     // articles
     fetchArticle,
+    refreshArticleCommentCounts,
     createArticle,
     updateArticle,
     deleteArticle,

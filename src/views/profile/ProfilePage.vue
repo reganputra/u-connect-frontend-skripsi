@@ -6,8 +6,18 @@
         <!-- Profile Image -->
         <div class="flex-shrink-0">
           <img
-            v-if="userStore.profile.profileImage || authStore.user?.photo"
-            :src="userStore.profile.profileImage || authStore.user?.photo"
+            v-if="
+              userStore.profile.picture ||
+              userStore.profile.photo ||
+              authStore.user?.photo ||
+              authStore.user?.picture
+            "
+            :src="
+              userStore.profile.picture ||
+              userStore.profile.photo ||
+              authStore.user?.photo ||
+              authStore.user?.picture
+            "
             :alt="userStore.profile.name || authStore.user?.name"
             class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
           />
@@ -23,8 +33,12 @@
         <div class="flex-1">
           <div class="flex items-start justify-between mb-4">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900">{{ userStore.profile.name || authStore.user?.name }}</h1>
-              <p class="text-gray-600 mt-1">{{ userStore.profile.email || authStore.user?.email }}</p>
+              <h1 class="text-3xl font-bold text-gray-900">
+                {{ userStore.profile.name || authStore.user?.name }}
+              </h1>
+              <p class="text-gray-600 mt-1">
+                {{ userStore.profile.email || authStore.user?.email }}
+              </p>
               <p class="text-sm text-gray-500 mt-1">
                 {{ userStore.profile.currentPosition }} at {{ userStore.profile.currentEmployer }}
               </p>
@@ -82,7 +96,9 @@
           <span v-for="skill in userStore.profile.skills" :key="skill" class="badge badge-primary">
             {{ skill }}
           </span>
-          <span v-if="!userStore.profile.skills?.length" class="text-sm text-gray-400">No skills added yet.</span>
+          <span v-if="!userStore.profile.skills?.length" class="text-sm text-gray-400"
+            >No skills added yet.</span
+          >
         </div>
       </div>
 
@@ -90,13 +106,18 @@
       <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
         <h2 class="text-lg font-semibold text-gray-900 mb-3">Interests</h2>
         <div class="flex flex-wrap gap-2">
-          <span v-for="interest in userStore.profile.interests" :key="interest" class="badge badge-secondary">
+          <span
+            v-for="interest in userStore.profile.interests"
+            :key="interest"
+            class="badge badge-secondary"
+          >
             {{ interest }}
           </span>
-          <span v-if="!userStore.profile.interests?.length" class="text-sm text-gray-400">No interests added yet.</span>
+          <span v-if="!userStore.profile.interests?.length" class="text-sm text-gray-400"
+            >No interests added yet.</span
+          >
         </div>
       </div>
-
     </BaseCard>
 
     <!-- Academic Information -->
@@ -115,7 +136,9 @@
         </div>
         <div>
           <p class="text-sm text-gray-600">Enrollment Year</p>
-          <p class="font-medium text-gray-900">{{ authStore.user?.enrollmentYear || 'Not specified' }}</p>
+          <p class="font-medium text-gray-900">
+            {{ authStore.user?.enrollmentYear || 'Not specified' }}
+          </p>
         </div>
       </div>
     </BaseCard>
@@ -182,7 +205,9 @@
         <template v-if="userStore.profile.employmentStatus === 'entrepreneur'">
           <div>
             <p class="text-sm text-gray-600">Business Name</p>
-            <p class="font-medium text-gray-900">{{ userStore.profile.currentEmployer || 'N/A' }}</p>
+            <p class="font-medium text-gray-900">
+              {{ userStore.profile.currentEmployer || 'N/A' }}
+            </p>
           </div>
           <div>
             <p class="text-sm text-gray-600">Business Type</p>
@@ -206,7 +231,9 @@
           </div>
           <div>
             <p class="text-sm text-gray-600">Degree</p>
-            <p class="font-medium text-gray-900">{{ userStore.profile.advancedStudyProgram || userStore.profile.degree }}</p>
+            <p class="font-medium text-gray-900">
+              {{ userStore.profile.advancedStudyProgram || userStore.profile.degree }}
+            </p>
           </div>
           <div v-if="userStore.profile.expectedGraduation">
             <p class="text-sm text-gray-600">Expected Graduation</p>
@@ -230,7 +257,9 @@
         <template v-if="userStore.profile.employmentStatus === 'freelance'">
           <div class="md:col-span-2">
             <p class="text-sm text-gray-600">Services Offered</p>
-            <p class="font-medium text-gray-900">{{ userStore.profile.freelanceServices || userStore.profile.customStatus }}</p>
+            <p class="font-medium text-gray-900">
+              {{ userStore.profile.freelanceServices || userStore.profile.customStatus }}
+            </p>
           </div>
         </template>
 
@@ -238,10 +267,11 @@
         <template v-if="userStore.profile.employmentStatus === 'student'">
           <div class="md:col-span-2">
             <p class="text-sm text-gray-600">Current Status</p>
-            <p class="font-medium text-gray-900">{{ userStore.profile.customStatus || 'Student / Exploring' }}</p>
+            <p class="font-medium text-gray-900">
+              {{ userStore.profile.customStatus || 'Student / Exploring' }}
+            </p>
           </div>
         </template>
-
       </div>
     </BaseCard>
 
@@ -267,7 +297,15 @@
           <div>
             <p class="text-sm text-gray-600">Company Name</p>
             <p class="font-semibold text-gray-900">
-              {{ userStore.companyProfile?.CompanyName || userStore.companyProfile?.company_name || userStore.companyProfile?.Name || userStore.companyProfile?.name || authStore.user?.companyName || authStore.user?.company_name || 'Not Set' }}
+              {{
+                userStore.companyProfile?.CompanyName ||
+                userStore.companyProfile?.company_name ||
+                userStore.companyProfile?.Name ||
+                userStore.companyProfile?.name ||
+                authStore.user?.companyName ||
+                authStore.user?.company_name ||
+                'Not Set'
+              }}
             </p>
           </div>
           <div v-if="userStore.companyProfile?.IndustryType">
@@ -282,16 +320,32 @@
           </div>
           <div v-if="userStore.companyProfile?.Location || userStore.companyProfile?.location">
             <p class="text-sm text-gray-600">Location</p>
-            <p class="font-semibold text-gray-900">{{ userStore.companyProfile.Location || userStore.companyProfile.location }}</p>
+            <p class="font-semibold text-gray-900">
+              {{ userStore.companyProfile.Location || userStore.companyProfile.location }}
+            </p>
           </div>
-          <div v-if="userStore.companyProfile?.WebsiteURL || userStore.companyProfile?.WebsiteUrl || userStore.companyProfile?.website_url">
+          <div
+            v-if="
+              userStore.companyProfile?.WebsiteURL ||
+              userStore.companyProfile?.WebsiteUrl ||
+              userStore.companyProfile?.website_url
+            "
+          >
             <p class="text-sm text-gray-600">Website</p>
             <a
-              :href="userStore.companyProfile.WebsiteURL || userStore.companyProfile.WebsiteUrl || userStore.companyProfile.website_url"
+              :href="
+                userStore.companyProfile.WebsiteURL ||
+                userStore.companyProfile.WebsiteUrl ||
+                userStore.companyProfile.website_url
+              "
               target="_blank"
               class="font-semibold text-blue-600 hover:text-blue-800"
             >
-              {{ userStore.companyProfile.WebsiteURL || userStore.companyProfile.WebsiteUrl || userStore.companyProfile.website_url }}
+              {{
+                userStore.companyProfile.WebsiteURL ||
+                userStore.companyProfile.WebsiteUrl ||
+                userStore.companyProfile.website_url
+              }}
             </a>
           </div>
         </div>

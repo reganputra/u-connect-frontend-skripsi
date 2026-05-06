@@ -1,10 +1,34 @@
 <template>
   <div class="flex gap-3 mt-3">
     <!-- Avatar -->
-    <router-link :to="`/profile/${comment.UserID || comment.user_id || comment.userId || comment.User?.ID || comment.user?.id}`" class="block shrink-0">
-      <img v-if="comment.User?.picture_url || comment.user?.picture_url" :src="comment.User?.picture_url || comment.user?.picture_url" class="w-8 h-8 rounded-full object-cover border border-gray-100" />
-      <div v-else class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
-        {{ authorName.charAt(0) }}
+    <router-link :to="`/profile/${comment.authorId || comment.author?.id}`" class="block shrink-0">
+      <img
+        v-if="
+          comment.author?.picture ||
+          comment.raw?.User?.picture_url ||
+          comment.raw?.user?.picture_url
+        "
+        :src="
+          comment.author?.picture ||
+          comment.raw?.User?.picture_url ||
+          comment.raw?.user?.picture_url
+        "
+        class="w-8 h-8 rounded-full object-cover border border-gray-100"
+      />
+      <div
+        v-else
+        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+      >
+        {{
+          (
+            comment.author?.name ||
+            comment.raw?.User?.Name ||
+            comment.raw?.User?.name ||
+            comment.raw?.user?.Name ||
+            comment.raw?.user?.name ||
+            '?'
+          ).charAt(0)
+        }}
       </div>
     </router-link>
 
@@ -12,10 +36,20 @@
     <div class="flex-1">
       <!-- Comment Body -->
       <div class="bg-gray-100 rounded-lg px-3 py-2 inline-block min-w-[200px] w-full">
-        <router-link :to="`/profile/${comment.UserID || comment.user_id || comment.userId || comment.User?.ID || comment.user?.id}`" class="font-semibold text-sm text-gray-900 hover:text-blue-600 transition-colors">
-          {{ authorName }}
+        <router-link
+          :to="`/profile/${comment.authorId || comment.author?.id}`"
+          class="font-semibold text-sm text-gray-900 hover:text-blue-600 transition-colors"
+        >
+          {{
+            comment.author?.name ||
+            comment.raw?.User?.Name ||
+            comment.raw?.User?.name ||
+            comment.raw?.user?.Name ||
+            comment.raw?.user?.name ||
+            'Unknown'
+          }}
         </router-link>
-        <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.Content || comment.content }}</p>
+        <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.content }}</p>
       </div>
 
       <!-- Actions Bar -->
@@ -33,8 +67,15 @@
 
       <!-- Reply Form -->
       <div v-if="showReplyForm" class="mt-3 flex gap-2">
-        <img v-if="authStore.profileImage" :src="authStore.profileImage" class="w-6 h-6 rounded-full object-cover shrink-0 border border-gray-100" />
-        <div v-else class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+        <img
+          v-if="authStore.profileImage"
+          :src="authStore.profileImage"
+          class="w-6 h-6 rounded-full object-cover shrink-0 border border-gray-100"
+        />
+        <div
+          v-else
+          class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+        >
           {{ authStore.user?.name?.charAt(0) || 'U' }}
         </div>
         <div class="flex-1">
@@ -46,7 +87,13 @@
           ></textarea>
           <div class="flex gap-2 justify-end mt-1">
             <BaseButton variant="secondary" size="sm" @click="cancelReply">Cancel</BaseButton>
-            <BaseButton variant="primary" size="sm" @click="submitReply" :disabled="!replyText.trim()">Reply</BaseButton>
+            <BaseButton
+              variant="primary"
+              size="sm"
+              @click="submitReply"
+              :disabled="!replyText.trim()"
+              >Reply</BaseButton
+            >
           </div>
         </div>
       </div>
@@ -59,18 +106,29 @@
         >
           <svg
             class="w-4 h-4 transition-transform duration-200"
-            :class="{'rotate-180': showReplies}"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            :class="{ 'rotate-180': showReplies }"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
-          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }} {{ replies.length === 1 ? 'reply' : 'replies' }}
+          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }}
+          {{ replies.length === 1 ? 'reply' : 'replies' }}
         </button>
 
-        <div v-if="showReplies" class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200">
+        <div
+          v-if="showReplies"
+          class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200"
+        >
           <ArticleComment
             v-for="reply in replies"
-            :key="reply.ID || reply.id"
+            :key="reply.id"
             :comment="reply"
             :all-comments="allComments"
             :depth="depth + 1"
@@ -110,33 +168,26 @@ const showReplyForm = ref(false)
 const showReplies = ref(false) // Accordion state for nested replies
 const replyText = ref('')
 
-// Author name comes embedded in the API response as comment.User.Name
+// Author name from normalized data
 const authorName = computed(() => {
-  const u = props.comment.User || props.comment.user
-  return u?.Name || u?.name || 'Unknown User'
+  return props.comment.author?.name || 'Unknown'
 })
 
-// Replies: check for natively nested array first, fallback to manual flat filter
+// Replies from normalized data
 const replies = computed(() => {
-  // If backend returns them naturally nested (like the feed module)
-  const nested = props.comment.Replies || props.comment.replies
-  if (Array.isArray(nested) && nested.length > 0) {
-    return nested
+  // If normalized replies are present
+  if (props.comment.replies?.length > 0) {
+    return props.comment.replies
   }
-  
-  // Otherwise, if backend returns a flat array of all comments
-  return props.allComments.filter(c => {
-    const parentId = c.ParentID || c.parent_comment_id || c.parent_id
-    const myId = props.comment.ID || props.comment.id
-    return parentId === myId
-  })
+  // Otherwise filter from allComments by parentId
+  return props.allComments.filter((c) => c.parentId === props.comment.id)
 })
 
-const createdAtStr = computed(() => props.comment.CreatedAt || props.comment.created_at || props.comment.createdAt)
+const createdAtStr = computed(() => props.comment.createdAt)
 
 const formatDate = (dateString) => {
   if (!dateString) return 'Invalid Date'
-  
+
   const date = new Date(dateString)
   const now = new Date()
   const diff = now - date
@@ -170,12 +221,10 @@ const cancelReply = () => {
 
 const submitReply = () => {
   if (replyText.value.trim()) {
-    const myId = props.comment.ID || props.comment.id
-    emit('reply', myId, replyText.value)
+    emit('reply', props.comment.id, replyText.value)
     replyText.value = ''
     showReplyForm.value = false
     showReplies.value = true // automatically open replies to show the inserted one
   }
 }
 </script>
-

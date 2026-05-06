@@ -76,7 +76,11 @@
               disabled
               hint="Email cannot be changed"
             />
-            <BaseInput v-model="formData.location" label="User Location" placeholder="e.g. Jakarta, Indonesia" />
+            <BaseInput
+              v-model="formData.location"
+              label="User Location"
+              placeholder="e.g. Jakarta, Indonesia"
+            />
           </div>
         </div>
 
@@ -84,8 +88,18 @@
         <div v-if="!authStore.isCompanyEmployee">
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput v-model="formData.major" label="Major" disabled hint="Contact admin to change" />
-            <BaseInput v-model="formData.faculty" label="Faculty" disabled hint="Contact admin to change" />
+            <BaseInput
+              v-model="formData.major"
+              label="Major"
+              disabled
+              hint="Contact admin to change"
+            />
+            <BaseInput
+              v-model="formData.faculty"
+              label="Faculty"
+              disabled
+              hint="Contact admin to change"
+            />
             <BaseInput
               v-model.number="formData.enrollmentYear"
               label="Enrollment Year"
@@ -132,7 +146,11 @@
           >
             <BaseInput v-model="formData.businessName" label="Business Name" required />
             <BaseInput v-model="formData.businessType" label="Business Type/Industry" required />
-            <BaseInput v-model.number="formData.companySize" label="Company Size (Employees)" type="number" />
+            <BaseInput
+              v-model.number="formData.companySize"
+              label="Company Size (Employees)"
+              type="number"
+            />
             <BaseInput v-model.number="formData.foundedYear" label="Founded Year" type="number" />
           </div>
 
@@ -278,9 +296,7 @@
           <router-link to="/profile">
             <BaseButton type="button" variant="secondary">Cancel</BaseButton>
           </router-link>
-          <BaseButton type="submit" variant="primary" :loading="loading">
-            Save Changes
-          </BaseButton>
+          <BaseButton type="submit" variant="primary" :loading="loading"> Save Changes </BaseButton>
         </div>
       </form>
     </BaseCard>
@@ -350,14 +366,14 @@ onMounted(async () => {
     formData.value = {
       name: p.name || user.name || '',
       email: p.email || user.email || '',
-      profileImage: p.profileImage || user.photo || '',
-      
+      profileImage: p.picture || p.photo || p.profileImage || user.photo || user.picture || '',
+
       employmentStatus: p.employmentStatus || '',
-      
+
       major: user.major || p.major || '',
       faculty: user.faculty || p.faculty || '',
       enrollmentYear: user.enrollmentYear || user.year_enroll || p.graduationYear || '',
-      
+
       companyLocation: p.companyLocation || '',
       company: p.currentEmployer || p.company || '',
       jobTitle: p.currentPosition || p.jobTitle || '',
@@ -387,7 +403,7 @@ onMounted(async () => {
       interests: (p.interests || []).join(', '),
       bio: p.bio || '',
       linkedIn: p.linkedIn || '',
-      github: p.github || ''
+      github: p.github || '',
     }
   }
   isDataLoaded.value = true
@@ -408,7 +424,7 @@ const handleImageSelect = (event) => {
       showCropper.value = true
     }
     reader.readAsDataURL(file)
-    
+
     // Reset input
     event.target.value = ''
   }
@@ -441,16 +457,16 @@ const handleSubmit = async () => {
 
   try {
     const fd = new FormData()
-    
+
     fd.append('job_status', formData.value.employmentStatus || 'student')
-    
+
     if (formData.value.bio) fd.append('bio', formData.value.bio)
-    
+
     // File uploaded
     if (selectedFile.value) {
       fd.append('picture', selectedFile.value)
     }
-    
+
     if (formData.value.skills) fd.append('skills', formData.value.skills)
     if (formData.value.interests) fd.append('interests', formData.value.interests)
     if (formData.value.location) fd.append('location', formData.value.location)
@@ -458,20 +474,33 @@ const handleSubmit = async () => {
     if (formData.value.employmentStatus === 'employed') {
       fd.append('position', formData.value.jobTitle || '')
       fd.append('company_name', formData.value.company || '')
-      if (formData.value.companyLocation) fd.append('company_location', formData.value.companyLocation)
+      if (formData.value.companyLocation)
+        fd.append('company_location', formData.value.companyLocation)
       if (formData.value.salary) fd.append('salary', formData.value.salary.toString())
     } else if (formData.value.employmentStatus === 'entrepreneur') {
-      fd.append('industry_name', formData.value.businessType || formData.value.businessName || 'Other')
+      fd.append(
+        'industry_name',
+        formData.value.businessType || formData.value.businessName || 'Other',
+      )
       if (formData.value.businessName) fd.append('company_name', formData.value.businessName) // Sometimes backend might accept this depending on strict clear logic, so we send it but don't depend on it
-      if (formData.value.companySize) fd.append('company_size', formData.value.companySize.toString())
-      if (formData.value.foundedYear) fd.append('year_founding', formData.value.foundedYear.toString())
+      if (formData.value.companySize)
+        fd.append('company_size', formData.value.companySize.toString())
+      if (formData.value.foundedYear)
+        fd.append('year_founding', formData.value.foundedYear.toString())
     } else if (formData.value.employmentStatus === 'continuing_study') {
       fd.append('educational_level', formData.value.degree || 'Degree Program')
       fd.append('advanced_study_program', formData.value.degree || 'Degree Program')
       fd.append('institution_name', formData.value.institution || 'University')
-      if (formData.value.expectedGraduation) fd.append('expected_graduation_year', formData.value.expectedGraduation.toString())
-    } else if (formData.value.employmentStatus === 'unemployed' || formData.value.employmentStatus === 'freelance') {
-      fd.append('status_description', formData.value.freelanceServices || formData.value.customStatus || 'Seeking opportunities')
+      if (formData.value.expectedGraduation)
+        fd.append('expected_graduation_year', formData.value.expectedGraduation.toString())
+    } else if (
+      formData.value.employmentStatus === 'unemployed' ||
+      formData.value.employmentStatus === 'freelance'
+    ) {
+      fd.append(
+        'status_description',
+        formData.value.freelanceServices || formData.value.customStatus || 'Seeking opportunities',
+      )
     }
 
     // Automatically resolve whether the profile exists for HTTP method

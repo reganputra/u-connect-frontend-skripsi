@@ -898,6 +898,17 @@ const formatDate = (dateString) => {
   })
 }
 
+const formatCount = (num) => {
+  if (!num) return '0'
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M'
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'k'
+  }
+  return num.toString()
+}
+
 const toDatetimeLocal = (dateString) => {
   if (!dateString) return ''
 

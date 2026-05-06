@@ -1,20 +1,20 @@
-export const API_BASE_URL = 'http://localhost:8080'
+export const API_BASE_URL = 'https://apiskripsi-6lsewfq6.b4a.run/'
 
 export async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem('token')
   const headers = {
     ...options.headers,
   }
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`
   }
-  
+
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = headers['Content-Type'] || 'application/json'
   } else {
     // If it's FormData, let the browser set the Content-Type with the boundary
-    delete headers['Content-Type'];
+    delete headers['Content-Type']
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

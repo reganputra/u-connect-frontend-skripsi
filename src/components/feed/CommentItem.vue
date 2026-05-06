@@ -3,8 +3,8 @@
     <!-- Avatar -->
     <router-link :to="`/profile/${comment.authorId}`">
       <img
-        v-if="comment.author?.profileImage"
-        :src="comment.author.profileImage"
+        v-if="comment.author?.picture || comment.author?.photo"
+        :src="comment.author?.picture || comment.author?.photo"
         :alt="comment.author?.name"
         class="w-8 h-8 rounded-full object-cover flex-shrink-0 cursor-pointer hover:opacity-80"
       />
@@ -30,8 +30,6 @@
       <div class="flex items-center gap-3 mt-1 px-2">
         <span class="text-xs text-gray-500">{{ formatDate(comment.createdAt) }}</span>
 
-
-
         <!-- Reply Button -->
         <button
           @click="showReplyForm = !showReplyForm"
@@ -44,8 +42,8 @@
       <!-- Reply Form -->
       <div v-if="showReplyForm" class="mt-3 flex gap-2">
         <img
-          v-if="authStore.user?.profileImage || authStore.user?.photo"
-          :src="authStore.user.profileImage || authStore.user.photo"
+          v-if="authStore.user?.photo || authStore.user?.picture"
+          :src="authStore.user?.photo || authStore.user?.picture"
           class="w-6 h-6 rounded-full object-cover flex-shrink-0"
         />
         <div
@@ -85,15 +83,26 @@
         >
           <svg
             class="w-4 h-4 transition-transform duration-200"
-            :class="{'rotate-180': showReplies}"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            :class="{ 'rotate-180': showReplies }"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
-          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }} {{ replies.length === 1 ? 'reply' : 'replies' }}
+          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }}
+          {{ replies.length === 1 ? 'reply' : 'replies' }}
         </button>
 
-        <div v-if="showReplies" class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200">
+        <div
+          v-if="showReplies"
+          class="mt-3 space-y-3 border-l-2 border-gray-100 pl-4 border-l-blue-200"
+        >
           <CommentItem
             v-for="reply in replies"
             :key="reply.id"

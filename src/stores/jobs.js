@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
+import { extractArray, extractField, normalizeJob, normalizeApplication } from '@/utils/normalizers'
 
 export const useJobsStore = defineStore('jobs', () => {
   const jobs = ref([])
@@ -29,11 +30,12 @@ export const useJobsStore = defineStore('jobs', () => {
 
       const res = await apiFetch(`/api/jobs?${queryParams.toString()}`)
       if (res.success) {
-        jobs.value = res.data.jobs || res.data.data || []
+        const jobList = extractArray(res?.data, 'jobs', 'Jobs', 'data', 'Data')
+        jobs.value = jobList.map(normalizeJob)
         pagination.value = {
-          total: res.data.total || 0,
-          page: res.data.page || 1,
-          limit: res.data.limit || 10,
+          total: extractField(res?.data, ['total', 'Total'], 0),
+          page: extractField(res?.data, ['page', 'Page'], 1),
+          limit: extractField(res?.data, ['limit', 'Limit', 'per_page'], 10),
         }
       }
     } catch (error) {
@@ -49,8 +51,8 @@ export const useJobsStore = defineStore('jobs', () => {
     try {
       const res = await apiFetch(`/api/jobs/${id}`)
       if (res.success) {
-        currentJob.value = res.data
-        return res.data
+        currentJob.value = normalizeJob(res?.data)
+        return currentJob.value
       }
     } catch (error) {
       console.error('Failed to fetch job detail:', error)
@@ -68,8 +70,7 @@ export const useJobsStore = defineStore('jobs', () => {
         body: formData,
       })
       if (res.success) {
-        // Optionally add to list or just return
-        return res.data
+        return normalizeJob(res?.data)
       }
     } catch (error) {
       console.error('Failed to post job:', error)
@@ -87,10 +88,11 @@ export const useJobsStore = defineStore('jobs', () => {
         body: formData,
       })
       if (res.success) {
-        if (currentJob.value && currentJob.value.ID === parseInt(id)) {
-          currentJob.value = res.data
+        const updatedJob = normalizeJob(res?.data)
+        if (currentJob.value && currentJob.value.id === parseInt(id)) {
+          currentJob.value = updatedJob
         }
-        return res.data
+        return updatedJob
       }
     } catch (error) {
       console.error('Failed to update job:', error)
@@ -107,7 +109,7 @@ export const useJobsStore = defineStore('jobs', () => {
         method: 'DELETE',
       })
       if (res.success) {
-        jobs.value = jobs.value.filter((j) => j.ID !== parseInt(id))
+        jobs.value = jobs.value.filter((j) => j.id !== parseInt(id))
         return true
       }
     } catch (error) {
@@ -154,8 +156,10 @@ export const useJobsStore = defineStore('jobs', () => {
     try {
       const res = await apiFetch(`/api/jobs/${jobId}/applicants`)
       if (res.success) {
-        applicants.value = res.data || []
-        return res.data
+        applicants.value = extractArray(res?.data, 'applicants', 'Applicants', 'data', 'Data').map(
+          normalizeApplication,
+        )
+        return applicants.value
       }
     } catch (error) {
       console.error('Failed to fetch applicants:', error)
@@ -170,8 +174,14 @@ export const useJobsStore = defineStore('jobs', () => {
     try {
       const res = await apiFetch('/api/jobs/applications/mine')
       if (res.success) {
-        myApplications.value = res.data || []
-        return res.data
+        myApplications.value = extractArray(
+          res?.data,
+          'applications',
+          'Applications',
+          'data',
+          'Data',
+        ).map(normalizeApplication)
+        return myApplications.value
       }
     } catch (error) {
       console.error('Failed to fetch my applications:', error)
@@ -190,7 +200,8 @@ export const useJobsStore = defineStore('jobs', () => {
 
       const res = await apiFetch(`/api/jobs/mine/owned?${queryParams.toString()}`)
       if (res.success) {
-        myOwnedJobs.value = res.data.jobs || res.data.data || []
+        const ownedList = extractArray(res?.data, 'jobs', 'Jobs', 'data', 'Data')
+        myOwnedJobs.value = ownedList.map(normalizeJob)
       }
     } catch (error) {
       console.error('Failed to fetch owned jobs:', error)
@@ -209,15 +220,20 @@ export const useJobsStore = defineStore('jobs', () => {
       })
       if (res.success) {
         // Update local applicants list if it exists
-        const index = applicants.value.findIndex((a) => a.ID === applicationId)
+        const index = applicants.value.findIndex((a) => a.id === applicationId)
         if (index !== -1) {
-          applicants.value[index].Status = status
-          // If the response contains a new ResumeURL (potentially signed), update it
-          if (res.data && res.data.ResumeURL) {
-            applicants.value[index].ResumeURL = res.data.ResumeURL
+          applicants.value[index].status = status
+          // If the response contains a new resumeUrl (potentially signed), update it
+          const newResumeUrl = extractField(
+            res?.data,
+            ['ResumeURL', 'resume_url', 'resumeUrl'],
+            null,
+          )
+          if (newResumeUrl) {
+            applicants.value[index].resumeUrl = newResumeUrl
           }
         }
-        return res.data
+        return normalizeApplication(res?.data)
       }
     } catch (error) {
       console.error('Failed to update application status:', error)
