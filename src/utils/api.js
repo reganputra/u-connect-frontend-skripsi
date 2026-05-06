@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'https://apiskripsi-fjspibe4.b4a.run/'
+export const API_BASE_URL = 'https://apiskripsi-cbsz0ade.b4a.run/'
 
 export async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem('token')
