@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
 
-const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080'
+const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'wss://apiskripsi-fjspibe4.b4a.run'
 const MAX_RETRIES = 5
 const BASE_DELAY_MS = 1_000
 
@@ -38,9 +38,7 @@ export const useMessagesStore = defineStore('messages', () => {
   const fetchConversationByID = async (partnerID, page = 1) => {
     try {
       const res = await apiFetch(`/api/messages/${partnerID}?page=${page}&limit=50`)
-      activeConversationHistory.value = res?.data?.messages
-        ? res.data.messages.reverse()
-        : []
+      activeConversationHistory.value = res?.data?.messages ? res.data.messages.reverse() : []
     } catch (e) {
       activeConversationHistory.value = []
     } finally {
@@ -49,12 +47,12 @@ export const useMessagesStore = defineStore('messages', () => {
   }
 
   const markAsRead = async (partnerID) => {
-    const conv = conversationList.value.find(c => c.partner_id === parseInt(partnerID))
+    const conv = conversationList.value.find((c) => c.partner_id === parseInt(partnerID))
     if (conv && conv.unread_count > 0) {
       conv.unread_count = 0
       fetchUnreadCount()
     }
-    activeConversationHistory.value.forEach(m => (m.IsRead = true))
+    activeConversationHistory.value.forEach((m) => (m.IsRead = true))
     try {
       await apiFetch(`/api/messages/${partnerID}/read`, { method: 'PATCH' })
     } catch (e) {}
@@ -95,14 +93,13 @@ export const useMessagesStore = defineStore('messages', () => {
             (msg.SenderID === authId && msg.ReceiverID === activePartnerId.value)
 
           if (isRelevant) {
-            const exists = activeConversationHistory.value.some(m => m.ID === msg.ID)
+            const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
             if (!exists) activeConversationHistory.value.push(msg)
             if (msg.ReceiverID === authId) markAsRead(activePartnerId.value)
           }
 
           fetchConversations()
           fetchUnreadCount()
-
         } else if (payload.type === 'error') {
           alert('Chat Error: ' + payload.message)
         }
@@ -132,7 +129,10 @@ export const useMessagesStore = defineStore('messages', () => {
   const disconnectWebSocket = () => {
     intentionallyClosed = true
     clearTimeout(reconnectTimer)
-    if (ws) { ws.close(); ws = null }
+    if (ws) {
+      ws.close()
+      ws = null
+    }
   }
 
   // Returns null on success, error string on failure
