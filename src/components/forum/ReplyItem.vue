@@ -109,6 +109,7 @@ import UserLink from '@/components/ui/UserLink.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
 import ReactionPicker from '@/components/common/ReactionPicker.vue'
 import { useReportsStore } from '@/stores/reports'
+import { showAlert } from '@/utils/alert.js'
 
 const props = defineProps({
   reply: {
@@ -144,13 +145,13 @@ const handleReport = async (reportData) => {
       report_type: reportData.report_type,
       description: reportData.description,
     })
-    alert('Report submitted successfully.')
+    showAlert('Report submitted successfully.', 'Success')
     showReportModal.value = false
   } catch (e) {
     if (e.status === 409) {
-      alert('You have already submitted a pending report for this reply.')
+      showAlert('You have already submitted a pending report for this reply.', 'Warning')
     } else {
-      alert(e.message || 'Failed to submit report.')
+      showAlert(e.message || 'Failed to submit report.', 'Error')
     }
   } finally {
     reportingLoading.value = false
