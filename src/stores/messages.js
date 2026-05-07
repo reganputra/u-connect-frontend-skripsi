@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
 
-const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'wss://apiskripsi-cbsz0ade.b4a.run/'
+const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'wss://backend-skripsi-zzrty.sevalla.app/'
 const MAX_RETRIES = 5
 const BASE_DELAY_MS = 1_000
 
