@@ -5,20 +5,28 @@
       <div>
         <h1 class="text-3xl font-bold text-gray-900">Category Management</h1>
         <p class="text-sm text-gray-500 mt-1">
-          Categories are shared across posts, forum threads, and groups.
-          Renaming cascades to all content; deleting reassigns content to <strong>General</strong>.
+          Categories are shared across posts, forum threads, and groups. Renaming cascades to all
+          content; deleting reassigns content to <strong>General</strong>.
         </p>
       </div>
       <BaseButton variant="primary" @click="openCreate">
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4v16m8-8H4"
+          />
         </svg>
         Add Category
       </BaseButton>
     </div>
 
     <!-- Error -->
-    <div v-if="categoriesStore.error" class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+    <div
+      v-if="categoriesStore.error"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+    >
       ⚠️ {{ categoriesStore.error }}
     </div>
 
@@ -59,11 +67,17 @@
                 <svg
                   v-if="(cat.Name || cat.name).toLowerCase() === 'general'"
                   class="w-3.5 h-3.5 text-gray-400"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
                   title="Cannot be deleted"
                 >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
                 </svg>
               </p>
               <p v-if="cat.Description || cat.description" class="text-sm text-gray-500">
@@ -100,7 +114,10 @@
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <!-- Error in modal -->
-        <div v-if="formError" class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+        <div
+          v-if="formError"
+          class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+        >
           {{ formError }}
         </div>
 
@@ -131,7 +148,9 @@
       </form>
 
       <template #actions>
-        <BaseButton variant="secondary" @click="closeModal" :disabled="submitting">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="closeModal" :disabled="submitting"
+          >Cancel</BaseButton
+        >
         <BaseButton variant="primary" @click="handleSubmit" :loading="submitting">
           {{ isEditing ? 'Update' : 'Create' }}
         </BaseButton>
@@ -144,15 +163,20 @@
       <div class="space-y-3">
         <p class="text-gray-700">
           Are you sure you want to delete
-          <strong>{{ deletingCat?.Name || deletingCat?.name }}</strong>?
+          <strong>{{ deletingCat?.Name || deletingCat?.name }}</strong
+          >?
         </p>
         <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
           ⚠️ All content in this category will be reassigned to <strong>General</strong>.
         </div>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showDeleteConfirm = false" :disabled="submitting">Cancel</BaseButton>
-        <BaseButton variant="danger" @click="confirmDelete" :loading="submitting">Delete</BaseButton>
+        <BaseButton variant="secondary" @click="showDeleteConfirm = false" :disabled="submitting"
+          >Cancel</BaseButton
+        >
+        <BaseButton variant="danger" @click="confirmDelete" :loading="submitting"
+          >Delete</BaseButton
+        >
       </template>
     </BaseModal>
   </div>
@@ -164,6 +188,7 @@ import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const categoriesStore = useCategoriesStore()
 
@@ -248,7 +273,7 @@ const confirmDelete = async () => {
     showDeleteConfirm.value = false
     deletingCat.value = null
   } catch (e) {
-    alert(e?.message || 'Failed to delete category.')
+    showAlert(e?.message || 'Failed to delete category.', 'Error')
   } finally {
     submitting.value = false
   }

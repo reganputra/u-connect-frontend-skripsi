@@ -518,6 +518,7 @@ import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import { usePostsStore } from '@/stores/posts'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const authStore = useAuthStore()
 const forumStore = useForumStore()
@@ -636,7 +637,7 @@ const handleWithdraw = async (app) => {
     // Re-fetch to sync the updated status
     await jobsStore.fetchMyApplications()
   } catch (error) {
-    alert(error.message || 'Failed to withdraw application.')
+    showAlert(error.message || 'Failed to withdraw application.', 'Error')
   } finally {
     withdrawingId.value = null
   }

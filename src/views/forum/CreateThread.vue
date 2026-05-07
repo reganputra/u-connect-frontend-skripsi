@@ -69,7 +69,11 @@
           </label>
           <select id="category" v-model="formData.category" class="input" required>
             <option value="">Select a category</option>
-            <option v-for="category in categoriesStore.categoryNames" :key="category" :value="category">
+            <option
+              v-for="category in categoriesStore.categoryNames"
+              :key="category"
+              :value="category"
+            >
               {{ category }}
             </option>
           </select>
@@ -119,6 +123,7 @@ import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const router = useRouter()
 const forumStore = useForumStore()
@@ -172,7 +177,7 @@ const handleSubmit = async () => {
     router.push('/forum')
   } catch (error) {
     console.error('Error creating thread:', error)
-    alert('Failed to create thread. Please try again.')
+    showAlert('Failed to create thread. Please try again.', 'Error')
   } finally {
     loading.value = false
   }

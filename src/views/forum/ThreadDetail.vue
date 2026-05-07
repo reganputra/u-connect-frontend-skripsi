@@ -170,7 +170,9 @@
           </div>
           <div class="flex justify-end gap-3">
             <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-            <BaseButton variant="primary" @click="handleUpdate" :loading="isUpdating">Save Changes</BaseButton>
+            <BaseButton variant="primary" @click="handleUpdate" :loading="isUpdating"
+              >Save Changes</BaseButton
+            >
           </div>
         </div>
       </BaseCard>
@@ -189,7 +191,9 @@
           placeholder="Write your reply..."
           class="input min-h-24 mb-3"
         />
-        <BaseButton variant="primary" @click="handleAddReply()" :loading="isAddingReply">Post Reply</BaseButton>
+        <BaseButton variant="primary" @click="handleAddReply()" :loading="isAddingReply"
+          >Post Reply</BaseButton
+        >
       </div>
 
       <!-- Replies List -->
@@ -236,6 +240,7 @@ import UserLink from '@/components/ui/UserLink.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
 import ReactionPicker from '@/components/common/ReactionPicker.vue'
 import { useReportsStore } from '@/stores/reports'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const forumStore = useForumStore()
@@ -348,13 +353,13 @@ const handleReport = async (reportData) => {
       report_type: reportData.report_type,
       description: reportData.description,
     })
-    alert('Report submitted successfully. Administrators will review it shortly.')
+    showAlert('Report submitted successfully. Administrators will review it shortly.', 'Success')
     showReportModal.value = false
   } catch (e) {
     if (e.status === 409) {
-      alert('You have already submitted a pending report for this thread.')
+      showAlert('You have already submitted a pending report for this thread.', 'Warning')
     } else {
-      alert(e.message || 'Failed to submit report.')
+      showAlert(e.message || 'Failed to submit report.', 'Error')
     }
   } finally {
     reportingLoading.value = false

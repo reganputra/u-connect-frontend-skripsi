@@ -665,6 +665,7 @@ import BasePagination from '@/components/ui/BasePagination.vue'
 import ImageCarousel from '@/components/ui/ImageCarousel.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -882,7 +883,7 @@ const handleCreateArticle = async () => {
     articleImagePreviews.value = []
     if (articleImageInput.value) articleImageInput.value.value = ''
   } catch (e) {
-    alert('Failed to publish article.')
+    showAlert('Failed to publish article.', 'Error')
   } finally {
     publishing.value = false
   }
@@ -925,7 +926,7 @@ const handleUpdateGroup = async () => {
     await groupsStore.updateGroup(groupId.value, fd)
     showSettingsModal.value = false
   } catch (e) {
-    alert('Failed to update group.')
+    showAlert('Failed to update group.', 'Error')
   } finally {
     updatingGroup.value = false
   }

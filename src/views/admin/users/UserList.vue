@@ -70,21 +70,23 @@
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <!-- Skeleton loading -->
-            <tr v-if="adminStore.loading" v-for="i in 5" :key="i" class="animate-pulse">
-              <td class="px-6 py-4">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 bg-gray-200 rounded-full"></div>
-                  <div class="space-y-1">
-                    <div class="h-4 bg-gray-200 rounded w-32"></div>
-                    <div class="h-3 bg-gray-200 rounded w-40"></div>
+            <template v-if="adminStore.loading">
+              <tr v-for="i in 5" :key="i" class="animate-pulse">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gray-200 rounded-full"></div>
+                    <div class="space-y-1">
+                      <div class="h-4 bg-gray-200 rounded w-32"></div>
+                      <div class="h-3 bg-gray-200 rounded w-40"></div>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
-              <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
-              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-24"></div></td>
-              <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-20 ml-auto"></div></td>
-            </tr>
+                </td>
+                <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
+                <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
+                <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-24"></div></td>
+                <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-20 ml-auto"></div></td>
+              </tr>
+            </template>
 
             <tr v-else-if="adminStore.users.length === 0">
               <td colspan="5" class="px-6 py-12 text-center text-gray-400">No users found.</td>
@@ -212,6 +214,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useAdminStore } from '@/stores/admin'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const adminStore = useAdminStore()
 const roleFilter = ref('')
@@ -236,35 +239,27 @@ const handleToggleStatus = async (user, isActive) => {
   try {
     await adminStore.updateUserStatus(user.ID, isActive)
   } catch (e) {
-    alert(e.message || 'Failed to update user status')
+    showAlert(e.message || 'Failed to update user status', 'Error')
   }
 }
 
 const handleRoleChange = async (user, newRole) => {
   if (newRole === user.Role) return
-  if (!confirm(`Change ${user.Name}'s role from "${user.Role}" to "${newRole}"?`)) {
-    // reset select value (let reactivity handle it)
-    return
-  }
+  if (!confirm(`Change ${user.Name}'s role to ${newRole}?`)) return
   try {
     await adminStore.updateUserRole(user.ID, newRole)
   } catch (e) {
-    alert(e.message || 'Failed to update role')
+    showAlert(e.message || 'Failed to update role', 'Error')
   }
 }
 
 const handleUnlockUser = async (user) => {
-  if (
-    !confirm(
-      `Are you sure you want to unlock ${user.Name}'s account? This will reset their failed password attempt counter.`,
-    )
-  )
-    return
+  if (!confirm(`Unlock ${user.Name}'s account?`)) return
   try {
     await adminStore.unlockUser(user.ID)
-    alert(`${user.Name}'s account has been unlocked successfully.`)
+    showAlert(`${user.Name}'s account has been unlocked successfully.`, 'Success')
   } catch (e) {
-    alert(e.message || 'Failed to unlock user account')
+    showAlert(e.message || 'Failed to unlock user account', 'Error')
   }
 }
 

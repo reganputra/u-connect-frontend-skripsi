@@ -1,8 +1,13 @@
 <template>
   <div class="space-y-6">
     <!-- Back -->
-    <router-link to="/admin/users" class="inline-flex items-center text-sm text-indigo-600 hover:text-indigo-800 gap-1">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <router-link
+      to="/admin/users"
+      class="inline-flex items-center text-sm text-indigo-600 hover:text-indigo-800 gap-1"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
       Back to Users
     </router-link>
 
@@ -13,7 +18,10 @@
     </div>
 
     <!-- Error -->
-    <div v-else-if="adminStore.error" class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+    <div
+      v-else-if="adminStore.error"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700"
+    >
       ⚠️ {{ adminStore.error }}
     </div>
 
@@ -24,8 +32,16 @@
         <div class="flex flex-col md:flex-row gap-6 items-start">
           <!-- Avatar -->
           <div class="flex-shrink-0">
-            <img v-if="user.Profile?.ProfilePicture" :src="user.Profile.ProfilePicture" :alt="user.Name" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md" />
-            <div v-else class="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-3xl font-bold shadow-md">
+            <img
+              v-if="user.Profile?.ProfilePicture"
+              :src="user.Profile.ProfilePicture"
+              :alt="user.Name"
+              class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
+            />
+            <div
+              v-else
+              class="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-3xl font-bold shadow-md"
+            >
               {{ user.Name?.charAt(0) || '?' }}
             </div>
           </div>
@@ -38,12 +54,23 @@
                 <p class="text-gray-500">{{ user.Email }}</p>
                 <div class="flex items-center gap-2 mt-2">
                   <span class="badge badge-primary capitalize">{{ user.Role }}</span>
-                  <span :class="['badge', user.IsActive !== false ? 'badge-success' : 'badge-danger']">
+                  <span
+                    :class="['badge', user.IsActive !== false ? 'badge-success' : 'badge-danger']"
+                  >
                     {{ user.IsActive !== false ? 'Active' : 'Inactive' }}
                   </span>
                 </div>
                 <p class="text-xs text-gray-400 mt-2">
-                  Joined {{ user.CreatedAt ? new Date(user.CreatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—' }}
+                  Joined
+                  {{
+                    user.CreatedAt
+                      ? new Date(user.CreatedAt).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })
+                      : '—'
+                  }}
                 </p>
               </div>
 
@@ -59,17 +86,31 @@
                     <option value="admin">admin</option>
                   </select>
                 </div>
-                <BaseButton size="sm" variant="primary" :disabled="newRole === user.Role || actionLoading" @click="handleRoleChange" :loading="actionLoading">
+                <BaseButton
+                  size="sm"
+                  variant="primary"
+                  :disabled="newRole === user.Role || actionLoading"
+                  @click="handleRoleChange"
+                  :loading="actionLoading"
+                >
                   Update Role
                 </BaseButton>
                 <BaseButton
                   v-if="user.IsActive !== false"
-                  size="sm" variant="danger" :disabled="actionLoading" @click="handleToggleStatus(false)"
-                >Deactivate User</BaseButton>
+                  size="sm"
+                  variant="danger"
+                  :disabled="actionLoading"
+                  @click="handleToggleStatus(false)"
+                  >Deactivate User</BaseButton
+                >
                 <BaseButton
                   v-else
-                  size="sm" variant="success" :disabled="actionLoading" @click="handleToggleStatus(true)"
-                >Activate User</BaseButton>
+                  size="sm"
+                  variant="success"
+                  :disabled="actionLoading"
+                  @click="handleToggleStatus(true)"
+                  >Activate User</BaseButton
+                >
               </div>
             </div>
           </div>
@@ -91,13 +132,23 @@
           <div v-if="user.Profile.Skills">
             <p class="font-medium text-gray-700 mb-1">Skills</p>
             <div class="flex flex-wrap gap-1">
-              <span v-for="s in user.Profile.Skills.split(',')" :key="s" class="badge badge-primary text-xs">{{ s.trim() }}</span>
+              <span
+                v-for="s in user.Profile.Skills.split(',')"
+                :key="s"
+                class="badge badge-primary text-xs"
+                >{{ s.trim() }}</span
+              >
             </div>
           </div>
           <div v-if="user.Profile.Interests">
             <p class="font-medium text-gray-700 mb-1">Interests</p>
             <div class="flex flex-wrap gap-1">
-              <span v-for="i in user.Profile.Interests.split(',')" :key="i" class="badge bg-gray-100 text-gray-700 text-xs">{{ i.trim() }}</span>
+              <span
+                v-for="i in user.Profile.Interests.split(',')"
+                :key="i"
+                class="badge bg-gray-100 text-gray-700 text-xs"
+                >{{ i.trim() }}</span
+              >
             </div>
           </div>
           <div v-if="user.Profile.MentorDescription">
@@ -126,6 +177,7 @@ import { useRoute } from 'vue-router'
 import { useAdminStore } from '@/stores/admin'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const adminStore = useAdminStore()
@@ -146,20 +198,20 @@ const handleToggleStatus = async (isActive) => {
   try {
     await adminStore.updateUserStatus(adminStore.userDetail.ID, isActive)
   } catch (e) {
-    alert(e.message || 'Failed to update status')
+    showAlert(e.message || 'Failed to update status', 'Error')
   } finally {
     actionLoading.value = false
   }
 }
 
 const handleRoleChange = async () => {
-  if (!confirm(`Change role to "${newRole.value}"?`)) return
+  if (!newRole.value || newRole.value === user.value.Role) return
   actionLoading.value = true
   try {
     await adminStore.updateUserRole(adminStore.userDetail.ID, newRole.value)
-    alert('Role updated successfully.')
+    showAlert('Role updated successfully.', 'Success')
   } catch (e) {
-    alert(e.message || 'Failed to update role')
+    showAlert(e.message || 'Failed to update role', 'Error')
   } finally {
     actionLoading.value = false
   }
