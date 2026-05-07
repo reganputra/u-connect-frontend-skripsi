@@ -22,7 +22,14 @@
         class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col h-full"
       >
         <!-- Image Preview (if image) -->
-        <div v-if="(item?.fileUrl || item?.MediaURL) && ((item?.fileType === 'image') || (item?.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i)))" class="h-48 overflow-hidden">
+        <div
+          v-if="
+            (item?.fileUrl || item?.MediaURL) &&
+            (item?.fileType === 'image' ||
+              (item?.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i)))
+          "
+          class="h-48 overflow-hidden"
+        >
           <img
             :src="item.fileUrl || item.MediaURL"
             :alt="item.title || item.Title || 'Project Image'"
@@ -57,7 +64,9 @@
 
         <div class="p-4 flex-1 flex flex-col">
           <div class="flex items-start justify-between mb-2">
-            <h3 class="font-semibold text-gray-900">{{ item?.title || item?.Title || 'Untitled Project' }}</h3>
+            <h3 class="font-semibold text-gray-900">
+              {{ item?.title || item?.Title || 'Untitled Project' }}
+            </h3>
             <div class="flex items-center gap-2">
               <span
                 v-if="item?.category || item?.Category"
@@ -106,9 +115,16 @@
           </p>
 
           <!-- Tags (array or comma-string) -->
-          <div v-if="(item?.tags && item.tags.length) || item?.Tags" class="flex flex-wrap gap-1 mb-3">
+          <div
+            v-if="(item?.tags && item.tags.length) || item?.Tags"
+            class="flex flex-wrap gap-1 mb-3"
+          >
             <span
-              v-for="tag in (Array.isArray(item.tags) ? item.tags : (item?.Tags ? item.Tags.split(',') : []))"
+              v-for="tag in Array.isArray(item.tags)
+                ? item.tags
+                : item?.Tags
+                  ? item.Tags.split(',')
+                  : []"
               :key="tag"
               class="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600"
             >
@@ -123,7 +139,9 @@
             <div class="text-gray-500 text-xs">
               <span v-if="item?.startDate || item?.StartDate">
                 {{ formatDate(item?.startDate || item?.StartDate) }}
-                <span v-if="item?.endDate || item?.EndDate"> - {{ formatDate(item?.endDate || item?.EndDate) }}</span>
+                <span v-if="item?.endDate || item?.EndDate">
+                  - {{ formatDate(item?.endDate || item?.EndDate) }}</span
+                >
                 <span v-else> - Present</span>
               </span>
             </div>
@@ -189,6 +207,58 @@
       @close="closeModal"
     >
       <form @submit.prevent="submit" class="space-y-4">
+        <!-- File Upload -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Project File/Image</label>
+          <div
+            class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
+          >
+            <div class="space-y-1 text-center">
+              <div v-if="newItem.fileUrl" class="mb-2">
+                <p class="text-sm text-green-600 font-medium">File Selected</p>
+                <img
+                  v-if="newItem.fileType === 'image'"
+                  :src="newItem.fileUrl"
+                  class="h-20 mx-auto object-cover rounded"
+                />
+              </div>
+              <svg
+                v-if="!newItem.fileUrl"
+                class="mx-auto h-12 w-12 text-gray-400"
+                stroke="currentColor"
+                fill="none"
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+              >
+                <path
+                  d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div class="flex text-sm text-gray-600 justify-center">
+                <label
+                  for="file-upload"
+                  class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500"
+                >
+                  <span>Upload a file</span>
+                </label>
+                <p class="pl-1">or drag and drop</p>
+              </div>
+              <p class="text-xs text-gray-500">PNG, JPG, GIF, PDF up to 10MB</p>
+            </div>
+            <input
+              id="file-upload"
+              name="file-upload"
+              type="file"
+              class="sr-only"
+              @change="handleFileSelect"
+              accept="image/*,.pdf"
+            />
+          </div>
+        </div>
+
         <!-- Title & Category -->
         <div class="grid grid-cols-2 gap-4">
           <div>
@@ -251,57 +321,6 @@
           </div>
         </div>
 
-        <!-- File Upload -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Project File/Image</label>
-          <div
-            class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
-          >
-            <div class="space-y-1 text-center">
-              <div v-if="newItem.fileUrl" class="mb-2">
-                <p class="text-sm text-green-600 font-medium">File Selected</p>
-                <img
-                  v-if="newItem.fileType === 'image'"
-                  :src="newItem.fileUrl"
-                  class="h-20 mx-auto object-cover rounded"
-                />
-              </div>
-              <svg
-                v-if="!newItem.fileUrl"
-                class="mx-auto h-12 w-12 text-gray-400"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 48 48"
-                aria-hidden="true"
-              >
-                <path
-                  d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <div class="flex text-sm text-gray-600 justify-center">
-                <label
-                  for="file-upload"
-                  class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500"
-                >
-                  <span>Upload a file</span>
-                  <input
-                    id="file-upload"
-                    name="file-upload"
-                    type="file"
-                    class="sr-only"
-                    @change="handleFileSelect"
-                  />
-                </label>
-                <p class="pl-1">or drag and drop</p>
-              </div>
-              <p class="text-xs text-gray-500">PNG, JPG, PDF up to 10MB</p>
-            </div>
-          </div>
-        </div>
-
         <!-- External Link -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1"
@@ -325,8 +344,10 @@
       <div class="py-4">
         <p class="text-gray-600">
           Are you sure you want to delete
-          <span class="font-semibold text-gray-900">{{ itemToDelete?.title || itemToDelete?.Title }}</span>? This
-          action cannot be undone.
+          <span class="font-semibold text-gray-900">{{
+            itemToDelete?.title || itemToDelete?.Title
+          }}</span
+          >? This action cannot be undone.
         </p>
       </div>
       <div class="flex justify-end gap-3">
@@ -421,11 +442,19 @@ const editItem = (item) => {
     description: item.description || item.Description || '',
     category: item.category || item.Category || '',
     tagsInput: tagsStr,
-    startDate: item.startDate || item.StartDate ? new Date(item.startDate || item.StartDate).toISOString().split('T')[0] : '',
-    endDate: item.endDate || item.EndDate ? new Date(item.endDate || item.EndDate).toISOString().split('T')[0] : '',
+    startDate:
+      item.startDate || item.StartDate
+        ? new Date(item.startDate || item.StartDate).toISOString().split('T')[0]
+        : '',
+    endDate:
+      item.endDate || item.EndDate
+        ? new Date(item.endDate || item.EndDate).toISOString().split('T')[0]
+        : '',
     fileUrl: item.fileUrl || item.MediaURL || '',
-    fileType: item.fileType || (item.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? 'image' : 'document'),
-    link: item.link || item.Link || ''
+    fileType:
+      item.fileType ||
+      (item.MediaURL && item.MediaURL.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? 'image' : 'document'),
+    link: item.link || item.Link || '',
   }
   showModal.value = true
 }
@@ -443,16 +472,16 @@ const closeDeleteModal = () => {
 
 const confirmDelete = async () => {
   if (!itemToDelete.value) return
-  
+
   submitting.value = true
   const itemId = itemToDelete.value.ID || itemToDelete.value.id
-  
+
   try {
     await userStore.deletePortfolioItem(itemId)
     emit('updated')
     submitting.value = false
     closeDeleteModal()
-  } catch(e) {
+  } catch (e) {
     alert('Failed to delete item')
   } finally {
     submitting.value = false
@@ -496,7 +525,7 @@ const submit = async () => {
     }
     emit('updated')
     closeModal()
-  } catch(e) {
+  } catch (e) {
     alert('Failed to save portfolio item')
   } finally {
     submitting.value = false

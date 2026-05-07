@@ -155,6 +155,13 @@
                 >
                   Edit Profile
                 </router-link>
+                <router-link
+                  to="/profile/settings"
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  @click="showUserMenu = false"
+                >
+                  Account Settings
+                </router-link>
                 <button
                   @click="handleLogout"
                   class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"

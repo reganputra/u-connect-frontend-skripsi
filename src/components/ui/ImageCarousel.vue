@@ -1,12 +1,15 @@
 <template>
-  <div v-if="images && images.length > 0" class="relative select-none overflow-hidden rounded-lg bg-black" :style="{ aspectRatio: aspectRatio }">
+  <div
+    v-if="images && images.length > 0"
+    class="relative select-none overflow-hidden rounded-lg bg-gray-100"
+  >
     <!-- Image -->
     <transition :name="direction === 'next' ? 'slide-left' : 'slide-right'" mode="out-in">
       <img
         :key="current"
         :src="images[current]"
         alt="Post image"
-        class="w-full h-full object-contain"
+        class="w-full h-auto object-cover"
       />
     </transition>
 
@@ -18,7 +21,12 @@
         aria-label="Previous image"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
       </button>
       <button
@@ -27,7 +35,12 @@
         aria-label="Next image"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M9 5l7 7-7 7"
+          />
         </svg>
       </button>
 
@@ -39,16 +52,16 @@
           @click.stop="goTo(i)"
           :class="[
             'rounded-full transition-all duration-200',
-            i === current
-              ? 'w-4 h-1.5 bg-white'
-              : 'w-1.5 h-1.5 bg-white/50 hover:bg-white/80'
+            i === current ? 'w-4 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/50 hover:bg-white/80',
           ]"
           :aria-label="`Image ${i + 1}`"
         />
       </div>
 
       <!-- Counter badge -->
-      <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/50 text-white text-xs font-medium">
+      <div
+        class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/50 text-white text-xs font-medium"
+      >
         {{ current + 1 }} / {{ images.length }}
       </div>
     </template>
@@ -95,8 +108,20 @@ const goTo = (i) => {
   height: 100%;
 }
 
-.slide-left-enter-from  { transform: translateX(100%); opacity: 0; }
-.slide-left-leave-to    { transform: translateX(-100%); opacity: 0; }
-.slide-right-enter-from { transform: translateX(-100%); opacity: 0; }
-.slide-right-leave-to   { transform: translateX(100%); opacity: 0; }
+.slide-left-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.slide-left-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.slide-right-enter-from {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.slide-right-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}
 </style>
