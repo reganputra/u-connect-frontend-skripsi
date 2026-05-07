@@ -50,6 +50,24 @@
 
           <p v-if="userStore.profile.bio" class="text-gray-700 mb-4">{{ userStore.profile.bio }}</p>
 
+          <!-- Social Stats -->
+          <div v-if="!authStore.isCompanyEmployee" class="flex items-center gap-6 mb-4">
+            <router-link
+              :to="`/profile/${authStore.user?.id}/followers`"
+              class="text-center hover:bg-gray-50 rounded-lg p-3 transition-colors"
+            >
+              <div class="block font-bold text-gray-900 text-lg">{{ followerCount }}</div>
+              <div class="text-sm text-gray-500">Followers</div>
+            </router-link>
+            <router-link
+              :to="`/profile/${authStore.user?.id}/following`"
+              class="text-center hover:bg-gray-50 rounded-lg p-3 transition-colors"
+            >
+              <div class="block font-bold text-gray-900 text-lg">{{ followingCount }}</div>
+              <div class="text-sm text-gray-500">Following</div>
+            </router-link>
+          </div>
+
           <div class="flex items-center gap-4 text-sm text-gray-600">
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -414,11 +432,31 @@ const router = useRouter()
 const userStore = useUserStore()
 const authStore = useAuthStore()
 
+const followerCount = ref(0)
+const followingCount = ref(0)
+
+const loadSocialStats = async () => {
+  if (!authStore.user?.id || authStore.isCompanyEmployee) return
+
+  try {
+    const [followers, following] = await Promise.all([
+      userStore.fetchFollowers(authStore.user.id),
+      userStore.fetchFollowing(authStore.user.id),
+    ])
+
+    followerCount.value = followers?.length || 0
+    followingCount.value = following?.length || 0
+  } catch (error) {
+    console.error('Failed to load social stats:', error)
+  }
+}
+
 onMounted(async () => {
   await userStore.fetchMyProfile(authStore.user?.role)
   if (authStore.user?.role === 'partner') {
     await userStore.fetchCompanyProfile()
   }
+  await loadSocialStats()
 })
 
 const getEmploymentStatusLabel = (status) => {

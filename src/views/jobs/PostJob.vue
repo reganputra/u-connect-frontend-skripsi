@@ -33,19 +33,45 @@
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
+        <!-- Job Image -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2"> Job Image (optional) </label>
+          <div class="flex items-center gap-4">
+            <img v-if="imagePreview" :src="imagePreview" class="w-20 h-20 object-cover rounded" />
+            <input
+              type="file"
+              accept="image/*"
+              class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              @change="handleImageChange"
+            />
+          </div>
+        </div>
+
         <!-- Partner warning if no company profile -->
         <div
           v-if="authStore.user?.role === 'partner' && !partnerCompanyName"
           class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3"
         >
-          <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <svg
+            class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
           </svg>
           <div>
             <p class="text-sm font-medium text-amber-800">Company profile required</p>
             <p class="text-sm text-amber-700 mt-0.5">
               You need to set up a company profile before posting jobs.
-              <router-link to="/profile/company/edit" class="underline font-medium">Set up now →</router-link>
+              <router-link to="/profile/company/edit" class="underline font-medium"
+                >Set up now →</router-link
+              >
             </p>
           </div>
         </div>
@@ -133,20 +159,9 @@
               class="input"
               placeholder="1"
             />
-            <p class="mt-1 text-xs text-gray-500">Defaults to 1. Position closes automatically when filled.</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"> Job Image (optional) </label>
-          <div class="flex items-center gap-4">
-            <img v-if="imagePreview" :src="imagePreview" class="w-20 h-20 object-cover rounded" />
-            <input
-              type="file"
-              accept="image/*"
-              class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-              @change="handleImageChange"
-            />
+            <p class="mt-1 text-xs text-gray-500">
+              Defaults to 1. Position closes automatically when filled.
+            </p>
           </div>
         </div>
 
@@ -200,7 +215,7 @@ const form = ref({
 
 // Reactive: reflects the freshest company_name from auth store after fetchCurrentUser()
 const partnerCompanyName = computed(() =>
-  authStore.user?.role === 'partner' ? (authStore.user?.company_name || '') : ''
+  authStore.user?.role === 'partner' ? authStore.user?.company_name || '' : '',
 )
 
 // Keep form field in sync whenever partnerCompanyName updates (e.g. after fetchCurrentUser)
@@ -266,7 +281,7 @@ const handleSubmit = async () => {
   if (form.value.openings && form.value.openings > 0) {
     formData.append('openings', form.value.openings)
   }
-  
+
   if (selectedFile.value) {
     formData.append('image', selectedFile.value)
   }
@@ -281,6 +296,9 @@ const handleSubmit = async () => {
 
 const formatType = (type) => {
   if (!type) return ''
-  return type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+  return type
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
 }
 </script>

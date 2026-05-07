@@ -44,14 +44,20 @@
 
                 <!-- Follow Counts -->
                 <div class="flex items-center gap-6 mb-4">
-                  <div class="text-center">
+                  <router-link
+                    :to="`/profile/${userProfile.id}/followers`"
+                    class="text-center hover:bg-gray-50 rounded-lg p-2 transition-colors"
+                  >
                     <span class="block font-bold text-gray-900">{{ followerCount }}</span>
                     <span class="text-sm text-gray-500">Followers</span>
-                  </div>
-                  <div class="text-center">
+                  </router-link>
+                  <router-link
+                    :to="`/profile/${userProfile.id}/following`"
+                    class="text-center hover:bg-gray-50 rounded-lg p-2 transition-colors"
+                  >
                     <span class="block font-bold text-gray-900">{{ followingCount }}</span>
                     <span class="text-sm text-gray-500">Following</span>
-                  </div>
+                  </router-link>
                 </div>
 
                 <!-- Follow Button -->

@@ -106,11 +106,7 @@
 
       <!-- Images -->
       <div v-if="article.mediaUrls?.length > 0" class="mb-4">
-        <ImageCarousel
-          :images="article.mediaUrls"
-          aspect-ratio="16/9"
-          class="rounded-xl overflow-hidden"
-        />
+        <ImageCarousel :images="article.mediaUrls" class="rounded-xl overflow-hidden" />
       </div>
 
       <!-- Reactions summary + buttons -->
