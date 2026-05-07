@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { requiresAuth: false },
     },
     {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/auth/ForgotPassword.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
       path: '/',
       component: () => import('@/layouts/DefaultLayout.vue'),
       meta: { requiresAuth: true },
@@ -42,6 +48,11 @@ const router = createRouter({
           component: () => import('@/views/profile/EditProfile.vue'),
         },
         {
+          path: 'profile/settings',
+          name: 'account-settings',
+          component: () => import('@/views/profile/AccountSettings.vue'),
+        },
+        {
           path: 'profile/reports',
           name: 'my-reports',
           component: () => import('@/views/profile/MyReports.vue'),
@@ -50,6 +61,16 @@ const router = createRouter({
           path: 'profile/:userId',
           name: 'user-profile',
           component: () => import('@/views/profile/UserProfile.vue'),
+        },
+        {
+          path: 'profile/:userId/followers',
+          name: 'user-followers',
+          component: () => import('@/views/profile/FollowersList.vue'),
+        },
+        {
+          path: 'profile/:userId/following',
+          name: 'user-following',
+          component: () => import('@/views/profile/FollowingList.vue'),
         },
         {
           path: 'profile/company/edit',
