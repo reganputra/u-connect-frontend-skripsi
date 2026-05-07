@@ -191,38 +191,7 @@
     <!-- Create Group Modal -->
     <BaseModal v-model="showCreateModal" title="Create Discussion Group" size="lg">
       <form @submit.prevent="handleCreateGroup" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Group Name *</label>
-          <input
-            v-model="newGroup.title"
-            type="text"
-            class="input w-full"
-            placeholder="e.g., Career Development"
-            required
-          />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-          <textarea
-            v-model="newGroup.description"
-            class="input w-full"
-            rows="3"
-            placeholder="Describe what this group is about..."
-          ></textarea>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-          <select v-model="newGroup.category" class="input w-full" required>
-            <option value="">Select a category</option>
-            <option value="Career">Career</option>
-            <option value="Technology">Technology</option>
-            <option value="Education">Education</option>
-            <option value="General">General</option>
-          </select>
-        </div>
-
+        <!-- Cover Image -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Cover Image (Optional)</label>
           <input
@@ -268,6 +237,38 @@
               ×
             </button>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Group Name *</label>
+          <input
+            v-model="newGroup.title"
+            type="text"
+            class="input w-full"
+            placeholder="e.g., Career Development"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <textarea
+            v-model="newGroup.description"
+            class="input w-full"
+            rows="3"
+            placeholder="Describe what this group is about..."
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+          <select v-model="newGroup.category" class="input w-full" required>
+            <option value="">Select a category</option>
+            <option value="Career">Career</option>
+            <option value="Technology">Technology</option>
+            <option value="Education">Education</option>
+            <option value="General">General</option>
+          </select>
         </div>
 
         <div>

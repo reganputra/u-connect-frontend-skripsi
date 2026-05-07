@@ -4,9 +4,7 @@
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-3xl font-bold text-gray-900">User Management</h1>
-        <p class="text-gray-500 text-sm mt-1">
-          {{ adminStore.pagination.total }} total users
-        </p>
+        <p class="text-gray-500 text-sm mt-1">{{ adminStore.pagination.total }} total users</p>
       </div>
     </div>
 
@@ -30,7 +28,10 @@
     </div>
 
     <!-- Error -->
-    <div v-if="adminStore.error" class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+    <div
+      v-if="adminStore.error"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+    >
       ⚠️ {{ adminStore.error }}
     </div>
 
@@ -40,17 +41,45 @@
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
-              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                User
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Role
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Status
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Joined
+              </th>
+              <th
+                class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <!-- Skeleton loading -->
             <tr v-if="adminStore.loading" v-for="i in 5" :key="i" class="animate-pulse">
-              <td class="px-6 py-4"><div class="flex items-center gap-3"><div class="w-9 h-9 bg-gray-200 rounded-full"></div><div class="space-y-1"><div class="h-4 bg-gray-200 rounded w-32"></div><div class="h-3 bg-gray-200 rounded w-40"></div></div></div></td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 bg-gray-200 rounded-full"></div>
+                  <div class="space-y-1">
+                    <div class="h-4 bg-gray-200 rounded w-32"></div>
+                    <div class="h-3 bg-gray-200 rounded w-40"></div>
+                  </div>
+                </div>
+              </td>
               <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
               <td class="px-6 py-4"><div class="h-5 bg-gray-200 rounded w-16"></div></td>
               <td class="px-6 py-4"><div class="h-4 bg-gray-200 rounded w-24"></div></td>
@@ -61,12 +90,25 @@
               <td colspan="5" class="px-6 py-12 text-center text-gray-400">No users found.</td>
             </tr>
 
-            <tr v-else v-for="user in adminStore.users" :key="user.ID" class="hover:bg-gray-50 transition-colors">
+            <tr
+              v-else
+              v-for="user in adminStore.users"
+              :key="user.ID"
+              class="hover:bg-gray-50 transition-colors"
+            >
               <!-- User cell -->
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-3">
-                  <img v-if="user.Profile?.ProfilePicture" :src="user.Profile.ProfilePicture" :alt="user.Name" class="w-9 h-9 rounded-full object-cover border border-gray-200" />
-                  <div v-else class="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm">
+                  <img
+                    v-if="user.Profile?.ProfilePicture"
+                    :src="user.Profile.ProfilePicture"
+                    :alt="user.Name"
+                    class="w-9 h-9 rounded-full object-cover border border-gray-200"
+                  />
+                  <div
+                    v-else
+                    class="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-sm"
+                  >
                     {{ user.Name?.charAt(0) || '?' }}
                   </div>
                   <div>
@@ -92,7 +134,9 @@
 
               <!-- Status -->
               <td class="px-6 py-4 whitespace-nowrap">
-                <span :class="['badge', user.IsActive !== false ? 'badge-success' : 'badge-danger']">
+                <span
+                  :class="['badge', user.IsActive !== false ? 'badge-success' : 'badge-danger']"
+                >
                   {{ user.IsActive !== false ? 'Active' : 'Inactive' }}
                 </span>
               </td>
@@ -104,17 +148,32 @@
 
               <!-- Actions -->
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-2">
-                <router-link :to="`/admin/users/${user.ID}`" class="text-indigo-600 hover:text-indigo-800 font-medium">View</router-link>
+                <router-link
+                  :to="`/admin/users/${user.ID}`"
+                  class="text-indigo-600 hover:text-indigo-800 font-medium"
+                  >View</router-link
+                >
                 <button
                   v-if="user.IsActive !== false"
                   @click="handleToggleStatus(user, false)"
                   class="text-red-600 hover:text-red-800 font-medium"
-                >Deactivate</button>
+                >
+                  Deactivate
+                </button>
                 <button
                   v-else
                   @click="handleToggleStatus(user, true)"
                   class="text-green-600 hover:text-green-800 font-medium"
-                >Activate</button>
+                >
+                  Activate
+                </button>
+                <button
+                  @click="handleUnlockUser(user)"
+                  class="text-amber-600 hover:text-amber-800 font-medium"
+                  title="Unlock account (reset failed password attempts)"
+                >
+                  Unlock
+                </button>
               </td>
             </tr>
           </tbody>
@@ -122,13 +181,26 @@
       </div>
 
       <!-- Pagination -->
-      <div v-if="adminStore.pagination.total > adminStore.pagination.limit" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <p class="text-sm text-gray-500">
-          Page {{ currentPage }} of {{ totalPages }}
-        </p>
+      <div
+        v-if="adminStore.pagination.total > adminStore.pagination.limit"
+        class="flex items-center justify-between px-6 py-4 border-t border-gray-100"
+      >
+        <p class="text-sm text-gray-500">Page {{ currentPage }} of {{ totalPages }}</p>
         <div class="flex gap-2">
-          <BaseButton size="sm" variant="secondary" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">Previous</BaseButton>
-          <BaseButton size="sm" variant="secondary" :disabled="currentPage >= totalPages" @click="goToPage(currentPage + 1)">Next</BaseButton>
+          <BaseButton
+            size="sm"
+            variant="secondary"
+            :disabled="currentPage <= 1"
+            @click="goToPage(currentPage - 1)"
+            >Previous</BaseButton
+          >
+          <BaseButton
+            size="sm"
+            variant="secondary"
+            :disabled="currentPage >= totalPages"
+            @click="goToPage(currentPage + 1)"
+            >Next</BaseButton
+          >
         </div>
       </div>
     </BaseCard>
@@ -146,8 +218,8 @@ const roleFilter = ref('')
 const search = ref('')
 const currentPage = ref(1)
 
-const totalPages = computed(() =>
-  Math.ceil(adminStore.pagination.total / adminStore.pagination.limit) || 1
+const totalPages = computed(
+  () => Math.ceil(adminStore.pagination.total / adminStore.pagination.limit) || 1,
 )
 
 const load = (page = 1) => {
@@ -178,6 +250,21 @@ const handleRoleChange = async (user, newRole) => {
     await adminStore.updateUserRole(user.ID, newRole)
   } catch (e) {
     alert(e.message || 'Failed to update role')
+  }
+}
+
+const handleUnlockUser = async (user) => {
+  if (
+    !confirm(
+      `Are you sure you want to unlock ${user.Name}'s account? This will reset their failed password attempt counter.`,
+    )
+  )
+    return
+  try {
+    await adminStore.unlockUser(user.ID)
+    alert(`${user.Name}'s account has been unlocked successfully.`)
+  } catch (e) {
+    alert(e.message || 'Failed to unlock user account')
   }
 }
 

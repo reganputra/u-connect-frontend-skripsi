@@ -336,27 +336,6 @@
     <!-- Create Article Modal -->
     <BaseModal v-model="showCreateModal" title="Create Article" size="lg">
       <form @submit.prevent="handleCreateArticle" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
-          <input
-            v-model="newArticle.title"
-            type="text"
-            class="input w-full"
-            placeholder="Enter article title..."
-            required
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
-          <textarea
-            v-model="newArticle.content"
-            class="input w-full"
-            rows="6"
-            placeholder="Write your article content..."
-            required
-          ></textarea>
-        </div>
-
         <!-- Image Upload -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
@@ -386,7 +365,9 @@
                 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
-            <span class="text-sm text-gray-600">Upload images</span>
+            <span class="text-sm text-gray-600"
+              >Add images ({{ articleImages.length }} selected)</span
+            >
           </button>
           <div
             v-if="articleImagePreviews.length > 0"
@@ -399,7 +380,7 @@
                 class="w-full h-24 object-cover rounded-lg shadow-sm"
               />
               <div
-                class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 rounded-lg"
+                class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <button
                   type="button"
@@ -412,7 +393,7 @@
                       stroke-linecap="round"
                       stroke-linejoin="round"
                       stroke-width="2"
-                      d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"
+                      d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
                     />
                   </svg>
                 </button>
@@ -434,6 +415,27 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <input
+            v-model="newArticle.title"
+            type="text"
+            class="input w-full"
+            placeholder="Enter article title..."
+            required
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+          <textarea
+            v-model="newArticle.content"
+            class="input w-full"
+            rows="6"
+            placeholder="Write your article content..."
+            required
+          ></textarea>
         </div>
 
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">

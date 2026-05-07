@@ -15,25 +15,21 @@
       </button>
     </div>
 
-    <!-- Row 2: Photo | Category | Post button -->
+    <!-- Row 2: Photo | Post button -->
     <div class="flex items-center gap-2 pt-1 border-t border-gray-100">
       <button
         @click="showModal = true"
         class="flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 text-sm font-medium"
       >
         <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
         </svg>
         Photo
-      </button>
-      <button
-        @click="showModal = true"
-        class="flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 text-sm font-medium"
-      >
-        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-        </svg>
-        Category
       </button>
       <button
         @click="showModal = true"
@@ -58,34 +54,6 @@
           <p class="font-medium text-gray-900">{{ authStore.user?.name }}</p>
           <p class="text-xs text-gray-500">Public post</p>
         </div>
-      </div>
-
-      <!-- Content Textarea -->
-      <textarea
-        v-model="content"
-        placeholder="What's on your mind?"
-        class="w-full min-h-[120px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-        :maxlength="maxLength"
-      ></textarea>
-
-      <!-- Character Count -->
-      <div class="flex justify-between items-center text-xs text-gray-500">
-        <span>{{ content.length }}/{{ maxLength }} characters</span>
-        <span v-if="content.length >= maxLength" class="text-red-500">Character limit reached</span>
-      </div>
-
-      <!-- Category Selector -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2"> Category (Optional) </label>
-        <select
-          v-model="selectedCategory"
-          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        >
-          <option :value="null">No category</option>
-          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
-            {{ cat }}
-          </option>
-        </select>
       </div>
 
       <!-- Image Upload -->
@@ -126,6 +94,34 @@
           </button>
         </div>
       </div>
+
+      <!-- Content Textarea -->
+      <textarea
+        v-model="content"
+        placeholder="What's on your mind?"
+        class="w-full min-h-[120px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+        :maxlength="maxLength"
+      ></textarea>
+
+      <!-- Character Count -->
+      <div class="flex justify-between items-center text-xs text-gray-500">
+        <span>{{ content.length }}/{{ maxLength }} characters</span>
+        <span v-if="content.length >= maxLength" class="text-red-500">Character limit reached</span>
+      </div>
+
+      <!-- Category Selector -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2"> Category (Optional) </label>
+        <select
+          v-model="selectedCategory"
+          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        >
+          <option :value="null">No category</option>
+          <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
+            {{ cat }}
+          </option>
+        </select>
+      </div>
     </div>
 
     <template #actions>
@@ -164,7 +160,7 @@ onMounted(() => categoriesStore.fetchCategories())
 const showModal = ref(false)
 const content = ref('')
 const selectedCategory = ref(null)
-const images = ref([])        // base64 previews
+const images = ref([]) // base64 previews
 const selectedFiles = ref([]) // File objects sent to API
 const submitting = ref(false)
 const maxLength = 5000

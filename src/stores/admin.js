@@ -11,8 +11,12 @@ export const useAdminStore = defineStore('admin', () => {
   const loading = ref(false)
   const error = ref(null)
 
-  const clearError = () => { error.value = null }
-  const setError = (e) => { error.value = e?.message || 'An error occurred' }
+  const clearError = () => {
+    error.value = null
+  }
+  const setError = (e) => {
+    error.value = e?.message || 'An error occurred'
+  }
 
   // --- Dashboard ---
   const fetchDashboardStats = async () => {
@@ -76,7 +80,7 @@ export const useAdminStore = defineStore('admin', () => {
       body: JSON.stringify({ is_active: isActive }),
     })
     // Optimistically update the local list
-    const idx = users.value.findIndex(u => u.ID === id || u.id === id)
+    const idx = users.value.findIndex((u) => u.ID === id || u.id === id)
     if (idx !== -1) users.value[idx] = { ...users.value[idx], IsActive: isActive }
     if (userDetail.value && (userDetail.value.ID === id || userDetail.value.id === id)) {
       userDetail.value = { ...userDetail.value, IsActive: isActive }
@@ -90,11 +94,19 @@ export const useAdminStore = defineStore('admin', () => {
       method: 'PATCH',
       body: JSON.stringify({ role }),
     })
-    const idx = users.value.findIndex(u => u.ID === id || u.id === id)
+    const idx = users.value.findIndex((u) => u.ID === id || u.id === id)
     if (idx !== -1) users.value[idx] = { ...users.value[idx], Role: role }
     if (userDetail.value && (userDetail.value.ID === id || userDetail.value.id === id)) {
       userDetail.value = { ...userDetail.value, Role: role }
     }
+    return res?.data
+  }
+
+  const unlockUser = async (id) => {
+    clearError()
+    const res = await apiFetch(`/api/admin/users/${id}/unlock-reset`, {
+      method: 'PATCH',
+    })
     return res?.data
   }
 
@@ -113,10 +125,18 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   return {
-    stats, users, userDetail, pagination, loading, error,
+    stats,
+    users,
+    userDetail,
+    pagination,
+    loading,
+    error,
     fetchDashboardStats,
-    fetchUsers, fetchUserDetail,
-    updateUserStatus, updateUserRole,
+    fetchUsers,
+    fetchUserDetail,
+    updateUserStatus,
+    updateUserRole,
+    unlockUser,
     deleteContent,
   }
 })

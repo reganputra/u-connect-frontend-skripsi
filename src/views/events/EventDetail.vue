@@ -711,6 +711,9 @@ const handleRSVP = async () => {
   submitting.value = true
   try {
     await eventsStore.rsvpEvent(route.params.id)
+    // Refresh event data to update registration state
+    await eventsStore.fetchEventById(route.params.id)
+    await eventsStore.fetchParticipants(route.params.id)
     // Show 24-hour reminder info toast
     if (reminderToastTimer) clearTimeout(reminderToastTimer)
     showReminderToast.value = true
@@ -729,6 +732,9 @@ const handleCancelRSVP = async () => {
   submitting.value = true
   try {
     await eventsStore.cancelRSVP(route.params.id)
+    // Refresh event data to update registration state
+    await eventsStore.fetchEventById(route.params.id)
+    await eventsStore.fetchParticipants(route.params.id)
   } catch (error) {
     errorMessage.value = error?.message || 'Failed to cancel registration.'
     showError.value = true

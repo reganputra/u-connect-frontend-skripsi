@@ -460,6 +460,7 @@ const handleSubmit = async () => {
 
     fd.append('job_status', formData.value.employmentStatus || 'student')
 
+    if (formData.value.name) fd.append('name', formData.value.name)
     if (formData.value.bio) fd.append('bio', formData.value.bio)
 
     // File uploaded

@@ -137,10 +137,10 @@
     <!-- ── Post Images (full-bleed) ── -->
     <div
       v-if="post.images && post.images.length > 0"
-      class="mb-0 cursor-pointer overflow-hidden max-h-[480px] bg-gray-100"
+      class="mb-0 cursor-pointer overflow-hidden"
       @click="$router.push(`/feed/${post.id}`)"
     >
-      <ImageCarousel :images="post.images" aspect-ratio="16/9" class="w-full" />
+      <ImageCarousel :images="post.images" class="w-full" />
     </div>
 
     <!-- ── Engagement + Actions ── -->
