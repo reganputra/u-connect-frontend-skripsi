@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'https://backend-skripsi-zzrty.sevalla.app/'
+export const API_BASE_URL = 'https://backend-skripsi-zzrty.sevalla.app'
 
 export async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem('token')
