@@ -21,6 +21,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useJobsStore } from '@/stores/jobs'
 import { useEventsStore } from '@/stores/events'
 import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
+import { showAlert } from '@/utils/alert.js'
 import { useForumStore } from '@/stores/forum'
 import { usePostsStore } from '@/stores/posts'
 
@@ -46,9 +47,7 @@ export function useDashboardData() {
   const myJobPostings = computed(() => jobsStore.myOwnedJobs)
   const myThreads = computed(() => {
     if (!authStore.user) return []
-    return forumStore.threads.filter(
-      (thread) => thread.author?.id === authStore.user.id
-    )
+    return forumStore.threads.filter((thread) => thread.author?.id === authStore.user.id)
   })
   const myEvents = computed(() => eventsStore.myOwnedEvents)
   const myRegisteredEvents = computed(() => eventsStore.myRegisteredEvents)
@@ -140,10 +139,7 @@ export function useDashboardData() {
       }
 
       if (['alumni', 'partner'].includes(role)) {
-        await Promise.all([
-          jobsStore.fetchMyOwnedJobs(),
-          eventsStore.fetchMyOwnedEvents(),
-        ])
+        await Promise.all([jobsStore.fetchMyOwnedJobs(), eventsStore.fetchMyOwnedEvents()])
       }
 
       if (role === 'alumni') {
@@ -160,7 +156,7 @@ export function useDashboardData() {
   const withdrawApplication = async (application) => {
     if (
       !confirm(
-        `Withdraw your application for "${application.Job?.Title || 'this job'}"? This cannot be undone.`
+        `Withdraw your application for "${application.Job?.Title || 'this job'}"? This cannot be undone.`,
       )
     ) {
       return
@@ -172,7 +168,7 @@ export function useDashboardData() {
       await jobsStore.withdrawApplication(application.JobID || application.jobId)
       await jobsStore.fetchMyApplications()
     } catch (error) {
-      alert(error.message || 'Failed to withdraw application.')
+      showAlert(error.message || 'Failed to withdraw application.', 'Error')
     } finally {
       withdrawingId.value = null
     }

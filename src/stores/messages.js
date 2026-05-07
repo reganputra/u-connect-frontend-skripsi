@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
+import { showAlert } from '@/utils/alert.js'
 
 const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'wss://backend-skripsi-zzrty.sevalla.app'
 const MAX_RETRIES = 5
@@ -101,7 +102,7 @@ export const useMessagesStore = defineStore('messages', () => {
           fetchConversations()
           fetchUnreadCount()
         } else if (payload.type === 'error') {
-          alert('Chat Error: ' + payload.message)
+          showAlert('Chat Error: ' + payload.message, 'Error')
         }
       } catch (e) {}
     }
