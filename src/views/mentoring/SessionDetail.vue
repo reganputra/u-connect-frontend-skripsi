@@ -1,8 +1,18 @@
 <template>
   <div class="max-w-3xl mx-auto space-y-6">
     <div class="flex items-center justify-between mb-4">
-      <router-link to="/mentoring" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center gap-1">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      <router-link
+        to="/mentoring"
+        class="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center gap-1"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
         Back to Dashboard
       </router-link>
     </div>
@@ -13,7 +23,10 @@
     </div>
 
     <!-- Not Found State -->
-    <div v-else-if="!session" class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200">
+    <div
+      v-else-if="!session"
+      class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200"
+    >
       <h2 class="text-2xl font-bold text-gray-900 mb-2">Session Not Found</h2>
       <p class="text-gray-600 mb-6">The mentoring session you're looking for doesn't exist.</p>
     </div>
@@ -30,15 +43,28 @@
         <div>
           <h3 class="text-xl font-bold text-gray-900 mb-1">{{ session.Topic }}</h3>
           <p class="text-sm text-gray-600">
-            {{ new Date(session.SessionDate).toLocaleString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }}
+            {{
+              new Date(session.SessionDate).toLocaleString(undefined, {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            }}
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-100">
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-lg border border-gray-100"
+        >
           <div v-if="isMentorView">
             <p class="text-sm text-gray-500 mb-1">Mentee</p>
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">
+              <div
+                class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs"
+              >
                 {{ session.Student?.User?.Name?.charAt(0) || 'S' }}
               </div>
               <p class="font-semibold text-gray-900">{{ session.Student?.User?.Name }}</p>
@@ -47,7 +73,9 @@
           <div v-else>
             <p class="text-sm text-gray-500 mb-1">Mentor</p>
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold text-xs">
+              <div
+                class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold text-xs"
+              >
                 {{ session.Mentor?.User?.Name?.charAt(0) || 'M' }}
               </div>
               <p class="font-semibold text-gray-900">{{ session.Mentor?.User?.Name }}</p>
@@ -63,9 +91,21 @@
         </div>
 
         <!-- Mentor Actions -->
-        <div v-if="isMentorView && session.Status === 'scheduled'" class="pt-6 border-t border-gray-100 flex gap-3">
-          <BaseButton variant="secondary" @click="handleUpdate('cancelled')" :loading="updating">Cancel Session</BaseButton>
-          <BaseButton variant="primary" @click="handleUpdate('completed')" :disabled="isFuture" :title="isFuture ? 'Session date hasn\'t passed yet' : ''" :loading="updating">Mark as Completed</BaseButton>
+        <div
+          v-if="isMentorView && session.Status === 'scheduled'"
+          class="pt-6 border-t border-gray-100 flex gap-3"
+        >
+          <BaseButton variant="secondary" @click="handleUpdate('cancelled')" :loading="updating"
+            >Cancel Session</BaseButton
+          >
+          <BaseButton
+            variant="primary"
+            @click="handleUpdate('completed')"
+            :disabled="isFuture"
+            :title="isFuture ? 'Session date hasn\'t passed yet' : ''"
+            :loading="updating"
+            >Mark as Completed</BaseButton
+          >
         </div>
       </div>
     </BaseCard>
@@ -79,6 +119,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useMentoringStore } from '@/stores/mentoring'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -110,12 +151,12 @@ const loadSession = async () => {
     if (mentoringStore.mentorSessions.length === 0) {
       await mentoringStore.fetchMentorSessions()
     }
-    session.value = mentoringStore.mentorSessions.find(s => s.ID === id)
+    session.value = mentoringStore.mentorSessions.find((s) => s.ID === id)
   } else {
     if (mentoringStore.studentSessions.length === 0) {
       await mentoringStore.fetchStudentSessions()
     }
-    session.value = mentoringStore.studentSessions.find(s => s.ID === id)
+    session.value = mentoringStore.studentSessions.find((s) => s.ID === id)
   }
 }
 
@@ -132,7 +173,7 @@ const handleUpdate = async (status) => {
     await mentoringStore.updateSession(session.value.ID, { status })
     await loadSession() // Reload to reflect changes
   } catch (e) {
-    alert(e.message || 'Failed to update session')
+    showAlert(e.message || 'Failed to update session', 'Error')
   } finally {
     updating.value = false
   }

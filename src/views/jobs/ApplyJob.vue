@@ -156,6 +156,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -221,7 +222,7 @@ const handleSubmit = async () => {
     await jobsStore.applyForJob(route.params.id, formData)
     showSuccess.value = true
   } catch (error) {
-    alert(error.message || 'Failed to submit application')
+    showAlert(error.message || 'Failed to submit application', 'Error')
   }
 }
 </script>
