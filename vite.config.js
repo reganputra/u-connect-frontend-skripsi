@@ -14,13 +14,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://43.128.86.195',
-        changeOrigin: true,
-        secure: false,
-      },
-    },
-  },
 })
