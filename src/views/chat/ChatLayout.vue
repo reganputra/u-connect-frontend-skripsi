@@ -21,11 +21,11 @@
             <img
               v-if="conv.partner_picture"
               :src="conv.partner_picture"
-              class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-100"
+              class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-100"
             />
             <div
               v-else
-              class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 flex-shrink-0"
+              class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 shrink-0"
             >
               {{ conv.partner_name?.charAt(0) || '?' }}
             </div>
@@ -41,7 +41,8 @@
               <p
                 class="text-sm text-gray-500 truncate"
                 :class="{
-                  'font-semibold': conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id,
+                  'font-semibold':
+                    conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id,
                 }"
               >
                 {{ conv.last_message || 'Start a conversation' }}
@@ -92,7 +93,7 @@
                   : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none',
               ]"
             >
-              <p>{{ msg.Content }}</p>
+              <p v-html="linkify(msg.Content)"></p>
               <p class="text-[10px] mt-1 opacity-70 text-right">{{ formatTime(msg.CreatedAt) }}</p>
             </div>
           </div>
@@ -101,9 +102,17 @@
         <!-- Input -->
         <div class="p-4 bg-white border-t border-gray-200">
           <!-- WS error banner -->
-          <div v-if="wsError" class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center justify-between">
+          <div
+            v-if="wsError"
+            class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center justify-between"
+          >
             <span>⚠️ {{ wsError }}</span>
-            <button @click="retryWs" class="ml-3 text-red-700 font-semibold hover:underline text-xs">Reconnect</button>
+            <button
+              @click="retryWs"
+              class="ml-3 text-red-700 font-semibold hover:underline text-xs"
+            >
+              Reconnect
+            </button>
           </div>
           <form @submit.prevent="handleSendMessage" class="flex gap-2">
             <input
@@ -168,6 +177,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import { useMessagesStore } from '@/stores/messages'
+import { linkify } from '@/utils/linkify.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const route = useRoute()
@@ -195,8 +205,9 @@ const partnerPicture = ref(null)
 const activePartnerProfile = computed(() => {
   if (!messagesStore.activePartnerId) return null
   // First try conversation list (for existing chats)
-  const fromList = conversations.value.find(c => c.partner_id === messagesStore.activePartnerId)
-  if (fromList?.partner_name) return { name: fromList.partner_name, picture_url: fromList.partner_picture }
+  const fromList = conversations.value.find((c) => c.partner_id === messagesStore.activePartnerId)
+  if (fromList?.partner_name)
+    return { name: fromList.partner_name, picture_url: fromList.partner_picture }
   // Fall back to name resolved from directory on mount
   return { name: partnerName.value || 'User', picture_url: partnerPicture.value || null }
 })
@@ -237,10 +248,19 @@ const formatTime = (isoString) => {
 onMounted(async () => {
   // Wait until token is guaranteed available before opening WS
   // (auth state is restored from localStorage, which may be async)
-  const waitForToken = () => new Promise(resolve => {
-    if (authStore.token) return resolve()
-    const stop = watch(() => authStore.token, val => { if (val) { stop(); resolve() } })
-  })
+  const waitForToken = () =>
+    new Promise((resolve) => {
+      if (authStore.token) return resolve()
+      const stop = watch(
+        () => authStore.token,
+        (val) => {
+          if (val) {
+            stop()
+            resolve()
+          }
+        },
+      )
+    })
   await waitForToken()
 
   messagesStore.initWebSocket(() => {
@@ -260,9 +280,14 @@ onMounted(async () => {
       if (profile) {
         const u = profile.User || profile.user || {}
         partnerName.value = u.Name || u.name || `User ${targetUserId}`
-        partnerPicture.value = profile.ProfilePicture || profile.PictureURL || profile.picture_url || u.picture_url || null
+        partnerPicture.value =
+          profile.ProfilePicture ||
+          profile.PictureURL ||
+          profile.picture_url ||
+          u.picture_url ||
+          null
       }
-    } catch(e) {
+    } catch (e) {
       partnerName.value = `User ${targetUserId}`
     }
 
@@ -298,6 +323,6 @@ watch(
   () => {
     scrollToBottom()
   },
-  { deep: true, flush: 'post' }
+  { deep: true, flush: 'post' },
 )
 </script>

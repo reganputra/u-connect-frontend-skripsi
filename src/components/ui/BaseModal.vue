@@ -1,7 +1,12 @@
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="modelValue" class="fixed inset-0 z-50 overflow-y-auto" @click.self="close">
+      <div
+        v-if="modelValue"
+        class="fixed inset-0 overflow-y-auto"
+        :style="{ zIndex: zIndex }"
+        @click.self="close"
+      >
         <div class="flex min-h-screen items-center justify-center p-4">
           <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" @click="close"></div>
 
@@ -55,6 +60,10 @@ const props = defineProps({
     type: String,
     default: 'md',
     validator: (value) => ['sm', 'md', 'lg', 'xl'].includes(value),
+  },
+  zIndex: {
+    type: [String, Number],
+    default: 50,
   },
 })
 

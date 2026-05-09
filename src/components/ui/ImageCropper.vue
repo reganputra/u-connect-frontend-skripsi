@@ -1,5 +1,5 @@
 <template>
-  <BaseModal v-model="internalValue" :title="title" size="lg" @close="handleClose">
+  <BaseModal v-model="internalValue" :title="title" size="lg" :z-index="60" @close="handleClose">
     <div class="flex flex-col gap-4">
       <div v-if="src" class="cropper-wrapper">
         <Cropper
@@ -15,16 +15,17 @@
       <div class="flex justify-center gap-4 mt-2">
         <BaseButton variant="outline" size="sm" @click="rotate(90)">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Rotate
         </BaseButton>
-        <BaseButton variant="outline" size="sm" @click="flip(true, false)">
-          Flip H
-        </BaseButton>
-        <BaseButton variant="outline" size="sm" @click="flip(false, true)">
-          Flip V
-        </BaseButton>
+        <BaseButton variant="outline" size="sm" @click="flip(true, false)"> Flip H </BaseButton>
+        <BaseButton variant="outline" size="sm" @click="flip(false, true)"> Flip V </BaseButton>
       </div>
     </div>
 
@@ -95,7 +96,7 @@ const handleCrop = () => {
     // Get the cropped image as a data URL or blob
     const canvas = result.value.canvas
     const dataUrl = canvas.toDataURL()
-    
+
     // Convert to Blob for uploading if needed
     canvas.toBlob((blob) => {
       emit('crop', {

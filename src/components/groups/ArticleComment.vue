@@ -17,7 +17,7 @@
       />
       <div
         v-else
-        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+        class="w-8 h-8 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0 cursor-pointer hover:opacity-80"
       >
         {{
           (
@@ -49,7 +49,10 @@
             'Unknown'
           }}
         </router-link>
-        <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.content }}</p>
+        <p
+          class="text-sm text-gray-800 mt-1 whitespace-pre-wrap"
+          v-html="linkify(comment.content)"
+        ></p>
       </div>
 
       <!-- Actions Bar -->
@@ -74,7 +77,7 @@
         />
         <div
           v-else
-          class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+          class="w-6 h-6 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
         >
           {{ authStore.user?.name?.charAt(0) || 'U' }}
         </div>
@@ -144,6 +147,7 @@
 import { ref, computed } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useAuthStore } from '@/stores/auth'
+import { linkify } from '@/utils/linkify.js'
 
 const props = defineProps({
   comment: {

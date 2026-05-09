@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Header/Welcome -->
-    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl p-8 text-white">
+    <div class="bg-linear-to-r from-purple-600 to-indigo-600 rounded-xl p-8 text-white">
       <h1 class="text-3xl font-bold mb-2">Mentoring Program</h1>
       <p class="text-purple-100">Connect, Learn, and Grow with fellow alumni.</p>
     </div>
@@ -39,7 +39,7 @@
       <!-- Student Top Stats -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div
-          class="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl p-6 text-white shadow-md transform transition duration-300 hover:scale-[1.02]"
+          class="bg-linear-to-br from-blue-500 to-indigo-600 rounded-xl p-6 text-white shadow-md transform transition duration-300 hover:scale-[1.02]"
         >
           <p class="text-blue-100 font-medium mb-1">Active Mentors</p>
           <div class="flex items-end gap-2">
@@ -109,7 +109,7 @@
               />
               <div
                 v-else
-                class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3 shadow-sm"
+                class="w-20 h-20 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3 shadow-sm"
               >
                 {{ getMentorName(req).charAt(0) }}
               </div>
@@ -166,6 +166,14 @@
                     With {{ getMentorName(session) }} •
                     {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                   </p>
+                  <div v-if="session.Notes || session.notes" class="mt-2">
+                    <p
+                      class="text-sm text-gray-700 bg-gray-50 p-2 rounded border-l-4 border-blue-400"
+                    >
+                      <span class="font-medium text-gray-600">Notes:</span>
+                      <span v-html="linkify(session.Notes || session.notes)"></span>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -253,7 +261,7 @@
         <!-- Alumni Top Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-6 text-white shadow-md"
+            class="bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl p-6 text-white shadow-md"
           >
             <p class="text-indigo-100 font-medium mb-1">Mentees Quota</p>
             <div class="flex items-end gap-2">
@@ -451,6 +459,14 @@
                       With {{ getStudentName(session) }} •
                       {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                     </p>
+                    <div v-if="session.Notes || session.notes" class="mt-2">
+                      <p
+                        class="text-sm text-gray-700 bg-gray-50 p-2 rounded border-l-4 border-blue-400"
+                      >
+                        <span class="font-medium text-gray-600">Notes:</span>
+                        <span v-html="linkify(session.Notes || session.notes)"></span>
+                      </p>
+                    </div>
                   </div>
                 </div>
                 <div v-if="session.Status === 'scheduled'" class="flex gap-2 justify-end mt-2">
@@ -483,7 +499,7 @@
       <!-- Apply to become mentor -->
       <div
         v-else
-        class="text-center py-16 px-6 bg-gradient-to-br from-indigo-50 via-white to-purple-50 rounded-2xl shadow-inner border border-purple-100/50"
+        class="text-center py-16 px-6 bg-linear-to-br from-indigo-50 via-white to-purple-50 rounded-2xl shadow-inner border border-purple-100/50"
       >
         <div class="max-w-3xl mx-auto">
           <div
@@ -696,6 +712,7 @@ import { computed, ref, onMounted, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMentoringStore } from '@/stores/mentoring'
+import { linkify } from '@/utils/linkify.js'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'

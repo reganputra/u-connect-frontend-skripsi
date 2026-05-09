@@ -6,11 +6,11 @@
         v-if="comment.author?.picture || comment.author?.photo"
         :src="comment.author?.picture || comment.author?.photo"
         :alt="comment.author?.name"
-        class="w-8 h-8 rounded-full object-cover flex-shrink-0 cursor-pointer hover:opacity-80"
+        class="w-8 h-8 rounded-full object-cover shrink-0 cursor-pointer hover:opacity-80"
       />
       <div
         v-else
-        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 cursor-pointer hover:opacity-80"
+        class="w-8 h-8 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0 cursor-pointer hover:opacity-80"
       >
         {{ comment.author?.name?.charAt(0) || 'U' }}
       </div>
@@ -23,7 +23,10 @@
         <router-link :to="`/profile/${comment.authorId}`" class="hover:underline">
           <p class="font-semibold text-sm text-gray-900">{{ comment.author?.name }}</p>
         </router-link>
-        <p class="text-sm text-gray-800 mt-1 whitespace-pre-wrap">{{ comment.content }}</p>
+        <p
+          class="text-sm text-gray-800 mt-1 whitespace-pre-wrap"
+          v-html="linkify(comment.content)"
+        ></p>
       </div>
 
       <!-- Comment Actions -->
@@ -44,11 +47,11 @@
         <img
           v-if="authStore.user?.photo || authStore.user?.picture"
           :src="authStore.user?.photo || authStore.user?.picture"
-          class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+          class="w-6 h-6 rounded-full object-cover shrink-0"
         />
         <div
           v-else
-          class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+          class="w-6 h-6 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
         >
           {{ authStore.user?.name?.charAt(0) || 'U' }}
         </div>
@@ -120,6 +123,7 @@
 import { ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
+import { linkify } from '@/utils/linkify.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const props = defineProps({
