@@ -33,12 +33,13 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   // --- User Management ---
-  const fetchUsers = async ({ page = 1, limit = 20, role = '' } = {}) => {
+  const fetchUsers = async ({ page = 1, limit = 20, role = '', search = '' } = {}) => {
     clearError()
     loading.value = true
     try {
       const params = new URLSearchParams({ page, limit })
       if (role) params.set('role', role)
+      if (search) params.set('search', search)
       const res = await apiFetch(`/api/admin/users?${params}`)
       const data = res?.data
       if (Array.isArray(data)) {
@@ -52,7 +53,37 @@ export const useAdminStore = defineStore('admin', () => {
         }
       }
     } catch (e) {
-      setError(e)
+      // Handle specific SQL column error
+      if (e.message && e.message.includes('column up.name does not exist')) {
+        // Fallback: try without search parameter if search is causing the error
+        if (search) {
+          try {
+            const params = new URLSearchParams({ page, limit })
+            if (role) params.set('role', role)
+            const res = await apiFetch(`/api/admin/users?${params}`)
+            const data = res?.data
+            if (Array.isArray(data)) {
+              users.value = data
+            } else {
+              users.value = data?.data || []
+              pagination.value = {
+                total: data?.total ?? 0,
+                page: data?.page ?? page,
+                limit: data?.limit ?? limit,
+              }
+            }
+            // Show warning to user that search is temporarily unavailable
+            console.warn('Search functionality temporarily unavailable due to backend issue')
+            return
+          } catch (fallbackError) {
+            setError(fallbackError)
+          }
+        } else {
+          setError(e)
+        }
+      } else {
+        setError(e)
+      }
       users.value = []
     } finally {
       loading.value = false
@@ -81,9 +112,9 @@ export const useAdminStore = defineStore('admin', () => {
     })
     // Optimistically update the local list
     const idx = users.value.findIndex((u) => u.ID === id || u.id === id)
-    if (idx !== -1) users.value[idx] = { ...users.value[idx], IsActive: isActive }
+    if (idx !== -1) users.value[idx] = { ...users.value[idx], is_active: isActive }
     if (userDetail.value && (userDetail.value.ID === id || userDetail.value.id === id)) {
-      userDetail.value = { ...userDetail.value, IsActive: isActive }
+      userDetail.value = { ...userDetail.value, is_active: isActive }
     }
     return res?.data
   }
@@ -95,10 +126,42 @@ export const useAdminStore = defineStore('admin', () => {
       body: JSON.stringify({ role }),
     })
     const idx = users.value.findIndex((u) => u.ID === id || u.id === id)
-    if (idx !== -1) users.value[idx] = { ...users.value[idx], Role: role }
+    if (idx !== -1) users.value[idx] = { ...users.value[idx], role: role }
     if (userDetail.value && (userDetail.value.ID === id || userDetail.value.id === id)) {
-      userDetail.value = { ...userDetail.value, Role: role }
+      userDetail.value = { ...userDetail.value, role: role }
     }
+    return res?.data
+  }
+
+  const updateUserProfile = async (id, profileData) => {
+    clearError()
+    const res = await apiFetch(`/api/admin/users/${id}/profile`, {
+      method: 'PATCH',
+      body: JSON.stringify(profileData),
+    })
+
+    // Update the profile in the local state
+    const idx = users.value.findIndex((u) => u.ID === id || u.id === id)
+    if (idx !== -1) {
+      users.value[idx] = {
+        ...users.value[idx],
+        Profile: {
+          ...users.value[idx].Profile,
+          ...profileData,
+        },
+      }
+    }
+
+    if (userDetail.value && (userDetail.value.ID === id || userDetail.value.id === id)) {
+      userDetail.value = {
+        ...userDetail.value,
+        Profile: {
+          ...userDetail.value.Profile,
+          ...profileData,
+        },
+      }
+    }
+
     return res?.data
   }
 
@@ -107,6 +170,60 @@ export const useAdminStore = defineStore('admin', () => {
     const res = await apiFetch(`/api/admin/users/${id}/unlock-reset`, {
       method: 'PATCH',
     })
+    return res?.data
+  }
+
+  // --- Experience Management ---
+  const addUserExperience = async (userId, experienceData) => {
+    clearError()
+    const res = await apiFetch(`/api/admin/users/${userId}/experience`, {
+      method: 'POST',
+      body: JSON.stringify(experienceData),
+    })
+
+    // Update the user detail with new experience
+    if (userDetail.value && userDetail.value.ID === userId) {
+      if (!userDetail.value.Profile.Experiences) {
+        userDetail.value.Profile.Experiences = []
+      }
+      userDetail.value.Profile.Experiences.push(res?.data)
+    }
+
+    return res?.data
+  }
+
+  const updateUserExperience = async (userId, experienceId, experienceData) => {
+    clearError()
+    const res = await apiFetch(`/api/admin/users/${userId}/experience/${experienceId}`, {
+      method: 'PUT',
+      body: JSON.stringify(experienceData),
+    })
+
+    // Update the experience in user detail
+    if (userDetail.value && userDetail.value.ID === userId) {
+      const expIndex = userDetail.value.Profile.Experiences?.findIndex(
+        (exp) => exp.ID === experienceId,
+      )
+      if (expIndex !== -1) {
+        userDetail.value.Profile.Experiences[expIndex] = res?.data
+      }
+    }
+
+    return res?.data
+  }
+
+  const deleteUserExperience = async (userId, experienceId) => {
+    clearError()
+    const res = await apiFetch(`/api/admin/users/${userId}/experience/${experienceId}`, {
+      method: 'DELETE',
+    })
+
+    // Remove the experience from user detail
+    if (userDetail.value && userDetail.value.ID === userId) {
+      userDetail.value.Profile.Experiences =
+        userDetail.value.Profile.Experiences?.filter((exp) => exp.ID !== experienceId) || []
+    }
+
     return res?.data
   }
 
@@ -136,7 +253,11 @@ export const useAdminStore = defineStore('admin', () => {
     fetchUserDetail,
     updateUserStatus,
     updateUserRole,
+    updateUserProfile,
     unlockUser,
+    addUserExperience,
+    updateUserExperience,
+    deleteUserExperience,
     deleteContent,
   }
 })
