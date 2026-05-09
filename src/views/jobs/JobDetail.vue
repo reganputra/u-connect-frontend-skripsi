@@ -455,6 +455,7 @@ import UserLink from '@/components/ui/UserLink.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
 import { useReportsStore } from '@/stores/reports'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -518,7 +519,7 @@ const handleWithdraw = async () => {
     await jobsStore.withdrawApplication(jobId)
     await jobsStore.fetchMyApplications()
   } catch (err) {
-    alert(err.message || 'Failed to withdraw application.')
+    showAlert(err.message || 'Failed to withdraw application.', 'Error')
   } finally {
     withdrawing.value = false
   }
@@ -546,7 +547,7 @@ const handleUpdate = async () => {
     selectedFile.value = null
     imagePreview.value = null
   } catch (error) {
-    alert(error.message || 'Failed to update job')
+    showAlert(error.message || 'Failed to update job', 'Error')
   }
 }
 
@@ -586,7 +587,7 @@ const handleToggleStatus = async () => {
   try {
     await jobsStore.updateJob(job.value.id, formData)
   } catch (error) {
-    alert(error.message || 'Failed to update job status')
+    showAlert(error.message || 'Failed to update job status', 'Error')
   }
 }
 
@@ -598,23 +599,22 @@ const handleReport = async (reportData) => {
       target_id: job.value.id,
       ...reportData,
     })
-    alert('Report submitted successfully.')
+    showAlert('Report submitted successfully.', 'Success')
     showReportModal.value = false
   } catch (error) {
-    alert(error.message || 'Failed to submit report.')
+    showAlert(error.message || 'Failed to submit report.', 'Error')
   } finally {
     reportingLoading.value = false
   }
 }
 
 const handleDelete = async () => {
-  if (confirm('Are you sure you want to delete this job posting? This action cannot be undone.')) {
-    try {
-      await jobsStore.deleteJob(job.value.ID || job.value.id)
-      router.push('/jobs')
-    } catch (error) {
-      alert(error.message || 'Failed to delete job')
-    }
+  if (!confirm('Delete this job posting? This cannot be undone.')) return
+  try {
+    await jobsStore.deleteJob(job.value.id)
+    router.push('/jobs')
+  } catch (error) {
+    showAlert(error.message || 'Failed to delete job', 'Error')
   }
 }
 

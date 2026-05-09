@@ -255,6 +255,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ArticleComment from '@/components/groups/ArticleComment.vue'
 import ReactionPicker from '@/components/feed/ReactionPicker.vue'
 import ImageCarousel from '@/components/ui/ImageCarousel.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -437,7 +438,7 @@ const handleUpdateArticle = async () => {
     await groupsStore.updateArticle(articleId.value, fd)
     closeEditModal()
   } catch (e) {
-    alert('Failed to update article.')
+    showAlert('Failed to update article.', 'Error')
   } finally {
     updating.value = false
   }

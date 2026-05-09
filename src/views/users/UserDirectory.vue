@@ -69,9 +69,9 @@
       <div
         v-for="user in directoryStore.profiles"
         :key="user.id"
-        class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col cursor-pointer
-               shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-200 ease-out group"
-        @click="navigateToProfile(user.id)"
+        class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col cursor-pointer shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-200 ease-out group"
+        @click="handleCardClick($event, user.id)"
+        @mousedown="handleCardMouseDown($event, user.id)"
       >
         <!-- Header: Avatar + Name + Badge inline -->
         <div class="flex items-center gap-3 px-5 pt-5 pb-4">
@@ -79,19 +79,27 @@
             v-if="user.photo"
             :src="user.photo"
             :alt="user.name"
-            class="w-10 h-10 rounded-full object-cover border-2 border-white ring-2 ring-gray-100 flex-shrink-0"
+            class="w-10 h-10 rounded-full object-cover border-2 border-white ring-2 ring-gray-100 shrink-0"
           />
           <div
             v-else
-            class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 ring-2 ring-gray-100"
+            class="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold shrink-0 ring-2 ring-gray-100"
           >
             {{ user.name?.charAt(0).toUpperCase() }}
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-semibold text-gray-900 text-sm leading-tight truncate">{{ user.name }}</span>
-              <span :class="['badge text-xs flex-shrink-0', getRoleBadgeClass(user.role)]">
-                {{ user.role === 'alumni' ? 'Alumni' : user.role === 'partner' ? 'Partner' : 'Student' }}
+              <span class="font-semibold text-gray-900 text-sm leading-tight truncate">{{
+                user.name
+              }}</span>
+              <span :class="['badge text-xs shrink-0', getRoleBadgeClass(user.role)]">
+                {{
+                  user.role === 'alumni'
+                    ? 'Alumni'
+                    : user.role === 'partner'
+                      ? 'Partner'
+                      : 'Student'
+                }}
               </span>
             </div>
           </div>
@@ -100,14 +108,20 @@
         <!-- Body -->
         <div class="px-5 pb-4 space-y-2.5 flex-1">
           <!-- Position @ Company (alumni/student) -->
-          <p v-if="user.role !== 'partner' && (user.position || user.company)" class="text-sm font-medium text-gray-800 truncate">
+          <p
+            v-if="user.role !== 'partner' && (user.position || user.company)"
+            class="text-sm font-medium text-gray-800 truncate"
+          >
             <span v-if="user.position">{{ user.position }}</span>
             <span v-if="user.position && user.company" class="text-gray-400 font-normal"> @ </span>
             <span v-if="user.company" class="text-gray-600">{{ user.company }}</span>
           </p>
 
           <!-- Company (partner) -->
-          <p v-if="user.role === 'partner' && user.company" class="text-sm font-medium text-gray-800 truncate flex items-center gap-1.5">
+          <p
+            v-if="user.role === 'partner' && user.company"
+            class="text-sm font-medium text-gray-800 truncate flex items-center gap-1.5"
+          >
             <span>🏢</span>
             <span>{{ user.company }}</span>
           </p>
@@ -129,27 +143,25 @@
               v-for="skill in user.skills.slice(0, 3)"
               :key="skill"
               class="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium"
-            >{{ skill }}</span>
+              >{{ skill }}</span
+            >
             <span
               v-if="user.skills.length > 3"
               class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium"
-            >+{{ user.skills.length - 3 }}</span>
+              >+{{ user.skills.length - 3 }}</span
+            >
           </div>
         </div>
 
         <!-- Footer: Button-style CTA -->
         <div class="border-t border-gray-100 mt-1">
           <button
-            class="w-full py-3 text-xs font-semibold text-blue-600 bg-white
-                   group-hover:bg-blue-600 group-hover:text-white
-                   transition-all duration-200 ease-out tracking-wide uppercase"
+            class="w-full py-3 text-xs font-semibold text-blue-600 bg-white group-hover:bg-blue-600 group-hover:text-white transition-all duration-200 ease-out tracking-wide uppercase"
           >
             View Profile →
           </button>
         </div>
       </div>
-
-
     </div>
 
     <!-- Empty State -->
@@ -184,8 +196,8 @@
         Previous
       </button>
       <span class="px-4 py-2 text-sm text-gray-600">
-        Page {{ directoryStore.currentPage }}
-        ({{ directoryStore.profiles.length }} of {{ directoryStore.total }})
+        Page {{ directoryStore.currentPage }} ({{ directoryStore.profiles.length }} of
+        {{ directoryStore.total }})
       </span>
       <button
         :disabled="directoryStore.profiles.length < 20"
@@ -259,6 +271,26 @@ const getRoleBadgeClass = (role) => {
 
 const navigateToProfile = (userId) => {
   router.push(`/profile/${userId}`)
+}
+
+const handleCardClick = (event, userId) => {
+  // Only handle left clicks (button 0)
+  if (event.button === 0) {
+    navigateToProfile(userId)
+  }
+}
+
+const handleCardMouseDown = (event, userId) => {
+  // Handle middle mouse click (button 1)
+  if (event.button === 1) {
+    event.preventDefault()
+    // Open in new tab without forcing focus change
+    const newTab = window.open(`/profile/${userId}`, '_blank')
+    if (newTab) {
+      newTab.blur()
+      window.focus()
+    }
+  }
 }
 
 onMounted(() => {

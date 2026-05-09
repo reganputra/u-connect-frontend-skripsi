@@ -319,6 +319,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import BasePagination from '@/components/ui/BasePagination.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -410,7 +411,7 @@ const handleCreateGroup = async () => {
     resetForm()
     if (group?.id) router.push(`/groups/${group.id}`)
   } catch (e) {
-    alert('Failed to create group. Please try again.')
+    showAlert('Failed to create group. Please try again.', 'Error')
   } finally {
     creating.value = false
   }

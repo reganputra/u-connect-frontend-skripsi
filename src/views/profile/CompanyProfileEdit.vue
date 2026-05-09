@@ -14,13 +14,22 @@
           <label class="label">Company Name</label>
           <div v-if="hasCompanyName" class="flex gap-2 items-center">
             <input
-              :value="userStore.companyProfile?.CompanyName || userStore.companyProfile?.company_name || userStore.companyProfile?.Name || userStore.companyProfile?.name || authStore.user?.companyName || authStore.user?.company_name"
+              :value="
+                userStore.companyProfile?.CompanyName ||
+                userStore.companyProfile?.company_name ||
+                userStore.companyProfile?.Name ||
+                userStore.companyProfile?.name ||
+                authStore.user?.companyName ||
+                authStore.user?.company_name
+              "
               type="text"
               class="input bg-gray-50 text-gray-500 w-full"
               disabled
               readonly
             />
-            <BaseButton type="button" variant="secondary" @click="showAffiliationModal = true">Change</BaseButton>
+            <BaseButton type="button" variant="secondary" @click="showAffiliationModal = true"
+              >Change</BaseButton
+            >
           </div>
           <input
             v-else
@@ -88,11 +97,14 @@
           />
         </div>
 
-
-
         <!-- Actions -->
         <div class="flex items-center justify-between pt-4 border-t border-gray-200">
-          <BaseButton type="button" variant="danger" @click="showDeleteModal = true" :disabled="loading">
+          <BaseButton
+            type="button"
+            variant="danger"
+            @click="showDeleteModal = true"
+            :disabled="loading"
+          >
             Delete Profile
           </BaseButton>
           <div class="flex gap-3">
@@ -132,7 +144,8 @@
       <form @submit.prevent="handleChangeAffiliation">
         <div class="py-4 space-y-4">
           <p class="text-gray-600 text-sm">
-            Changing your affiliation links your partner account to a different company profile. If the target company doesn't exist, a pristine profile will be securely initialized.
+            Changing your affiliation links your partner account to a different company profile. If
+            the target company doesn't exist, a pristine profile will be securely initialized.
           </p>
           <div>
             <label class="label">New Company Name</label>
@@ -146,7 +159,12 @@
           </div>
         </div>
         <div class="flex justify-end gap-3 pt-2">
-          <BaseButton type="button" variant="secondary" @click="showAffiliationModal = false" :disabled="affiliationLoading">
+          <BaseButton
+            type="button"
+            variant="secondary"
+            @click="showAffiliationModal = false"
+            :disabled="affiliationLoading"
+          >
             Cancel
           </BaseButton>
           <BaseButton type="submit" variant="primary" :disabled="affiliationLoading">
@@ -167,6 +185,7 @@ import { useUserStore } from '@/stores/user'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -179,7 +198,14 @@ const showAffiliationModal = ref(false)
 const targetCompanyName = ref('')
 
 const hasCompanyName = computed(() => {
-  return !!(userStore.companyProfile?.CompanyName || userStore.companyProfile?.company_name || userStore.companyProfile?.Name || userStore.companyProfile?.name || authStore.user?.companyName || authStore.user?.company_name)
+  return !!(
+    userStore.companyProfile?.CompanyName ||
+    userStore.companyProfile?.company_name ||
+    userStore.companyProfile?.Name ||
+    userStore.companyProfile?.name ||
+    authStore.user?.companyName ||
+    authStore.user?.company_name
+  )
 })
 
 const form = ref({
@@ -201,7 +227,14 @@ onMounted(async () => {
   if (cp) {
     form.value = {
       ...form.value,
-      companyName: cp.CompanyName || cp.company_name || cp.Name || cp.name || authStore.user?.company_name || authStore.user?.companyName || '',
+      companyName:
+        cp.CompanyName ||
+        cp.company_name ||
+        cp.Name ||
+        cp.name ||
+        authStore.user?.company_name ||
+        authStore.user?.companyName ||
+        '',
       description: cp.Description || cp.description || '',
       industry: cp.IndustryType || cp.industry_type || '',
       companySize: cp.EmployeeSize || cp.employee_size || '',
@@ -210,7 +243,6 @@ onMounted(async () => {
     }
   }
 })
-
 
 const handleSubmit = async () => {
   loading.value = true
@@ -226,13 +258,13 @@ const handleSubmit = async () => {
     if (!hasCompanyName.value && form.value.companyName) {
       payload.company_name = form.value.companyName
     }
-    
+
     await userStore.updateCompanyProfile(payload)
-    alert('Company profile updated successfully!')
+    showAlert('Company profile updated successfully!', 'Success')
     router.push('/profile')
   } catch (error) {
     console.error(error)
-    alert('An error occurred while updating the profile')
+    showAlert('An error occurred while updating the profile', 'Error')
   } finally {
     loading.value = false
   }
@@ -242,12 +274,12 @@ const handleDelete = async () => {
   loading.value = true
   try {
     await userStore.deleteCompanyProfile()
-    alert('Company profile deleted successfully!')
+    showAlert('Company profile deleted successfully!', 'Success')
     showDeleteModal.value = false
     router.push('/profile')
   } catch (error) {
     console.error(error)
-    alert('An error occurred while deleting the profile')
+    showAlert('An error occurred while deleting the profile', 'Error')
   } finally {
     loading.value = false
   }
@@ -258,10 +290,10 @@ const handleChangeAffiliation = async () => {
   affiliationLoading.value = true
   try {
     const res = await userStore.changeCompanyAffiliation(targetCompanyName.value)
-    alert(`Successfully affiliated with ${targetCompanyName.value}`)
+    showAlert(`Successfully affiliated with ${targetCompanyName.value}`, 'Success')
     showAffiliationModal.value = false
     targetCompanyName.value = ''
-    
+
     // dynamically drop the updated keys locally into form bindings
     const cp = userStore.companyProfile
     if (cp) {
@@ -277,7 +309,10 @@ const handleChangeAffiliation = async () => {
     }
   } catch (error) {
     console.error(error)
-    alert('An error occurred while attempting to completely switch company affiliations')
+    showAlert(
+      'An error occurred while attempting to completely switch company affiliations',
+      'Error',
+    )
   } finally {
     affiliationLoading.value = false
   }

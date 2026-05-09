@@ -319,6 +319,15 @@
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
     />
+
+    <!-- Alert Modal -->
+    <AlertModal
+      v-model="alertState.show"
+      :title="alertState.title"
+      :message="alertState.message"
+      :confirm-text="alertState.confirmText"
+      @close="alertState.show = false"
+    />
   </div>
 </template>
 
@@ -334,10 +343,13 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
 import PortfolioManager from '@/components/profile/PortfolioManager.vue'
 import ExperienceManager from '@/components/profile/ExperienceManager.vue'
+import AlertModal from '@/components/ui/AlertModal.vue'
+import { useAlert } from '@/composables/useAlert.js'
 
 const router = useRouter()
 const userStore = useUserStore()
 const authStore = useAuthStore()
+const { showAlert, alertState } = useAlert()
 
 const fileInput = ref(null)
 const imagePreview = ref(null)
@@ -352,7 +364,7 @@ const cropperSrc = ref('')
 const currentFile = ref(null)
 
 const refreshProfile = () => {
-  alert('Project added successfully!')
+  showAlert('Project added successfully!', 'Success')
   router.push('/profile')
 }
 
@@ -413,7 +425,7 @@ const handleImageSelect = (event) => {
   const file = event.target.files[0]
   if (file) {
     if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB')
+      showAlert('File size must be less than 5MB', 'Error')
       return
     }
 
@@ -514,7 +526,7 @@ const handleSubmit = async () => {
     }, 1500)
   } catch (error) {
     console.error('Error updating profile:', error)
-    alert('Failed to update profile. Please try again.')
+    showAlert('Failed to update profile. Please try again.', 'Error')
   } finally {
     loading.value = false
   }

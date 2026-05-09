@@ -395,6 +395,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import BasePagination from '@/components/ui/BasePagination.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const router = useRouter()
 const mentoringStore = useMentoringStore()
@@ -516,13 +517,13 @@ const submitRequest = async () => {
       similarity_score: selectedMentorScore.value,
     })
     showRequestModal.value = false
-    alert('Request sent successfully!')
+    showAlert('Request sent successfully!', 'Success')
     await mentoringStore.fetchMyRequests() // Refresh state
   } catch (e) {
     if (e.message?.includes('409') || e.status === 409) {
-      alert('You already have an active request with this mentor.')
+      showAlert('You already have an active request with this mentor.', 'Warning')
     } else {
-      alert(e.message || 'Failed to send request')
+      showAlert(e.message || 'Failed to send request', 'Error')
     }
   } finally {
     requesting.value = false

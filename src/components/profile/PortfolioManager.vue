@@ -368,6 +368,7 @@ import { ref, computed } from 'vue'
 import { useUserStore } from '@/stores/user'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const props = defineProps({
   userId: {
@@ -417,7 +418,7 @@ const handleFileSelect = (event) => {
   const file = event.target.files[0]
   if (file) {
     if (file.size > 10 * 1024 * 1024) {
-      alert('File too large. Max 10MB.')
+      showAlert('File too large. Max 10MB.', 'Error')
       return
     }
 
@@ -482,7 +483,7 @@ const confirmDelete = async () => {
     submitting.value = false
     closeDeleteModal()
   } catch (e) {
-    alert('Failed to delete item')
+    showAlert('Failed to delete item', 'Error')
   } finally {
     submitting.value = false
   }
@@ -526,7 +527,7 @@ const submit = async () => {
     emit('updated')
     closeModal()
   } catch (e) {
-    alert('Failed to save portfolio item')
+    showAlert('Failed to save portfolio item', 'Error')
   } finally {
     submitting.value = false
   }

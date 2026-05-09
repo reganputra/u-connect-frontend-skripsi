@@ -198,6 +198,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const router = useRouter()
 const jobsStore = useJobsStore()
@@ -290,7 +291,7 @@ const handleSubmit = async () => {
     await jobsStore.postJob(formData)
     router.push('/jobs')
   } catch (error) {
-    alert(error.message || 'Failed to post job')
+    showAlert(error.message || 'Failed to post job', 'Error')
   }
 }
 

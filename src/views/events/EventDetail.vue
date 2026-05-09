@@ -577,6 +577,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import ReportModal from '@/components/common/ReportModal.vue'
 import ParticipantsList from '@/components/events/ParticipantsList.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -875,10 +876,10 @@ const handleReport = async (reportData) => {
       description: reportData.description || undefined,
     })
     showReportModal.value = false
-    alert('Report submitted successfully.')
+    showAlert('Report submitted successfully.', 'Success')
   } catch (e) {
     if (e.status === 409) {
-      alert('You have already submitted a pending report for this event.')
+      showAlert('You have already submitted a pending report for this event.', 'Warning')
     } else {
       errorMessage.value = e.message || 'Failed to submit report.'
       showError.value = true

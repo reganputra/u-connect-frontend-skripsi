@@ -444,6 +444,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ImageCarousel from '@/components/ui/ImageCarousel.vue'
 import CommentSection from './CommentSection.vue'
+import { showAlert } from '@/utils/alert.js'
 
 const props = defineProps({
   post: {
@@ -587,13 +588,13 @@ const submitReport = async () => {
       report_type: reportReason.value,
       description: reportDescription.value,
     })
-    alert('Thank you for your report. Our team will review it shortly.')
+    showAlert('Thank you for your report. Our team will review it shortly.', 'Success')
     closeReportModal()
   } catch (e) {
     if (e.status === 409) {
-      alert('You have already submitted a pending report for this post.')
+      showAlert('You have already submitted a pending report for this post.', 'Warning')
     } else {
-      alert(e.message || 'Failed to submit report.')
+      showAlert(e.message || 'Failed to submit report.', 'Error')
     }
   } finally {
     reportLoading.value = false
