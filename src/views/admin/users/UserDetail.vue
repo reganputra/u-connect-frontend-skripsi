@@ -31,7 +31,7 @@
       <BaseCard>
         <div class="flex flex-col md:flex-row gap-6 items-start">
           <!-- Avatar -->
-          <div class="flex-shrink-0">
+          <div class="shrink-0">
             <img
               v-if="user.Profile?.ProfilePicture"
               :src="user.Profile.ProfilePicture"
@@ -75,7 +75,7 @@
               </div>
 
               <!-- Actions -->
-              <div class="flex flex-col gap-2 min-w-[160px]">
+              <div class="flex flex-col gap-2 min-w-40">
                 <!-- Role Change -->
                 <div>
                   <label class="block text-xs text-gray-500 mb-1">Change Role</label>
@@ -204,6 +204,21 @@
             </p>
           </div>
 
+          <!-- Industry Type -->
+          <div>
+            <p class="font-medium text-gray-700 mb-1">Industry Type</p>
+            <input
+              v-if="editMode"
+              v-model="editableProfile.industry_type"
+              type="text"
+              class="input w-full"
+              placeholder="e.g., B2B, B2C, SaaS"
+            />
+            <p v-else class="text-gray-600">
+              {{ user.Profile.IndustryType || 'Not specified' }}
+            </p>
+          </div>
+
           <!-- Skills -->
           <div class="md:col-span-2">
             <p class="font-medium text-gray-700 mb-1">Skills</p>
@@ -243,6 +258,26 @@
                 >{{ i.trim() }}</span
               >
               <span v-if="!user.Profile.Interests" class="text-gray-400">No interests listed</span>
+            </div>
+          </div>
+
+          <!-- Career Interests -->
+          <div class="md:col-span-2">
+            <p class="font-medium text-gray-700 mb-1">Career Interests</p>
+            <input
+              v-if="editMode"
+              v-model="editableProfile.career_interests"
+              type="text"
+              class="input w-full"
+              placeholder="Comma-separated career interests (e.g., Data Scientist, Backend Developer)"
+            />
+            <div v-else class="flex flex-wrap gap-1">
+              <span
+                v-for="c in (user.Profile.CareerInterests || '').split(',').filter((c) => c.trim())"
+                :key="c"
+                class="badge bg-purple-100 text-purple-700 text-xs"
+                >{{ c.trim() }}</span
+              >
             </div>
           </div>
 
@@ -453,8 +488,10 @@ const initializeEditableProfile = () => {
       position: user.value.Profile.Position || '',
       company_name: user.value.Profile.CompanyName || '',
       industry_name: user.value.Profile.IndustryName || '',
+      industry_type: user.value.Profile.IndustryType || '',
       skills: user.value.Profile.Skills || '',
       interests: user.value.Profile.Interests || '',
+      career_interests: user.value.Profile.CareerInterests || '',
       mentor_quota: user.value.Profile.MentorQuota || null,
       mentor_description: user.value.Profile.MentorDescription || '',
     }
@@ -510,6 +547,8 @@ const toggleEditMode = async () => {
         let originalField = key.charAt(0).toUpperCase() + key.slice(1)
         if (key === 'company_name') originalField = 'CompanyName'
         if (key === 'industry_name') originalField = 'IndustryName'
+        if (key === 'industry_type') originalField = 'IndustryType'
+        if (key === 'career_interests') originalField = 'CareerInterests'
         if (key === 'mentor_quota') originalField = 'MentorQuota'
         if (key === 'mentor_description') originalField = 'MentorDescription'
 

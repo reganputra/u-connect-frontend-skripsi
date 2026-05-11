@@ -415,6 +415,21 @@
         </div>
       </BaseCard>
 
+      <!-- Career Interests -->
+      <BaseCard v-if="userProfile.careerInterests && userProfile.careerInterests.length > 0">
+        <template #header>
+          <h2 class="text-xl font-semibold">Career Interests</h2>
+        </template>
+        <div class="flex flex-wrap gap-2">
+          <span
+            v-for="careerInterest in userProfile.careerInterests"
+            :key="careerInterest"
+            class="badge badge-primary text-sm"
+            >{{ careerInterest }}</span
+          >
+        </div>
+      </BaseCard>
+
       <!-- Mentor Info -->
       <BaseCard v-if="userProfile.mentorDescription">
         <template #header>
@@ -629,6 +644,13 @@ onMounted(async () => {
             .map((s) => s.trim())
             .filter(Boolean)
         : [],
+      careerInterests:
+        raw.CareerInterests || raw.career_interests
+          ? (raw.CareerInterests || raw.career_interests)
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
       // Mentoring
       mentorQuota: raw.MentorQuota || null,
       mentorDescription: raw.MentorDescription || null,

@@ -14,16 +14,16 @@
           <label class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
           <div class="flex items-center gap-6">
             <!-- Current/Preview Image -->
-            <div class="flex-shrink-0">
+            <div class="shrink-0">
               <img
                 v-if="imagePreview || formData.profileImage"
                 :src="imagePreview || formData.profileImage"
                 alt="Profile"
-                class="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+                class="w-32 h-32 rounded-full object-cover border-4 border-gray-200 shrink-0"
               />
               <div
                 v-else
-                class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-gray-200"
+                class="w-32 h-32 rounded-full bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-gray-200"
               >
                 {{ (formData.name || '?').charAt(0).toUpperCase() }}
               </div>
@@ -137,6 +137,11 @@
             <BaseInput v-model="formData.jobTitle" label="Job Title" required />
             <BaseInput v-model="formData.companyLocation" label="Company Location" />
             <BaseInput v-model.number="formData.salary" label="Salary (Rp/Month)" type="number" />
+            <BaseInput
+              v-model="formData.industryType"
+              label="Industry Type"
+              placeholder="e.g., B2B, B2C, SaaS"
+            />
           </div>
 
           <!-- Entrepreneur / Self-Employed Fields -->
@@ -267,6 +272,20 @@
             placeholder="Machine Learning, Open Source, UI/UX"
           />
           <p class="text-xs text-gray-500 mt-1">Separate interests with commas</p>
+        </div>
+
+        <!-- Career Interests (for mentor recommendation) -->
+        <div v-if="!authStore.isCompanyEmployee">
+          <label class="block text-sm font-medium text-gray-700 mb-2"
+            >Career Interests (comma-separated)</label
+          >
+          <input
+            v-model="formData.careerInterests"
+            type="text"
+            class="input"
+            placeholder="Data Scientist, Backend Developer, Product Manager"
+          />
+          <p class="text-xs text-gray-500 mt-1">Career goals for mentor matching</p>
         </div>
 
         <!-- Experience Section -->
@@ -411,11 +430,15 @@ onMounted(async () => {
       currentPosition: p.currentPosition || '',
 
       location: p.location || '',
-      skills: (p.skills || []).join(', '),
-      interests: (p.interests || []).join(', '),
+      skills: Array.isArray(p.skills) ? p.skills.join(', ') : p.skills || '',
+      interests: Array.isArray(p.interests) ? p.interests.join(', ') : p.interests || '',
+      careerInterests: Array.isArray(p.careerInterests)
+        ? p.careerInterests.join(', ')
+        : p.careerInterests || '',
       bio: p.bio || '',
       linkedIn: p.linkedIn || '',
       github: p.github || '',
+      industryType: p.industry_type || '',
     }
   }
   isDataLoaded.value = true
@@ -482,6 +505,8 @@ const handleSubmit = async () => {
 
     if (formData.value.skills) fd.append('skills', formData.value.skills)
     if (formData.value.interests) fd.append('interests', formData.value.interests)
+    if (formData.value.careerInterests)
+      fd.append('career_interests', formData.value.careerInterests)
     if (formData.value.location) fd.append('location', formData.value.location)
 
     if (formData.value.employmentStatus === 'employed') {
@@ -490,6 +515,7 @@ const handleSubmit = async () => {
       if (formData.value.companyLocation)
         fd.append('company_location', formData.value.companyLocation)
       if (formData.value.salary) fd.append('salary', formData.value.salary.toString())
+      if (formData.value.industryType) fd.append('industry_type', formData.value.industryType)
     } else if (formData.value.employmentStatus === 'entrepreneur') {
       fd.append(
         'industry_name',

@@ -136,6 +136,23 @@
           >
         </div>
       </div>
+
+      <!-- Career Interests -->
+      <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Career Interests</h2>
+        <div class="flex flex-wrap gap-2">
+          <span
+            v-for="careerInterest in userStore.profile.careerInterests"
+            :key="careerInterest"
+            class="badge badge-primary"
+          >
+            {{ careerInterest }}
+          </span>
+          <span v-if="!userStore.profile.careerInterests?.length" class="text-sm text-gray-400"
+            >No career interests added yet.</span
+          >
+        </div>
+      </div>
     </BaseCard>
 
     <!-- Academic Information -->
