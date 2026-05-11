@@ -250,6 +250,11 @@ const router = createRouter({
           name: 'admin-analytics',
           component: () => import('@/views/admin/AnalyticsDashboard.vue'),
         },
+        {
+          path: 'evaluation',
+          name: 'admin-evaluation',
+          component: () => import('@/views/admin/EvaluationPanel.vue'),
+        },
       ],
     },
   ],

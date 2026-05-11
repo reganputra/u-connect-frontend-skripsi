@@ -56,6 +56,13 @@ export const useUserStore = defineStore('user', () => {
             .map((s) => s.trim())
             .filter(Boolean)
         : [],
+      careerInterests:
+        apiProfile.CareerInterests || apiProfile.career_interests
+          ? (apiProfile.CareerInterests || apiProfile.career_interests)
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [],
       experiences: apiProfile.Experiences || [],
       portfolio: [],
       tracerStudyData: [],
