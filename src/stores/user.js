@@ -33,7 +33,6 @@ export const useUserStore = defineStore('user', () => {
       currentPosition: apiProfile.Position || null,
       companyLocation: apiProfile.CompanyLocation || null,
       location: apiProfile.Location || null,
-      salary: apiProfile.Salary || null,
       businessType: apiProfile.IndustryName || null,
       companySize: apiProfile.CompanySize || null,
       foundedYear: apiProfile.YearFounding || null,

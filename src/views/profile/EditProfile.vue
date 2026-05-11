@@ -136,7 +136,6 @@
             <BaseInput v-model="formData.company" label="Company Name" required />
             <BaseInput v-model="formData.jobTitle" label="Job Title" required />
             <BaseInput v-model="formData.companyLocation" label="Company Location" />
-            <BaseInput v-model.number="formData.salary" label="Salary (Rp/Month)" type="number" />
             <BaseInput
               v-model="formData.industryType"
               label="Industry Type"
@@ -206,20 +205,6 @@
               />
               <p class="text-xs text-gray-500 mt-1">Separate services with commas</p>
             </div>
-          </div>
-
-          <!-- Salary Privacy Toggle (Only for Employed) -->
-          <div v-if="formData.employmentStatus === 'employed' && formData.salary" class="mt-4">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                v-model="formData.hideSalary"
-                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <span class="text-sm text-gray-700">
-                Hide salary from public view (visible to admins only)
-              </span>
-            </label>
           </div>
         </div>
 
@@ -408,8 +393,6 @@ onMounted(async () => {
       companyLocation: p.companyLocation || '',
       company: p.currentEmployer || p.company || '',
       jobTitle: p.currentPosition || p.jobTitle || '',
-      salary: p.salary || null,
-      hideSalary: p.hideSalary || false,
       businessType: p.businessType || p.industry || '',
       companySize: p.companySize || null,
       foundedYear: p.foundedYear || '',
@@ -514,7 +497,6 @@ const handleSubmit = async () => {
       fd.append('company_name', formData.value.company || '')
       if (formData.value.companyLocation)
         fd.append('company_location', formData.value.companyLocation)
-      if (formData.value.salary) fd.append('salary', formData.value.salary.toString())
       if (formData.value.industryType) fd.append('industry_type', formData.value.industryType)
     } else if (formData.value.employmentStatus === 'entrepreneur') {
       fd.append(
