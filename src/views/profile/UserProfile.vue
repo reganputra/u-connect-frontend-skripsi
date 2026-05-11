@@ -627,7 +627,6 @@ onMounted(async () => {
       companySize: raw.CompanySize || null,
       industryName: raw.IndustryName || null,
       industryType: raw.IndustryType || null,
-      salary: raw.Salary || null,
       // Study
       educationalLevel: raw.EducationalLevel || null,
       advancedStudyProgram: raw.AdvancedStudyProgram || null,
