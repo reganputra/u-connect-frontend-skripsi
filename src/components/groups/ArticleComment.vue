@@ -64,7 +64,7 @@
           @click="toggleReply"
           class="text-xs font-medium text-gray-600 hover:underline border-l border-gray-300 pl-2"
         >
-          Reply
+          Balas
         </button>
       </div>
 
@@ -86,16 +86,16 @@
             v-model="replyText"
             class="w-full p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             rows="2"
-            placeholder="Write a reply..."
+            placeholder="Tulis balasan..."
           ></textarea>
           <div class="flex gap-2 justify-end mt-1">
-            <BaseButton variant="secondary" size="sm" @click="cancelReply">Cancel</BaseButton>
+            <BaseButton variant="secondary" size="sm" @click="cancelReply">Batal</BaseButton>
             <BaseButton
               variant="primary"
               size="sm"
               @click="submitReply"
               :disabled="!replyText.trim()"
-              >Reply</BaseButton
+              >Balas</BaseButton
             >
           </div>
         </div>
@@ -121,8 +121,8 @@
               d="M19 9l-7 7-7-7"
             />
           </svg>
-          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }}
-          {{ replies.length === 1 ? 'reply' : 'replies' }}
+          {{ showReplies ? 'Sembunyikan' : 'Lihat' }} {{ replies.length }}
+          {{ replies.length === 1 ? 'balasan' : 'balasan' }}
         </button>
 
         <div
@@ -190,7 +190,7 @@ const replies = computed(() => {
 const createdAtStr = computed(() => props.comment.createdAt)
 
 const formatDate = (dateString) => {
-  if (!dateString) return 'Invalid Date'
+  if (!dateString) return 'Tanggal tidak valid'
 
   const date = new Date(dateString)
   const now = new Date()
@@ -201,15 +201,15 @@ const formatDate = (dateString) => {
   const days = Math.floor(hours / 24)
 
   if (days > 7) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   } else if (days > 0) {
-    return `${days}d ago`
+    return `${days} hari lalu`
   } else if (hours > 0) {
-    return `${hours}h ago`
+    return `${hours} jam lalu`
   } else if (minutes > 0) {
-    return `${minutes}m ago`
+    return `${minutes} menit lalu`
   } else {
-    return 'Just now'
+    return 'Baru saja'
   }
 }
 

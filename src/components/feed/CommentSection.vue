@@ -14,8 +14,8 @@
         />
       </svg>
       <p class="text-sm text-yellow-800">
-        <strong>Note:</strong> Comments cannot be edited or deleted once posted. Please review
-        before submitting.
+        <strong>Catatan:</strong> Komentar tidak dapat diedit atau dihapus setelah diposting. Harap
+        periksa sebelum mengirim.
       </p>
     </div>
 
@@ -29,7 +29,7 @@
       <div class="flex-1">
         <textarea
           v-model="newComment"
-          placeholder="Write a comment..."
+          placeholder="Tulis komentar..."
           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
           rows="2"
           @keydown.ctrl.enter="submitComment"
@@ -41,7 +41,7 @@
             @click="submitComment"
             :disabled="!newComment.trim()"
           >
-            Comment
+            Kirim
           </BaseButton>
         </div>
       </div>
@@ -61,7 +61,7 @@
     <!-- Load More Comments (if needed) -->
     <div v-if="comments.length > 5 && !showAll" class="text-center">
       <button @click="showAll = true" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
-        View all {{ comments.length }} comments
+        Lihat semua {{ comments.length }} komentar
       </button>
     </div>
   </div>

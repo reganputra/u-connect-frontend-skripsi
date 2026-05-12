@@ -26,25 +26,25 @@
             to="/chat"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Messages</router-link
+            >Pesan</router-link
           >
           <router-link
             to="/groups"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Groups</router-link
+            >Grup</router-link
           >
           <router-link
             to="/jobs"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Jobs</router-link
+            >Pekerjaan</router-link
           >
           <router-link
             to="/events"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Events</router-link
+            >Acara</router-link
           >
           <router-link
             v-if="!authStore.isCompanyEmployee"
@@ -57,7 +57,7 @@
             to="/directory"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Directory</router-link
+            >Direktori</router-link
           >
           <router-link
             v-if="authStore.isAdmin"
@@ -139,34 +139,34 @@
                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   @click="showUserMenu = false"
                 >
-                  View Profile
+                  Lihat Profil
                 </router-link>
                 <router-link
                   to="/"
                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   @click="showUserMenu = false"
                 >
-                  My Activity
+                  Aktivitas Saya
                 </router-link>
                 <router-link
                   to="/profile/edit"
                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   @click="showUserMenu = false"
                 >
-                  Edit Profile
+                  Edit Profil
                 </router-link>
                 <router-link
                   to="/profile/settings"
                   class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   @click="showUserMenu = false"
                 >
-                  Account Settings
+                  Pengaturan Akun
                 </router-link>
                 <button
                   @click="handleLogout"
                   class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                 >
-                  Logout
+                  Keluar
                 </button>
               </div>
             </Transition>

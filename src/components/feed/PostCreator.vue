@@ -11,7 +11,7 @@
         @click="showModal = true"
         class="flex-1 text-left px-4 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-500 transition-colors"
       >
-        What's on your mind, {{ authStore.user?.name?.split(' ')[0] }}?
+        Apa yang sedang Anda pikirkan, {{ authStore.user?.name?.split(' ')[0] }}?
       </button>
     </div>
 
@@ -29,19 +29,19 @@
             d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
           />
         </svg>
-        Photo
+        Foto
       </button>
       <button
         @click="showModal = true"
         class="ml-auto px-5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-sm font-semibold rounded-full transition-all duration-150 shadow-sm"
       >
-        Post
+        Posting
       </button>
     </div>
   </div>
 
   <!-- Create Post Modal -->
-  <BaseModal v-model="showModal" title="Create Post" size="lg">
+  <BaseModal v-model="showModal" title="Buat Postingan" size="lg">
     <div class="space-y-4">
       <!-- Author Info -->
       <div class="flex items-center gap-3">
@@ -52,7 +52,7 @@
         </div>
         <div>
           <p class="font-medium text-gray-900">{{ authStore.user?.name }}</p>
-          <p class="text-xs text-gray-500">Public post</p>
+          <p class="text-xs text-gray-500">Postingan publik</p>
         </div>
       </div>
 
@@ -78,7 +78,7 @@
               d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
             />
           </svg>
-          <span class="text-sm text-gray-600">Add photos ({{ images.length }} selected)</span>
+          <span class="text-sm text-gray-600">Tambah foto ({{ images.length }} terpilih)</span>
         </button>
       </div>
 
@@ -98,25 +98,25 @@
       <!-- Content Textarea -->
       <textarea
         v-model="content"
-        placeholder="What's on your mind?"
+        placeholder="Apa yang sedang Anda pikirkan?"
         class="w-full min-h-[120px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
         :maxlength="maxLength"
       ></textarea>
 
       <!-- Character Count -->
       <div class="flex justify-between items-center text-xs text-gray-500">
-        <span>{{ content.length }}/{{ maxLength }} characters</span>
-        <span v-if="content.length >= maxLength" class="text-red-500">Character limit reached</span>
+        <span>{{ content.length }}/{{ maxLength }} karakter</span>
+        <span v-if="content.length >= maxLength" class="text-red-500">Batas karakter tercapai</span>
       </div>
 
       <!-- Category Selector -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2"> Category (Optional) </label>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Kategori (Opsional)</label>
         <select
           v-model="selectedCategory"
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
-          <option :value="null">No category</option>
+          <option :value="null">Tidak ada kategori</option>
           <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
             {{ cat }}
           </option>
@@ -125,8 +125,10 @@
     </div>
 
     <template #actions>
-      <BaseButton variant="secondary" @click="closeModal">Cancel</BaseButton>
-      <BaseButton variant="primary" @click="handleSubmit" :disabled="!canPost"> Post </BaseButton>
+      <BaseButton variant="secondary" @click="closeModal">Batal</BaseButton>
+      <BaseButton variant="primary" @click="handleSubmit" :disabled="!canPost">
+        Posting
+      </BaseButton>
     </template>
   </BaseModal>
 
@@ -135,7 +137,7 @@
     v-model="showCropper"
     :src="cropperSrc"
     :aspect-ratio="null"
-    title="Crop Photo"
+    title="Potong Foto"
     :show-skip="true"
     @crop="handleCropComplete"
     @skip="handleSkipCrop"
