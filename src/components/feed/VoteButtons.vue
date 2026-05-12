@@ -41,7 +41,7 @@
     </button>
 
     <!-- Net Score (optional display) -->
-    <span v-if="showScore" class="text-sm font-medium text-gray-600"> Score: {{ netScore }} </span>
+    <span v-if="showScore" class="text-sm font-medium text-gray-600"> Skor: {{ netScore }} </span>
   </div>
 </template>
 

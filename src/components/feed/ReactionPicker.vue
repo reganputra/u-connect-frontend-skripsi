@@ -20,7 +20,7 @@
         />
       </svg>
       <span v-if="totalReactions > 0">{{ totalReactions }}</span>
-      <span v-else>React</span>
+      <span v-else>Reaksi</span>
     </button>
 
     <!-- Reaction Picker Popup -->

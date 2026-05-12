@@ -4,9 +4,9 @@
     <BaseCard>
       <template #header>
         <div class="flex items-center justify-between">
-          <h3 class="font-semibold text-gray-900">Upcoming Events</h3>
+          <h3 class="font-semibold text-gray-900">Acara Mendatang</h3>
           <router-link to="/events" class="text-xs text-blue-600 hover:text-blue-700">
-            View all
+            Lihat semua
           </router-link>
         </div>
       </template>
@@ -24,16 +24,16 @@
           <p class="text-xs text-gray-500">{{ event.Location || event.location || 'TBD' }}</p>
         </div>
       </div>
-      <p v-else class="text-sm text-gray-500 text-center py-4">No upcoming events</p>
+      <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada acara mendatang</p>
     </BaseCard>
 
     <!-- Latest Jobs Widget -->
     <BaseCard>
       <template #header>
         <div class="flex items-center justify-between">
-          <h3 class="font-semibold text-gray-900">Latest Jobs</h3>
+          <h3 class="font-semibold text-gray-900">Lowongan Terbaru</h3>
           <router-link to="/jobs" class="text-xs text-blue-600 hover:text-blue-700">
-            View all
+            Lihat semua
           </router-link>
         </div>
       </template>
@@ -53,16 +53,16 @@
           </div>
         </div>
       </div>
-      <p v-else class="text-sm text-gray-500 text-center py-4">No job postings</p>
+      <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada lowongan</p>
     </BaseCard>
 
     <!-- Discussion Groups Widget -->
     <BaseCard>
       <template #header>
         <div class="flex items-center justify-between">
-          <h3 class="font-semibold text-gray-900">Suggested Groups</h3>
+          <h3 class="font-semibold text-gray-900">Grup Disarankan</h3>
           <router-link to="/groups" class="text-xs text-blue-600 hover:text-blue-700">
-            View all
+            Lihat semua
           </router-link>
         </div>
       </template>
@@ -81,7 +81,7 @@
           </p>
           <div class="flex items-center gap-2 mt-1">
             <span class="text-xs text-gray-500"
-              >{{ group.MemberCount ?? group.member_count ?? '—' }} members</span
+              >{{ group.MemberCount ?? group.member_count ?? '—' }} anggota</span
             >
             <span class="text-xs text-gray-400">•</span>
             <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded">
@@ -90,16 +90,16 @@
           </div>
         </div>
       </div>
-      <p v-else class="text-sm text-gray-500 text-center py-4">No groups available</p>
+      <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada grup tersedia</p>
     </BaseCard>
 
     <!-- Recent Notifications Widget -->
     <BaseCard>
       <template #header>
         <div class="flex items-center justify-between">
-          <h3 class="font-semibold text-gray-900">Notifications</h3>
+          <h3 class="font-semibold text-gray-900">Notifikasi</h3>
           <router-link to="/notifications" class="text-xs text-blue-600 hover:text-blue-700">
-            View all
+            Lihat semua
           </router-link>
         </div>
       </template>
@@ -121,7 +121,7 @@
           </div>
         </div>
       </div>
-      <p v-else class="text-sm text-gray-500 text-center py-4">No notifications</p>
+      <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada notifikasi</p>
     </BaseCard>
   </div>
 </template>
@@ -184,19 +184,19 @@ const recentNotifications = computed(() => {
 })
 
 const formatDate = (dateString) => {
-  if (!dateString) return 'Date TBD'
+  if (!dateString) return 'Tanggal belum ditentukan'
 
   const date = new Date(dateString)
 
   // Check if date is invalid
   if (Number.isNaN(date.getTime())) {
-    return 'Invalid Date'
+    return 'Tanggal tidak valid'
   }
 
   try {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   } catch (error) {
-    return 'Date Error'
+    return 'Kesalahan tanggal'
   }
 }
 
@@ -208,10 +208,10 @@ const formatTime = (timestamp) => {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 1) return 'Just now'
-  if (diffMins < 60) return `${diffMins}m ago`
-  if (diffHours < 24) return `${diffHours}h ago`
-  if (diffDays < 7) return `${diffDays}d ago`
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  if (diffMins < 1) return 'Baru saja'
+  if (diffMins < 60) return `${diffMins} menit lalu`
+  if (diffHours < 24) return `${diffHours} jam lalu`
+  if (diffDays < 7) return `${diffDays} hari lalu`
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 </script>

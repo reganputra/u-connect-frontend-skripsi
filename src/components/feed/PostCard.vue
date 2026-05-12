@@ -78,7 +78,7 @@
                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                   />
                 </svg>
-                Edit Post
+                Sunting Postingan
               </button>
               <button
                 @click="handleDelete"
@@ -92,7 +92,7 @@
                     d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                   />
                 </svg>
-                Delete Post
+                Hapus Postingan
               </button>
             </template>
             <template v-else>
@@ -108,7 +108,7 @@
                     d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
                   />
                 </svg>
-                Report Post
+                Laporkan Postingan
               </button>
             </template>
           </div>
@@ -128,7 +128,7 @@
           @click.stop="isExpanded = !isExpanded"
           class="text-blue-500 hover:text-blue-700 font-medium text-sm mt-1 focus:outline-none transition-colors"
         >
-          {{ isExpanded ? 'Show less' : '…see more' }}
+          {{ isExpanded ? 'Tampilkan lebih sedikit' : '…lihat selengkapnya' }}
         </button>
       </div>
     </div>
@@ -206,7 +206,7 @@
           @click="$router.push(`/feed/${post.id}`)"
           class="hover:text-gray-600 hover:underline transition-colors"
         >
-          {{ post.commentCount }} {{ post.commentCount === 1 ? 'comment' : 'comments' }}
+          {{ post.commentCount }} komentar
         </button>
       </div>
 
@@ -221,7 +221,7 @@
               ? 'text-green-600 bg-green-50'
               : 'text-gray-500 hover:text-green-600 hover:bg-green-50'
           "
-          title="Upvote"
+          title="Suara +"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -231,7 +231,7 @@
               d="M5 15l7-7 7 7"
             />
           </svg>
-          <span class="hidden sm:inline">Upvote</span>
+          <span class="hidden sm:inline">Suara +</span>
         </button>
 
         <!-- Downvote -->
@@ -243,7 +243,7 @@
               ? 'text-red-500 bg-red-50'
               : 'text-gray-500 hover:text-red-500 hover:bg-red-50'
           "
-          title="Downvote"
+          title="Suara -"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -253,7 +253,7 @@
               d="M19 9l-7 7-7-7"
             />
           </svg>
-          <span class="hidden sm:inline">Downvote</span>
+          <span class="hidden sm:inline">Suara -</span>
         </button>
 
         <!-- Divider -->
@@ -282,7 +282,7 @@
               d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
             />
           </svg>
-          <span>Like</span>
+          <span>Suka</span>
         </button>
 
         <!-- Comment -->
@@ -303,7 +303,7 @@
               d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
             />
           </svg>
-          <span>Comment</span>
+          <span>Komentar</span>
         </button>
       </div>
     </div>
@@ -318,7 +318,7 @@
   </BaseCard>
 
   <!-- ── Edit Post Modal ── -->
-  <BaseModal v-model="showEditModal" title="Edit Post" size="lg">
+  <BaseModal v-model="showEditModal" title="Sunting Postingan" size="lg">
     <div class="space-y-4">
       <textarea
         v-model="editContent"
@@ -327,12 +327,12 @@
       ></textarea>
 
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Category (Optional)</label>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Kategori (Opsional)</label>
         <select
           v-model="editCategory"
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
-          <option :value="null">No category</option>
+          <option :value="null">Tidak ada kategori</option>
           <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
             {{ cat }}
           </option>
@@ -340,7 +340,7 @@
       </div>
 
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Images</label>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Gambar</label>
         <input
           ref="editImageInput"
           type="file"
@@ -362,7 +362,7 @@
             />
           </svg>
           <span class="text-sm text-gray-600"
-            >Add/Replace photos ({{ editImages.length }} selected)</span
+            >Tambah/Ganti foto ({{ editImages.length }} terpilih)</span
           >
         </button>
       </div>
@@ -380,24 +380,24 @@
       </div>
     </div>
     <template #actions>
-      <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
-      <BaseButton variant="primary" @click="submitEdit">Save Changes</BaseButton>
+      <BaseButton variant="secondary" @click="showEditModal = false">Batal</BaseButton>
+      <BaseButton variant="primary" @click="submitEdit">Simpan Perubahan</BaseButton>
     </template>
   </BaseModal>
 
   <!-- ── Report Post Modal ── -->
-  <BaseModal v-model="showReportModal" title="Report Post" size="md">
+  <BaseModal v-model="showReportModal" title="Laporkan Postingan" size="md">
     <div class="space-y-4">
       <p class="text-sm text-gray-600">
-        Please select a reason for reporting this post. Our team will review it shortly.
+        Pilih alasan pelaporan untuk postingan ini. Tim kami akan meninjaunya segera.
       </p>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Reason *</label>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Alasan *</label>
         <select
           v-model="reportReason"
           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
-          <option value="">Select a reason</option>
+          <option value="">Pilih alasan</option>
           <option
             v-for="reason in reportsStore.reportReasons"
             :key="reason.value"
@@ -409,25 +409,25 @@
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-2"
-          >Additional Details (Optional)</label
+          >Keterangan Tambahan (Opsional)</label
         >
         <textarea
           v-model="reportDescription"
-          placeholder="Provide more context about why you're reporting this post..."
+          placeholder="Jelaskan lebih lanjut mengapa Anda melaporkan postingan ini..."
           class="w-full min-h-[100px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
           maxlength="500"
         ></textarea>
-        <p class="text-xs text-gray-500 mt-1">{{ reportDescription.length }}/500 characters</p>
+        <p class="text-xs text-gray-500 mt-1">{{ reportDescription.length }}/500 karakter</p>
       </div>
     </div>
     <template #actions>
-      <BaseButton variant="secondary" @click="closeReportModal">Cancel</BaseButton>
+      <BaseButton variant="secondary" @click="closeReportModal">Batal</BaseButton>
       <BaseButton
         variant="primary"
         @click="submitReport"
         :loading="reportLoading"
         :disabled="!reportReason || (reportReason === 'other' && !reportDescription.trim())"
-        >Submit Report</BaseButton
+        >Kirim Laporan</BaseButton
       >
     </template>
   </BaseModal>
@@ -503,10 +503,10 @@ const formatDate = (dateString) => {
   const days = Math.floor(hours / 24)
 
   if (days > 7) return date.toLocaleDateString()
-  if (days > 0) return `${days}d ago`
-  if (hours > 0) return `${hours}h ago`
-  if (minutes > 0) return `${minutes}m ago`
-  return 'Just now'
+  if (days > 0) return `${days} hari lalu`
+  if (hours > 0) return `${hours} jam lalu`
+  if (minutes > 0) return `${minutes} menit lalu`
+  return 'Baru saja'
 }
 
 const formatCount = (num) => {
@@ -566,7 +566,7 @@ const removeEditImage = (index) => {
 }
 
 const handleDelete = () => {
-  if (confirm('Are you sure you want to delete this post?')) {
+  if (confirm('Apakah Anda yakin ingin menghapus postingan ini?')) {
     postsStore.deletePost(props.post.id)
     showMenu.value = false
   }
@@ -588,13 +588,13 @@ const submitReport = async () => {
       report_type: reportReason.value,
       description: reportDescription.value,
     })
-    showAlert('Thank you for your report. Our team will review it shortly.', 'Success')
+    showAlert('Terima kasih atas laporannya. Tim kami akan meninjaunya segera.', 'Success')
     closeReportModal()
   } catch (e) {
     if (e.status === 409) {
-      showAlert('You have already submitted a pending report for this post.', 'Warning')
+      showAlert('Anda sudah mengirim laporan yang menunggu untuk postingan ini.', 'Warning')
     } else {
-      showAlert(e.message || 'Failed to submit report.', 'Error')
+      showAlert(e.message || 'Gagal mengirim laporan.', 'Error')
     }
   } finally {
     reportLoading.value = false

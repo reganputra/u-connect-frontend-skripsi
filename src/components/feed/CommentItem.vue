@@ -38,7 +38,7 @@
           @click="showReplyForm = !showReplyForm"
           class="text-xs font-medium text-gray-600 hover:underline"
         >
-          Reply
+          Balas
         </button>
       </div>
 
@@ -58,13 +58,13 @@
         <div class="flex-1">
           <textarea
             v-model="replyText"
-            placeholder="Write a reply..."
+            placeholder="Tulis balasan..."
             class="w-full p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             rows="2"
           ></textarea>
           <div class="flex justify-end gap-2 mt-1">
             <BaseButton size="sm" variant="secondary" @click="showReplyForm = false">
-              Cancel
+              Batal
             </BaseButton>
             <BaseButton
               size="sm"
@@ -72,7 +72,7 @@
               @click="submitReply"
               :disabled="!replyText.trim()"
             >
-              Reply
+              Kirim
             </BaseButton>
           </div>
         </div>
@@ -98,8 +98,8 @@
               d="M19 9l-7 7-7-7"
             />
           </svg>
-          {{ showReplies ? 'Hide' : 'View' }} {{ replies.length }}
-          {{ replies.length === 1 ? 'reply' : 'replies' }}
+          {{ showReplies ? 'Sembunyikan' : 'Lihat' }} {{ replies.length }}
+          {{ replies.length === 1 ? 'balasan' : 'balasan' }}
         </button>
 
         <div
@@ -180,13 +180,13 @@ const formatDate = (dateString) => {
   if (days > 7) {
     return date.toLocaleDateString()
   } else if (days > 0) {
-    return `${days}d ago`
+    return `${days} hari lalu`
   } else if (hours > 0) {
-    return `${hours}h ago`
+    return `${hours} jam lalu`
   } else if (minutes > 0) {
-    return `${minutes}m ago`
+    return `${minutes} menit lalu`
   } else {
-    return 'Just now'
+    return 'Baru saja'
   }
 }
 
