@@ -4,7 +4,7 @@ import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
 import { showAlert } from '@/utils/alert.js'
 
-const WS_BASE_URL = import.meta.env.VITE_WS_URL
+const WS_BASE_URL = import.meta.env.VITE_WS_URL || 'wss://localhost:8080'
 const MAX_RETRIES = 5
 const BASE_DELAY_MS = 1_000
 
@@ -94,15 +94,29 @@ export const useMessagesStore = defineStore('messages', () => {
             (msg.SenderID === authId && msg.ReceiverID === activePartnerId.value)
 
           if (isRelevant) {
-            const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
-            if (!exists) activeConversationHistory.value.push(msg)
+            // Check if this is a message sent by the current user (optimistic update)
+            if (msg.SenderID === authId) {
+              // Find and replace the temporary optimistic message
+              const tempIndex = activeConversationHistory.value.findIndex(
+                (m) => m.SenderID === authId && m.Content === msg.Content && m.ID !== msg.ID,
+              )
+              if (tempIndex !== -1) {
+                activeConversationHistory.value[tempIndex] = msg
+              } else {
+                const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
+                if (!exists) activeConversationHistory.value.push(msg)
+              }
+            } else {
+              const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
+              if (!exists) activeConversationHistory.value.push(msg)
+            }
             if (msg.ReceiverID === authId) markAsRead(activePartnerId.value)
           }
 
           fetchConversations()
           fetchUnreadCount()
         } else if (payload.type === 'error') {
-          showAlert('Chat Error: ' + payload.message, 'Error')
+          showAlert('Kesalahan Chat: ' + payload.message, 'Error')
         }
       } catch (e) {}
     }
@@ -137,12 +151,14 @@ export const useMessagesStore = defineStore('messages', () => {
   }
 
   // Returns null on success, error string on failure
-  const sendMessage = (receiverID, content) => {
+  const sendMessage = (receiverID, content, replyToId = null) => {
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ receiver_id: parseInt(receiverID), content }))
+      const payload = { receiver_id: parseInt(receiverID), content }
+      if (replyToId) payload.reply_to_id = replyToId
+      ws.send(JSON.stringify(payload))
       return null
     }
-    return 'WebSocket disconnected — click Reconnect to restore the connection.'
+    return 'Koneksi WebSocket terputus — klik Sambungkan ulang untuk memulihkan koneksi.'
   }
 
   return {

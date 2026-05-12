@@ -10,8 +10,12 @@ export const useReportsStore = defineStore('reports', () => {
   const loading = ref(false)
   const error = ref(null)
 
-  const clearError = () => { error.value = null }
-  const setError = (e) => { error.value = e?.message || 'An error occurred' }
+  const clearError = () => {
+    error.value = null
+  }
+  const setError = (e) => {
+    error.value = e?.message || 'Terjadi kesalahan'
+  }
 
   // --- Admin: Fetch all reports ---
   const fetchAllReports = async ({ status = '', page = 1, limit = 10 } = {}) => {
@@ -95,12 +99,20 @@ export const useReportsStore = defineStore('reports', () => {
       // API returns { total, page, limit, reports: [] }
       if (data?.reports) {
         reports.value = data.reports
-        pagination.value = { total: data.total ?? 0, page: data.page ?? page, limit: data.limit ?? limit }
+        pagination.value = {
+          total: data.total ?? 0,
+          page: data.page ?? page,
+          limit: data.limit ?? limit,
+        }
       } else if (Array.isArray(data)) {
         reports.value = data
       } else {
         reports.value = data?.data || []
-        pagination.value = { total: data?.total ?? 0, page: data?.page ?? page, limit: data?.limit ?? limit }
+        pagination.value = {
+          total: data?.total ?? 0,
+          page: data?.page ?? page,
+          limit: data?.limit ?? limit,
+        }
       }
     } catch (e) {
       setError(e)
@@ -112,7 +124,7 @@ export const useReportsStore = defineStore('reports', () => {
 
   // --- Helpers ---
   const _updateLocalReport = (id, updates) => {
-    const idx = reports.value.findIndex(r => r.ID === id || r.id === id)
+    const idx = reports.value.findIndex((r) => r.ID === id || r.id === id)
     if (idx !== -1) reports.value[idx] = { ...reports.value[idx], ...updates }
     if (reportDetail.value && (reportDetail.value.ID === id || reportDetail.value.id === id)) {
       reportDetail.value = { ...reportDetail.value, ...updates }
@@ -132,10 +144,17 @@ export const useReportsStore = defineStore('reports', () => {
   ]
 
   return {
-    reports, reportDetail, pagination, loading, error,
+    reports,
+    reportDetail,
+    pagination,
+    loading,
+    error,
     reportReasons,
-    fetchAllReports, fetchReportDetail,
-    resolveReport, rejectReport,
-    submitReport, fetchMyReports,
+    fetchAllReports,
+    fetchReportDetail,
+    resolveReport,
+    rejectReport,
+    submitReport,
+    fetchMyReports,
   }
 })

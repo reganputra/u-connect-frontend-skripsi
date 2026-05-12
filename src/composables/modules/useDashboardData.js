@@ -45,10 +45,6 @@ export function useDashboardData() {
   // Data getters
   const myJobApplications = computed(() => jobsStore.myApplications)
   const myJobPostings = computed(() => jobsStore.myOwnedJobs)
-  const myThreads = computed(() => {
-    if (!authStore.user) return []
-    return forumStore.threads.filter((thread) => thread.author?.id === authStore.user.id)
-  })
   const myEvents = computed(() => eventsStore.myOwnedEvents)
   const myRegisteredEvents = computed(() => eventsStore.myRegisteredEvents)
   const myJoinedGroups = computed(() => groupsStore.joinedGroups)
@@ -97,12 +93,6 @@ export function useDashboardData() {
         count: myOwnedGroups.value?.length || 0,
       })
     }
-
-    t.push({
-      id: 'threads',
-      label: 'My Threads',
-      count: myThreads.value?.length || 0,
-    })
 
     return t
   })
@@ -189,7 +179,6 @@ export function useDashboardData() {
     tabs,
     myJobApplications,
     myJobPostings,
-    myThreads,
     myEvents,
     myRegisteredEvents,
     myJoinedGroups,

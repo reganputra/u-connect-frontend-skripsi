@@ -76,15 +76,12 @@ export const useUserStore = defineStore('user', () => {
       }
       return activitySummary.value
     } catch (e) {
-      console.error('Failed to fetch activity summary:', e)
+      console.error('Gagal mengambil ringkasan aktivitas:', e)
       return null
     }
   }
 
   const fetchMyProfile = async (role) => {
-    if (role === 'partner') {
-      return fetchCompanyProfile()
-    }
     try {
       const res = await apiFetch('/api/profile')
       profile.value = adaptApiProfileToUI(res.data)
@@ -230,7 +227,7 @@ export const useUserStore = defineStore('user', () => {
       followersOf.value[userId] = res?.data || []
       return followersOf.value[userId]
     } catch (e) {
-      console.error('Failed to fetch followers', e)
+      console.error('Gagal mengambil pengikut', e)
       return []
     }
   }
@@ -241,7 +238,7 @@ export const useUserStore = defineStore('user', () => {
       followingOf.value[userId] = res?.data || []
       return followingOf.value[userId]
     } catch (e) {
-      console.error('Failed to fetch following', e)
+      console.error('Gagal mengambil yang diikuti', e)
       return []
     }
   }
@@ -254,7 +251,7 @@ export const useUserStore = defineStore('user', () => {
       await fetchFollowers(targetId)
       return true
     } catch (e) {
-      console.error('Failed to follow user', e)
+      console.error('Gagal mengikuti pengguna', e)
       return false
     }
   }
@@ -265,7 +262,7 @@ export const useUserStore = defineStore('user', () => {
       await fetchFollowers(targetId)
       return true
     } catch (e) {
-      console.error('Failed to unfollow user', e)
+      console.error('Gagal berhenti mengikuti pengguna', e)
       return false
     }
   }

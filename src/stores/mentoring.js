@@ -4,24 +4,28 @@ import { apiFetch } from '@/utils/api'
 
 export const useMentoringStore = defineStore('mentoring', () => {
   // ─── State ───────────────────────────────────────────────────────────────
-  const myMentorProfile   = ref(null)   // alumni: own mentor profile (UserProfile shape)
-  const incomingRequests  = ref([])     // alumni: all requests sent to me
-  const mentees           = ref([])     // alumni: approved mentees (MentorRequest records)
-  const mentorSessions    = ref([])     // alumni: sessions where I am mentor
+  const myMentorProfile = ref(null) // alumni: own mentor profile (UserProfile shape)
+  const incomingRequests = ref([]) // alumni: all requests sent to me
+  const mentees = ref([]) // alumni: approved mentees (MentorRequest records)
+  const mentorSessions = ref([]) // alumni: sessions where I am mentor
 
-  const mentors           = ref([])     // student: paginated mentor list
-  const mentorsTotal      = ref(0)
-  const recommendations   = ref([])     // student: CBF ranked list
-  const myRequests        = ref([])     // student: all requests I sent
-  const myApprovedMentors = ref([])     // student: approved mentors
-  const studentSessions   = ref([])     // student: sessions where I am student
+  const mentors = ref([]) // student: paginated mentor list
+  const mentorsTotal = ref(0)
+  const recommendations = ref([]) // student: CBF ranked list
+  const myRequests = ref([]) // student: all requests I sent
+  const myApprovedMentors = ref([]) // student: approved mentors
+  const studentSessions = ref([]) // student: sessions where I am student
 
   const loading = ref(false)
-  const error   = ref(null)
+  const error = ref(null)
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
-  const setError = (e) => { error.value = e?.message || 'An error occurred' }
-  const clearError = () => { error.value = null }
+  const setError = (e) => {
+    error.value = e?.message || 'Terjadi kesalahan'
+  }
+  const clearError = () => {
+    error.value = null
+  }
 
   // ─── Alumni / Mentor Actions ──────────────────────────────────────────────
 
@@ -176,7 +180,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
     return res?.data || null
   }
 
-  const fetchRecommendations = async ({ q = '', top = 10 } = {}) => {
+  const fetchRecommendations = async ({ q = '', top = 5 } = {}) => {
     clearError()
     loading.value = true
     try {
@@ -184,7 +188,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
       if (q) {
         res = await apiFetch(`/api/mentors/recommend/search`, {
           method: 'POST',
-          body: JSON.stringify({ query: q, top })
+          body: JSON.stringify({ query: q, top }),
         })
       } else {
         res = await apiFetch(`/api/mentors/recommend?top=${top}`)
@@ -263,20 +267,40 @@ export const useMentoringStore = defineStore('mentoring', () => {
 
   return {
     // State
-    myMentorProfile, incomingRequests, mentees, mentorSessions,
-    mentors, mentorsTotal, recommendations,
-    myRequests, myApprovedMentors, studentSessions,
-    loading, error,
+    myMentorProfile,
+    incomingRequests,
+    mentees,
+    mentorSessions,
+    mentors,
+    mentorsTotal,
+    recommendations,
+    myRequests,
+    myApprovedMentors,
+    studentSessions,
+    loading,
+    error,
     // Alumni actions
-    registerAsMentor, fetchMentorProfile, updateMentorProfile, unregisterAsMentor,
-    fetchIncomingRequests, approveRequest, rejectRequest,
+    registerAsMentor,
+    fetchMentorProfile,
+    updateMentorProfile,
+    unregisterAsMentor,
+    fetchIncomingRequests,
+    approveRequest,
+    rejectRequest,
     fetchMentees,
     endMentorship,
-    createSession, fetchMentorSessions, updateSession,
+    createSession,
+    fetchMentorSessions,
+    updateSession,
     // Student actions
-    fetchAvailableMentors, fetchMentorDetail, fetchRecommendations,
-    requestMentoring, withdrawRequest,
-    fetchMyApprovedMentors, fetchMyRequests,
-    createStudentSession, fetchStudentSessions,
+    fetchAvailableMentors,
+    fetchMentorDetail,
+    fetchRecommendations,
+    requestMentoring,
+    withdrawRequest,
+    fetchMyApprovedMentors,
+    fetchMyRequests,
+    createStudentSession,
+    fetchStudentSessions,
   }
 })
