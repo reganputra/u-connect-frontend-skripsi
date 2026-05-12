@@ -2,12 +2,12 @@
   <div v-if="job" class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Manage Applicants</h1>
-        <p class="text-gray-600">For {{ job.title }}</p>
-        <p class="text-xs text-gray-400 mt-1">Withdrawn applications are not shown here.</p>
+        <h1 class="text-2xl font-bold text-gray-900">Kelola Pelamar</h1>
+        <p class="text-gray-600">Untuk {{ job.title }}</p>
+        <p class="text-xs text-gray-400 mt-1">Lamaran yang ditarik tidak ditampilkan di sini.</p>
       </div>
       <router-link :to="`/jobs/${job.id}`">
-        <BaseButton variant="secondary">Back to Job</BaseButton>
+        <BaseButton variant="secondary">Kembali ke Lowongan</BaseButton>
       </router-link>
     </div>
 
@@ -35,7 +35,7 @@
             </div>
             <div>
               <h3 class="text-lg font-semibold text-gray-900">
-                {{ applicant.applicant?.name || 'Unknown Applicant' }}
+                {{ applicant.applicant?.name || 'Pelamar Tidak Diketahui' }}
               </h3>
               <p class="text-sm text-gray-600">{{ applicant.applicant?.email }}</p>
               <div class="mt-2 flex items-center gap-2">
@@ -43,7 +43,7 @@
                   {{ formatStatus(applicant.status) }}
                 </span>
                 <span class="text-xs text-gray-500">
-                  Applied {{ formatDate(applicant.createdAt) }}
+                  Melamar {{ formatDate(applicant.createdAt) }}
                 </span>
               </div>
             </div>
@@ -63,7 +63,7 @@
                   d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              View CV
+              Lihat CV
             </button>
             <router-link
               :to="`/profile/${applicant.userId}`"
@@ -77,7 +77,7 @@
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                 />
               </svg>
-              View Profile
+              Lihat Profil
             </router-link>
           </div>
         </div>
@@ -85,7 +85,7 @@
         <div class="mt-4 pt-4 border-t border-gray-100">
           <div v-if="applicant.coverLetter" class="mb-4">
             <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-              Cover Letter
+              Surat Lamaran
             </h4>
             <p class="text-gray-700 text-sm whitespace-pre-wrap">{{ applicant.coverLetter }}</p>
           </div>
@@ -98,10 +98,10 @@
               class="input py-1 px-2 w-auto text-sm"
               :disabled="jobsStore.loading"
             >
-              <option value="pending">Pending</option>
-              <option value="reviewed">Reviewed</option>
-              <option value="accepted">Accepted</option>
-              <option value="rejected">Rejected</option>
+              <option value="pending">Menunggu</option>
+              <option value="reviewed">Ditinjau</option>
+              <option value="accepted">Diterima</option>
+              <option value="rejected">Ditolak</option>
             </select>
           </div>
         </div>
@@ -109,8 +109,8 @@
 
       <EmptyState
         v-if="jobsStore.applicants.length === 0"
-        title="No applicants yet"
-        message="Wait for candidates to apply."
+        title="Belum ada pelamar"
+        message="Tunggu kandidat melamar."
       />
     </div>
   </div>
@@ -179,13 +179,13 @@ const getStatusBadge = (status) => {
 
 const formatStatus = (status) => {
   if (!status) return ''
-  if (status === 'withdrawn') return 'Withdrawn'
+  if (status === 'withdrawn') return 'Ditarik'
   return status.charAt(0).toUpperCase() + status.slice(1)
 }
 
 const formatDate = (dateString) => {
   if (!dateString) return ''
-  return new Date(dateString).toLocaleDateString()
+  return new Date(dateString).toLocaleDateString('id-ID')
 }
 
 const updateStatus = async (applicationId, newStatus) => {
@@ -195,7 +195,7 @@ const updateStatus = async (applicationId, newStatus) => {
     // or just rely on the fact that the store update preserves the signed URL
     // unless the backend response for PUT status also returns a signed URL.
   } catch (error) {
-    alert(error.message || 'Failed to update status')
+    alert(error.message || 'Gagal memperbarui status')
   }
 }
 </script>

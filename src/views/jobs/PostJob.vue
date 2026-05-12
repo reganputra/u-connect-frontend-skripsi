@@ -16,11 +16,12 @@
             d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
           />
         </svg>
-        <h2 class="text-2xl font-bold text-gray-900 mb-2">Access Restricted</h2>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Akses Terbatas</h2>
         <p class="text-gray-600 mb-6">
-          Only alumni and partners can post job listings. Students can browse and apply for jobs.
+          Hanya alumni dan mitra yang dapat memposting lowongan pekerjaan. Mahasiswa dapat melihat
+          dan melamar pekerjaan.
         </p>
-        <BaseButton variant="primary" @click="$router.push('/jobs')"> Browse Jobs </BaseButton>
+        <BaseButton variant="primary" @click="$router.push('/jobs')"> Lihat Lowongan </BaseButton>
       </div>
     </BaseCard>
   </div>
@@ -29,13 +30,15 @@
   <div v-else class="max-w-3xl mx-auto">
     <BaseCard>
       <template #header>
-        <h2 class="text-2xl font-bold">Post a Job</h2>
+        <h2 class="text-2xl font-bold">Posting Lowongan</h2>
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Job Image -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2"> Job Image (optional) </label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Gambar Lowongan (opsional)
+          </label>
           <div class="flex items-center gap-4">
             <img v-if="imagePreview" :src="imagePreview" class="w-20 h-20 object-cover rounded" />
             <input
@@ -66,11 +69,11 @@
             />
           </svg>
           <div>
-            <p class="text-sm font-medium text-amber-800">Company profile required</p>
+            <p class="text-sm font-medium text-amber-800">Profil perusahaan diperlukan</p>
             <p class="text-sm text-amber-700 mt-0.5">
-              You need to set up a company profile before posting jobs.
+              Anda perlu mengatur profil perusahaan sebelum memposting lowongan.
               <router-link to="/profile/company/edit" class="underline font-medium"
-                >Set up now →</router-link
+                >Atur sekarang →</router-link
               >
             </p>
           </div>
@@ -79,15 +82,15 @@
         <BaseInput
           id="title"
           v-model="form.title"
-          label="Job Title"
-          placeholder="e.g., Senior Frontend Developer"
+          label="Judul Pekerjaan"
+          placeholder="contoh: Senior Frontend Developer"
           required
         />
 
         <!-- Company Name: auto-filled & read-only for partners -->
         <div>
           <label for="company" class="block text-sm font-medium text-gray-700 mb-2">
-            Company Name <span class="text-red-500">*</span>
+            Nama Perusahaan <span class="text-red-500">*</span>
           </label>
           <input
             id="company"
@@ -96,24 +99,24 @@
             class="input"
             :readonly="authStore.user?.role === 'partner'"
             :class="{ 'bg-gray-50 cursor-not-allowed': authStore.user?.role === 'partner' }"
-            placeholder="Company name"
+            placeholder="Nama perusahaan"
             required
           />
           <p v-if="authStore.user?.role === 'partner'" class="mt-1 text-xs text-gray-500">
-            Automatically set from your company profile.
+            Otomatis diatur dari profil perusahaan Anda.
           </p>
         </div>
 
         <div class="mb-4">
           <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
-            Job Description <span class="text-red-500">*</span>
+            Deskripsi Pekerjaan <span class="text-red-500">*</span>
           </label>
           <textarea
             id="description"
             v-model="form.description"
             rows="6"
             class="input"
-            placeholder="Describe the role, responsibilities, salary info, and what makes this opportunity great..."
+            placeholder="Jelaskan peran, tanggung jawab, info gaji, dan apa yang membuat kesempatan ini hebat..."
             required
           ></textarea>
         </div>
@@ -122,17 +125,17 @@
           <BaseInput
             id="location"
             v-model="form.location"
-            label="Location"
-            placeholder="e.g., Jakarta, Remote"
+            label="Lokasi"
+            placeholder="contoh: Jakarta, Remote"
             required
           />
 
           <div class="mb-4">
             <label for="jobType" class="block text-sm font-medium text-gray-700 mb-2">
-              Job Type <span class="text-red-500">*</span>
+              Jenis Pekerjaan <span class="text-red-500">*</span>
             </label>
             <select id="jobType" v-model="form.job_type" class="input" required>
-              <option value="">Select job type</option>
+              <option value="">Pilih jenis pekerjaan</option>
               <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
                 {{ formatType(type) }}
               </option>
@@ -144,12 +147,12 @@
           <BaseInput
             id="salary_range"
             v-model="form.salary_range"
-            label="Salary Range (optional)"
-            placeholder="e.g., 5.000.000 - 8.000.000"
+            label="Rentang Gaji (opsional)"
+            placeholder="contoh: 5.000.000 - 8.000.000"
           />
           <div>
             <label for="openings" class="block text-sm font-medium text-gray-700 mb-2">
-              Number of Openings
+              Jumlah Posisi
             </label>
             <input
               id="openings"
@@ -160,17 +163,17 @@
               placeholder="1"
             />
             <p class="mt-1 text-xs text-gray-500">
-              Defaults to 1. Position closes automatically when filled.
+              Default ke 1. Posisi otomatis ditutup saat terisi.
             </p>
           </div>
         </div>
 
         <div class="flex justify-end gap-3 pt-4">
           <BaseButton type="button" variant="secondary" @click="$router.push('/jobs')">
-            Cancel
+            Batal
           </BaseButton>
           <BaseButton type="submit" variant="primary" :loading="jobsStore.loading">
-            Post Job
+            Posting Lowongan
           </BaseButton>
         </div>
       </form>
@@ -181,7 +184,7 @@
       v-model="showCropper"
       :src="cropperSrc"
       :aspect-ratio="1"
-      title="Crop Company Logo"
+      title="Potong Logo Perusahaan"
       :show-skip="true"
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
@@ -291,7 +294,7 @@ const handleSubmit = async () => {
     await jobsStore.postJob(formData)
     router.push('/jobs')
   } catch (error) {
-    showAlert(error.message || 'Failed to post job', 'Error')
+    showAlert(error.message || 'Gagal memposting lowongan', 'Error')
   }
 }
 

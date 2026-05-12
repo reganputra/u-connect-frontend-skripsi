@@ -3,18 +3,18 @@
     <!-- Sidebar Filters (Left) -->
     <aside class="w-full lg:w-64 flex-shrink-0 space-y-6">
       <div class="flex items-center justify-between mb-2">
-        <h1 class="text-3xl font-bold text-gray-900">Jobs</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Lowongan</h1>
       </div>
 
       <div class="space-y-6">
         <!-- Search -->
         <div>
-          <label class="block text-sm font-semibold text-gray-900 mb-3">Search</label>
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Cari</label>
           <div class="relative">
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Job title or company..."
+              placeholder="Judul lowongan atau perusahaan..."
               class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50"
               @input="debouncedSearch"
             />
@@ -38,7 +38,7 @@
 
         <!-- Job Type Checkboxes -->
         <div>
-          <label class="block text-sm font-semibold text-gray-900 mb-3">Job Type</label>
+          <label class="block text-sm font-semibold text-gray-900 mb-3">Jenis Lowongan</label>
           <div class="space-y-2">
             <label class="flex items-center gap-3 cursor-pointer group">
               <input
@@ -48,7 +48,7 @@
                 class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                 @change="handleSearch"
               />
-              <span class="text-gray-700 group-hover:text-gray-900">All Types</span>
+              <span class="text-gray-700 group-hover:text-gray-900">Semua Jenis</span>
             </label>
             <label
               v-for="type in jobsStore.jobTypes"
@@ -81,7 +81,7 @@
                 class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                 @change="handleSearch"
               />
-              <span class="text-gray-700 group-hover:text-gray-900">All Statuses</span>
+              <span class="text-gray-700 group-hover:text-gray-900">Semua Status</span>
             </label>
             <label class="flex items-center gap-3 cursor-pointer group">
               <input
@@ -91,7 +91,7 @@
                 class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                 @change="handleSearch"
               />
-              <span class="text-gray-700 group-hover:text-gray-900">Open</span>
+              <span class="text-gray-700 group-hover:text-gray-900">Buka</span>
             </label>
             <label class="flex items-center gap-3 cursor-pointer group">
               <input
@@ -101,7 +101,7 @@
                 class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                 @change="handleSearch"
               />
-              <span class="text-gray-700 group-hover:text-gray-900">Filled</span>
+              <span class="text-gray-700 group-hover:text-gray-900">Terisi</span>
             </label>
             <label class="flex items-center gap-3 cursor-pointer group">
               <input
@@ -111,7 +111,7 @@
                 class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
                 @change="handleSearch"
               />
-              <span class="text-gray-700 group-hover:text-gray-900">Closed</span>
+              <span class="text-gray-700 group-hover:text-gray-900">Tutup</span>
             </label>
           </div>
         </div>
@@ -122,13 +122,13 @@
     <main class="flex-1 space-y-6">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold text-gray-900">
-          Featured <span class="text-blue-500">jobs</span>
+          Featured <span class="text-blue-500">lowongan</span>
         </h2>
         <router-link v-if="authStore.user?.role !== 'student'" to="/jobs/post">
           <button
             class="text-blue-600 font-semibold text-sm hover:text-blue-700 transition-colors flex items-center gap-1"
           >
-            Post a Job
+            Posting Lowongan
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -187,7 +187,7 @@
                 {{ job.title }}
               </h3>
               <p class="text-sm text-gray-500 mb-3 line-clamp-1">
-                {{ job.companyName || 'Unknown Company' }}
+                {{ job.companyName || 'Perusahaan Tidak Diketahui' }}
                 <span v-if="job.location" class="mx-1">•</span>
                 {{ job.location }}
               </p>
@@ -216,8 +216,8 @@
 
         <EmptyState
           v-if="jobsStore.jobs.length === 0"
-          title="No jobs found"
-          message="Try adjusting your search or filters"
+          title="Tidak ada lowongan ditemukan"
+          message="Coba sesuaikan pencarian atau filter Anda"
         />
 
         <!-- Pagination -->
@@ -300,9 +300,9 @@ const formatType = (type) => {
 
 const formatStatus = (status) => {
   if (!status) return ''
-  if (status === 'open') return 'Open'
-  if (status === 'filled') return 'Filled'
-  return 'Closed'
+  if (status === 'open') return 'Buka'
+  if (status === 'filled') return 'Terisi'
+  return 'Tutup'
 }
 
 const getStatusPillClass = (status) => {
@@ -317,10 +317,10 @@ const formatDate = (dateString) => {
   const now = new Date()
   const diffInDays = Math.floor((now - date) / (1000 * 60 * 60 * 24))
 
-  if (diffInDays === 0) return 'Today'
-  if (diffInDays === 1) return 'Yesterday'
-  if (diffInDays < 7) return `${diffInDays} days ago`
-  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)}w ago`
+  if (diffInDays === 0) return 'Hari ini'
+  if (diffInDays === 1) return 'Kemarin'
+  if (diffInDays < 7) return `${diffInDays} hari yang lalu`
+  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} minggu yang lalu`
   return date.toLocaleDateString()
 }
 </script>
