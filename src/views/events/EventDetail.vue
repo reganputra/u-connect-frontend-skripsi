@@ -6,11 +6,13 @@
 
     <BaseCard v-else-if="!event">
       <EmptyState
-        title="Event not found"
-        message="The event may have been deleted or is unavailable."
+        title="Acara tidak ditemukan"
+        message="Acara mungkin telah dihapus atau tidak tersedia."
       />
       <div class="mt-4 flex justify-center">
-        <BaseButton variant="secondary" @click="router.push('/events')">Back to Events</BaseButton>
+        <BaseButton variant="secondary" @click="router.push('/events')"
+          >Kembali ke Acara</BaseButton
+        >
       </div>
     </BaseCard>
 
@@ -61,7 +63,7 @@
             </div>
 
             <div class="prose max-w-none text-gray-700 text-lg leading-relaxed whitespace-pre-wrap">
-              {{ event.description || 'No description provided.' }}
+              {{ event.description || 'Tidak ada deskripsi yang disediakan.' }}
             </div>
           </div>
         </BaseCard>
@@ -70,14 +72,14 @@
         <BaseCard>
           <template #header>
             <div class="flex items-center justify-between gap-3">
-              <h2 class="text-2xl font-bold text-gray-900">Event Agenda</h2>
+              <h2 class="text-2xl font-bold text-gray-900">Agenda Acara</h2>
               <BaseButton
                 v-if="isOwner"
                 variant="outline"
                 size="sm"
                 @click="openAgendaFormForCreate"
               >
-                Add Agenda
+                Tambah Agenda
               </BaseButton>
             </div>
           </template>
@@ -118,31 +120,31 @@
                     :loading="agendaDeletingId === agenda.id"
                     @click="handleDeleteAgenda(agenda.id)"
                   >
-                    Delete
+                    Hapus
                   </BaseButton>
                 </div>
               </div>
             </div>
           </div>
-          <EmptyState v-else title="No agenda yet" message="Agenda items will appear here." />
+          <EmptyState v-else title="Belum ada agenda" message="Item agenda akan muncul di sini." />
         </BaseCard>
 
         <!-- Participants Section -->
         <BaseCard>
           <template #header>
-            <h2 class="text-2xl font-bold text-gray-900">Participants ({{ participantsCount }})</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Peserta ({{ participantsCount }})</h2>
           </template>
 
           <template v-if="isOwner">
             <div class="flex items-center justify-between mb-4">
-              <p class="text-sm text-gray-600">Total: {{ participantsCount }} participants</p>
+              <p class="text-sm text-gray-600">Total: {{ participantsCount }} peserta</p>
               <BaseButton
                 v-if="participantsCount > 0"
                 variant="outline"
                 size="sm"
                 @click="showParticipantsModal = true"
               >
-                View All Participants
+                Lihat Semua Peserta
               </BaseButton>
             </div>
             <div
@@ -173,15 +175,15 @@
             </div>
             <EmptyState
               v-else
-              title="No participants yet"
-              message="Be the first one to register for this event."
+              title="Belum ada peserta"
+              message="Jadilah yang pertama mendaftar untuk acara ini."
             />
           </template>
 
           <template v-else>
             <div class="flex items-center justify-between mb-4">
               <p class="text-sm text-gray-600">
-                {{ participantsCount }} people registered for this event
+                {{ participantsCount }} orang mendaftar untuk acara ini
               </p>
               <BaseButton
                 v-if="participantsCount > 0"
@@ -189,7 +191,7 @@
                 size="sm"
                 @click="showParticipantsModal = true"
               >
-                View All Participants
+                Lihat Semua Peserta
               </BaseButton>
             </div>
             <div v-if="displayedParticipants.length" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -216,12 +218,12 @@
               </div>
             </div>
             <p v-if="participantsData.length > 5" class="text-xs text-gray-500 mt-4 text-center">
-              Showing top 5 of {{ participantsCount }} participants
+              Menampilkan 5 teratas dari {{ participantsCount }} peserta
             </p>
             <EmptyState
               v-if="!participantsData.length"
-              title="No participants yet"
-              message="Be the first one to register for this event."
+              title="Belum ada peserta"
+              message="Jadilah yang pertama mendaftar untuk acara ini."
             />
           </template>
         </BaseCard>
@@ -242,13 +244,13 @@
                     :disabled="isRegisterDisabled"
                     @click="handleRSVP"
                   >
-                    Register Now
+                    Daftar Sekarang
                   </BaseButton>
                   <p
                     v-if="isRegisterDisabled"
                     class="text-sm text-red-500 text-center mt-3 font-medium"
                   >
-                    Registration is unavailable for this event.
+                    Pendaftaran tidak tersedia untuk acara ini.
                   </p>
                 </template>
                 <div v-else class="space-y-4">
@@ -268,7 +270,7 @@
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    <p class="font-bold text-green-800 text-lg">You are registered!</p>
+                    <p class="font-bold text-green-800 text-lg">Anda sudah terdaftar!</p>
                   </div>
                   <BaseButton
                     variant="danger"
@@ -276,13 +278,13 @@
                     :loading="submitting"
                     @click="handleCancelRSVP"
                   >
-                    Cancel Registration
+                    Batalkan Pendaftaran
                   </BaseButton>
                 </div>
               </div>
               <div v-else-if="!isOwner">
                 <BaseButton variant="secondary" class="w-full py-3" disabled
-                  >Log in as Student to Register</BaseButton
+                  >Masuk sebagai Mahasiswa untuk Mendaftar</BaseButton
                 >
               </div>
             </div>
@@ -290,7 +292,7 @@
             <hr v-if="canRegister || !isOwner" class="border-gray-200 mb-6" />
 
             <!-- Event Summary -->
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Event Summary</h3>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Ringkasan Acara</h3>
             <ul class="space-y-4">
               <li class="flex items-start gap-3">
                 <svg
@@ -308,7 +310,7 @@
                 </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                    Date & Time
+                    Tanggal & Waktu
                   </p>
                   <p class="text-sm font-medium text-gray-900 mt-0.5">
                     {{ formatDate(event.startTime) }}
@@ -337,7 +339,7 @@
                   />
                 </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Location</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Lokasi</p>
                   <p class="text-sm font-medium text-gray-900 mt-0.5">
                     {{ event.location || '-' }}
                   </p>
@@ -360,7 +362,7 @@
                 </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                    Organizer
+                    Penyelenggara
                   </p>
                   <p class="text-sm font-medium text-gray-900 mt-0.5">
                     {{ event.organizer || '-' }}
@@ -384,10 +386,10 @@
                 </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                    Availability
+                    Ketersediaan
                   </p>
                   <p class="text-sm font-medium text-gray-900 mt-0.5">
-                    {{ participantsCount }} / {{ event.capacity || 'Unlimited' }} registered
+                    {{ participantsCount }} / {{ event.capacity || 'Tidak Terbatas' }} terdaftar
                   </p>
                   <p
                     :class="[
@@ -406,14 +408,14 @@
             <!-- Admin / Owner Actions -->
             <div v-if="isOwner" class="pt-6 mt-6 border-t border-gray-100 space-y-3">
               <BaseButton variant="outline" class="w-full justify-center" @click="openEditModal"
-                >Edit Event</BaseButton
+                >Edit Acara</BaseButton
               >
               <BaseButton
                 variant="danger"
                 class="w-full justify-center"
                 :loading="deleting"
                 @click="handleDelete"
-                >Delete Event</BaseButton
+                >Hapus Acara</BaseButton
               >
             </div>
 
@@ -431,7 +433,7 @@
                     d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                   />
                 </svg>
-                Report this Event
+                Laporkan Acara Ini
               </button>
             </div>
           </BaseCard>
@@ -441,61 +443,61 @@
 
     <!-- Modals -->
     <BaseModal v-model="showEditModal">
-      <template #title>Edit Event</template>
+      <template #title>Edit Acara</template>
       <div class="space-y-4">
-        <BaseInput v-model="editForm.title" label="Title" required />
-        <BaseInput v-model="editForm.organizer" label="Organizer" />
+        <BaseInput v-model="editForm.title" label="Judul" required />
+        <BaseInput v-model="editForm.organizer" label="Penyelenggara" />
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
           <textarea v-model="editForm.description" class="input min-h-28" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput v-model="editForm.startTime" type="datetime-local" label="Start Time" />
-          <BaseInput v-model="editForm.capacity" type="number" min="0" label="Capacity" />
+          <BaseInput v-model="editForm.startTime" type="datetime-local" label="Waktu Mulai" />
+          <BaseInput v-model="editForm.capacity" type="number" min="0" label="Kapasitas" />
         </div>
 
-        <BaseInput v-model="editForm.location" label="Location" />
+        <BaseInput v-model="editForm.location" label="Lokasi" />
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Event Photo</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Foto Acara</label>
           <input type="file" accept="image/*" class="input" @change="handleEditImageUpload" />
         </div>
       </div>
 
       <template #actions>
         <div class="flex justify-end gap-3">
-          <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
+          <BaseButton variant="secondary" @click="showEditModal = false">Batal</BaseButton>
           <BaseButton variant="primary" :loading="updating" @click="handleUpdate"
-            >Save Changes</BaseButton
+            >Simpan Perubahan</BaseButton
           >
         </div>
       </template>
     </BaseModal>
 
     <BaseModal v-model="showAgendaModal">
-      <template #title>{{ agendaForm.id ? 'Edit Agenda' : 'Add Agenda' }}</template>
+      <template #title>{{ agendaForm.id ? 'Edit Agenda' : 'Tambah Agenda' }}</template>
       <div class="space-y-4">
-        <BaseInput v-model="agendaForm.description" label="Description" required />
-        <BaseInput v-model="agendaForm.agendaTime" type="time" label="Time" required />
+        <BaseInput v-model="agendaForm.description" label="Deskripsi" required />
+        <BaseInput v-model="agendaForm.agendaTime" type="time" label="Waktu" required />
       </div>
       <template #actions>
         <div class="flex justify-end gap-3">
-          <BaseButton variant="secondary" @click="showAgendaModal = false">Cancel</BaseButton>
+          <BaseButton variant="secondary" @click="showAgendaModal = false">Batal</BaseButton>
           <BaseButton variant="primary" :loading="agendaSubmitting" @click="handleAgendaSubmit"
-            >Save Agenda</BaseButton
+            >Simpan Agenda</BaseButton
           >
         </div>
       </template>
     </BaseModal>
 
     <BaseModal v-model="showError">
-      <template #title>Action Failed</template>
+      <template #title>Aksi Gagal</template>
       <p class="text-gray-700">{{ errorMessage }}</p>
       <template #actions>
         <div class="flex justify-end">
-          <BaseButton variant="primary" @click="showError = false">Dismiss</BaseButton>
+          <BaseButton variant="primary" @click="showError = false">Tutup</BaseButton>
         </div>
       </template>
     </BaseModal>
@@ -539,9 +541,9 @@
             </div>
           </div>
           <div class="flex-1 pt-1">
-            <p class="text-sm font-medium text-gray-900">Registration Successful!</p>
+            <p class="text-sm font-medium text-gray-900">Pendaftaran Berhasil!</p>
             <p class="mt-1 text-sm text-gray-500">
-              You will be reminded 24 hours before the event starts.
+              Anda akan diingatkan 24 jam sebelum acara dimulai.
             </p>
           </div>
           <button
@@ -668,7 +670,9 @@ const isRegisterDisabled = computed(() => {
   return false
 })
 
-const prettyStatus = computed(() => currentStatus.value.replace('_', ' '))
+const prettyStatus = computed(() =>
+  currentStatus.value.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+)
 
 const statusBadgeClass = computed(() => {
   return (
@@ -682,8 +686,8 @@ const statusBadgeClass = computed(() => {
 })
 
 const seatsLabel = computed(() => {
-  if (!isFinite(remainingSeats.value)) return 'Unlimited seats'
-  return `${remainingSeats.value} seats remaining`
+  if (!isFinite(remainingSeats.value)) return 'Tempat tidak terbatas'
+  return `${remainingSeats.value} tempat tersisa`
 })
 
 const loadEvent = async () => {
@@ -692,7 +696,7 @@ const loadEvent = async () => {
     await eventsStore.fetchEventById(route.params.id)
     await eventsStore.fetchParticipants(route.params.id)
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to load event detail.'
+    errorMessage.value = error?.message || 'Gagal memuat detail acara.'
     showError.value = true
   } finally {
     loadingInitial.value = false
@@ -722,7 +726,7 @@ const handleRSVP = async () => {
       showReminderToast.value = false
     }, 6000)
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to register for event.'
+    errorMessage.value = error?.message || 'Gagal mendaftar untuk acara.'
     showError.value = true
   } finally {
     submitting.value = false
@@ -737,7 +741,7 @@ const handleCancelRSVP = async () => {
     await eventsStore.fetchEventById(route.params.id)
     await eventsStore.fetchParticipants(route.params.id)
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to cancel registration.'
+    errorMessage.value = error?.message || 'Gagal membatalkan pendaftaran.'
     showError.value = true
   } finally {
     submitting.value = false
@@ -779,7 +783,7 @@ const handleUpdate = async () => {
     await loadEvent()
     showEditModal.value = false
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to update event.'
+    errorMessage.value = error?.message || 'Gagal memperbarui acara.'
     showError.value = true
   } finally {
     updating.value = false
@@ -787,14 +791,14 @@ const handleUpdate = async () => {
 }
 
 const handleDelete = async () => {
-  if (!confirm('Delete this event? This action cannot be undone.')) return
+  if (!confirm('Hapus acara ini? Tindakan ini tidak dapat dibatalkan.')) return
 
   deleting.value = true
   try {
     await eventsStore.deleteEvent(route.params.id)
     router.push('/events')
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to delete event.'
+    errorMessage.value = error?.message || 'Gagal menghapus acara.'
     showError.value = true
   } finally {
     deleting.value = false
@@ -823,7 +827,7 @@ const openAgendaFormForEdit = (agenda) => {
 
 const handleAgendaSubmit = async () => {
   if (!agendaForm.value.description || !agendaForm.value.agendaTime) {
-    errorMessage.value = 'Agenda description and time are required.'
+    errorMessage.value = 'Deskripsi dan waktu agenda diperlukan.'
     showError.value = true
     return
   }
@@ -844,7 +848,7 @@ const handleAgendaSubmit = async () => {
     await loadEvent()
     showAgendaModal.value = false
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to save agenda.'
+    errorMessage.value = error?.message || 'Gagal menyimpan agenda.'
     showError.value = true
   } finally {
     agendaSubmitting.value = false
@@ -852,14 +856,14 @@ const handleAgendaSubmit = async () => {
 }
 
 const handleDeleteAgenda = async (agendaId) => {
-  if (!confirm('Delete this agenda item?')) return
+  if (!confirm('Hapus item agenda ini?')) return
 
   agendaDeletingId.value = agendaId
   try {
     await eventsStore.deleteAgenda(agendaId, route.params.id)
     await loadEvent()
   } catch (error) {
-    errorMessage.value = error?.message || 'Failed to delete agenda.'
+    errorMessage.value = error?.message || 'Gagal menghapus agenda.'
     showError.value = true
   } finally {
     agendaDeletingId.value = null
@@ -876,12 +880,12 @@ const handleReport = async (reportData) => {
       description: reportData.description || undefined,
     })
     showReportModal.value = false
-    showAlert('Report submitted successfully.', 'Success')
+    showAlert('Laporan berhasil dikirim.', 'Success')
   } catch (e) {
     if (e.status === 409) {
-      showAlert('You have already submitted a pending report for this event.', 'Warning')
+      showAlert('Anda sudah mengirim laporan tertunda untuk acara ini.', 'Warning')
     } else {
-      errorMessage.value = e.message || 'Failed to submit report.'
+      errorMessage.value = e.message || 'Gagal mengirim laporan.'
       showError.value = true
     }
   } finally {
@@ -895,7 +899,7 @@ const formatDate = (dateString) => {
   const date = new Date(dateString)
   if (Number.isNaN(date.getTime())) return '-'
 
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('id-ID', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -943,7 +947,7 @@ const formatTime = (dateString) => {
   const date = new Date(dateString)
   if (Number.isNaN(date.getTime())) return '-'
 
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString('id-ID', {
     hour: '2-digit',
     minute: '2-digit',
   })
