@@ -34,7 +34,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
         limit: data?.limit ?? limit,
       }
     } catch (err) {
-      console.error('Failed to fetch notifications:', err)
+      console.error('Gagal mengambil notifikasi:', err)
     } finally {
       loading.value = false
     }
@@ -47,16 +47,16 @@ export const useNotificationsStore = defineStore('notifications', () => {
         unreadCount.value = res.data.unread_count
       }
     } catch (err) {
-      console.error('Failed to fetch unread count:', err)
+      console.error('Gagal mengambil jumlah belum dibaca:', err)
     }
   }
 
   function initWebSocket(token) {
     if (ws.value) return // already connected
-    
+
     const wsUrl = API_BASE_URL.replace(/^http/, 'ws') + `/api/ws?token=${token}`
     const socket = new WebSocket(wsUrl)
-    
+
     socket.onopen = () => {
       console.log('WebSocket connected')
     }
@@ -68,7 +68,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
           handleIncomingNotification(msg.data)
         }
       } catch (err) {
-        console.error('Failed to parse WS message:', err)
+        console.error('Gagal mem-parsing pesan WS:', err)
       }
     }
 
@@ -90,7 +90,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
   function handleIncomingNotification(data) {
     // Prevent duplicate processing if it's already in the list
-    if (!notifications.value.some(n => n.ID === data.ID)) {
+    if (!notifications.value.some((n) => n.ID === data.ID)) {
       notifications.value.unshift(data)
       unreadCount.value++
       showToast(data)
@@ -110,7 +110,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   }
 
   async function markAsRead(id) {
-    const n = notifications.value.find(x => x.ID === id)
+    const n = notifications.value.find((x) => x.ID === id)
     if (!n || n.IsRead) return
 
     // Optimistic update
@@ -120,7 +120,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     try {
       await apiFetch(`/api/notifications/${id}/read`, { method: 'PATCH' })
     } catch (err) {
-      console.error('Failed to mark notification as read:', err)
+      console.error('Gagal menandai notifikasi sebagai dibaca:', err)
       // Revert on failure
       n.IsRead = false
       unreadCount.value++
@@ -129,13 +129,13 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
   async function markAllAsRead() {
     // Optimistic update
-    notifications.value.forEach(n => n.IsRead = true)
+    notifications.value.forEach((n) => (n.IsRead = true))
     unreadCount.value = 0
 
     try {
       await apiFetch('/api/notifications/read-all', { method: 'PATCH' })
     } catch (err) {
-      console.error('Failed to mark all as read:', err)
+      console.error('Gagal menandai semua sebagai dibaca:', err)
       // Refetch actual counts
       fetchUnreadCount()
       fetchNotifications()
@@ -155,6 +155,6 @@ export const useNotificationsStore = defineStore('notifications', () => {
     disconnectWebSocket,
     markAsRead,
     markAllAsRead,
-    clearToast
+    clearToast,
   }
 })

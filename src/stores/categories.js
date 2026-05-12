@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { createBaseStore } from './factory'
-import { extractField } from '@/utils/normalizers'
+import { extractField, extractArray } from '@/utils/normalizers'
 
 // Simple normalizer for category items
 const normalizeCategory = (item) => ({
@@ -21,22 +21,51 @@ const useBaseCategoriesStore = createBaseStore('categories-base', {
 
 // Extend with custom functionality
 export const useCategoriesStore = defineStore('categories', () => {
-  // Get base store
-  const base = useBaseCategoriesStore()
+  // Use local refs instead of base store for proper reactivity
+  const categories = ref([])
+  const loading = ref(false)
+  const error = ref(null)
 
   // Custom computed for category names (backward compatible)
-  const categoryNames = computed(() => base.items.map((c) => c.name))
+  const categoryNames = computed(() => categories.value.map((c) => c.name))
+  const isLoading = computed(() => loading.value)
+  const hasError = computed(() => error.value !== null)
+  const isEmpty = computed(() => categories.value.length === 0)
 
-  // Custom fetch with caching
+  // Custom fetch with caching - use GET /api/categories
   const fetchCategories = async () => {
-    if (base.items.length) return // already loaded — skip
-    return base.fetchItems()
+    if (categories.value.length) return // already loaded — skip
+    loading.value = true
+    try {
+      const res = await apiFetch('/api/categories')
+      // Response structure: { data: [array], success: true }
+      const data = Array.isArray(res.data)
+        ? res.data
+        : extractArray(res, ['data', 'categories'], [])
+      categories.value = data.map(normalizeCategory)
+    } catch (e) {
+      error.value = e?.message || 'Failed to fetch categories'
+    } finally {
+      loading.value = false
+    }
   }
 
-  // Custom force refresh
+  // Custom force refresh - always fetch fresh data
   const forceRefresh = async () => {
-    base.reset()
-    return fetchCategories()
+    categories.value = []
+    loading.value = true
+    try {
+      const res = await apiFetch('/api/categories')
+      // Response structure: { data: [array], success: true }
+      const data = Array.isArray(res.data)
+        ? res.data
+        : extractArray(res, ['data', 'categories'], [])
+      categories.value = data.map(normalizeCategory)
+    } catch (e) {
+      error.value = e?.message || 'Failed to fetch categories'
+    } finally {
+      loading.value = false
+    }
   }
 
   // Admin endpoints use different base path
@@ -47,7 +76,7 @@ export const useCategoriesStore = defineStore('categories', () => {
     })
     const created = normalizeCategory(res?.data)
     if (created.id) {
-      base.items.push(created)
+      categories.value.push(created)
     }
     return created
   }
@@ -59,28 +88,33 @@ export const useCategoriesStore = defineStore('categories', () => {
     })
     const updated = normalizeCategory(res?.data)
     if (updated.id) {
-      const idx = base.items.findIndex((c) => c.id === parseInt(id))
-      if (idx !== -1) base.items[idx] = updated
+      const idx = categories.value.findIndex((c) => c.id === parseInt(id))
+      if (idx !== -1) categories.value[idx] = updated
     }
     return updated
   }
 
   const deleteCategory = async (id) => {
     await apiFetch(`/api/admin/categories/${id}`, { method: 'DELETE' })
-    base.items = base.items.filter((c) => c.id !== parseInt(id))
+    categories.value = categories.value.filter((c) => c.id !== parseInt(id))
   }
 
   // Backward compatible helper
-  const getCategoryById = (id) => base.items.find((c) => c.id === parseInt(id))
+  const getCategoryById = (id) => categories.value.find((c) => c.id === parseInt(id))
+
+  const reset = () => {
+    categories.value = []
+    error.value = null
+  }
 
   return {
-    // Base store (mapped for backward compatibility)
-    categories: base.items,
-    loading: base.loading,
-    error: base.error,
-    isLoading: base.isLoading,
-    hasError: base.hasError,
-    isEmpty: base.isEmpty,
+    // State
+    categories,
+    loading,
+    error,
+    isLoading,
+    hasError,
+    isEmpty,
 
     // Custom exports
     categoryNames,
@@ -92,6 +126,6 @@ export const useCategoriesStore = defineStore('categories', () => {
     updateCategory,
     deleteCategory,
     getCategoryById,
-    reset: base.reset,
+    reset,
   }
 })

@@ -169,7 +169,7 @@ export const usePostsStore = defineStore('posts', () => {
         hasMore: postsArray.length === limit,
       }
     } catch (e) {
-      console.error('Failed to fetch feed:', e)
+      console.error('Gagal mengambil feed:', e)
       // Reset or keep existing on failure? usually better to keep existing if it's a pagination error
       return null
     }
@@ -189,7 +189,7 @@ export const usePostsStore = defineStore('posts', () => {
       }
       return mapped
     } catch (e) {
-      console.error('Failed to fetch post details:', e)
+      console.error('Gagal mengambil detail postingan:', e)
       return null
     }
   }
@@ -212,7 +212,7 @@ export const usePostsStore = defineStore('posts', () => {
       if (newPost) posts.value.unshift(newPost)
       return newPost
     } catch (e) {
-      console.error('Failed to create post:', e)
+      console.error('Gagal membuat postingan:', e)
       return null
     }
   }
@@ -237,7 +237,7 @@ export const usePostsStore = defineStore('posts', () => {
       }
       return updatedPost
     } catch (e) {
-      console.error('Failed to update post:', e)
+      console.error('Gagal memperbarui postingan:', e)
       return null
     }
   }
@@ -248,7 +248,7 @@ export const usePostsStore = defineStore('posts', () => {
       posts.value = posts.value.filter((p) => p.id !== id)
       return true
     } catch (e) {
-      console.error('Failed to delete post:', e)
+      console.error('Gagal menghapus postingan:', e)
       return false
     }
   }
@@ -291,7 +291,7 @@ export const usePostsStore = defineStore('posts', () => {
       // Optimistically push if it's already fetched
       return true
     } catch (e) {
-      console.error('Failed to Add reaction:', e)
+      console.error('Gagal menambahkan reaksi:', e)
       return false
     }
   }
@@ -354,7 +354,7 @@ export const usePostsStore = defineStore('posts', () => {
       }
       return mapped
     } catch (e) {
-      console.error('Failed to create comment:', e)
+      console.error('Gagal membuat komentar:', e)
       return false
     }
   }
