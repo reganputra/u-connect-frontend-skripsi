@@ -3,15 +3,15 @@
     <!-- Header/Search Section -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">User Directory</h1>
-        <p class="text-gray-600 mt-1">Connect with alumni, students, and partners</p>
+        <h1 class="text-3xl font-bold text-gray-900">Direktori Pengguna</h1>
+        <p class="text-gray-600 mt-1">Terhubung dengan alumni, mahasiswa, dan mitra</p>
       </div>
       <div class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
         <div class="relative">
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Search by name, skills, company..."
+            placeholder="Cari berdasarkan nama, keahlian, perusahaan..."
             class="input pl-10 w-full md:w-80"
             @input="onSearchInput"
           />
@@ -30,10 +30,10 @@
           </svg>
         </div>
         <select v-model="filterRole" class="input w-full md:w-40" @change="onRoleChange">
-          <option value="all">All Roles</option>
+          <option value="all">Semua Peran</option>
           <option value="alumni">Alumni</option>
-          <option value="student">Students</option>
-          <option value="partner">Partners</option>
+          <option value="student">Mahasiswa</option>
+          <option value="partner">Mitra</option>
         </select>
       </div>
     </div>
@@ -44,14 +44,14 @@
         v-if="searchQuery"
         class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800"
       >
-        Search: {{ searchQuery }}
+        Pencarian: {{ searchQuery }}
         <button @click="clearSearch" class="ml-2 hover:text-blue-900">&times;</button>
       </span>
       <span
         v-if="filterRole !== 'all'"
         class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-purple-100 text-purple-800"
       >
-        Role: {{ filterRole }}
+        Peran: {{ filterRole }}
         <button @click="clearRole" class="ml-2 hover:text-purple-900">&times;</button>
       </span>
     </div>
@@ -59,7 +59,7 @@
     <!-- Users Grid -->
     <div v-if="directoryStore.loading" class="text-center py-12">
       <LoadingSpinner class="w-8 h-8 mx-auto" />
-      <p class="mt-2 text-gray-500">Loading directory...</p>
+      <p class="mt-2 text-gray-500">Memuat direktori...</p>
     </div>
 
     <div
@@ -97,8 +97,8 @@
                   user.role === 'alumni'
                     ? 'Alumni'
                     : user.role === 'partner'
-                      ? 'Partner'
-                      : 'Student'
+                      ? 'Mitra'
+                      : 'Mahasiswa'
                 }}
               </span>
             </div>
@@ -158,7 +158,7 @@
           <button
             class="w-full py-3 text-xs font-semibold text-blue-600 bg-white group-hover:bg-blue-600 group-hover:text-white transition-all duration-200 ease-out tracking-wide uppercase"
           >
-            View Profile →
+            Lihat Profil →
           </button>
         </div>
       </div>
@@ -179,8 +179,8 @@
           d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
         />
       </svg>
-      <h3 class="text-lg font-medium text-gray-900">No users found</h3>
-      <p class="text-gray-500">Try adjusting your search or filters</p>
+      <h3 class="text-lg font-medium text-gray-900">Tidak ada pengguna ditemukan</h3>
+      <p class="text-gray-500">Coba sesuaikan pencarian atau filter Anda</p>
     </div>
 
     <!-- Pagination -->
@@ -193,10 +193,10 @@
         @click="changePage(directoryStore.currentPage - 1)"
         class="px-4 py-2 rounded border text-sm disabled:opacity-40 hover:bg-gray-50"
       >
-        Previous
+        Sebelumnya
       </button>
       <span class="px-4 py-2 text-sm text-gray-600">
-        Page {{ directoryStore.currentPage }} ({{ directoryStore.profiles.length }} of
+        Halaman {{ directoryStore.currentPage }} ({{ directoryStore.profiles.length }} dari
         {{ directoryStore.total }})
       </span>
       <button
@@ -204,7 +204,7 @@
         @click="changePage(directoryStore.currentPage + 1)"
         class="px-4 py-2 rounded border text-sm disabled:opacity-40 hover:bg-gray-50"
       >
-        Next
+        Selanjutnya
       </button>
     </div>
   </div>

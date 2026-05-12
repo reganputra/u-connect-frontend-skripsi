@@ -44,7 +44,7 @@
               </p>
             </div>
             <router-link to="/profile/edit">
-              <BaseButton variant="primary">Edit Profile</BaseButton>
+              <BaseButton variant="primary">Edit Profil</BaseButton>
             </router-link>
           </div>
 
@@ -57,14 +57,14 @@
               class="text-center hover:bg-gray-50 rounded-lg p-3 transition-colors"
             >
               <div class="block font-bold text-gray-900 text-lg">{{ followerCount }}</div>
-              <div class="text-sm text-gray-500">Followers</div>
+              <div class="text-sm text-gray-500">Pengikut</div>
             </router-link>
             <router-link
               :to="`/profile/${authStore.user?.id}/following`"
               class="text-center hover:bg-gray-50 rounded-lg p-3 transition-colors"
             >
               <div class="block font-bold text-gray-900 text-lg">{{ followingCount }}</div>
-              <div class="text-sm text-gray-500">Following</div>
+              <div class="text-sm text-gray-500">Mengikuti</div>
             </router-link>
           </div>
 
@@ -101,7 +101,7 @@
                   d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
                 />
               </svg>
-              Enrolled {{ authStore.user?.enrollmentYear || 'N/A' }}
+              Terdaftar {{ authStore.user?.enrollmentYear || 'N/A' }}
             </div>
           </div>
         </div>
@@ -109,20 +109,20 @@
 
       <!-- Skills -->
       <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
-        <h2 class="text-lg font-semibold text-gray-900 mb-3">Skills</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Keahlian</h2>
         <div class="flex flex-wrap gap-2">
           <span v-for="skill in userStore.profile.skills" :key="skill" class="badge badge-primary">
             {{ skill }}
           </span>
           <span v-if="!userStore.profile.skills?.length" class="text-sm text-gray-400"
-            >No skills added yet.</span
+            >Belum ada keahlian ditambahkan.</span
           >
         </div>
       </div>
 
       <!-- Interests -->
       <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
-        <h2 class="text-lg font-semibold text-gray-900 mb-3">Interests</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Minat</h2>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="interest in userStore.profile.interests"
@@ -132,14 +132,17 @@
             {{ interest }}
           </span>
           <span v-if="!userStore.profile.interests?.length" class="text-sm text-gray-400"
-            >No interests added yet.</span
+            >Belum ada minat ditambahkan.</span
           >
         </div>
       </div>
 
-      <!-- Career Interests -->
-      <div v-if="!authStore.isCompanyEmployee" class="pt-6 border-t border-gray-200">
-        <h2 class="text-lg font-semibold text-gray-900 mb-3">Career Interests</h2>
+      <!-- Career Interests (students only) -->
+      <div
+        v-if="!authStore.isCompanyEmployee && authStore.user?.role === 'student'"
+        class="pt-6 border-t border-gray-200"
+      >
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Minat Karier</h2>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="careerInterest in userStore.profile.careerInterests"
@@ -149,7 +152,7 @@
             {{ careerInterest }}
           </span>
           <span v-if="!userStore.profile.careerInterests?.length" class="text-sm text-gray-400"
-            >No career interests added yet.</span
+            >Belum ada minat karier ditambahkan.</span
           >
         </div>
       </div>
@@ -158,21 +161,23 @@
     <!-- Academic Information -->
     <BaseCard v-if="!authStore.isCompanyEmployee">
       <template #header>
-        <h2 class="text-xl font-semibold">Academic Information</h2>
+        <h2 class="text-xl font-semibold">Informasi Akademik</h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p class="text-sm text-gray-600">Major</p>
-          <p class="font-medium text-gray-900">{{ authStore.user?.major || 'Not specified' }}</p>
+          <p class="text-sm text-gray-600">Jurusan</p>
+          <p class="font-medium text-gray-900">{{ authStore.user?.major || 'Tidak ditentukan' }}</p>
         </div>
         <div>
-          <p class="text-sm text-gray-600">Faculty</p>
-          <p class="font-medium text-gray-900">{{ authStore.user?.faculty || 'Not specified' }}</p>
-        </div>
-        <div>
-          <p class="text-sm text-gray-600">Enrollment Year</p>
+          <p class="text-sm text-gray-600">Fakultas</p>
           <p class="font-medium text-gray-900">
-            {{ authStore.user?.enrollmentYear || 'Not specified' }}
+            {{ authStore.user?.faculty || 'Tidak ditentukan' }}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-600">Tahun Masuk</p>
+          <p class="font-medium text-gray-900">
+            {{ authStore.user?.enrollmentYear || 'Tidak ditentukan' }}
           </p>
         </div>
       </div>
@@ -181,7 +186,7 @@
     <!-- Employment Information (Moved up per formatting structure) -->
     <BaseCard v-if="authStore.user?.role === 'alumni'">
       <template #header>
-        <h2 class="text-xl font-semibold">Employment Information</h2>
+        <h2 class="text-xl font-semibold">Informasi Pekerjaan</h2>
       </template>
 
       <!-- Employment Status Badge -->
@@ -197,15 +202,15 @@
         <!-- Employed -->
         <template v-if="userStore.profile.employmentStatus === 'employed'">
           <div>
-            <p class="text-sm text-gray-600">Company</p>
+            <p class="text-sm text-gray-600">Perusahaan</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.currentEmployer }}</p>
           </div>
           <div>
-            <p class="text-sm text-gray-600">Position</p>
+            <p class="text-sm text-gray-600">Posisi</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.currentPosition }}</p>
           </div>
           <div v-if="userStore.profile.companyLocation">
-            <p class="text-sm text-gray-600">Company Location</p>
+            <p class="text-sm text-gray-600">Lokasi Perusahaan</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.companyLocation }}</p>
           </div>
         </template>
@@ -213,21 +218,21 @@
         <!-- Self-Employed -->
         <template v-if="userStore.profile.employmentStatus === 'entrepreneur'">
           <div>
-            <p class="text-sm text-gray-600">Business Name</p>
+            <p class="text-sm text-gray-600">Nama Bisnis</p>
             <p class="font-medium text-gray-900">
               {{ userStore.profile.currentEmployer || 'N/A' }}
             </p>
           </div>
           <div>
-            <p class="text-sm text-gray-600">Business Type</p>
+            <p class="text-sm text-gray-600">Jenis Bisnis</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.businessType || 'N/A' }}</p>
           </div>
           <div v-if="userStore.profile.companySize">
-            <p class="text-sm text-gray-600">Company Size (Employees)</p>
+            <p class="text-sm text-gray-600">Ukuran Perusahaan (Karyawan)</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.companySize }}</p>
           </div>
           <div v-if="userStore.profile.foundedYear">
-            <p class="text-sm text-gray-600">Founded</p>
+            <p class="text-sm text-gray-600">Didirikan</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.foundedYear }}</p>
           </div>
         </template>
@@ -235,17 +240,17 @@
         <!-- Studying -->
         <template v-if="userStore.profile.employmentStatus === 'continuing_study'">
           <div>
-            <p class="text-sm text-gray-600">Institution</p>
+            <p class="text-sm text-gray-600">Institusi</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.institution }}</p>
           </div>
           <div>
-            <p class="text-sm text-gray-600">Degree</p>
+            <p class="text-sm text-gray-600">Gelar</p>
             <p class="font-medium text-gray-900">
               {{ userStore.profile.advancedStudyProgram || userStore.profile.degree }}
             </p>
           </div>
           <div v-if="userStore.profile.expectedGraduation">
-            <p class="text-sm text-gray-600">Expected Graduation</p>
+            <p class="text-sm text-gray-600">Lulus Dijadwalkan</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.expectedGraduation }}</p>
           </div>
         </template>
@@ -254,10 +259,10 @@
         <template v-if="userStore.profile.employmentStatus === 'unemployed'">
           <div>
             <p class="text-sm text-gray-600">Status</p>
-            <p class="font-medium text-green-600">Actively seeking opportunities</p>
+            <p class="font-medium text-green-600">Aktif mencari peluang</p>
           </div>
           <div v-if="userStore.profile.customStatus">
-            <p class="text-sm text-gray-600">Details</p>
+            <p class="text-sm text-gray-600">Detail</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.customStatus }}</p>
           </div>
         </template>
@@ -265,7 +270,7 @@
         <!-- Freelancer -->
         <template v-if="userStore.profile.employmentStatus === 'freelance'">
           <div class="md:col-span-2">
-            <p class="text-sm text-gray-600">Services Offered</p>
+            <p class="text-sm text-gray-600">Layanan yang Ditawarkan</p>
             <p class="font-medium text-gray-900">
               {{ userStore.profile.freelanceServices || userStore.profile.customStatus }}
             </p>
@@ -275,9 +280,9 @@
         <!-- Student / Other -->
         <template v-if="userStore.profile.employmentStatus === 'student'">
           <div class="md:col-span-2">
-            <p class="text-sm text-gray-600">Current Status</p>
+            <p class="text-sm text-gray-600">Status Saat Ini</p>
             <p class="font-medium text-gray-900">
-              {{ userStore.profile.customStatus || 'Student / Exploring' }}
+              {{ userStore.profile.customStatus || 'Mahasiswa / Menjelajah' }}
             </p>
           </div>
         </template>
@@ -288,9 +293,9 @@
     <BaseCard v-if="authStore.isCompanyEmployee">
       <template #header>
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold">Company Profile</h2>
+          <h2 class="text-xl font-semibold">Profil Perusahaan</h2>
           <router-link to="/profile/company/edit">
-            <BaseButton size="sm" variant="secondary">Edit Company Profile</BaseButton>
+            <BaseButton size="sm" variant="secondary">Edit Profil Perusahaan</BaseButton>
           </router-link>
         </div>
       </template>
@@ -304,7 +309,7 @@
         <!-- Company Details Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
           <div>
-            <p class="text-sm text-gray-600">Company Name</p>
+            <p class="text-sm text-gray-600">Nama Perusahaan</p>
             <p class="font-semibold text-gray-900">
               {{
                 userStore.companyProfile?.CompanyName ||
@@ -313,22 +318,22 @@
                 userStore.companyProfile?.name ||
                 authStore.user?.companyName ||
                 authStore.user?.company_name ||
-                'Not Set'
+                'Belum Diatur'
               }}
             </p>
           </div>
           <div v-if="userStore.companyProfile?.IndustryType">
-            <p class="text-sm text-gray-600">Industry</p>
+            <p class="text-sm text-gray-600">Industri</p>
             <p class="font-semibold text-gray-900">{{ userStore.companyProfile.IndustryType }}</p>
           </div>
           <div v-if="userStore.companyProfile?.EmployeeSize">
-            <p class="text-sm text-gray-600">Company Size</p>
+            <p class="text-sm text-gray-600">Ukuran Perusahaan</p>
             <p class="font-semibold text-gray-900">
-              {{ userStore.companyProfile.EmployeeSize }} employees
+              {{ userStore.companyProfile.EmployeeSize }} karyawan
             </p>
           </div>
           <div v-if="userStore.companyProfile?.Location || userStore.companyProfile?.location">
-            <p class="text-sm text-gray-600">Location</p>
+            <p class="text-sm text-gray-600">Lokasi</p>
             <p class="font-semibold text-gray-900">
               {{ userStore.companyProfile.Location || userStore.companyProfile.location }}
             </p>
@@ -364,23 +369,23 @@
     <!-- Company Employee Information -->
     <BaseCard v-if="userStore.profile.role === 'company_employee'">
       <template #header>
-        <h2 class="text-xl font-semibold">Company Information</h2>
+        <h2 class="text-xl font-semibold">Informasi Perusahaan</h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p class="text-sm text-gray-600">Company</p>
+          <p class="text-sm text-gray-600">Perusahaan</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.currentEmployer }}</p>
         </div>
         <div>
-          <p class="text-sm text-gray-600">Position</p>
+          <p class="text-sm text-gray-600">Posisi</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.currentPosition }}</p>
         </div>
         <div v-if="userStore.profile.industry">
-          <p class="text-sm text-gray-600">Industry</p>
+          <p class="text-sm text-gray-600">Industri</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.industry }}</p>
         </div>
         <div v-if="userStore.profile.location">
-          <p class="text-sm text-gray-600">Location</p>
+          <p class="text-sm text-gray-600">Lokasi</p>
           <p class="font-medium text-gray-900">{{ userStore.profile.location }}</p>
         </div>
       </div>
@@ -452,13 +457,13 @@ onMounted(async () => {
 
 const getEmploymentStatusLabel = (status) => {
   const labels = {
-    employed: 'Employed',
-    entrepreneur: 'Self-Employed / Entrepreneur',
-    continuing_study: 'Continuing Education',
-    unemployed: 'Job Seeking / Unemployed',
+    employed: 'Bekerja',
+    entrepreneur: 'Wirausaha / Pengusaha',
+    continuing_study: 'Melanjutkan Pendidikan',
+    unemployed: 'Mencari Kerja / Pengangguran',
     freelance: 'Freelancer',
-    student: 'Student / Other',
+    student: 'Mahasiswa / Lainnya',
   }
-  return labels[status] || 'Not Specified'
+  return labels[status] || 'Tidak Ditentukan'
 }
 </script>

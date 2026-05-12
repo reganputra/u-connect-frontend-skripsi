@@ -15,11 +15,13 @@
             />
           </svg>
         </div>
-        <h2 class="text-xl font-bold text-gray-900 mb-2">Position Filled</h2>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Posisi Terisi</h2>
         <p class="text-gray-600 mb-6">
-          All openings for this position have been filled. Applications are no longer accepted.
+          Semua posisi untuk lowongan ini telah terisi. Lamaran tidak lagi diterima.
         </p>
-        <BaseButton variant="primary" @click="$router.push('/jobs')">Browse Other Jobs</BaseButton>
+        <BaseButton variant="primary" @click="$router.push('/jobs')"
+          >Lihat Lowongan Lain</BaseButton
+        >
       </div>
     </BaseCard>
 
@@ -37,9 +39,11 @@
             />
           </svg>
         </div>
-        <h2 class="text-xl font-bold text-gray-900 mb-2">Position Closed</h2>
-        <p class="text-gray-600 mb-6">This job posting is no longer accepting applications.</p>
-        <BaseButton variant="primary" @click="$router.push('/jobs')">Browse Other Jobs</BaseButton>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Posisi Ditutup</h2>
+        <p class="text-gray-600 mb-6">Lowongan ini tidak lagi menerima lamaran.</p>
+        <BaseButton variant="primary" @click="$router.push('/jobs')"
+          >Lihat Lowongan Lain</BaseButton
+        >
       </div>
     </BaseCard>
 
@@ -47,16 +51,16 @@
     <BaseCard v-else>
       <template #header>
         <div>
-          <h2 class="text-2xl font-bold mb-2">Apply for {{ job.title }}</h2>
-          <p class="text-gray-600">{{ job.companyName || 'Unknown Company' }}</p>
+          <h2 class="text-2xl font-bold mb-2">Lamar untuk {{ job.title }}</h2>
+          <p class="text-gray-600">{{ job.companyName || 'Perusahaan Tidak Diketahui' }}</p>
         </div>
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
-          <h3 class="font-semibold text-gray-900 mb-2">Applicant Information</h3>
+          <h3 class="font-semibold text-gray-900 mb-2">Informasi Pelamar</h3>
           <p class="text-sm text-gray-600">
-            Name: {{ authStore.user?.Name || authStore.user?.name }}
+            Nama: {{ authStore.user?.Name || authStore.user?.name }}
           </p>
           <p class="text-sm text-gray-600">
             Email: {{ authStore.user?.Email || authStore.user?.email }}
@@ -65,7 +69,7 @@
 
         <div class="mb-4">
           <label for="cv" class="block text-sm font-medium text-gray-700 mb-2">
-            Upload CV/Resume <span class="text-red-500">*</span>
+            Unggah CV/Resume <span class="text-red-500">*</span>
           </label>
           <input
             id="cv"
@@ -74,7 +78,7 @@
             @change="handleFileChange"
             class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
-          <p class="mt-1 text-sm text-gray-500">PDF format only, max 5MB</p>
+          <p class="mt-1 text-sm text-gray-500">Format PDF saja, maksimal 5MB</p>
           <p v-if="fileError" class="mt-1 text-sm text-red-600 flex items-center gap-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -90,20 +94,20 @@
 
         <div class="mb-4">
           <label for="coverLetter" class="block text-sm font-medium text-gray-700 mb-2">
-            Cover Letter (optional)
+            Surat Lamaran (opsional)
           </label>
           <textarea
             id="coverLetter"
             v-model="form.coverLetter"
             rows="8"
             class="input"
-            placeholder="Tell us why you're a great fit for this position..."
+            placeholder="Jelaskan mengapa Anda cocok untuk posisi ini..."
           ></textarea>
         </div>
 
         <div class="flex justify-end gap-3 pt-4">
           <BaseButton type="button" variant="secondary" @click="$router.push(`/jobs/${job.id}`)">
-            Cancel
+            Batal
           </BaseButton>
           <BaseButton
             type="submit"
@@ -111,14 +115,14 @@
             :loading="jobsStore.loading"
             :disabled="!form.cvFile"
           >
-            Submit Application
+            Kirim Lamaran
           </BaseButton>
         </div>
       </form>
     </BaseCard>
 
     <!-- Success Modal -->
-    <BaseModal v-model="showSuccess" title="Application Submitted!" @close="$router.push('/jobs')">
+    <BaseModal v-model="showSuccess" title="Lamaran Terkirim!" @close="$router.push('/jobs')">
       <div class="text-center py-4">
         <div
           class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4"
@@ -133,12 +137,14 @@
           </svg>
         </div>
         <p class="text-gray-700">
-          Your application has been successfully submitted. The employer will review it and contact
-          you if you're a good fit.
+          Lamaran Anda telah berhasil dikirim. Pemberi kerja akan meninjau dan menghubungi Anda jika
+          Anda cocok.
         </p>
       </div>
       <template #actions>
-        <BaseButton variant="primary" @click="$router.push('/jobs')"> Back to Jobs </BaseButton>
+        <BaseButton variant="primary" @click="$router.push('/jobs')">
+          Kembali ke Lowongan
+        </BaseButton>
       </template>
     </BaseModal>
   </div>
@@ -192,7 +198,7 @@ const handleFileChange = (event) => {
   if (!file) return
 
   if (file.type !== 'application/pdf') {
-    fileError.value = 'Only PDF files are accepted. Please select a valid PDF.'
+    fileError.value = 'Hanya file PDF yang diterima. Silakan pilih PDF yang valid.'
     event.target.value = ''
     form.value.cvFile = null
     return
@@ -200,7 +206,7 @@ const handleFileChange = (event) => {
 
   const maxSizeMB = 5
   if (file.size > maxSizeMB * 1024 * 1024) {
-    fileError.value = `File is too large. Maximum size is ${maxSizeMB}MB.`
+    fileError.value = `File terlalu besar. Ukuran maksimal adalah ${maxSizeMB}MB.`
     event.target.value = ''
     form.value.cvFile = null
     return
@@ -222,7 +228,7 @@ const handleSubmit = async () => {
     await jobsStore.applyForJob(route.params.id, formData)
     showSuccess.value = true
   } catch (error) {
-    showAlert(error.message || 'Failed to submit application', 'Error')
+    showAlert(error.message || 'Gagal mengirim lamaran', 'Error')
   }
 }
 </script>

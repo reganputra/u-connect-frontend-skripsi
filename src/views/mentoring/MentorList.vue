@@ -2,11 +2,13 @@
   <div class="space-y-8">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Find a Mentor</h1>
-        <p class="text-gray-600 mt-1">Get AI recommendations or browse all available mentors.</p>
+        <h1 class="text-2xl font-bold text-gray-900">Cari Mentor</h1>
+        <p class="text-gray-600 mt-1">
+          Dapatkan rekomendasi AI atau telusuri semua mentor yang tersedia.
+        </p>
       </div>
       <router-link to="/mentoring">
-        <BaseButton variant="secondary">Back to Dashboard</BaseButton>
+        <BaseButton variant="secondary">Kembali ke Dasbor</BaseButton>
       </router-link>
     </div>
 
@@ -30,24 +32,25 @@
           />
         </svg>
         <div>
-          <p class="text-sm font-medium text-blue-800">Improve your recommendations</p>
+          <p class="text-sm font-medium text-blue-800">Tingkatkan rekomendasi Anda</p>
           <p class="text-sm text-blue-700 mt-1">
-            Add skills and interests to your profile to get personalized mentor matches.
+            Tambahkan keahlian dan minat ke profil Anda untuk mendapatkan kecocokan mentor yang
+            dipersonalisasi.
           </p>
         </div>
       </div>
       <router-link to="/profile/edit">
-        <BaseButton variant="secondary" size="sm">Edit Profile</BaseButton>
+        <BaseButton variant="secondary" size="sm">Edit Profil</BaseButton>
       </router-link>
     </div>
 
     <!-- ⭐ CBF Recommendations Section -->
     <section>
       <div class="flex items-center gap-2 mb-4">
-        <h2 class="text-xl font-bold text-gray-900">Recommended for You</h2>
+        <h2 class="text-xl font-bold text-gray-900">Rekomendasi untuk Anda</h2>
         <span
           class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-purple-200"
-          >AI Powered</span
+          >Diperkuat AI</span
         >
       </div>
 
@@ -55,14 +58,14 @@
         <div class="flex flex-col md:flex-row gap-4">
           <div class="flex-1">
             <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Looking for specific expertise?</label
+              >Mencari keahlian spesifik?</label
             >
             <form @submit.prevent="fetchRecommendations" class="relative">
               <input
                 v-model="cbfQuery"
                 type="text"
                 class="input pl-10 pr-24"
-                placeholder="e.g. 'mentor with 3 years experience in Data Science, skills in Go and Cloud'"
+                placeholder="mis. 'mentor dengan 3 tahun pengalaman di Data Science, keahlian di Go dan Cloud'"
               />
               <svg
                 class="w-5 h-5 text-gray-400 absolute left-3 top-2.5"
@@ -85,12 +88,12 @@
                   v-if="loadingCbf"
                   class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
                 ></span>
-                <span v-else>Search</span>
+                <span v-else>Cari</span>
               </button>
             </form>
             <p class="text-xs text-gray-500 mt-2">
-              Our engine parses keywords, min-experience (e.g. '5 years'), and industry intent.
-              <span v-if="!cbfQuery">Using your profile skills as fallback.</span>
+              Mesin kami mem-parsing kata kunci, min-pengalaman (mis. '5 tahun'), dan niat industri.
+              <span v-if="!cbfQuery">Menggunakan keahlian profil Anda sebagai fallback.</span>
             </p>
           </div>
         </div>
@@ -100,7 +103,7 @@
         <div
           class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"
         ></div>
-        <p class="text-sm text-gray-500 mt-2">Finding the best matches...</p>
+        <p class="text-sm text-gray-500 mt-2">Mencari kecocokan terbaik...</p>
       </div>
 
       <div
@@ -116,37 +119,37 @@
           <!-- Score Badge & Tooltip -->
           <div class="absolute top-4 right-4 z-10 flex flex-col items-end group">
             <div class="cursor-help badge" :class="scoreBadgeClass(mentor.similarity_score)">
-              {{ (mentor.similarity_score * 100).toFixed(0) }}% Match
+              {{ (mentor.similarity_score * 100).toFixed(0) }}% Kecocokan
             </div>
             <!-- Tooltip -->
             <div
               class="invisible group-hover:visible absolute top-full right-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs z-20"
             >
-              <p class="font-bold text-gray-900 mb-2 border-b pb-1">Score Breakdown</p>
+              <p class="font-bold text-gray-900 mb-2 border-b pb-1">Rincian Skor</p>
               <div class="space-y-1 mb-2">
                 <div class="flex justify-between">
-                  <span class="text-gray-600">Text Similarity:</span>
+                  <span class="text-gray-600">Kesamaan Teks:</span>
                   <span class="font-medium">{{
                     mentor.score_breakdown?.text_similarity?.toFixed(2) || '0.00'
                   }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-gray-600">Keyword Overlap:</span>
+                  <span class="text-gray-600">Tumpang Tindih Kata Kunci:</span>
                   <span class="font-medium">{{
                     mentor.score_breakdown?.keyword_overlap?.toFixed(2) || '0.00'
                   }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-gray-600">Experience Fit:</span>
+                  <span class="text-gray-600">Kecocokan Pengalaman:</span>
                   <span class="font-medium">{{ mentor.score_breakdown?.experience_fit || 0 }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-gray-600">Industry Fit:</span>
+                  <span class="text-gray-600">Kecocokan Industri:</span>
                   <span class="font-medium">{{ mentor.score_breakdown?.industry_fit || 0 }}</span>
                 </div>
               </div>
               <div v-if="mentor.matched_keywords?.length > 0">
-                <p class="text-gray-600 mb-1">Matched Keywords:</p>
+                <p class="text-gray-600 mb-1">Kata Kunci Cocok:</p>
                 <div class="flex flex-wrap gap-1">
                   <span
                     v-for="kw in mentor.matched_keywords"
@@ -195,28 +198,28 @@
               variant="secondary"
               class="w-full"
               disabled
-              >Already your mentor</BaseButton
+              >Sudah menjadi mentor Anda</BaseButton
             >
             <BaseButton
               v-else-if="getRequestState(mentor.user_id) === 'pending'"
               variant="secondary"
               class="w-full"
               disabled
-              >Request Sent</BaseButton
+              >Permintaan Terkirim</BaseButton
             >
             <BaseButton
               v-else-if="isFullyBooked(mentor.user_id)"
               variant="secondary"
               class="w-full"
               disabled
-              >Fully Booked</BaseButton
+              >Penuh</BaseButton
             >
             <BaseButton
               v-else
               variant="primary"
               class="w-full"
               @click.stop="openRequestModal(mentor, true)"
-              >Request Mentorship</BaseButton
+              >Minta Mentoring</BaseButton
             >
           </div>
         </BaseCard>
@@ -224,8 +227,8 @@
 
       <EmptyState
         v-else
-        title="No close matches found"
-        message="Try adjusting your query or browsing all mentors below."
+        title="Tidak ada kecocokan dekat ditemukan"
+        message="Coba sesuaikan kueri Anda atau telusuri semua mentor di bawah."
       />
     </section>
 
@@ -233,7 +236,7 @@
 
     <!-- 📋 Browse All Mentors Section -->
     <section>
-      <h2 class="text-xl font-bold text-gray-900 mb-4">Browse All Mentors</h2>
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Telusuri Semua Mentor</h2>
 
       <BaseCard class="mb-6">
         <div class="relative">
@@ -241,7 +244,7 @@
             v-model="searchQuery"
             type="text"
             class="input pl-10"
-            placeholder="Search by name, company, or skills..."
+            placeholder="Cari berdasarkan nama, perusahaan, atau keahlian..."
             @input="debouncedFetchAll"
           />
           <svg
@@ -261,7 +264,7 @@
       </BaseCard>
 
       <div v-if="loadingAll" class="text-center py-8">
-        <p class="text-gray-500">Loading mentors...</p>
+        <p class="text-gray-500">Memuat mentor...</p>
       </div>
 
       <div
@@ -321,21 +324,21 @@
               variant="secondary"
               class="w-full"
               disabled
-              >Already your mentor</BaseButton
+              >Sudah menjadi mentor Anda</BaseButton
             >
             <BaseButton
               v-else-if="getRequestState(mentor.UserID || mentor.user_id) === 'pending'"
               variant="secondary"
               class="w-full"
               disabled
-              >Request Sent</BaseButton
+              >Permintaan Terkirim</BaseButton
             >
             <BaseButton
               v-else
               variant="primary"
               class="w-full"
               @click.stop="openRequestModal(mentor, false)"
-              >Request Mentorship</BaseButton
+              >Minta Mentoring</BaseButton
             >
           </div>
         </BaseCard>
@@ -343,8 +346,8 @@
 
       <EmptyState
         v-else
-        title="No mentors found"
-        message="No available mentors match your search."
+        title="Tidak ada mentor ditemukan"
+        message="Tidak ada mentor tersedia yang sesuai dengan pencarian Anda."
       />
 
       <!-- Pagination -->
@@ -360,25 +363,25 @@
 
     <!-- Request Modal -->
     <BaseModal v-model="showRequestModal">
-      <template #title>Request Mentorship from {{ selectedMentorName }}</template>
+      <template #title>Minta Mentoring dari {{ selectedMentorName }}</template>
       <div class="space-y-4">
         <p class="text-gray-600 text-sm">
-          Introduce yourself and explain why you'd like to be mentored.
+          Perkenalkan diri Anda dan jelaskan mengapa Anda ingin dibimbing.
         </p>
         <textarea
           v-model="requestMessage"
           rows="5"
           class="input"
-          placeholder="Hello! I'm a student majoring in..."
+          placeholder="Halo! Saya mahasiswa jurusan..."
         ></textarea>
         <p v-if="selectedMentorScore" class="text-xs text-green-600 font-medium">
-          Passing match score ({{ (selectedMentorScore * 100).toFixed(0) }}%) to mentor.
+          Lulus skor kecocokan ({{ (selectedMentorScore * 100).toFixed(0) }}%) untuk mentor.
         </p>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showRequestModal = false">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="showRequestModal = false">Batal</BaseButton>
         <BaseButton variant="primary" @click="submitRequest" :loading="requesting"
-          >Send Request</BaseButton
+          >Kirim Permintaan</BaseButton
         >
       </template>
     </BaseModal>
@@ -517,13 +520,13 @@ const submitRequest = async () => {
       similarity_score: selectedMentorScore.value,
     })
     showRequestModal.value = false
-    showAlert('Request sent successfully!', 'Success')
+    showAlert('Permintaan berhasil dikirim!', 'Success')
     await mentoringStore.fetchMyRequests() // Refresh state
   } catch (e) {
     if (e.message?.includes('409') || e.status === 409) {
-      showAlert('You already have an active request with this mentor.', 'Warning')
+      showAlert('Anda sudah memiliki permintaan aktif dengan mentor ini.', 'Warning')
     } else {
-      showAlert(e.message || 'Failed to send request', 'Error')
+      showAlert(e.message || 'Gagal mengirim permintaan', 'Error')
     }
   } finally {
     requesting.value = false

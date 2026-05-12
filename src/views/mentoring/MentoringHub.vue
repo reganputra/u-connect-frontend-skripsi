@@ -2,16 +2,16 @@
   <div class="space-y-6">
     <BaseCard>
       <div class="text-center py-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-4">Mentoring Program</h1>
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Program Mentoring</h1>
         <p class="text-lg text-gray-600 mb-8">
-          Connect with experienced alumni to guide your career journey
+          Terhubung dengan alumni berpengalaman untuk membimbing perjalanan karier Anda
         </p>
 
         <div class="flex justify-center gap-4">
           <router-link to="/mentoring/mentors">
-            <BaseButton variant="primary" size="lg"> Find a Mentor </BaseButton>
+            <BaseButton variant="primary" size="lg"> Cari Mentor </BaseButton>
           </router-link>
-          <BaseButton variant="outline" size="lg"> Become a Mentor </BaseButton>
+          <BaseButton variant="outline" size="lg"> Jadi Mentor </BaseButton>
         </div>
       </div>
     </BaseCard>
@@ -36,8 +36,10 @@
               />
             </svg>
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-2">Find Mentors</h3>
-          <p class="text-gray-600">Browse experienced alumni by skills and expertise</p>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Cari Mentor</h3>
+          <p class="text-gray-600">
+            Telusuri alumni berpengalaman berdasarkan keahlian dan keahlian
+          </p>
         </div>
       </BaseCard>
 
@@ -60,8 +62,8 @@
               />
             </svg>
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-2">Request Sessions</h3>
-          <p class="text-gray-600">Connect with mentors for guidance and advice</p>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Minta Sesi</h3>
+          <p class="text-gray-600">Terhubung dengan mentor untuk bimbingan dan saran</p>
         </div>
       </BaseCard>
 
@@ -84,15 +86,15 @@
               />
             </svg>
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-2">Grow Together</h3>
-          <p class="text-gray-600">Build lasting professional relationships</p>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Tumbuh Bersama</h3>
+          <p class="text-gray-600">Bangun hubungan profesional yang langgeng</p>
         </div>
       </BaseCard>
     </div>
 
     <BaseCard>
       <template #header>
-        <h2 class="text-xl font-semibold">Available Mentors</h2>
+        <h2 class="text-xl font-semibold">Mentor Tersedia</h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div
@@ -123,7 +125,7 @@
       </div>
       <template #footer>
         <router-link to="/mentoring/mentors">
-          <BaseButton variant="outline" class="w-full">View All Mentors</BaseButton>
+          <BaseButton variant="outline" class="w-full">Lihat Semua Mentor</BaseButton>
         </router-link>
       </template>
     </BaseCard>

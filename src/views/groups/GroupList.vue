@@ -3,8 +3,10 @@
     <!-- Header with Create Button -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Discussion Groups</h1>
-        <p class="text-sm text-gray-600 mt-1">Join groups and share knowledge with the community</p>
+        <h1 class="text-2xl font-bold text-gray-900">Grup Diskusi</h1>
+        <p class="text-sm text-gray-600 mt-1">
+          Gabung grup dan berbagi pengetahuan dengan komunitas
+        </p>
       </div>
       <BaseButton variant="primary" @click="showCreateModal = true">
         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,7 +17,7 @@
             d="M12 4v16m8-8H4"
           />
         </svg>
-        Create Group
+        Buat Grup
       </BaseButton>
     </div>
 
@@ -41,29 +43,29 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Search groups by name or description..."
+            placeholder="Cari grup berdasarkan nama atau deskripsi..."
             class="input w-full pl-10"
           />
         </div>
         <div class="sm:w-64">
           <select v-model="selectedCategory" class="input w-full">
-            <option value="">All Categories</option>
-            <option value="Career">Career</option>
-            <option value="Technology">Technology</option>
-            <option value="Education">Education</option>
-            <option value="General">General</option>
+            <option value="">Semua Kategori</option>
+            <option value="Career">Karier</option>
+            <option value="Technology">Teknologi</option>
+            <option value="Education">Pendidikan</option>
+            <option value="General">Umum</option>
           </select>
         </div>
       </div>
 
       <!-- Active Filters -->
       <div v-if="searchQuery || selectedCategory" class="mt-3 flex items-center gap-2">
-        <span class="text-sm text-gray-600">Active filters:</span>
+        <span class="text-sm text-gray-600">Filter aktif:</span>
         <span
           v-if="searchQuery"
           class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-sm rounded"
         >
-          Search: "{{ searchQuery }}"
+          Pencarian: "{{ searchQuery }}"
           <button @click="searchQuery = ''">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -78,7 +80,7 @@
           v-if="selectedCategory"
           class="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 text-sm rounded"
         >
-          Category: {{ selectedCategory }}
+          Kategori: {{ selectedCategory }}
           <button @click="selectedCategory = ''">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -90,7 +92,7 @@
           </button>
         </span>
         <button @click="clearFilters" class="text-sm text-gray-600 hover:text-gray-900 underline">
-          Clear all
+          Hapus semua
         </button>
       </div>
     </BaseCard>
@@ -128,7 +130,7 @@
           class="h-32 bg-cover bg-center"
           :style="{ backgroundImage: `url(${group.bannerUrl})` }"
         ></div>
-        <div v-else class="h-32 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+        <div v-else class="h-32 bg-linear-to-r from-blue-500 to-purple-500"></div>
 
         <!-- Group Info -->
         <div class="p-4">
@@ -146,7 +148,7 @@
                   d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-              <span>{{ group.memberCount ?? 0 }} members</span>
+              <span>{{ group.memberCount ?? 0 }} anggota</span>
             </div>
             <div class="flex items-center gap-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,7 +159,7 @@
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <span>{{ group.articleCount ?? 0 }} articles</span>
+              <span>{{ group.articleCount ?? 0 }} artikel</span>
             </div>
           </div>
 
@@ -174,8 +176,8 @@
     <!-- Empty State -->
     <BaseCard v-else padding="tight">
       <EmptyState
-        title="No groups found"
-        message="Try adjusting your search or create a new group"
+        title="Tidak ada grup ditemukan"
+        message="Coba ubah pencarian Anda atau buat grup baru"
       />
     </BaseCard>
 
@@ -189,11 +191,13 @@
     />
 
     <!-- Create Group Modal -->
-    <BaseModal v-model="showCreateModal" title="Create Discussion Group" size="lg">
+    <BaseModal v-model="showCreateModal" title="Buat Grup Diskusi" size="lg">
       <form @submit.prevent="handleCreateGroup" class="space-y-4">
         <!-- Cover Image -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Cover Image (Optional)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Gambar Sampul (Opsional)</label
+          >
           <input
             ref="coverImageInput"
             type="file"
@@ -220,13 +224,13 @@
               />
             </svg>
             <span class="text-sm text-gray-600">{{
-              coverImagePreview ? 'Change cover image' : 'Upload cover image'
+              coverImagePreview ? 'Ganti gambar sampul' : 'Unggah gambar sampul'
             }}</span>
           </button>
           <div v-if="coverImagePreview" class="mt-2 relative">
             <img
               :src="coverImagePreview"
-              alt="Cover preview"
+              alt="Pratinjau sampul"
               class="w-full h-32 object-cover rounded-lg"
             />
             <button
@@ -240,57 +244,57 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Group Name *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nama Grup *</label>
           <input
             v-model="newGroup.title"
             type="text"
             class="input w-full"
-            placeholder="e.g., Career Development"
+            placeholder="mis. Pengembangan Karier"
             required
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
           <textarea
             v-model="newGroup.description"
             class="input w-full"
             rows="3"
-            placeholder="Describe what this group is about..."
+            placeholder="Jelaskan isi dan tujuan grup ini..."
           ></textarea>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Kategori *</label>
           <select v-model="newGroup.category" class="input w-full" required>
-            <option value="">Select a category</option>
-            <option value="Career">Career</option>
-            <option value="Technology">Technology</option>
-            <option value="Education">Education</option>
-            <option value="General">General</option>
+            <option value="">Pilih kategori</option>
+            <option value="Career">Karier</option>
+            <option value="Technology">Teknologi</option>
+            <option value="Education">Pendidikan</option>
+            <option value="General">Umum</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Group Rules (Optional)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Aturan Grup (Opsional)</label>
           <textarea
             v-model="newGroup.rules"
             class="input w-full"
             rows="2"
-            placeholder="Set guidelines for group members..."
+            placeholder="Tetapkan panduan untuk anggota grup..."
           ></textarea>
         </div>
       </form>
 
       <template #actions>
-        <BaseButton variant="secondary" @click="closeCreateModal">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="closeCreateModal">Batal</BaseButton>
         <BaseButton
           variant="primary"
           @click="handleCreateGroup"
           :loading="creating"
           :disabled="creating"
         >
-          Create Group
+          Buat Grup
         </BaseButton>
       </template>
     </BaseModal>
@@ -300,7 +304,7 @@
       v-model="showCropper"
       :src="cropperSrc"
       :aspect-ratio="16 / 9"
-      title="Crop Group Cover"
+      title="Potong Sampul Grup"
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
     />
@@ -411,7 +415,7 @@ const handleCreateGroup = async () => {
     resetForm()
     if (group?.id) router.push(`/groups/${group.id}`)
   } catch (e) {
-    showAlert('Failed to create group. Please try again.', 'Error')
+    showAlert('Gagal membuat grup. Silakan coba lagi.', 'Error')
   } finally {
     creating.value = false
   }

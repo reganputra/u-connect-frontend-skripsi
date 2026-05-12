@@ -1,23 +1,36 @@
 <template>
   <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between mb-4">
-      <router-link to="/mentoring/find" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center gap-1">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        Back to Mentors
+      <router-link
+        to="/mentoring/find"
+        class="text-indigo-600 hover:text-indigo-800 font-medium text-sm flex items-center gap-1"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Kembali ke Mentor
       </router-link>
     </div>
 
     <!-- Loading State -->
     <div v-if="loading" class="text-center py-12">
-      <p class="text-gray-500">Loading mentor profile...</p>
+      <p class="text-gray-500">Memuat profil mentor...</p>
     </div>
 
     <!-- Not Found State -->
-    <div v-else-if="!mentor" class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200">
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">Mentor Not Found</h2>
-      <p class="text-gray-600 mb-6">The mentor you're looking for doesn't exist or is no longer registered.</p>
+    <div
+      v-else-if="!mentor"
+      class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200"
+    >
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Mentor Tidak Ditemukan</h2>
+      <p class="text-gray-600 mb-6">Mentor yang Anda cari tidak ada atau tidak lagi terdaftar.</p>
       <router-link to="/mentoring/find">
-        <BaseButton variant="primary">Browse Available Mentors</BaseButton>
+        <BaseButton variant="primary">Lihat Mentor Tersedia</BaseButton>
       </router-link>
     </div>
 
@@ -26,8 +39,16 @@
       <BaseCard>
         <div class="flex flex-col md:flex-row gap-6">
           <div class="flex-shrink-0">
-            <img v-if="getMentorPic(mentor)" :src="getMentorPic(mentor)" :alt="getMentorName(mentor)" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md" />
-            <div v-else class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-md border-4 border-white">
+            <img
+              v-if="getMentorPic(mentor)"
+              :src="getMentorPic(mentor)"
+              :alt="getMentorName(mentor)"
+              class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md"
+            />
+            <div
+              v-else
+              class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-md border-4 border-white"
+            >
               {{ getMentorName(mentor).charAt(0) }}
             </div>
           </div>
@@ -36,12 +57,22 @@
               <div>
                 <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ getMentorName(mentor) }}</h1>
                 <p class="text-lg text-gray-600 mb-2">
-                  {{ getMentorPosition(mentor) }} <span v-if="getMentorCompany(mentor)">at {{ getMentorCompany(mentor) }}</span>
+                  {{ getMentorPosition(mentor) }}
+                  <span v-if="getMentorCompany(mentor)">at {{ getMentorCompany(mentor) }}</span>
                 </p>
               </div>
               <div class="text-right">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-purple-100 text-purple-800 border border-purple-200">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-purple-100 text-purple-800 border border-purple-200"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                    />
+                  </svg>
                   Mentor
                 </span>
               </div>
@@ -50,22 +81,40 @@
             <!-- Skills & Interests -->
             <div class="mt-4 space-y-3">
               <div v-if="getMentorSkills(mentor)" class="flex flex-wrap gap-2">
-                <span v-for="skill in getMentorSkills(mentor).split(',')" :key="skill" class="badge badge-primary text-xs">{{ skill.trim() }}</span>
+                <span
+                  v-for="skill in getMentorSkills(mentor).split(',')"
+                  :key="skill"
+                  class="badge badge-primary text-xs"
+                  >{{ skill.trim() }}</span
+                >
               </div>
               <div v-if="getMentorInterests(mentor)" class="flex flex-wrap gap-2">
-                <span v-for="interest in getMentorInterests(mentor).split(',')" :key="interest" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">{{ interest.trim() }}</span>
+                <span
+                  v-for="interest in getMentorInterests(mentor).split(',')"
+                  :key="interest"
+                  class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200"
+                  >{{ interest.trim() }}</span
+                >
               </div>
             </div>
 
             <!-- Action Button -->
             <div class="mt-6">
               <div v-if="authStore.user?.role !== 'student'">
-                 <p class="text-sm text-gray-500 italic">Only students can request mentoring.</p>
+                <p class="text-sm text-gray-500 italic">
+                  Hanya mahasiswa yang dapat meminta mentoring.
+                </p>
               </div>
               <div v-else>
-                <BaseButton v-if="isMyApprovedMentor" variant="secondary" disabled>Already your mentor</BaseButton>
-                <BaseButton v-else-if="hasPendingRequest" variant="secondary" disabled>Request Sent</BaseButton>
-                <BaseButton v-else variant="primary" @click="showRequestModal = true">Request Mentorship</BaseButton>
+                <BaseButton v-if="isMyApprovedMentor" variant="secondary" disabled
+                  >Sudah menjadi mentor Anda</BaseButton
+                >
+                <BaseButton v-else-if="hasPendingRequest" variant="secondary" disabled
+                  >Permintaan Terkirim</BaseButton
+                >
+                <BaseButton v-else variant="primary" @click="showRequestModal = true"
+                  >Minta Mentoring</BaseButton
+                >
               </div>
             </div>
           </div>
@@ -73,22 +122,49 @@
       </BaseCard>
 
       <BaseCard>
-        <template #header><h2 class="text-xl font-bold">About Me as a Mentor</h2></template>
-        <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">{{ mentor.MentorDescription || mentor.mentor_bio || 'No description provided.' }}</p>
+        <template #header><h2 class="text-xl font-bold">Tentang Saya sebagai Mentor</h2></template>
+        <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">
+          {{
+            mentor.MentorDescription || mentor.mentor_bio || 'Tidak ada deskripsi yang disediakan.'
+          }}
+        </p>
       </BaseCard>
 
       <BaseCard v-if="mentor.Experiences?.length > 0 || mentor.experiences?.length > 0">
-        <template #header><h2 class="text-xl font-bold">Experience</h2></template>
+        <template #header><h2 class="text-xl font-bold">Pengalaman</h2></template>
         <div class="space-y-6">
-          <div v-for="exp in (mentor.Experiences || mentor.experiences)" :key="exp.ID || exp.id" class="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0">
-            <div class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1.5 border-2 border-white"></div>
+          <div
+            v-for="exp in mentor.Experiences || mentor.experiences"
+            :key="exp.ID || exp.id"
+            class="relative pl-6 border-l-2 border-gray-200 pb-2 last:pb-0"
+          >
+            <div
+              class="absolute w-3 h-3 bg-purple-500 rounded-full -left-[7px] top-1.5 border-2 border-white"
+            ></div>
             <h3 class="font-semibold text-gray-900">{{ exp.JobTitle || exp.job_title }}</h3>
-            <p class="text-sm text-indigo-600 font-medium mb-1">{{ exp.CompanyName || exp.company_name }}</p>
-            <p class="text-xs text-gray-500 mb-2">
-              {{ new Date(exp.StartDate || exp.start_date).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) }} -
-              {{ (exp.EndDate || exp.end_date) ? new Date(exp.EndDate || exp.end_date).toLocaleDateString(undefined, {month: 'short', year: 'numeric'}) : 'Present' }}
+            <p class="text-sm text-indigo-600 font-medium mb-1">
+              {{ exp.CompanyName || exp.company_name }}
             </p>
-            <p v-if="exp.Description || exp.description" class="text-sm text-gray-700">{{ exp.Description || exp.description }}</p>
+            <p class="text-xs text-gray-500 mb-2">
+              {{
+                new Date(exp.StartDate || exp.start_date).toLocaleDateString(undefined, {
+                  month: 'short',
+                  year: 'numeric',
+                })
+              }}
+              -
+              {{
+                exp.EndDate || exp.end_date
+                  ? new Date(exp.EndDate || exp.end_date).toLocaleDateString(undefined, {
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : 'Sekarang'
+              }}
+            </p>
+            <p v-if="exp.Description || exp.description" class="text-sm text-gray-700">
+              {{ exp.Description || exp.description }}
+            </p>
           </div>
         </div>
       </BaseCard>
@@ -96,21 +172,23 @@
 
     <!-- Request Modal -->
     <BaseModal v-model="showRequestModal">
-      <template #title>Request Mentorship from {{ getMentorName(mentor) }}</template>
+      <template #title>Minta Mentoring dari {{ getMentorName(mentor) }}</template>
       <div class="space-y-4">
         <p class="text-gray-600 text-sm">
-          Introduce yourself and explain why you'd like to be mentored.
+          Perkenalkan diri Anda dan jelaskan mengapa Anda ingin dibimbing.
         </p>
         <textarea
           v-model="requestMessage"
           rows="5"
           class="input"
-          placeholder="Hello! I'm a student majoring in..."
+          placeholder="Halo! Saya mahasiswa jurusan..."
         ></textarea>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showRequestModal = false">Cancel</BaseButton>
-        <BaseButton variant="primary" @click="submitRequest" :loading="requesting">Send Request</BaseButton>
+        <BaseButton variant="secondary" @click="showRequestModal = false">Batal</BaseButton>
+        <BaseButton variant="primary" @click="submitRequest" :loading="requesting"
+          >Kirim Permintaan</BaseButton
+        >
       </template>
     </BaseModal>
   </div>
@@ -138,7 +216,12 @@ const requestMessage = ref('')
 const requesting = ref(false)
 
 const getMentorName = (m) => m?.User?.Name || m?.user?.name || m?.name || 'Unknown Mentor'
-const getMentorPic = (m) => m?.ProfilePicture || m?.profile_picture || m?.User?.ProfilePicture || m?.user?.profile_picture || ''
+const getMentorPic = (m) =>
+  m?.ProfilePicture ||
+  m?.profile_picture ||
+  m?.User?.ProfilePicture ||
+  m?.user?.profile_picture ||
+  ''
 const getMentorPosition = (m) => m?.Position || m?.position || 'Mentor'
 const getMentorCompany = (m) => m?.CompanyName || m?.company_name || ''
 const getMentorSkills = (m) => m?.Skills || m?.skills || ''
@@ -156,12 +239,16 @@ onMounted(async () => {
 
 const isMyApprovedMentor = computed(() => {
   const mentorId = mentor.value?.UserID || mentor.value?.user_id
-  return mentoringStore.myRequests.some(r => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'approved')
+  return mentoringStore.myRequests.some(
+    (r) => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'approved',
+  )
 })
 
 const hasPendingRequest = computed(() => {
   const mentorId = mentor.value?.UserID || mentor.value?.user_id
-  return mentoringStore.myRequests.some(r => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'pending')
+  return mentoringStore.myRequests.some(
+    (r) => (r.MentorID == mentorId || r.mentor_id == mentorId) && r.Status === 'pending',
+  )
 })
 
 const submitRequest = async () => {
@@ -170,12 +257,12 @@ const submitRequest = async () => {
     const mentorId = mentor.value?.UserID || mentor.value?.user_id
     await mentoringStore.requestMentoring(mentorId, { message: requestMessage.value })
     showRequestModal.value = false
-    alert('Request sent successfully!')
+    alert('Permintaan berhasil dikirim!')
   } catch (e) {
     if (e.message?.includes('409') || e.status === 409) {
-      alert('You already have an active request with this mentor.')
+      alert('Anda sudah memiliki permintaan aktif dengan mentor ini.')
     } else {
-      alert(e.message || 'Failed to send request')
+      alert(e.message || 'Gagal mengirim permintaan')
     }
   } finally {
     requesting.value = false

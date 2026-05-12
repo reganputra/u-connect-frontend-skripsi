@@ -1,9 +1,9 @@
 <template>
   <div class="max-w-3xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Edit Company Profile</h1>
+      <h1 class="text-3xl font-bold text-gray-900">Edit Profil Perusahaan</h1>
       <router-link to="/profile">
-        <BaseButton variant="secondary" size="sm">Back to Profile</BaseButton>
+        <BaseButton variant="secondary" size="sm">Kembali ke Profil</BaseButton>
       </router-link>
     </div>
 
@@ -11,7 +11,7 @@
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Company Name -->
         <div>
-          <label class="label">Company Name</label>
+          <label class="label">Nama Perusahaan</label>
           <div v-if="hasCompanyName" class="flex gap-2 items-center">
             <input
               :value="
@@ -28,7 +28,7 @@
               readonly
             />
             <BaseButton type="button" variant="secondary" @click="showAffiliationModal = true"
-              >Change</BaseButton
+              >Ubah</BaseButton
             >
           </div>
           <input
@@ -36,41 +36,41 @@
             v-model="form.companyName"
             type="text"
             class="input focus:ring-blue-500 focus:border-blue-500"
-            placeholder="e.g. Acme Corp"
+            placeholder="mis. PT Maju Jaya"
             required
           />
         </div>
 
         <!-- Company Description -->
         <div>
-          <label class="label">Company Description</label>
+          <label class="label">Deskripsi Perusahaan</label>
           <textarea
             v-model="form.description"
             rows="4"
             class="input"
-            placeholder="Tell us about your company..."
+            placeholder="Ceritakan tentang perusahaan Anda..."
           ></textarea>
         </div>
 
         <!-- Industry -->
         <div>
-          <label class="label">Industry</label>
+          <label class="label">Industri</label>
           <input
             v-model="form.industry"
             type="text"
             class="input"
-            placeholder="e.g., Technology, Finance, Healthcare"
+            placeholder="mis. Teknologi, Keuangan, Kesehatan"
           />
         </div>
 
         <!-- Company Size -->
         <div>
-          <label class="label">Company Size (Employees)</label>
+          <label class="label">Ukuran Perusahaan (Karyawan)</label>
           <input
             v-model.number="form.companySize"
             type="number"
             class="input"
-            placeholder="e.g. 150"
+            placeholder="mis. 150"
             min="1"
           />
         </div>
@@ -88,12 +88,12 @@
 
         <!-- Location -->
         <div>
-          <label class="label">Location / Headquarters</label>
+          <label class="label">Lokasi / Kantor Pusat</label>
           <input
             v-model="form.location"
             type="text"
             class="input"
-            placeholder="e.g., Jakarta, Indonesia"
+            placeholder="mis. Jakarta, Indonesia"
           />
         </div>
 
@@ -105,14 +105,14 @@
             @click="showDeleteModal = true"
             :disabled="loading"
           >
-            Delete Profile
+            Hapus Profil
           </BaseButton>
           <div class="flex gap-3">
             <router-link to="/profile">
-              <BaseButton variant="secondary">Cancel</BaseButton>
+              <BaseButton variant="secondary">Batal</BaseButton>
             </router-link>
             <BaseButton type="submit" variant="primary" :loading="loading">
-              Save Changes
+              Simpan Perubahan
             </BaseButton>
           </div>
         </div>
@@ -121,39 +121,40 @@
 
     <!-- Delete Confirmation Modal -->
     <BaseModal v-model="showDeleteModal" @close="showDeleteModal = false">
-      <template #title> Delete Company Profile </template>
+      <template #title> Hapus Profil Perusahaan </template>
       <div class="py-4">
         <p class="text-gray-600">
-          Are you sure you want to delete this company profile? This action cannot be undone.
+          Apakah Anda yakin ingin menghapus profil perusahaan ini? Tindakan ini tidak dapat
+          dibatalkan.
         </p>
       </div>
       <div class="flex justify-end gap-3">
         <BaseButton variant="secondary" @click="showDeleteModal = false" :disabled="loading">
-          Cancel
+          Batal
         </BaseButton>
         <BaseButton variant="danger" @click="handleDelete" :disabled="loading">
-          <template v-if="loading">Deleting...</template>
-          <template v-else>Confirm Delete</template>
+          <template v-if="loading">Menghapus...</template>
+          <template v-else>Konfirmasi Hapus</template>
         </BaseButton>
       </div>
     </BaseModal>
 
     <!-- Change Affiliation Modal -->
     <BaseModal v-model="showAffiliationModal" @close="showAffiliationModal = false">
-      <template #title> Change Company Affiliation </template>
+      <template #title> Ubah Afiliasi Perusahaan </template>
       <form @submit.prevent="handleChangeAffiliation">
         <div class="py-4 space-y-4">
           <p class="text-gray-600 text-sm">
-            Changing your affiliation links your partner account to a different company profile. If
-            the target company doesn't exist, a pristine profile will be securely initialized.
+            Mengubah afiliasi Anda menghubungkan akun mitra ke profil perusahaan yang berbeda. Jika
+            perusahaan target tidak ada, profil baru akan diinisialisasi dengan aman.
           </p>
           <div>
-            <label class="label">New Company Name</label>
+            <label class="label">Nama Perusahaan Baru</label>
             <input
               v-model="targetCompanyName"
               type="text"
               class="input"
-              placeholder="e.g. PT Baru Nusantara"
+              placeholder="mis. PT Baru Nusantara"
               required
             />
           </div>
@@ -165,11 +166,11 @@
             @click="showAffiliationModal = false"
             :disabled="affiliationLoading"
           >
-            Cancel
+            Batal
           </BaseButton>
           <BaseButton type="submit" variant="primary" :disabled="affiliationLoading">
-            <template v-if="affiliationLoading">Switching...</template>
-            <template v-else>Confirm Changes</template>
+            <template v-if="affiliationLoading">Mengganti...</template>
+            <template v-else>Konfirmasi Perubahan</template>
           </BaseButton>
         </div>
       </form>
@@ -260,11 +261,11 @@ const handleSubmit = async () => {
     }
 
     await userStore.updateCompanyProfile(payload)
-    showAlert('Company profile updated successfully!', 'Success')
+    showAlert('Profil perusahaan berhasil diperbarui!', 'Success')
     router.push('/profile')
   } catch (error) {
     console.error(error)
-    showAlert('An error occurred while updating the profile', 'Error')
+    showAlert('Terjadi kesalahan saat memperbarui profil', 'Error')
   } finally {
     loading.value = false
   }
@@ -274,12 +275,12 @@ const handleDelete = async () => {
   loading.value = true
   try {
     await userStore.deleteCompanyProfile()
-    showAlert('Company profile deleted successfully!', 'Success')
+    showAlert('Profil perusahaan berhasil dihapus!', 'Success')
     showDeleteModal.value = false
     router.push('/profile')
   } catch (error) {
     console.error(error)
-    showAlert('An error occurred while deleting the profile', 'Error')
+    showAlert('Terjadi kesalahan saat menghapus profil', 'Error')
   } finally {
     loading.value = false
   }
@@ -290,7 +291,7 @@ const handleChangeAffiliation = async () => {
   affiliationLoading.value = true
   try {
     const res = await userStore.changeCompanyAffiliation(targetCompanyName.value)
-    showAlert(`Successfully affiliated with ${targetCompanyName.value}`, 'Success')
+    showAlert(`Berhasil berafiliasi dengan ${targetCompanyName.value}`, 'Success')
     showAffiliationModal.value = false
     targetCompanyName.value = ''
 
@@ -309,10 +310,7 @@ const handleChangeAffiliation = async () => {
     }
   } catch (error) {
     console.error(error)
-    showAlert(
-      'An error occurred while attempting to completely switch company affiliations',
-      'Error',
-    )
+    showAlert('Terjadi kesalahan saat mencoba mengubah afiliasi perusahaan secara lengkap', 'Error')
   } finally {
     affiliationLoading.value = false
   }

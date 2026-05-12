@@ -19,7 +19,7 @@
               v-else
               class="w-20 h-20 rounded-xl bg-linear-to-br from-gray-800 to-black text-white flex items-center justify-center font-bold text-3xl shrink-0 shadow-sm"
             >
-              {{ (job.companyName || 'Company').charAt(0).toUpperCase() }}
+              {{ (job.companyName || 'Perusahaan').charAt(0).toUpperCase() }}
             </div>
 
             <div class="flex-1">
@@ -27,7 +27,7 @@
                 {{ job.title }}
               </h1>
               <p class="text-lg text-gray-600 font-medium mb-3">
-                {{ job.companyName || 'Unknown Company' }}
+                {{ job.companyName || 'Perusahaan Tidak Diketahui' }}
               </p>
 
               <div class="flex flex-wrap items-center gap-3">
@@ -37,7 +37,7 @@
                   {{ formatType(job.jobType) }}
                 </span>
                 <span class="text-sm text-gray-500 font-medium"
-                  >Posted {{ formatDate(job.createdAt) }}</span
+                  >Diposting {{ formatDate(job.createdAt) }}</span
                 >
               </div>
             </div>
@@ -46,7 +46,7 @@
 
         <!-- Job Description Card -->
         <BaseCard>
-          <h2 class="text-xl font-bold text-gray-900 mb-4">Job Description</h2>
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Deskripsi Pekerjaan</h2>
           <div class="prose max-w-none text-gray-700 whitespace-pre-wrap leading-relaxed">
             {{ job.description }}
           </div>
@@ -62,7 +62,7 @@
               <div v-if="!isOwner">
                 <div v-if="myApplication" class="space-y-3">
                   <div class="bg-gray-50 rounded-lg p-4 text-center border border-gray-100">
-                    <p class="text-sm text-gray-500 mb-1">Your Application Status</p>
+                    <p class="text-sm text-gray-500 mb-1">Status Lamaran Anda</p>
                     <span
                       :class="[
                         'px-3 py-1 rounded-full text-sm font-bold inline-block mt-1',
@@ -81,7 +81,7 @@
                     :loading="withdrawing"
                     @click="handleWithdraw"
                   >
-                    Withdraw Application
+                    Tarik Lamaran
                   </BaseButton>
                 </div>
                 <div v-else-if="isJobOpen">
@@ -89,24 +89,22 @@
                     <BaseButton
                       variant="primary"
                       class="w-full py-3 text-lg font-bold shadow-md hover:shadow-lg transition-all"
-                      >Apply Now</BaseButton
+                      >Lamar Sekarang</BaseButton
                     >
                   </router-link>
                 </div>
                 <div v-else-if="job.status === 'filled'">
-                  <BaseButton variant="secondary" class="w-full" disabled
-                    >Position Filled</BaseButton
-                  >
+                  <BaseButton variant="secondary" class="w-full" disabled>Posisi Terisi</BaseButton>
                 </div>
                 <div v-else>
                   <BaseButton variant="secondary" class="w-full" disabled
-                    >Position Closed</BaseButton
+                    >Posisi Ditutup</BaseButton
                   >
                 </div>
               </div>
               <div v-else>
                 <router-link :to="`/jobs/${job.id}/applicants`">
-                  <BaseButton variant="primary" class="w-full">View Applicants</BaseButton>
+                  <BaseButton variant="primary" class="w-full">Lihat Pelamar</BaseButton>
                 </router-link>
               </div>
             </div>
@@ -114,7 +112,7 @@
             <hr class="border-gray-200 mb-6" />
 
             <!-- Job Summary -->
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Job Summary</h3>
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Ringkasan Pekerjaan</h3>
             <ul class="space-y-4">
               <li class="flex items-start gap-3">
                 <svg
@@ -137,7 +135,7 @@
                   />
                 </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Location</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Lokasi</p>
                   <p class="text-sm text-gray-900 font-medium mt-0.5">{{ job.location }}</p>
                 </div>
               </li>
@@ -158,7 +156,7 @@
                 </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                    Salary Range
+                    Rentang Gaji
                   </p>
                   <p class="text-sm text-gray-900 font-medium mt-0.5">{{ job.salary }}</p>
                 </div>
@@ -179,7 +177,9 @@
                   />
                 </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Job Type</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
+                    Jenis Pekerjaan
+                  </p>
                   <p class="text-sm text-gray-900 font-medium mt-0.5">
                     {{ formatType(job.jobType) }}
                   </p>
@@ -201,9 +201,9 @@
                   />
                 </svg>
                 <div>
-                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Openings</p>
+                  <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Posisi</p>
                   <p class="text-sm text-gray-900 font-medium mt-0.5">
-                    {{ job.openings ?? 1 }} available
+                    {{ job.openings ?? 1 }} tersedia
                   </p>
                 </div>
               </li>
@@ -253,7 +253,7 @@
                 </svg>
                 <div>
                   <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">
-                    Posted By
+                    Diposting Oleh
                   </p>
                   <div class="text-sm text-gray-900 font-medium mt-0.5">
                     <UserLink :user-id="job.ownerId" :user-name="job.owner?.name" />
@@ -274,12 +274,16 @@
                   :loading="jobsStore.loading"
                   :disabled="job.status === 'filled'"
                   :title="
-                    job.status === 'filled' ? 'Position is filled — cannot manually reopen' : ''
+                    job.status === 'filled'
+                      ? 'Posisi terisi — tidak dapat dibuka kembali secara manual'
+                      : ''
                   "
                   @click="handleToggleStatus"
                 >
                   {{
-                    job.status === 'open' || job.status === 'active' ? 'Close Job' : 'Reopen Job'
+                    job.status === 'open' || job.status === 'active'
+                      ? 'Tutup Lowongan'
+                      : 'Buka Kembali Lowongan'
                   }}
                 </BaseButton>
                 <div class="flex gap-2">
@@ -294,7 +298,7 @@
                     class="flex-1 flex justify-center"
                     :loading="jobsStore.loading"
                     @click="handleDelete"
-                    >Delete</BaseButton
+                    >Hapus</BaseButton
                   >
                 </div>
               </div>
@@ -312,7 +316,7 @@
                       d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                     />
                   </svg>
-                  Report this Job
+                  Laporkan Lowongan Ini
                 </button>
               </div>
             </div>
@@ -330,7 +334,7 @@
       <BaseCard class="max-w-3xl w-full max-h-[90vh] overflow-y-auto">
         <template #header>
           <div class="flex items-center justify-between">
-            <h3 class="text-xl font-semibold">Edit Job Posting</h3>
+            <h3 class="text-xl font-semibold">Edit Posting Lowongan</h3>
             <button @click="showEditModal = false" class="text-gray-500 hover:text-gray-700">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -345,15 +349,15 @@
         </template>
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Job Title</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Pekerjaan</label>
             <input v-model="editForm.title" type="text" class="input" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Perusahaan</label>
             <input v-model="editForm.company_name" type="text" class="input" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Image (optional)</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Gambar (opsional)</label>
             <div class="flex items-center gap-4">
               <img
                 v-if="imagePreview || editForm.image_url"
@@ -369,16 +373,16 @@
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
             <textarea v-model="editForm.description" rows="6" class="input"></textarea>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label>
               <input v-model="editForm.location" type="text" class="input" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Job Type</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Pekerjaan</label>
               <select v-model="editForm.job_type" class="input">
                 <option v-for="type in jobsStore.jobTypes" :key="type" :value="type">
                   {{ formatType(type) }}
@@ -387,16 +391,16 @@
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Salary Range</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Rentang Gaji</label>
             <input
               v-model="editForm.salary_range"
               type="text"
-              placeholder="e.g. 5.000.000 - 8.000.000"
+              placeholder="contoh: 5.000.000 - 8.000.000"
               class="input"
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Number of Openings</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Posisi</label>
             <input
               v-model.number="editForm.openings"
               type="number"
@@ -405,13 +409,13 @@
               placeholder="1"
             />
             <p class="mt-1 text-xs text-gray-500">
-              Position closes automatically when all openings are filled.
+              Posisi otomatis ditutup saat semua posisi terisi.
             </p>
           </div>
           <div class="flex justify-end gap-3 pt-4">
-            <BaseButton variant="secondary" @click="showEditModal = false">Cancel</BaseButton>
+            <BaseButton variant="secondary" @click="showEditModal = false">Batal</BaseButton>
             <BaseButton variant="primary" @click="handleUpdate" :loading="jobsStore.loading"
-              >Save Changes</BaseButton
+              >Simpan Perubahan</BaseButton
             >
           </div>
         </div>
@@ -431,7 +435,7 @@
       v-model="showCropper"
       :src="cropperSrc"
       :aspect-ratio="1"
-      title="Crop Company Logo"
+      title="Potong Logo Perusahaan"
       :show-skip="true"
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
@@ -512,14 +516,14 @@ onMounted(() => {
 })
 
 const handleWithdraw = async () => {
-  if (!confirm('Withdraw your application? This cannot be undone.')) return
+  if (!confirm('Tarik lamaran Anda? Ini tidak dapat dibatalkan.')) return
   const jobId = job.value.id
   withdrawing.value = true
   try {
     await jobsStore.withdrawApplication(jobId)
     await jobsStore.fetchMyApplications()
   } catch (err) {
-    showAlert(err.message || 'Failed to withdraw application.', 'Error')
+    showAlert(err.message || 'Gagal menarik lamaran.', 'Error')
   } finally {
     withdrawing.value = false
   }
@@ -547,7 +551,7 @@ const handleUpdate = async () => {
     selectedFile.value = null
     imagePreview.value = null
   } catch (error) {
-    showAlert(error.message || 'Failed to update job', 'Error')
+    showAlert(error.message || 'Gagal memperbarui lowongan', 'Error')
   }
 }
 
@@ -587,7 +591,7 @@ const handleToggleStatus = async () => {
   try {
     await jobsStore.updateJob(job.value.id, formData)
   } catch (error) {
-    showAlert(error.message || 'Failed to update job status', 'Error')
+    showAlert(error.message || 'Gagal memperbarui status lowongan', 'Error')
   }
 }
 
@@ -599,22 +603,22 @@ const handleReport = async (reportData) => {
       target_id: job.value.id,
       ...reportData,
     })
-    showAlert('Report submitted successfully.', 'Success')
+    showAlert('Laporan berhasil dikirim.', 'Success')
     showReportModal.value = false
   } catch (error) {
-    showAlert(error.message || 'Failed to submit report.', 'Error')
+    showAlert(error.message || 'Gagal mengirim laporan.', 'Error')
   } finally {
     reportingLoading.value = false
   }
 }
 
 const handleDelete = async () => {
-  if (!confirm('Delete this job posting? This cannot be undone.')) return
+  if (!confirm('Hapus lowongan ini? Ini tidak dapat dibatalkan.')) return
   try {
     await jobsStore.deleteJob(job.value.id)
     router.push('/jobs')
   } catch (error) {
-    showAlert(error.message || 'Failed to delete job', 'Error')
+    showAlert(error.message || 'Gagal menghapus lowongan', 'Error')
   }
 }
 
@@ -644,9 +648,9 @@ const formatType = (type) => {
 
 const formatStatus = (status) => {
   if (!status) return ''
-  if (status === 'open' || status === 'active') return 'Open'
-  if (status === 'filled') return 'Filled'
-  return 'Closed'
+  if (status === 'open' || status === 'active') return 'Buka'
+  if (status === 'filled') return 'Terisi'
+  return 'Tutup'
 }
 
 const getStatusBadgeClass = (status) => {
@@ -671,7 +675,7 @@ const getApplicationBadgeClass = (status) => {
 const formatDate = (dateString) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('id-ID', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

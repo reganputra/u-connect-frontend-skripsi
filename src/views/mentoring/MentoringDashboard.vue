@@ -2,8 +2,8 @@
   <div class="space-y-6">
     <!-- Header/Welcome -->
     <div class="bg-linear-to-r from-purple-600 to-indigo-600 rounded-xl p-8 text-white">
-      <h1 class="text-3xl font-bold mb-2">Mentoring Program</h1>
-      <p class="text-purple-100">Connect, Learn, and Grow with fellow alumni.</p>
+      <h1 class="text-3xl font-bold mb-2">Program Mentoring</h1>
+      <p class="text-purple-100">Terhubung, Belajar, dan Tumbuh bersama alumni.</p>
     </div>
 
     <!-- Student View -->
@@ -31,7 +31,7 @@
                 : 'text-gray-600 hover:bg-gray-100'
             "
           >
-            Find a Mentor
+            Cari Mentor
           </router-link>
         </nav>
       </div>
@@ -41,7 +41,7 @@
         <div
           class="bg-linear-to-br from-blue-500 to-indigo-600 rounded-xl p-6 text-white shadow-md transform transition duration-300 hover:scale-[1.02]"
         >
-          <p class="text-blue-100 font-medium mb-1">Active Mentors</p>
+          <p class="text-blue-100 font-medium mb-1">Mentor Aktif</p>
           <div class="flex items-end gap-2">
             <span class="text-4xl font-bold">{{ mentoringStore.myApprovedMentors.length }}</span>
             <span class="text-xl text-blue-200 mb-1">/ 2</span>
@@ -71,7 +71,7 @@
               </svg>
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-500">Upcoming Sessions</p>
+              <p class="text-sm font-medium text-gray-500">Sesi Mendatang</p>
               <p class="text-3xl font-bold text-gray-900">
                 {{ mentoringStore.studentSessions.filter((s) => s.Status === 'scheduled').length }}
               </p>
@@ -82,9 +82,9 @@
         <div
           class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center group hover:border-indigo-200 transition-colors"
         >
-          <p class="text-sm font-medium text-gray-600 mb-3">Looking for more guidance?</p>
+          <p class="text-sm font-medium text-gray-600 mb-3">Mencari bimbingan lebih lanjut?</p>
           <router-link to="/mentoring/find" class="w-full">
-            <BaseButton variant="primary" class="w-full justify-center">Browse Mentors</BaseButton>
+            <BaseButton variant="primary" class="w-full justify-center">Telusuri Mentor</BaseButton>
           </router-link>
         </div>
       </div>
@@ -93,7 +93,7 @@
         <!-- My Mentors Card -->
         <BaseCard class="md:col-span-1">
           <template #header>
-            <h2 class="text-xl font-bold">My Mentors</h2>
+            <h2 class="text-xl font-bold">Mentor Saya</h2>
           </template>
           <div v-if="mentoringStore.myApprovedMentors.length > 0" class="space-y-8">
             <div
@@ -120,7 +120,7 @@
               </p>
               <div class="mt-4 flex justify-center gap-2">
                 <router-link :to="`/mentoring/mentors/${req.MentorID || req.mentor_id}`">
-                  <BaseButton size="xs" variant="secondary">Profile</BaseButton>
+                  <BaseButton size="xs" variant="secondary">Profil</BaseButton>
                 </router-link>
                 <BaseButton
                   size="xs"
@@ -128,15 +128,19 @@
                   @click="
                     openStudentScheduleModal(req.MentorID || req.mentor_id, getMentorName(req))
                   "
-                  >Schedule</BaseButton
+                  >Jadwal</BaseButton
                 >
               </div>
             </div>
           </div>
-          <EmptyState v-else title="No mentors yet" message="Find a mentor to start your journey.">
+          <EmptyState
+            v-else
+            title="Belum ada mentor"
+            message="Cari mentor untuk memulai perjalanan Anda."
+          >
             <template #actions>
               <router-link to="/mentoring/find">
-                <BaseButton variant="primary">Browse Mentors</BaseButton>
+                <BaseButton variant="primary">Telusuri Mentor</BaseButton>
               </router-link>
             </template>
           </EmptyState>
@@ -147,7 +151,7 @@
           <!-- Upcoming Sessions -->
           <BaseCard>
             <template #header>
-              <h2 class="text-xl font-bold">My Sessions</h2>
+              <h2 class="text-xl font-bold">Sesi Saya</h2>
             </template>
             <div v-if="mentoringStore.studentSessions.length > 0" class="space-y-4">
               <div
@@ -163,14 +167,14 @@
                     }}</span>
                   </div>
                   <p class="text-sm text-gray-600">
-                    With {{ getMentorName(session) }} •
+                    Dengan {{ getMentorName(session) }} •
                     {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                   </p>
                   <div v-if="session.Notes || session.notes" class="mt-2">
                     <p
                       class="text-sm text-gray-700 bg-gray-50 p-2 rounded border-l-4 border-blue-400"
                     >
-                      <span class="font-medium text-gray-600">Notes:</span>
+                      <span class="font-medium text-gray-600">Catatan:</span>
                       <span v-html="linkify(session.Notes || session.notes)"></span>
                     </p>
                   </div>
@@ -179,15 +183,15 @@
             </div>
             <EmptyState
               v-else
-              title="No sessions"
-              message="Schedule a session once you have an approved mentor."
+              title="Tidak ada sesi"
+              message="Jadwalkan sesi setelah Anda memiliki mentor yang disetujui."
             />
           </BaseCard>
 
           <!-- My Requests -->
           <BaseCard>
             <template #header>
-              <h2 class="text-xl font-bold">My Requests</h2>
+              <h2 class="text-xl font-bold">Permintaan Saya</h2>
             </template>
             <div v-if="mentoringStore.myRequests.length > 0" class="space-y-4">
               <div
@@ -218,7 +222,8 @@
                         }}</span>
                       </div>
                       <p class="text-xs text-gray-500">
-                        Sent on {{ new Date(req.CreatedAt || req.created_at).toLocaleDateString() }}
+                        Dikirim pada
+                        {{ new Date(req.CreatedAt || req.created_at).toLocaleDateString() }}
                       </p>
                     </div>
                   </div>
@@ -227,7 +232,7 @@
                       size="sm"
                       variant="danger"
                       @click="handleWithdrawRequest(req.ID || req.id)"
-                      >Withdraw</BaseButton
+                      >Tarik</BaseButton
                     >
                   </div>
                 </div>
@@ -236,19 +241,21 @@
                   v-if="req.Message"
                   class="text-gray-700 bg-gray-50 p-3 rounded text-sm italic mt-3 border border-gray-100"
                 >
-                  Your message: "{{ req.Message }}"
+                  Pesan Anda: "{{ req.Message }}"
                 </p>
 
                 <p
                   v-if="req.Status === 'rejected' && (req.RejectReason || req.reject_reason)"
                   class="text-red-700 bg-red-50 p-3 rounded text-sm mt-3 border border-red-100"
                 >
-                  <span class="font-semibold">Declined reason:</span>
+                  <span class="font-semibold">Alasan penolakan:</span>
                   {{ req.RejectReason || req.reject_reason }}
                 </p>
               </div>
             </div>
-            <p v-else class="text-sm text-gray-500 text-center py-4">No requests sent yet.</p>
+            <p v-else class="text-sm text-gray-500 text-center py-4">
+              Belum ada permintaan dikirim.
+            </p>
           </BaseCard>
         </div>
       </div>
@@ -263,7 +270,7 @@
           <div
             class="bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl p-6 text-white shadow-md"
           >
-            <p class="text-indigo-100 font-medium mb-1">Mentees Quota</p>
+            <p class="text-indigo-100 font-medium mb-1">Kuota Mentee</p>
             <div class="flex items-end gap-2">
               <span class="text-4xl font-bold">{{ activeMenteesCount }}</span>
               <span class="text-xl text-indigo-200 mb-1"
@@ -296,7 +303,7 @@
                 </svg>
               </div>
               <div>
-                <p class="text-sm font-medium text-gray-500">Pending Requests</p>
+                <p class="text-sm font-medium text-gray-500">Permintaan Tertunda</p>
                 <p class="text-3xl font-bold text-gray-900">{{ pendingRequestsCount }}</p>
               </div>
             </div>
@@ -304,15 +311,19 @@
           <div
             class="bg-white rounded-xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center"
           >
-            <p class="text-sm font-medium text-gray-600 mb-3">Taking a break?</p>
+            <p class="text-sm font-medium text-gray-600 mb-3">Istirahat sejenak?</p>
             <BaseButton
               variant="danger"
               class="w-full justify-center"
               @click="handleUnregister"
               :disabled="activeMenteesCount > 0"
-              :title="activeMenteesCount > 0 ? 'Cannot unregister with active mentees' : ''"
+              :title="
+                activeMenteesCount > 0
+                  ? 'Tidak bisa berhenti menjadi mentor dengan mentee aktif'
+                  : ''
+              "
             >
-              Stop Mentoring
+              Berhenti Mentoring
             </BaseButton>
           </div>
         </div>
@@ -320,7 +331,7 @@
         <!-- Incoming Requests -->
         <BaseCard v-if="mentoringStore.incomingRequests.length > 0">
           <template #header>
-            <h2 class="text-xl font-bold">Incoming Requests</h2>
+            <h2 class="text-xl font-bold">Permintaan Masuk</h2>
           </template>
           <div class="space-y-4">
             <div
@@ -354,7 +365,7 @@
                       }}</span>
                     </div>
                     <p class="text-xs text-gray-500">
-                      Sent on
+                      Dikirim pada
                       {{ new Date(request.CreatedAt || request.created_at).toLocaleDateString() }}
                     </p>
                   </div>
@@ -364,13 +375,13 @@
                     size="sm"
                     variant="danger"
                     @click="openRejectModal(request.ID || request.id, getStudentName(request))"
-                    >Decline</BaseButton
+                    >Tolak</BaseButton
                   >
                   <BaseButton
                     size="sm"
                     variant="success"
                     @click="handleAccept(request.ID || request.id)"
-                    >Accept</BaseButton
+                    >Terima</BaseButton
                   >
                 </div>
               </div>
@@ -388,7 +399,7 @@
           <!-- Active Mentees -->
           <BaseCard>
             <template #header>
-              <h2 class="text-xl font-bold">My Mentees</h2>
+              <h2 class="text-xl font-bold">Mentee Saya</h2>
             </template>
             <div v-if="mentoringStore.mentees.length > 0" class="space-y-4">
               <div
@@ -421,25 +432,25 @@
                     @click="
                       openMentorScheduleModal(req.StudentID || req.student_id, getStudentName(req))
                     "
-                    >Schedule</BaseButton
+                    >Jadwal</BaseButton
                   >
                   <BaseButton
                     size="xs"
                     variant="secondary"
                     @click="openEndMentorshipModal(req.ID || req.id, getStudentName(req))"
                     class="text-gray-500 hover:text-red-600 hover:bg-red-50"
-                    >End Mentorship</BaseButton
+                    >Akhiri Mentoring</BaseButton
                   >
                 </div>
               </div>
             </div>
-            <p v-else class="text-sm text-gray-500 text-center py-4">No active mentees.</p>
+            <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada mentee aktif.</p>
           </BaseCard>
 
           <!-- Mentor Sessions -->
           <BaseCard>
             <template #header>
-              <h2 class="text-xl font-bold">My Sessions</h2>
+              <h2 class="text-xl font-bold">Sesi Saya</h2>
             </template>
             <div v-if="mentoringStore.mentorSessions.length > 0" class="space-y-4">
               <div
@@ -456,14 +467,14 @@
                       }}</span>
                     </div>
                     <p class="text-sm text-gray-600">
-                      With {{ getStudentName(session) }} •
+                      Dengan {{ getStudentName(session) }} •
                       {{ new Date(session.SessionDate || session.session_date).toLocaleString() }}
                     </p>
                     <div v-if="session.Notes || session.notes" class="mt-2">
                       <p
                         class="text-sm text-gray-700 bg-gray-50 p-2 rounded border-l-4 border-blue-400"
                       >
-                        <span class="font-medium text-gray-600">Notes:</span>
+                        <span class="font-medium text-gray-600">Catatan:</span>
                         <span v-html="linkify(session.Notes || session.notes)"></span>
                       </p>
                     </div>
@@ -474,7 +485,7 @@
                     size="xs"
                     variant="secondary"
                     @click="updateSessionStatus(session.ID || session.id, 'cancelled')"
-                    >Cancel</BaseButton
+                    >Batal</BaseButton
                   >
                   <BaseButton
                     size="xs"
@@ -483,15 +494,15 @@
                     :disabled="new Date(session.SessionDate || session.session_date) > new Date()"
                     :title="
                       new Date(session.SessionDate || session.session_date) > new Date()
-                        ? 'Session date hasn\'t passed yet'
+                        ? 'Tanggal sesi belum lewat'
                         : ''
                     "
-                    >Mark Complete</BaseButton
+                    >Tandai Selesai</BaseButton
                   >
                 </div>
               </div>
             </div>
-            <p v-else class="text-sm text-gray-500 text-center py-4">No scheduled sessions.</p>
+            <p v-else class="text-sm text-gray-500 text-center py-4">Tidak ada sesi terjadwal.</p>
           </BaseCard>
         </div>
       </div>
@@ -520,11 +531,12 @@
             </svg>
           </div>
           <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
-            Become a Mentor
+            Jadi Mentor
           </h2>
           <p class="text-lg text-gray-600 mb-10 leading-relaxed max-w-2xl mx-auto">
-            Give back to the community by sharing your expertise. Help the next generation of
-            graduates navigate their careers, build essential skills, and achieve their goals.
+            Berbalik kepada komunitas dengan berbagi keahlian Anda. Bantu generasi lulusan
+            berikutnya menavigasi karier mereka, membangun keterampilan penting, dan mencapai tujuan
+            mereka.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12 text-left">
             <div
@@ -542,9 +554,9 @@
                   />
                 </svg>
               </div>
-              <h3 class="font-semibold text-gray-900 mb-1">Career Impact</h3>
+              <h3 class="font-semibold text-gray-900 mb-1">Dampak Karier</h3>
               <p class="text-sm text-gray-500 leading-snug">
-                Shape the future of ambitious students and give back.
+                Bentuk masa depan mahasiswa ambisius dan berbalik.
               </p>
             </div>
             <div
@@ -562,9 +574,9 @@
                   />
                 </svg>
               </div>
-              <h3 class="font-semibold text-gray-900 mb-1">Flexible Time</h3>
+              <h3 class="font-semibold text-gray-900 mb-1">Waktu Fleksibel</h3>
               <p class="text-sm text-gray-500 leading-snug">
-                You have full control over your schedule and mentee quota.
+                Anda memiliki kendali penuh atas jadwal dan kuota mentee.
               </p>
             </div>
             <div
@@ -582,9 +594,9 @@
                   />
                 </svg>
               </div>
-              <h3 class="font-semibold text-gray-900 mb-1">Networking</h3>
+              <h3 class="font-semibold text-gray-900 mb-1">Jejaring</h3>
               <p class="text-sm text-gray-500 leading-snug">
-                Connect with highly motivated, upcoming talent.
+                Terhubung dengan talenta yang sangat termotivasi dan akan datang.
               </p>
             </div>
           </div>
@@ -593,7 +605,7 @@
               variant="primary"
               size="lg"
               class="px-8 py-3 text-lg font-semibold rounded-full shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all"
-              >Start Your Mentoring Journey</BaseButton
+              >Mulai Perjalanan Mentoring Anda</BaseButton
             >
           </router-link>
         </div>
@@ -604,26 +616,27 @@
 
     <!-- Schedule Session Modal (Student) -->
     <BaseModal v-model="showStudentScheduleModal">
-      <template #title>Schedule Session with {{ scheduleTargetName }}</template>
+      <template #title>Jadwalkan Sesi dengan {{ scheduleTargetName }}</template>
       <form @submit.prevent="submitStudentSession" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Topik *</label>
           <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu *</label>
           <input v-model="sessionForm.date" type="datetime-local" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Catatan</label>
           <textarea v-model="sessionForm.notes" class="input" rows="3"></textarea>
         </div>
         <div class="flex justify-end gap-3 mt-6">
           <BaseButton type="button" variant="secondary" @click="showStudentScheduleModal = false"
-            >Cancel</BaseButton
+            >Batal</BaseButton
           >
           <BaseButton type="submit" variant="primary" :loading="sessionSubmitting"
-            >Schedule</BaseButton
+            >Jadwalkan</BaseButton
+          >
           >
         </div>
       </form>
@@ -631,26 +644,27 @@
 
     <!-- Schedule Session Modal (Mentor) -->
     <BaseModal v-model="showMentorScheduleModal">
-      <template #title>Schedule Session with {{ scheduleTargetName }}</template>
+      <template #title>Jadwalkan Sesi dengan {{ scheduleTargetName }}</template>
       <form @submit.prevent="submitMentorSession" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Topic *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Topik *</label>
           <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Date & Time *</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu *</label>
           <input v-model="sessionForm.date" type="datetime-local" class="input" required />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Catatan</label>
           <textarea v-model="sessionForm.notes" class="input" rows="3"></textarea>
         </div>
         <div class="flex justify-end gap-3 mt-6">
           <BaseButton type="button" variant="secondary" @click="showMentorScheduleModal = false"
-            >Cancel</BaseButton
+            >Batal</BaseButton
           >
           <BaseButton type="submit" variant="primary" :loading="sessionSubmitting"
-            >Schedule</BaseButton
+            >Jadwalkan</BaseButton
+          >
           >
         </div>
       </form>
@@ -658,49 +672,49 @@
 
     <!-- Decline Request Modal -->
     <BaseModal v-model="showDeclineModal">
-      <template #title>Decline Request from {{ targetStudentName }}</template>
+      <template #title>Tolak Permintaan dari {{ targetStudentName }}</template>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Reason for Declining</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Alasan Penolakan</label>
           <textarea
             v-model="declineReason"
             rows="4"
             class="input"
-            placeholder="Optional brief explanation"
+            placeholder="Penjelasan singkat opsional"
             required
           ></textarea>
         </div>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showDeclineModal = false">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="showDeclineModal = false">Batal</BaseButton>
         <BaseButton variant="danger" @click="submitDecline" :loading="actionLoading"
-          >Confirm Decline</BaseButton
+          >Konfirmasi Tolak</BaseButton
         >
       </template>
     </BaseModal>
 
     <!-- End Mentorship Modal -->
     <BaseModal v-model="showEndMentorshipModal">
-      <template #title>End Mentorship with {{ targetStudentName }}</template>
+      <template #title>Akhiri Mentoring dengan {{ targetStudentName }}</template>
       <div class="space-y-4">
         <p class="text-sm text-gray-600">
-          This will end your active mentorship with this student. Any upcoming scheduled sessions
-          will be automatically cancelled.
+          Ini akan mengakhiri mentoring aktif Anda dengan mahasiswa ini. Sesi terjadwal yang akan
+          datang akan otomatis dibatalkan.
         </p>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Reason (Optional)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Alasan (Opsional)</label>
           <textarea
             v-model="endReason"
             rows="4"
             class="input"
-            placeholder="e.g. Program completed, goals achieved..."
+            placeholder="mis. Program selesai, tujuan tercapai..."
           ></textarea>
         </div>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showEndMentorshipModal = false">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="showEndMentorshipModal = false">Batal</BaseButton>
         <BaseButton variant="danger" @click="submitEndMentorship" :loading="actionLoading"
-          >Confirm End Mentorship</BaseButton
+          >Konfirmasi Akhiri Mentoring</BaseButton
         >
       </template>
     </BaseModal>
@@ -784,11 +798,11 @@ const sortedStudentSessions = computed(() => {
 })
 
 const handleWithdrawRequest = async (id) => {
-  if (!confirm('Are you sure you want to withdraw this request?')) return
+  if (!confirm('Apakah Anda yakin ingin menarik permintaan ini?')) return
   try {
     await mentoringStore.withdrawRequest(id)
   } catch (e) {
-    showAlert(e.message || 'Failed to withdraw request', 'Error')
+    showAlert(e.message || 'Gagal menarik permintaan', 'Error')
   }
 }
 
@@ -818,7 +832,7 @@ const submitStudentSession = async () => {
     })
     showStudentScheduleModal.value = false
   } catch (e) {
-    showAlert(e.message || 'Failed to schedule session', 'Error')
+    showAlert(e.message || 'Gagal menjadwalkan sesi', 'Error')
   } finally {
     sessionSubmitting.value = false
   }
@@ -854,9 +868,9 @@ const handleAccept = async (id) => {
     await mentoringStore.approveRequest(id)
   } catch (e) {
     if (e.message?.includes('409') || e.status === 409) {
-      showAlert('Slot taken, please refresh or check quota.', 'Warning')
+      showAlert('Slot sudah terambil, silakan refresh atau periksa kuota.', 'Warning')
     } else {
-      showAlert(e.message || 'Failed to approve request', 'Error')
+      showAlert(e.message || 'Gagal menyetujui permintaan', 'Error')
     }
   } finally {
     actionLoading.value = false
@@ -877,7 +891,7 @@ const openRejectModal = (id, name) => {
 
 const submitDecline = async () => {
   if (!declineReason.value) {
-    showAlert('Please provide a reason', 'Warning')
+    showAlert('Harap berikan alasan', 'Warning')
     return
   }
   try {
@@ -885,7 +899,7 @@ const submitDecline = async () => {
     await mentoringStore.rejectRequest(declineTargetId.value, declineReason.value)
     showDeclineModal.value = false
   } catch (e) {
-    showAlert(e.message || 'Failed to decline request', 'Error')
+    showAlert(e.message || 'Gagal menolak permintaan', 'Error')
   } finally {
     actionLoading.value = false
   }
@@ -908,7 +922,7 @@ const submitEndMentorship = async () => {
     await mentoringStore.endMentorship(endMentorshipTargetId.value, endReason.value)
     showEndMentorshipModal.value = false
   } catch (e) {
-    showAlert(e.message || 'Failed to end mentorship', 'Error')
+    showAlert(e.message || 'Gagal mengakhiri mentoring', 'Error')
   } finally {
     actionLoading.value = false
   }
@@ -916,11 +930,11 @@ const submitEndMentorship = async () => {
 
 const handleUnregister = async () => {
   if (activeMenteesCount.value > 0) return
-  if (!confirm('Are you sure you want to stop being a mentor?')) return
+  if (!confirm('Apakah Anda yakin ingin berhenti menjadi mentor?')) return
   try {
     await mentoringStore.unregisterAsMentor()
   } catch (e) {
-    showAlert(e.message || 'Failed to unregister', 'Error')
+    showAlert(e.message || 'Gagal berhenti mendaftar', 'Error')
   }
 }
 
@@ -946,24 +960,24 @@ const submitMentorSession = async () => {
     })
     showMentorScheduleModal.value = false
   } catch (e) {
-    showAlert(e.message || 'Failed to schedule session', 'Error')
+    showAlert(e.message || 'Gagal menjadwalkan sesi', 'Error')
   } finally {
     sessionSubmitting.value = false
   }
 }
 
 const updateSessionStatus = async (id, status) => {
-  if (!confirm(`Mark session as ${status}?`)) return
+  if (!confirm(`Tandai sesi sebagai ${status}?`)) return
   try {
     await mentoringStore.updateSession(id, { status })
   } catch (e) {
-    showAlert(e.message || 'Failed to update session', 'Error')
+    showAlert(e.message || 'Gagal memperbarui sesi', 'Error')
   }
 }
 
 const handleMarkComplete = (session) => {
   if (new Date(session.SessionDate || session.session_date) > new Date()) {
-    showAlert('Cannot complete session before its scheduled time.', 'Warning')
+    showAlert('Tidak dapat menyelesaikan sesi sebelum waktu terjadwalnya.', 'Warning')
     return
   }
   updateSessionStatus(session.ID || session.id, 'completed')
