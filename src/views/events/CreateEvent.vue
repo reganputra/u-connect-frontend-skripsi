@@ -1,9 +1,9 @@
 <template>
   <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Create Event</h1>
+      <h1 class="text-3xl font-bold text-gray-900">Buat Acara</h1>
       <router-link to="/events">
-        <BaseButton variant="secondary">Cancel</BaseButton>
+        <BaseButton variant="secondary">Batal</BaseButton>
       </router-link>
     </div>
 
@@ -11,7 +11,7 @@
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Event Image Upload -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Event Photo</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Foto Acara</label>
           <div
             class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors"
           >
@@ -55,7 +55,7 @@
                   d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                 />
               </svg>
-              <p class="mt-2 text-sm text-gray-600">Click to upload event image</p>
+              <p class="mt-2 text-sm text-gray-600">Klik untuk mengunggah foto acara</p>
               <p class="text-xs text-gray-500">JPG, JPEG, PNG, WEBP</p>
             </div>
           </div>
@@ -64,24 +64,24 @@
         <!-- Event Title -->
         <BaseInput
           v-model="formData.title"
-          label="Event Title"
-          placeholder="Enter event title"
+          label="Judul Acara"
+          placeholder="Masukkan judul acara"
           required
         />
 
         <!-- Organizer -->
         <BaseInput
           v-model="formData.organizer"
-          label="Organizer"
-          placeholder="Event organizer name"
+          label="Penyelenggara"
+          placeholder="Nama penyelenggara acara"
         />
 
         <!-- Event Description -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
           <textarea
             v-model="formData.description"
-            placeholder="Describe your event..."
+            placeholder="Jelaskan acara Anda..."
             class="input min-h-32"
             required
           />
@@ -89,32 +89,32 @@
 
         <!-- Date & Time -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput v-model="formData.startTime" label="Start Time" type="datetime-local" />
+          <BaseInput v-model="formData.startTime" label="Waktu Mulai" type="datetime-local" />
           <BaseInput
             v-model="formData.capacity"
-            label="Capacity (0 = unlimited)"
+            label="Kapasitas (0 = tidak terbatas)"
             type="number"
             min="0"
           />
         </div>
 
         <!-- Location -->
-        <BaseInput v-model="formData.location" label="Location" placeholder="Event venue" />
+        <BaseInput v-model="formData.location" label="Lokasi" placeholder="Tempat acara" />
 
         <!-- Agenda -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Event Agenda</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Agenda Acara</label>
           <p class="text-xs text-gray-500 mb-3">
-            Agenda items are optional and will be created after the event is saved.
+            Item agenda bersifat opsional dan akan dibuat setelah acara disimpan.
           </p>
           <div class="space-y-3">
             <div v-for="(item, index) in formData.agenda" :key="index" class="flex gap-2">
-              <input v-model="item.time" type="time" class="input w-40" placeholder="Time" />
+              <input v-model="item.time" type="time" class="input w-40" placeholder="Waktu" />
               <input
                 v-model="item.activity"
                 type="text"
                 class="input flex-1"
-                placeholder="Activity"
+                placeholder="Aktivitas"
               />
               <button
                 type="button"
@@ -136,7 +136,7 @@
               @click="addAgendaItem"
               class="text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
-              + Add Agenda Item
+              + Tambah Item Agenda
             </button>
           </div>
         </div>
@@ -144,10 +144,10 @@
         <!-- Submit Button -->
         <div class="flex gap-3 pt-4">
           <BaseButton type="submit" variant="primary" size="lg" :loading="loading">
-            Create Event
+            Buat Acara
           </BaseButton>
           <router-link to="/events">
-            <BaseButton type="button" variant="secondary" size="lg">Cancel</BaseButton>
+            <BaseButton type="button" variant="secondary" size="lg">Batal</BaseButton>
           </router-link>
         </div>
       </form>
@@ -155,20 +155,20 @@
 
     <!-- Success Modal -->
     <BaseModal v-model="showSuccess">
-      <template #title>Event Created!</template>
+      <template #title>Acara Dibuat!</template>
       <p class="text-gray-700">
-        Your event has been created successfully and is now visible to all users.
+        Acara Anda telah berhasil dibuat dan sekarang terlihat oleh semua pengguna.
       </p>
       <template #footer>
-        <BaseButton variant="primary" @click="goToEvents">View Events</BaseButton>
+        <BaseButton variant="primary" @click="goToEvents">Lihat Acara</BaseButton>
       </template>
     </BaseModal>
 
     <BaseModal v-model="showError">
-      <template #title>Failed to Create Event</template>
+      <template #title>Gagal Membuat Acara</template>
       <p class="text-gray-700">{{ errorMessage }}</p>
       <template #footer>
-        <BaseButton variant="primary" @click="showError = false">Close</BaseButton>
+        <BaseButton variant="primary" @click="showError = false">Tutup</BaseButton>
       </template>
     </BaseModal>
 
@@ -177,7 +177,7 @@
       v-model="showCropper"
       :src="cropperSrc"
       :aspect-ratio="16 / 9"
-      title="Crop Event Banner"
+      title="Potong Banner Acara"
       :show-skip="true"
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
@@ -313,8 +313,8 @@ const handleSubmit = async () => {
 
     showSuccess.value = true
   } catch (error) {
-    console.error('Error creating event:', error)
-    errorMessage.value = error?.message || 'Failed to create event. Please try again.'
+    console.error('Gagal membuat acara:', error)
+    errorMessage.value = error?.message || 'Gagal membuat acara. Silakan coba lagi.'
     showError.value = true
   } finally {
     loading.value = false
