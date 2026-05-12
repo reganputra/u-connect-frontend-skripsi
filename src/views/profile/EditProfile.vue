@@ -1,9 +1,9 @@
 <template>
   <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-gray-900">Edit Profile</h1>
+      <h1 class="text-3xl font-bold text-gray-900">Edit Profil</h1>
       <router-link to="/profile">
-        <BaseButton variant="secondary">Cancel</BaseButton>
+        <BaseButton variant="secondary">Batal</BaseButton>
       </router-link>
     </div>
 
@@ -11,7 +11,7 @@
       <form @submit.prevent="handleSubmit" class="space-y-6">
         <!-- Profile Image Upload -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Foto Profil</label>
           <div class="flex items-center gap-6">
             <!-- Current/Preview Image -->
             <div class="shrink-0">
@@ -48,7 +48,7 @@
                       d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                     />
                   </svg>
-                  Change Photo
+                  Ganti Foto
                 </BaseButton>
                 <button
                   v-if="imagePreview || formData.profileImage"
@@ -56,9 +56,9 @@
                   @click="removeImage"
                   class="text-sm text-red-600 hover:text-red-700 block"
                 >
-                  Remove Photo
+                  Hapus Foto
                 </button>
-                <p class="text-xs text-gray-500">JPG, PNG or GIF. Max size 5MB.</p>
+                <p class="text-xs text-gray-500">JPG, PNG atau GIF. Ukuran maksimal 5MB.</p>
               </div>
             </div>
           </div>
@@ -66,63 +66,63 @@
 
         <!-- Basic Information -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informasi Dasar</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput v-model="formData.name" label="Full Name" required />
+            <BaseInput v-model="formData.name" label="Nama Lengkap" required />
             <BaseInput
               v-model="formData.email"
               label="Email"
               type="email"
               disabled
-              hint="Email cannot be changed"
+              hint="Email tidak dapat diubah"
             />
             <BaseInput
               v-model="formData.location"
-              label="User Location"
-              placeholder="e.g. Jakarta, Indonesia"
+              label="Lokasi Pengguna"
+              placeholder="contoh: Jakarta, Indonesia"
             />
           </div>
         </div>
 
         <!-- Academic Information -->
         <div v-if="!authStore.isCompanyEmployee">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informasi Akademik</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseInput
               v-model="formData.major"
               label="Major"
               disabled
-              hint="Contact admin to change"
+              hint="Hubungi admin untuk mengubah"
             />
             <BaseInput
               v-model="formData.faculty"
               label="Faculty"
               disabled
-              hint="Contact admin to change"
+              hint="Hubungi admin untuk mengubah"
             />
             <BaseInput
               v-model.number="formData.enrollmentYear"
               label="Enrollment Year"
               type="number"
               disabled
-              hint="Contact admin to change"
+              hint="Hubungi admin untuk mengubah"
             />
           </div>
         </div>
 
         <!-- Employment Information (Alumni Only) -->
         <div v-if="authStore.user?.role === 'alumni'">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Employment Information</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Informasi Pekerjaan</h3>
 
           <!-- Employment Status Dropdown -->
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Employment Status</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Status Pekerjaan</label>
             <select v-model="formData.employmentStatus" class="input" required>
-              <option value="employed">Employed</option>
-              <option value="entrepreneur">Self-Employed / Entrepreneur</option>
-              <option value="continuing_study">Continuing Education</option>
-              <option value="unemployed">Unemployed / Job Seeking</option>
-              <option value="freelance">Freelancer</option>
+              <option value="employed">Bekerja</option>
+              <option value="entrepreneur">Wirausaha</option>
+              <option value="continuing_study">Melanjutkan Pendidikan</option>
+              <option value="unemployed">Mencari Kerja</option>
+              <option value="freelance">Freelance</option>
             </select>
           </div>
 
@@ -133,13 +133,13 @@
             v-if="formData.employmentStatus === 'employed'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <BaseInput v-model="formData.company" label="Company Name" required />
-            <BaseInput v-model="formData.jobTitle" label="Job Title" required />
-            <BaseInput v-model="formData.companyLocation" label="Company Location" />
+            <BaseInput v-model="formData.company" label="Nama Perusahaan" required />
+            <BaseInput v-model="formData.jobTitle" label="Jabatan" required />
+            <BaseInput v-model="formData.companyLocation" label="Lokasi Perusahaan" />
             <BaseInput
               v-model="formData.industryType"
-              label="Industry Type"
-              placeholder="e.g., B2B, B2C, SaaS"
+              label="Jenis Industri"
+              placeholder="contoh: B2B, B2C, SaaS"
             />
           </div>
 
@@ -148,14 +148,14 @@
             v-if="formData.employmentStatus === 'entrepreneur'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <BaseInput v-model="formData.businessName" label="Business Name" required />
-            <BaseInput v-model="formData.businessType" label="Business Type/Industry" required />
+            <BaseInput v-model="formData.businessName" label="Nama Bisnis" required />
+            <BaseInput v-model="formData.businessType" label="Jenis Bisnis/Industri" required />
             <BaseInput
               v-model.number="formData.companySize"
-              label="Company Size (Employees)"
+              label="Ukuran Perusahaan (Karyawan)"
               type="number"
             />
-            <BaseInput v-model.number="formData.foundedYear" label="Founded Year" type="number" />
+            <BaseInput v-model.number="formData.foundedYear" label="Tahun Berdiri" type="number" />
           </div>
 
           <!-- Studying Fields -->
@@ -163,11 +163,11 @@
             v-if="formData.employmentStatus === 'continuing_study'"
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            <BaseInput v-model="formData.institution" label="Institution Name" required />
-            <BaseInput v-model="formData.degree" label="Degree" required />
+            <BaseInput v-model="formData.institution" label="Nama Institusi" required />
+            <BaseInput v-model="formData.degree" label="Gelar" required />
             <BaseInput
               v-model.number="formData.expectedGraduation"
-              label="Expected Graduation Year"
+              label="Tahun Lulus Diharapkan"
               type="number"
             />
           </div>
@@ -178,12 +178,12 @@
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <div class="md:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Status Description</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Status</label>
               <input
                 v-model="formData.customStatus"
                 type="text"
                 class="input"
-                placeholder="e.g., Actively seeking Backend Roles"
+                placeholder="contoh: Aktif mencari posisi Backend"
                 required
               />
             </div>
@@ -195,46 +195,35 @@
             class="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <div class="md:col-span-2">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Services Offered</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Layanan Ditawarkan</label>
               <input
                 v-model="formData.freelanceServices"
                 type="text"
                 class="input"
-                placeholder="e.g., Web Development, Consulting, Design"
+                placeholder="contoh: Pengembangan Web, Konsultasi, Desain"
                 required
               />
-              <p class="text-xs text-gray-500 mt-1">Separate services with commas</p>
+              <p class="text-xs text-gray-500 mt-1">Pisahkan layanan dengan koma</p>
             </div>
-          </div>
-        </div>
-
-        <!-- Company Employee Information -->
-        <div v-if="authStore.isCompanyEmployee">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Company Details</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput v-model="formData.currentEmployer" label="Company Name" />
-            <BaseInput v-model="formData.industry" label="Industry" />
-            <BaseInput v-model="formData.currentPosition" label="Job Title" />
-            <BaseInput v-model="formData.location" label="Location" />
           </div>
         </div>
 
         <!-- Bio -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">{{
-            authStore.isCompanyEmployee ? 'Company Description' : 'Bio'
+            authStore.isCompanyEmployee ? 'Deskripsi Perusahaan' : 'Bio'
           }}</label>
           <textarea
             v-model="formData.bio"
             class="input min-h-24"
-            placeholder="Tell us about yourself..."
+            placeholder="Ceritakan tentang diri Anda..."
           />
         </div>
 
         <!-- Skills -->
         <div v-if="!authStore.isCompanyEmployee">
           <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Skills (comma-separated)</label
+            >Keahlian (pisahkan dengan koma)</label
           >
           <input
             v-model="formData.skills"
@@ -242,13 +231,13 @@
             class="input"
             placeholder="JavaScript, Vue.js, Python"
           />
-          <p class="text-xs text-gray-500 mt-1">Separate skills with commas</p>
+          <p class="text-xs text-gray-500 mt-1">Pisahkan keahlian dengan koma</p>
         </div>
 
         <!-- Interests -->
         <div v-if="!authStore.isCompanyEmployee">
           <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Interests (comma-separated)</label
+            >Minat (pisahkan dengan koma)</label
           >
           <input
             v-model="formData.interests"
@@ -256,13 +245,13 @@
             class="input"
             placeholder="Machine Learning, Open Source, UI/UX"
           />
-          <p class="text-xs text-gray-500 mt-1">Separate interests with commas</p>
+          <p class="text-xs text-gray-500 mt-1">Pisahkan minat dengan koma</p>
         </div>
 
-        <!-- Career Interests (for mentor recommendation) -->
-        <div v-if="!authStore.isCompanyEmployee">
+        <!-- Career Interests (for mentor recommendation - students only) -->
+        <div v-if="!authStore.isCompanyEmployee && authStore.user?.role === 'student'">
           <label class="block text-sm font-medium text-gray-700 mb-2"
-            >Career Interests (comma-separated)</label
+            >Minat Karir (pisahkan dengan koma)</label
           >
           <input
             v-model="formData.careerInterests"
@@ -270,7 +259,7 @@
             class="input"
             placeholder="Data Scientist, Backend Developer, Product Manager"
           />
-          <p class="text-xs text-gray-500 mt-1">Career goals for mentor matching</p>
+          <p class="text-xs text-gray-500 mt-1">Tujuan karir untuk pencocokan mentor</p>
         </div>
 
         <!-- Experience Section -->
@@ -298,19 +287,21 @@
         <!-- Actions -->
         <div class="flex justify-end gap-3 pt-6 border-t border-gray-200">
           <router-link to="/profile">
-            <BaseButton type="button" variant="secondary">Cancel</BaseButton>
+            <BaseButton type="button" variant="secondary">Batal</BaseButton>
           </router-link>
-          <BaseButton type="submit" variant="primary" :loading="loading"> Save Changes </BaseButton>
+          <BaseButton type="submit" variant="primary" :loading="loading">
+            Simpan Perubahan
+          </BaseButton>
         </div>
       </form>
     </BaseCard>
 
     <!-- Success Modal -->
     <BaseModal :show="showSuccess" @close="$router.push('/profile')">
-      <template #title>Profile Updated!</template>
-      <p class="text-gray-700">Your profile has been updated successfully.</p>
+      <template #title>Profil Diperbarui!</template>
+      <p class="text-gray-700">Profil Anda telah berhasil diperbarui.</p>
       <template #footer>
-        <BaseButton variant="primary" @click="$router.push('/profile')">View Profile</BaseButton>
+        <BaseButton variant="primary" @click="$router.push('/profile')">Lihat Profil</BaseButton>
       </template>
     </BaseModal>
 
@@ -319,7 +310,7 @@
       v-model="showCropper"
       :src="cropperSrc"
       :aspect-ratio="1"
-      title="Crop Profile Picture"
+      title="Potong Foto Profil"
       @crop="handleCropComplete"
       @skip="handleSkipCrop"
     />
@@ -488,7 +479,7 @@ const handleSubmit = async () => {
 
     if (formData.value.skills) fd.append('skills', formData.value.skills)
     if (formData.value.interests) fd.append('interests', formData.value.interests)
-    if (formData.value.careerInterests)
+    if (formData.value.careerInterests && authStore.user?.role === 'student')
       fd.append('career_interests', formData.value.careerInterests)
     if (formData.value.location) fd.append('location', formData.value.location)
 

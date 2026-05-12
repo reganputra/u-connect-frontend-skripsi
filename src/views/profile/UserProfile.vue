@@ -2,14 +2,14 @@
   <div class="max-w-4xl mx-auto space-y-6">
     <!-- Loading State -->
     <div v-if="loading" class="text-center py-12">
-      <p class="text-gray-500">Loading profile...</p>
+      <p class="text-gray-500">Memuat profil...</p>
     </div>
 
     <!-- User Not Found -->
     <div v-else-if="!userProfile" class="text-center py-12">
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">User Not Found</h2>
-      <p class="text-gray-600 mb-6">The user you're looking for doesn't exist.</p>
-      <router-link to="/" class="btn btn-primary">Go to Dashboard</router-link>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Pengguna Tidak Ditemukan</h2>
+      <p class="text-gray-600 mb-6">Pengguna yang Anda cari tidak ada.</p>
+      <router-link to="/" class="btn btn-primary">Ke Dasbor</router-link>
     </div>
 
     <!-- Profile Content -->
@@ -43,20 +43,20 @@
                 </p>
 
                 <!-- Follow Counts -->
-                <div class="flex items-center gap-6 mb-4">
+                <div v-if="userProfile.role !== 'partner'" class="flex items-center gap-6 mb-4">
                   <router-link
                     :to="`/profile/${userProfile.id}/followers`"
                     class="text-center hover:bg-gray-50 rounded-lg p-2 transition-colors"
                   >
                     <span class="block font-bold text-gray-900">{{ followerCount }}</span>
-                    <span class="text-sm text-gray-500">Followers</span>
+                    <span class="text-sm text-gray-500">Pengikut</span>
                   </router-link>
                   <router-link
                     :to="`/profile/${userProfile.id}/following`"
                     class="text-center hover:bg-gray-50 rounded-lg p-2 transition-colors"
                   >
                     <span class="block font-bold text-gray-900">{{ followingCount }}</span>
-                    <span class="text-sm text-gray-500">Following</span>
+                    <span class="text-sm text-gray-500">Mengikuti</span>
                   </router-link>
                 </div>
 
@@ -71,7 +71,7 @@
                     :loading="followLoading"
                     @click="handleUnfollow"
                   >
-                    Unfollow
+                    Berhenti Mengikuti
                   </BaseButton>
                   <BaseButton
                     v-else
@@ -79,9 +79,9 @@
                     :loading="followLoading"
                     @click="handleFollow"
                   >
-                    Follow
+                    Ikuti
                   </BaseButton>
-                  <BaseButton variant="outline" @click="handleMessage"> Message </BaseButton>
+                  <BaseButton variant="outline" @click="handleMessage"> Pesan </BaseButton>
                 </div>
 
                 <!-- Partner: show company badge instead of follow -->
@@ -97,7 +97,7 @@
                         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                       />
                     </svg>
-                    Industry Partner
+                    Mitra Industri
                   </span>
                 </div>
               </div>
@@ -142,9 +142,27 @@
                   />
                 </svg>
                 <span
-                  >{{ userProfile.role === 'alumni' ? 'Class of' : 'Enrolled' }}
+                  >{{ userProfile.role === 'alumni' ? 'Angkatan' : 'Terdaftar' }}
                   {{ userProfile.enrollmentYear }}</span
                 >
+              </div>
+              <div v-if="userProfile.email" class="flex items-center gap-2">
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+                <a :href="'mailto:' + userProfile.email" class="text-blue-600 hover:underline">{{
+                  userProfile.email
+                }}</a>
               </div>
             </div>
 
@@ -192,7 +210,7 @@
       <!-- Partner Company Info Card -->
       <BaseCard v-if="userProfile.role === 'partner'">
         <template #header>
-          <h2 class="text-xl font-semibold">Company Information</h2>
+          <h2 class="text-xl font-semibold">Informasi Perusahaan</h2>
         </template>
         <div class="space-y-4">
           <div v-if="userProfile.companyName" class="flex items-center gap-3">
@@ -214,25 +232,24 @@
               </svg>
             </div>
             <div>
-              <p class="text-sm text-gray-500">Company</p>
+              <p class="text-sm text-gray-500">Perusahaan</p>
               <p class="font-semibold text-gray-900">{{ userProfile.companyName }}</p>
             </div>
           </div>
           <p v-if="!userProfile.companyName" class="text-gray-500 text-sm italic">
-            Company information not yet set up.
+            Informasi perusahaan belum diatur.
           </p>
           <div class="pt-2 border-t border-gray-100">
             <p class="text-xs text-gray-400">
-              This partner account is authorized to post job listings on the platform. Contact them
-              at
+              Akun mitra ini berwenang memposting lowongan pekerjaan di platform. Hubungi mereka di
               <a
                 v-if="userProfile.email"
                 :href="'mailto:' + userProfile.email"
                 class="text-blue-600 hover:underline"
                 >{{ userProfile.email }}</a
               >
-              <span v-else>their registered email</span>
-              for more information.
+              <span v-else>email terdaftar mereka</span>
+              untuk informasi lebih lanjut.
             </p>
           </div>
         </div>
@@ -241,7 +258,7 @@
       <!-- Bio & Location -->
       <BaseCard v-if="userProfile.bio || userProfile.location">
         <template #header>
-          <h2 class="text-xl font-semibold">About</h2>
+          <h2 class="text-xl font-semibold">Tentang</h2>
         </template>
         <div class="space-y-3">
           <p v-if="userProfile.bio" class="text-gray-700 leading-relaxed">{{ userProfile.bio }}</p>
@@ -273,7 +290,7 @@
       <!-- Employment Information -->
       <BaseCard v-if="userProfile.jobStatus === 'employed'">
         <template #header>
-          <h2 class="text-xl font-semibold">Employment</h2>
+          <h2 class="text-xl font-semibold">Pekerjaan</h2>
         </template>
         <div class="space-y-3">
           <div v-if="userProfile.currentPosition" class="flex items-center gap-2">
@@ -292,7 +309,7 @@
             </svg>
             <span class="font-medium">{{ userProfile.currentPosition }}</span>
             <span v-if="userProfile.currentEmployer" class="text-gray-500"
-              >at {{ userProfile.currentEmployer }}</span
+              >di {{ userProfile.currentEmployer }}</span
             >
           </div>
           <div v-if="userProfile.companyLocation" class="flex items-center gap-2 text-gray-600">
@@ -323,7 +340,7 @@
       <!-- Entrepreneur / Business -->
       <BaseCard v-if="userProfile.jobStatus === 'entrepreneur'">
         <template #header>
-          <h2 class="text-xl font-semibold">Business</h2>
+          <h2 class="text-xl font-semibold">Bisnis</h2>
         </template>
         <div class="space-y-3">
           <div v-if="userProfile.industryName" class="flex items-center gap-2">
@@ -346,7 +363,7 @@
             }}</span>
           </div>
           <p v-if="userProfile.companySize" class="text-gray-600 text-sm">
-            Company size: {{ userProfile.companySize }} employees
+            Ukuran perusahaan: {{ userProfile.companySize }} karyawan
           </p>
         </div>
       </BaseCard>
@@ -354,7 +371,7 @@
       <!-- Continuing Study -->
       <BaseCard v-if="userProfile.jobStatus === 'continuing_study'">
         <template #header>
-          <h2 class="text-xl font-semibold">Education</h2>
+          <h2 class="text-xl font-semibold">Pendidikan</h2>
         </template>
         <div class="space-y-2 text-gray-700">
           <p v-if="userProfile.institutionName" class="font-medium">
@@ -365,7 +382,7 @@
             {{ userProfile.educationalLevel }}
           </p>
           <p v-if="userProfile.expectedGraduationYear" class="text-sm text-gray-500">
-            Expected graduation: {{ userProfile.expectedGraduationYear }}
+            Lulus dijadwalkan: {{ userProfile.expectedGraduationYear }}
           </p>
         </div>
       </BaseCard>
@@ -375,7 +392,7 @@
         v-if="userProfile.jobStatus === 'unemployed' || userProfile.jobStatus === 'freelance'"
       >
         <template #header>
-          <h2 class="text-xl font-semibold">Current Status</h2>
+          <h2 class="text-xl font-semibold">Status Saat Ini</h2>
         </template>
         <div class="flex items-center gap-3">
           <span class="badge badge-secondary capitalize">{{ userProfile.jobStatus }}</span>
@@ -388,7 +405,7 @@
       <!-- Skills -->
       <BaseCard v-if="userProfile.skills && userProfile.skills.length > 0">
         <template #header>
-          <h2 class="text-xl font-semibold">Skills</h2>
+          <h2 class="text-xl font-semibold">Keahlian</h2>
         </template>
         <div class="flex flex-wrap gap-2">
           <span
@@ -403,7 +420,7 @@
       <!-- Interests -->
       <BaseCard v-if="userProfile.interests && userProfile.interests.length > 0">
         <template #header>
-          <h2 class="text-xl font-semibold">Interests</h2>
+          <h2 class="text-xl font-semibold">Minat</h2>
         </template>
         <div class="flex flex-wrap gap-2">
           <span
@@ -415,10 +432,16 @@
         </div>
       </BaseCard>
 
-      <!-- Career Interests -->
-      <BaseCard v-if="userProfile.careerInterests && userProfile.careerInterests.length > 0">
+      <!-- Career Interests (students only) -->
+      <BaseCard
+        v-if="
+          userProfile.role === 'student' &&
+          userProfile.careerInterests &&
+          userProfile.careerInterests.length > 0
+        "
+      >
         <template #header>
-          <h2 class="text-xl font-semibold">Career Interests</h2>
+          <h2 class="text-xl font-semibold">Minat Karier</h2>
         </template>
         <div class="flex flex-wrap gap-2">
           <span
@@ -438,7 +461,7 @@
         <div class="space-y-2">
           <p class="text-gray-700">{{ userProfile.mentorDescription }}</p>
           <p v-if="userProfile.mentorQuota" class="text-sm text-gray-500">
-            Accepts up to {{ userProfile.mentorQuota }} mentee(s)
+            Menerima hingga {{ userProfile.mentorQuota }} mentee
           </p>
         </div>
       </BaseCard>
@@ -446,7 +469,7 @@
       <!-- Experience -->
       <BaseCard v-if="userProfile.experiences && userProfile.experiences.length > 0">
         <template #header>
-          <h2 class="text-xl font-semibold">Experience</h2>
+          <h2 class="text-xl font-semibold">Pengalaman</h2>
         </template>
         <div class="space-y-4">
           <div
@@ -458,7 +481,7 @@
             <p class="text-gray-600">{{ exp.CompanyName || exp.company_name }}</p>
             <p class="text-sm text-gray-500">
               {{ exp.StartYear || exp.start_year }} –
-              {{ exp.EndYear || exp.end_year || 'Present' }}
+              {{ exp.EndYear || exp.end_year || 'Sekarang' }}
             </p>
             <p v-if="exp.Description || exp.description" class="text-sm text-gray-600 mt-1">
               {{ exp.Description || exp.description }}
@@ -470,7 +493,7 @@
       <!-- Portfolio -->
       <BaseCard v-if="userProfile.portfolio && userProfile.portfolio.length > 0">
         <template #header>
-          <h2 class="text-xl font-semibold">Portfolio</h2>
+          <h2 class="text-xl font-semibold">Portofolio</h2>
         </template>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
@@ -500,7 +523,7 @@
                 :href="item.Link || item.link"
                 target="_blank"
                 class="text-blue-600 text-sm hover:underline mt-2 inline-block"
-                >View Project →</a
+                >Lihat Proyek →</a
               >
             </div>
           </div>
@@ -558,7 +581,7 @@ const handleMessage = () => {
   if (!isFollowing.value) {
     if (
       confirm(
-        `You need to follow ${userProfile.value.name} before sending a message. Follow them now?`,
+        `Anda perlu mengikuti ${userProfile.value.name} sebelum mengirim pesan. Ikuti mereka sekarang?`,
       )
     ) {
       handleFollow().then(() => {
@@ -607,7 +630,7 @@ onMounted(async () => {
 
     userProfile.value = {
       id: raw.UserID || raw.ID || u.ID || u.id,
-      name: u.Name || u.name || raw.Name || raw.name || 'Unknown User',
+      name: u.Name || u.name || raw.Name || raw.name || 'Pengguna Tidak Dikenal',
       email: u.Email || u.email,
       role: u.Role || u.role || raw.Role || raw.role,
       photo: raw.ProfilePicture || raw.profile_picture || raw.PictureURL || raw.picture_url || null,
