@@ -34,7 +34,7 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search posts..."
+              placeholder="Cari postingan..."
               class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition"
             />
           </div>
@@ -44,8 +44,8 @@
             v-model="sortBy"
             class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="recent">Most Recent</option>
-            <option value="popular">Most Popular</option>
+            <option value="recent">Terbaru</option>
+            <option value="popular">Paling Populer</option>
             <option value="trending">Trending</option>
           </select>
 
@@ -54,7 +54,7 @@
             v-model="selectedCategory"
             class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option :value="null">All Categories</option>
+            <option :value="null">Semua Kategori</option>
             <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
               {{ cat }}
             </option>
@@ -78,15 +78,15 @@
             v-else-if="!hasMorePosts && filteredPosts.length > 0"
             class="text-center py-6 text-gray-500 text-sm"
           >
-            You've reached the end of the feed
+            Anda telah mencapai akhir feed
           </div>
         </div>
 
         <!-- Empty State -->
         <BaseCard v-else>
           <EmptyState
-            title="No posts found"
-            message="Try a different search or category, or be the first to post!"
+            title="Tidak ada postingan ditemukan"
+            message="Coba pencarian atau kategori yang berbeda, atau jadilah yang pertama memposting!"
           />
         </BaseCard>
       </div>

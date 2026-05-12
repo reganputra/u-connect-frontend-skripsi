@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
-        <p class="text-gray-600 mt-1">Platform engagement and activity metrics</p>
+        <h1 class="text-2xl font-bold text-gray-900">Dasbor Analitik</h1>
+        <p class="text-gray-600 mt-1">Metrik keterlibatan dan aktivitas platform</p>
       </div>
       <BaseButton variant="secondary" :loading="analyticsStore.loading" @click="refreshData">
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,21 +15,21 @@
             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
           />
         </svg>
-        Refresh
+        Segarkan
       </BaseButton>
     </div>
 
     <!-- Loading State -->
     <div v-if="analyticsStore.loading && !hasData" class="text-center py-12">
       <LoadingSpinner size="lg" />
-      <p class="text-gray-500 mt-4">Loading analytics data...</p>
+      <p class="text-gray-500 mt-4">Memuat data analitik...</p>
     </div>
 
     <!-- Error State -->
     <div v-else-if="analyticsStore.error" class="bg-red-50 border border-red-200 rounded-lg p-6">
       <p class="text-red-600">{{ analyticsStore.error }}</p>
       <button @click="refreshData" class="mt-2 text-red-600 underline hover:text-red-800">
-        Try again
+        Coba lagi
       </button>
     </div>
 
@@ -48,7 +48,7 @@
 
         <!-- User Activity Summary -->
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">User Activity Summary</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Ringkasan Aktivitas Pengguna</h3>
 
           <div v-if="userStats.length > 0" class="space-y-4">
             <div
@@ -81,12 +81,14 @@
             </div>
           </div>
 
-          <div v-else class="text-center py-8 text-gray-500">No user activity data available</div>
+          <div v-else class="text-center py-8 text-gray-500">
+            Tidak ada data aktivitas pengguna yang tersedia
+          </div>
 
           <!-- Total Users Summary -->
           <div class="mt-6 pt-6 border-t border-gray-200">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600">Total Registered Users</span>
+              <span class="text-sm font-medium text-gray-600">Total Pengguna Terdaftar</span>
               <span class="text-2xl font-bold text-gray-900">
                 {{ formatNumber(analyticsStore.overview?.total_users || 0) }}
               </span>
@@ -98,9 +100,9 @@
 
     <!-- Empty State -->
     <div v-else class="text-center py-12">
-      <p class="text-gray-500">No analytics data available</p>
+      <p class="text-gray-500">Tidak ada data analitik yang tersedia</p>
       <button @click="refreshData" class="mt-2 text-blue-600 underline hover:text-blue-800">
-        Load data
+        Muat data
       </button>
     </div>
   </div>
@@ -131,14 +133,14 @@ const userStats = computed(() => {
 
   return [
     {
-      label: 'New Users (7 days)',
+      label: 'Pengguna Baru (7 hari)',
       value: overview.new_users_last_7d || 0,
       bgClass: 'bg-green-100',
       iconClass: 'text-green-600',
       icon: 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z',
     },
     {
-      label: 'Active Users Yesterday',
+      label: 'Pengguna Aktif Kemarin',
       value: overview.yesterday?.active_users || 0,
       bgClass: 'bg-purple-100',
       iconClass: 'text-purple-600',

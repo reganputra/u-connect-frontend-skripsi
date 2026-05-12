@@ -3,18 +3,18 @@
     <!-- Header -->
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">Content Reports</h1>
-        <p class="text-gray-500 text-sm mt-1">{{ reportsStore.pagination.total }} total reports</p>
+        <h1 class="text-3xl font-bold text-gray-900">Laporan Konten</h1>
+        <p class="text-gray-500 text-sm mt-1">{{ reportsStore.pagination.total }} total laporan</p>
       </div>
     </div>
 
     <!-- Filters -->
     <div class="flex gap-3 flex-wrap">
       <select v-model="filterStatus" @change="onFilterChange" class="input py-2 px-3 w-40">
-        <option value="">All Status</option>
-        <option value="pending">Pending</option>
-        <option value="resolved">Resolved</option>
-        <option value="rejected">Rejected</option>
+        <option value="">Semua Status</option>
+        <option value="pending">Tertunda</option>
+        <option value="resolved">Selesai</option>
+        <option value="rejected">Ditolak</option>
       </select>
     </div>
 
@@ -40,17 +40,17 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Reason
+                Alasan
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Reporter
+                Pelapor
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Date
+                Tanggal
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -60,7 +60,7 @@
               <th
                 class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Actions
+                Tindakan
               </th>
             </tr>
           </thead>
@@ -78,7 +78,9 @@
             </template>
 
             <tr v-else-if="reportsStore.reports.length === 0">
-              <td colspan="6" class="px-6 py-12 text-center text-gray-400">No reports found.</td>
+              <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                Tidak ada laporan ditemukan.
+              </td>
             </tr>
 
             <tr
@@ -92,7 +94,7 @@
                 <div class="flex items-center gap-2">
                   <span class="badge badge-primary uppercase text-xs">{{ report.TargetType }}</span>
                   <span v-if="report.TargetExists === false" class="badge badge-danger text-xs"
-                    >Deleted</span
+                    >Dihapus</span
                   >
                 </div>
                 <div class="mt-1">
@@ -119,7 +121,7 @@
                   {{ report.Description }}
                 </div>
                 <div v-if="report.AdminNote" class="text-xs text-indigo-600 mt-1 italic">
-                  Note: {{ report.AdminNote }}
+                  Catatan: {{ report.AdminNote }}
                 </div>
               </td>
 
@@ -148,13 +150,13 @@
                     @click="openResolveModal(report)"
                     class="text-green-600 hover:text-green-800 font-medium"
                   >
-                    Resolve
+                    Selesaikan
                   </button>
                   <button
                     @click="openRejectModal(report)"
                     class="text-gray-500 hover:text-gray-800 font-medium"
                   >
-                    Reject
+                    Tolak
                   </button>
                 </template>
                 <span v-else class="text-gray-300">—</span>
@@ -169,21 +171,21 @@
         v-if="reportsStore.pagination.total > reportsStore.pagination.limit"
         class="flex items-center justify-between px-6 py-4 border-t border-gray-100"
       >
-        <p class="text-sm text-gray-500">Page {{ currentPage }} of {{ totalPages }}</p>
+        <p class="text-sm text-gray-500">Halaman {{ currentPage }} dari {{ totalPages }}</p>
         <div class="flex gap-2">
           <BaseButton
             size="sm"
             variant="secondary"
             :disabled="currentPage <= 1"
             @click="goToPage(currentPage - 1)"
-            >Previous</BaseButton
+            >Sebelumnya</BaseButton
           >
           <BaseButton
             size="sm"
             variant="secondary"
             :disabled="currentPage >= totalPages"
             @click="goToPage(currentPage + 1)"
-            >Next</BaseButton
+            >Selanjutnya</BaseButton
           >
         </div>
       </div>
@@ -191,11 +193,12 @@
 
     <!-- Resolve Modal -->
     <BaseModal v-model="showResolveModal">
-      <template #title>Resolve Report</template>
+      <template #title>Selesaikan Laporan</template>
       <div class="space-y-4">
         <div class="text-sm text-gray-600 space-y-1">
           <p>
-            Resolving report on <strong class="capitalize">{{ resolveTarget?.TargetType }}</strong
+            Menyelesaikan laporan pada
+            <strong class="capitalize">{{ resolveTarget?.TargetType }}</strong
             >:
           </p>
           <a
@@ -212,16 +215,18 @@
             v-if="resolveTarget?.TargetExists === false"
             class="text-amber-600 text-xs font-medium"
           >
-            ⚠️ This content no longer exists. Deletion has no effect.
+            ⚠️ Konten ini tidak lagi ada. Penghapusan tidak berpengaruh.
           </p>
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Admin Note (optional)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1"
+            >Catatan Admin (opsional)</label
+          >
           <textarea
             v-model="resolveNote"
             rows="3"
             class="input"
-            placeholder="e.g. Content violates community guidelines."
+            placeholder="mis. Konten melanggar pedoman komunitas."
           ></textarea>
         </div>
         <label class="flex items-center gap-2 cursor-pointer text-sm">
@@ -230,41 +235,41 @@
             v-model="deleteContent"
             class="rounded border-gray-300 text-red-600 focus:ring-red-500"
           />
-          <span class="text-red-600 font-medium">Also permanently delete the reported content</span>
+          <span class="text-red-600 font-medium">Juga hapus permanen konten yang dilaporkan</span>
         </label>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showResolveModal = false">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="showResolveModal = false">Batal</BaseButton>
         <BaseButton
           :variant="deleteContent ? 'danger' : 'success'"
           @click="confirmResolve"
           :loading="actionLoading"
         >
-          {{ deleteContent ? 'Resolve & Delete Content' : 'Mark Resolved' }}
+          {{ deleteContent ? 'Selesaikan & Hapus Konten' : 'Tandai Selesai' }}
         </BaseButton>
       </template>
     </BaseModal>
 
     <!-- Reject Modal -->
     <BaseModal v-model="showRejectModal">
-      <template #title>Reject Report</template>
+      <template #title>Tolak Laporan</template>
       <div class="space-y-4">
-        <p class="text-sm text-gray-600">Please provide a reason for rejecting this report.</p>
+        <p class="text-sm text-gray-600">Silakan berikan alasan untuk menolak laporan ini.</p>
         <textarea
           v-model="rejectNote"
           rows="3"
           class="input"
-          placeholder="e.g. Does not violate our policies."
+          placeholder="mis. Tidak melanggar kebijakan kami."
         ></textarea>
       </div>
       <template #actions>
-        <BaseButton variant="secondary" @click="showRejectModal = false">Cancel</BaseButton>
+        <BaseButton variant="secondary" @click="showRejectModal = false">Batal</BaseButton>
         <BaseButton
           variant="danger"
           :disabled="!rejectNote.trim()"
           @click="confirmReject"
           :loading="actionLoading"
-          >Reject Report</BaseButton
+          >Tolak Laporan</BaseButton
         >
       </template>
     </BaseModal>
@@ -323,7 +328,7 @@ const confirmResolve = async () => {
     })
     showResolveModal.value = false
   } catch (e) {
-    alert(e.message || 'Failed to resolve report')
+    alert(e.message || 'Gagal menyelesaikan laporan')
   } finally {
     actionLoading.value = false
   }
@@ -347,7 +352,7 @@ const confirmReject = async () => {
     await reportsStore.rejectReport(rejectTarget.value.ID, rejectNote.value)
     showRejectModal.value = false
   } catch (e) {
-    showAlert(e.message || 'Failed to reject report', 'Error')
+    showAlert(e.message || 'Gagal menolak laporan', 'Error')
   } finally {
     actionLoading.value = false
   }
