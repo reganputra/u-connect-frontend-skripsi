@@ -3,10 +3,10 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">Category Management</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Manajemen Kategori</h1>
         <p class="text-sm text-gray-500 mt-1">
-          Categories are shared across posts, forum threads, and groups. Renaming cascades to all
-          content; deleting reassigns content to <strong>General</strong>.
+          Kategori digunakan bersama di postingan, thread forum, dan grup. Mengubah nama akan
+          berdampak ke semua konten; menghapus akan mengalihkan konten ke <strong>Umum</strong>.
         </p>
       </div>
       <BaseButton variant="primary" @click="openCreate">
@@ -18,7 +18,7 @@
             d="M12 4v16m8-8H4"
           />
         </svg>
-        Add Category
+        Tambah Kategori
       </BaseButton>
     </div>
 
@@ -70,7 +70,7 @@
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
-                  title="Cannot be deleted"
+                  title="Tidak dapat dihapus"
                 >
                   <path
                     stroke-linecap="round"
@@ -94,7 +94,7 @@
               :disabled="(cat.Name || cat.name).toLowerCase() === 'general'"
               @click="handleDelete(cat)"
             >
-              Delete
+              Hapus
             </BaseButton>
           </div>
         </div>
@@ -104,13 +104,13 @@
     <!-- Empty -->
     <BaseCard v-else>
       <div class="py-12 text-center text-gray-400">
-        <p class="text-sm">No categories yet. Add one to get started.</p>
+        <p class="text-sm">Belum ada kategori. Tambah satu untuk memulai.</p>
       </div>
     </BaseCard>
 
     <!-- Create / Edit Modal -->
     <BaseModal v-model="showModal" @close="closeModal">
-      <template #title>{{ isEditing ? 'Edit Category' : 'Add Category' }}</template>
+      <template #title>{{ isEditing ? 'Edit Kategori' : 'Tambah Kategori' }}</template>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <!-- Error in modal -->
@@ -123,25 +123,25 @@
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">
-            Name <span class="text-red-500">*</span>
+            Nama <span class="text-red-500">*</span>
           </label>
           <input
             v-model="form.name"
             type="text"
             class="input w-full"
-            placeholder="e.g. Technology"
+            placeholder="contoh: Teknologi"
             required
             maxlength="64"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
           <textarea
             v-model="form.description"
             class="input w-full"
             rows="3"
-            placeholder="Brief description (optional)"
+            placeholder="Deskripsi singkat (opsional)"
             maxlength="255"
           ></textarea>
         </div>
@@ -149,34 +149,32 @@
 
       <template #actions>
         <BaseButton variant="secondary" @click="closeModal" :disabled="submitting"
-          >Cancel</BaseButton
+          >Batal</BaseButton
         >
         <BaseButton variant="primary" @click="handleSubmit" :loading="submitting">
-          {{ isEditing ? 'Update' : 'Create' }}
+          {{ isEditing ? 'Perbarui' : 'Buat' }}
         </BaseButton>
       </template>
     </BaseModal>
 
     <!-- Delete Confirm Modal -->
     <BaseModal v-model="showDeleteConfirm" @close="showDeleteConfirm = false">
-      <template #title>Delete Category</template>
+      <template #title>Hapus Kategori</template>
       <div class="space-y-3">
         <p class="text-gray-700">
-          Are you sure you want to delete
+          Apakah Anda yakin ingin menghapus
           <strong>{{ deletingCat?.Name || deletingCat?.name }}</strong
           >?
         </p>
         <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
-          ⚠️ All content in this category will be reassigned to <strong>General</strong>.
+          ⚠️ Semua konten dalam kategori ini akan dialihkan ke <strong>Umum</strong>.
         </div>
       </div>
       <template #actions>
         <BaseButton variant="secondary" @click="showDeleteConfirm = false" :disabled="submitting"
-          >Cancel</BaseButton
+          >Batal</BaseButton
         >
-        <BaseButton variant="danger" @click="confirmDelete" :loading="submitting"
-          >Delete</BaseButton
-        >
+        <BaseButton variant="danger" @click="confirmDelete" :loading="submitting">Hapus</BaseButton>
       </template>
     </BaseModal>
   </div>
@@ -240,7 +238,7 @@ const closeModal = () => {
 // --- Submit ---
 const handleSubmit = async () => {
   if (!form.value.name.trim()) {
-    formError.value = 'Name is required.'
+    formError.value = 'Nama wajib diisi.'
     return
   }
   submitting.value = true
@@ -253,7 +251,7 @@ const handleSubmit = async () => {
     }
     closeModal()
   } catch (e) {
-    formError.value = e?.message || 'Failed to save category.'
+    formError.value = e?.message || 'Gagal menyimpan kategori.'
   } finally {
     submitting.value = false
   }
@@ -273,7 +271,7 @@ const confirmDelete = async () => {
     showDeleteConfirm.value = false
     deletingCat.value = null
   } catch (e) {
-    showAlert(e?.message || 'Failed to delete category.', 'Error')
+    showAlert(e?.message || 'Gagal menghapus kategori.', 'Error')
   } finally {
     submitting.value = false
   }

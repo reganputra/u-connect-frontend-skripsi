@@ -3,9 +3,9 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">CBF Evaluation Panel</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Panel Evaluasi CBF</h1>
         <p class="text-gray-500 mt-1 text-sm">
-          Content-Based Filtering recommendation system performance evaluation
+          Evaluasi kinerja sistem rekomendasi Content-Based Filtering
         </p>
       </div>
       <BaseButton variant="secondary" @click="runEvaluation" :loading="loading">
@@ -17,28 +17,28 @@
             d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
           />
         </svg>
-        Run Evaluation
+        Jalankan Evaluasi
       </BaseButton>
     </div>
 
     <!-- Configuration -->
     <BaseCard>
       <template #header>
-        <h2 class="text-xl font-bold">Evaluation Configuration</h2>
+        <h2 class="text-xl font-bold">Konfigurasi Evaluasi</h2>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Top-N Recommendations</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi Top-N</label>
           <input v-model.number="config.top_n" type="number" min="1" max="50" class="input" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1"
-            >Student IDs (comma-separated, optional)</label
+            >ID Mahasiswa (dipisahkan koma, opsional)</label
           >
           <input
             v-model="config.student_ids"
             type="text"
-            placeholder="e.g., 5,12,18 (leave empty for all)"
+            placeholder="mis. 5,12,18 (kosongkan untuk semua)"
             class="input"
           />
         </div>
@@ -64,7 +64,7 @@
     <!-- Overall Metrics -->
     <BaseCard v-if="evaluationData">
       <template #header>
-        <h2 class="text-xl font-bold">Overall Performance Metrics</h2>
+        <h2 class="text-xl font-bold">Metrik Kinerja Keseluruhan</h2>
       </template>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div
@@ -102,17 +102,17 @@
       </div>
       <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
         <div class="bg-gray-50 rounded-lg p-3">
-          <span class="text-gray-500">Total Students:</span>
+          <span class="text-gray-500">Total Mahasiswa:</span>
           <span class="font-semibold text-gray-900 ml-2">{{ evaluationData.total_students }}</span>
         </div>
         <div class="bg-gray-50 rounded-lg p-3">
-          <span class="text-gray-500">Valid Test Cases:</span>
+          <span class="text-gray-500">Kasus Uji Valid:</span>
           <span class="font-semibold text-gray-900 ml-2">{{
             evaluationData.valid_test_cases
           }}</span>
         </div>
         <div class="bg-gray-50 rounded-lg p-3">
-          <span class="text-gray-500">Top-N Evaluated:</span>
+          <span class="text-gray-500">Top-N Dievaluasi:</span>
           <span class="font-semibold text-gray-900 ml-2">{{ evaluationData.top_n }}</span>
         </div>
       </div>
@@ -121,7 +121,7 @@
     <!-- Per-Student Breakdown -->
     <BaseCard v-if="evaluationData && evaluationData.per_student">
       <template #header>
-        <h2 class="text-xl font-bold">Per-Student Breakdown</h2>
+        <h2 class="text-xl font-bold">Rincian Per-Mahasiswa</h2>
       </template>
       <div class="space-y-6">
         <div
@@ -133,7 +133,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="font-semibold text-gray-900">{{ student.student_name }}</h3>
-              <p class="text-xs text-gray-500">Student ID: {{ student.student_id }}</p>
+              <p class="text-xs text-gray-500">ID Mahasiswa: {{ student.student_id }}</p>
             </div>
             <div class="flex gap-2 text-sm">
               <div class="bg-blue-50 px-3 py-1 rounded-full">
@@ -170,10 +170,10 @@
             <table class="w-full text-sm">
               <thead>
                 <tr class="bg-gray-50">
-                  <th class="px-3 py-2 text-left text-gray-600">Rank</th>
+                  <th class="px-3 py-2 text-left text-gray-600">Peringkat</th>
                   <th class="px-3 py-2 text-left text-gray-600">Mentor</th>
-                  <th class="px-3 py-2 text-left text-gray-600">Similarity Score</th>
-                  <th class="px-3 py-2 text-left text-gray-600">Relevant</th>
+                  <th class="px-3 py-2 text-left text-gray-600">Skor Kemiripan</th>
+                  <th class="px-3 py-2 text-left text-gray-600">Relevan</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,7 +188,7 @@
                     <div class="flex items-center gap-2">
                       <span>{{ mentor.mentor_name }}</span>
                       <span v-if="mentor.is_relevant" class="badge badge-success text-xs"
-                        >Relevant</span
+                        >Relevan</span
                       >
                     </div>
                   </td>
@@ -222,9 +222,9 @@
             />
           </svg>
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">No Evaluation Data</h3>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Tidak Ada Data Evaluasi</h3>
         <p class="text-gray-500 text-sm mb-4">
-          Run an evaluation to see CBF recommendation performance metrics
+          Jalankan evaluasi untuk melihat metrik kinerja rekomendasi CBF
         </p>
       </div>
     </BaseCard>
@@ -263,7 +263,7 @@ const runEvaluation = async () => {
     const response = await apiFetch(`/api/admin/evaluation/cbf?${params}`)
     evaluationData.value = response.data
   } catch (err) {
-    error.value = err.message || 'Failed to run evaluation'
+    error.value = err.message || 'Gagal menjalankan evaluasi'
   } finally {
     loading.value = false
   }

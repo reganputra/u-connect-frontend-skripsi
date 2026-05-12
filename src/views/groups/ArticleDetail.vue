@@ -14,7 +14,7 @@
             d="M10 19l-7-7m0 0l7-7m-7 7h18"
           />
         </svg>
-        Back to {{ group.title }}
+        Kembali ke {{ group.title }}
       </button>
 
       <!-- Article menu (own articles only) -->
@@ -45,7 +45,7 @@
                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
               />
             </svg>
-            Edit Article
+            Sunting Artikel
           </button>
           <button
             @click="handleDeleteArticle"
@@ -59,7 +59,7 @@
                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
               />
             </svg>
-            Delete Article
+            Hapus Artikel
           </button>
         </div>
       </div>
@@ -111,14 +111,14 @@
 
       <!-- Reactions summary + buttons -->
       <div class="border-t border-gray-200 mt-4 pt-3 flex items-center justify-end">
-        <div class="text-sm text-gray-600 font-medium">{{ topLevelComments.length }} comments</div>
+        <div class="text-sm text-gray-600 font-medium">{{ topLevelComments.length }} komentar</div>
       </div>
     </BaseCard>
 
     <!-- Comments Section (members only per API rules) -->
     <BaseCard v-if="isMember || isCreator">
       <h2 class="text-xl font-semibold text-gray-900 mb-4">
-        Comments ({{ topLevelComments.length }})
+        Komentar ({{ topLevelComments.length }})
       </h2>
 
       <!-- Add Comment -->
@@ -140,7 +140,7 @@
               v-model="newComment"
               class="input w-full"
               rows="3"
-              placeholder="Write a comment..."
+              placeholder="Tulis komentar..."
             ></textarea>
             <div class="flex justify-end mt-2">
               <BaseButton
@@ -149,7 +149,7 @@
                 :disabled="!newComment.trim()"
                 :loading="commenting"
               >
-                Post Comment
+                Kirim Komentar
               </BaseButton>
             </div>
           </div>
@@ -166,7 +166,7 @@
           @reply="handleAddReply"
         />
         <div v-if="topLevelComments.length === 0" class="text-center py-8 text-gray-500">
-          <p>No comments yet. Be the first to comment!</p>
+          <p>Belum ada komentar. Jadilah yang pertama berkomentar!</p>
         </div>
       </div>
     </BaseCard>
@@ -174,30 +174,30 @@
     <!-- Non-member prompt -->
     <BaseCard v-else>
       <div class="text-center py-6 text-gray-500">
-        <p class="mb-2 font-medium">Comments are visible to group members only.</p>
-        <p class="text-sm">Join the group to read and participate in the discussion.</p>
+        <p class="mb-2 font-medium">Komentar hanya terlihat oleh anggota grup.</p>
+        <p class="text-sm">Gabung grup untuk membaca dan ikut berdiskusi.</p>
       </div>
     </BaseCard>
   </div>
 
   <!-- Loading -->
   <div v-else class="flex items-center justify-center h-64">
-    <div class="text-gray-500">Loading article...</div>
+    <div class="text-gray-500">Memuat artikel...</div>
   </div>
 
   <!-- Edit Article Modal -->
-  <BaseModal v-model="showEditModal" title="Edit Article" @close="closeEditModal">
+  <BaseModal v-model="showEditModal" title="Sunting Artikel" @close="closeEditModal">
     <form @submit.prevent="handleUpdateArticle" class="space-y-4">
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Judul</label>
         <input v-model="editArticle.title" type="text" class="input w-full" required />
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Konten</label>
         <textarea v-model="editArticle.content" class="input w-full" rows="8" required></textarea>
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
+        <label class="block text-sm font-medium text-gray-700 mb-2">Gambar (Opsional)</label>
         <input
           ref="editImageInput"
           type="file"
@@ -219,7 +219,7 @@
               d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
             />
           </svg>
-          <span class="text-sm text-gray-600">Upload images</span>
+          <span class="text-sm text-gray-600">Unggah gambar</span>
         </button>
         <div v-if="editImagePreviews.length > 0" class="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
           <div v-for="(preview, idx) in editImagePreviews" :key="idx" class="relative">
@@ -236,9 +236,10 @@
       </div>
     </form>
     <template #actions>
-      <BaseButton variant="secondary" @click="closeEditModal">Cancel</BaseButton>
+      <BaseButton variant="secondary" @click="closeEditModal">Batal</BaseButton>
       <BaseButton variant="primary" @click="handleUpdateArticle" :loading="updating"
-        >Update Article</BaseButton
+        >Perbarui Artikel</BaseButton
+      >
       >
     </template>
   </BaseModal>
@@ -347,7 +348,7 @@ const userReaction = computed(() => {
 })
 
 const formatDate = (iso) => {
-  if (!iso) return 'Invalid Date'
+  if (!iso) return 'Tanggal tidak valid'
   return new Date(iso).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -438,7 +439,7 @@ const handleUpdateArticle = async () => {
     await groupsStore.updateArticle(articleId.value, fd)
     closeEditModal()
   } catch (e) {
-    showAlert('Failed to update article.', 'Error')
+    showAlert('Gagal memperbarui artikel.', 'Error')
   } finally {
     updating.value = false
   }
@@ -446,7 +447,7 @@ const handleUpdateArticle = async () => {
 
 const handleDeleteArticle = async () => {
   showMenu.value = false
-  if (!confirm('Delete this article? This cannot be undone.')) return
+  if (!confirm('Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.')) return
   await groupsStore.deleteArticle(articleId.value)
   router.push(`/groups/${groupId.value}`)
 }

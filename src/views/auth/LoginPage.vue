@@ -9,8 +9,8 @@
         >
           <span class="text-white font-bold text-2xl">AC</span>
         </div>
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
-        <p class="text-gray-600">Sign in to your Alumni Connect account</p>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Selamat Datang Kembali</h1>
+        <p class="text-gray-600">Masuk ke akun Alumni Connect Anda</p>
       </div>
 
       <BaseCard>
@@ -29,7 +29,7 @@
             id="password"
             v-model="form.password"
             type="password"
-            label="Password"
+            label="Kata Sandi"
             placeholder="••••••••"
             required
             :error="errors.password"
@@ -57,15 +57,15 @@
           </div>
 
           <BaseButton type="submit" variant="primary" class="w-full" :loading="loading">
-            Sign In
+            Masuk
           </BaseButton>
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-600">
           <p class="mb-2">
-            Don't have an account?
+            Belum punya akun?
             <router-link to="/register" class="text-blue-600 hover:text-blue-700 font-medium">
-              Create account
+              Buat akun
             </router-link>
           </p>
           <p>
@@ -73,7 +73,7 @@
               to="/forgot-password"
               class="text-blue-600 hover:text-blue-700 font-medium"
             >
-              Forgot your password?
+              Lupa kata sandi?
             </router-link>
           </p>
         </div>
@@ -114,7 +114,7 @@ const handleLogin = async () => {
     if (msg && error?.status !== 401) {
       errors.value.form = msg
     } else {
-      errors.value.email = 'Invalid credentials. Please check your email and password.'
+      errors.value.email = 'Kredensial tidak valid. Silakan periksa email dan kata sandi Anda.'
     }
   } finally {
     loading.value = false

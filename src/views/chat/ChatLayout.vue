@@ -5,7 +5,7 @@
     <!-- Sidebar (Conversation List) -->
     <div class="w-1/3 border-r border-gray-200 flex flex-col">
       <div class="p-4 border-b border-gray-200">
-        <h2 class="text-xl font-semibold text-gray-800">Messages</h2>
+        <h2 class="text-xl font-semibold text-gray-800">Pesan</h2>
       </div>
       <div class="flex-1 overflow-y-auto">
         <div
@@ -45,14 +45,14 @@
                     conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id,
                 }"
               >
-                {{ conv.last_message || 'Start a conversation' }}
+                {{ conv.last_message || 'Mulai percakapan' }}
               </p>
             </div>
           </div>
         </div>
         <!-- Empty State -->
         <div v-if="conversations.length === 0" class="p-4 text-center text-gray-500">
-          No conversations yet.
+          Belum ada percakapan.
         </div>
       </div>
     </div>
@@ -74,7 +74,7 @@
             {{ activePartnerProfile?.name?.charAt(0) || 'U' }}
           </div>
           <h3 class="font-semibold text-gray-900">
-            {{ activePartnerProfile?.name || 'User' }}
+            {{ activePartnerProfile?.name || 'Pengguna' }}
           </h3>
         </div>
 
@@ -93,8 +93,28 @@
                   : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none',
               ]"
             >
+              <!-- Reply Preview -->
+              <div
+                v-if="msg.ReplyTo"
+                class="mb-2 pb-2 border-b border-gray-200 dark:border-gray-600"
+                :class="msg.SenderID === authStore.user?.id ? 'border-blue-400' : 'border-gray-300'"
+              >
+                <p class="text-xs opacity-75 mb-1">
+                  <span class="font-medium">{{ msg.ReplyTo.Sender?.Name || 'Unknown' }}</span>
+                </p>
+                <p class="text-xs opacity-60 truncate">{{ msg.ReplyTo.Content }}</p>
+              </div>
               <p v-html="linkify(msg.Content)"></p>
-              <p class="text-[10px] mt-1 opacity-70 text-right">{{ formatTime(msg.CreatedAt) }}</p>
+              <div class="flex items-center justify-between mt-1">
+                <p class="text-[10px] opacity-70 text-right">{{ formatTime(msg.CreatedAt) }}</p>
+                <button
+                  @click="setReplyTo(msg)"
+                  class="text-[10px] opacity-70 hover:opacity-100 ml-2 underline"
+                  title="Balas"
+                >
+                  Balas
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -111,18 +131,41 @@
               @click="retryWs"
               class="ml-3 text-red-700 font-semibold hover:underline text-xs"
             >
-              Reconnect
+              Sambungkan ulang
+            </button>
+          </div>
+          <!-- Reply preview -->
+          <div
+            v-if="replyingTo"
+            class="mb-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between"
+          >
+            <div class="flex-1 min-w-0">
+              <p class="text-xs text-blue-700 font-medium mb-1">
+                Membalas
+                <span>{{
+                  replyingTo.SenderID === authStore.user?.id
+                    ? 'diri Anda'
+                    : activePartnerProfile?.name || 'Pengguna'
+                }}</span>
+              </p>
+              <p class="text-xs text-blue-600 truncate">{{ replyingTo.Content }}</p>
+            </div>
+            <button
+              @click="cancelReply"
+              class="ml-3 text-blue-700 hover:text-blue-900 text-sm font-medium"
+            >
+              ✕
             </button>
           </div>
           <form @submit.prevent="handleSendMessage" class="flex gap-2">
             <input
               v-model="newMessage"
               type="text"
-              placeholder="Type a message..."
+              :placeholder="replyingTo ? 'Ketik balasan...' : 'Ketik pesan...'"
               class="input flex-1"
               required
             />
-            <BaseButton type="submit" :loading="sending" :disabled="!!wsError">Send</BaseButton>
+            <BaseButton type="submit" :loading="sending" :disabled="!!wsError">Kirim</BaseButton>
           </form>
         </div>
       </div>
@@ -191,6 +234,7 @@ const sending = ref(false)
 const messagesContainer = ref(null)
 const followError = ref(null)
 const wsError = ref('')
+const replyingTo = ref(null)
 
 const retryWs = () => {
   wsError.value = ''
@@ -213,6 +257,7 @@ const activePartnerProfile = computed(() => {
 })
 
 const selectConversation = async (partnerId) => {
+  replyingTo.value = null // Clear reply state when switching conversations
   await messagesStore.fetchConversationByID(partnerId)
   await messagesStore.markAsRead(partnerId)
   scrollToBottom()
@@ -222,14 +267,45 @@ const handleSendMessage = () => {
   if (!newMessage.value.trim() || !messagesStore.activePartnerId) return
 
   sending.value = true
-  const err = messagesStore.sendMessage(messagesStore.activePartnerId, newMessage.value)
+  const messageContent = newMessage.value
+  const replyToId = replyingTo.value?.ID || null
+
+  // Optimistic update: add message immediately to UI
+  const tempMessage = {
+    ID: Date.now(), // Temporary ID
+    SenderID: authStore.user?.id,
+    ReceiverID: messagesStore.activePartnerId,
+    Content: messageContent,
+    ReplyToID: replyToId,
+    ReplyTo: replyingTo.value?.ReplyTo || null,
+    IsRead: false,
+    CreatedAt: new Date().toISOString(),
+  }
+  messagesStore.activeConversationHistory.push(tempMessage)
+
+  const err = messagesStore.sendMessage(messagesStore.activePartnerId, messageContent, replyToId)
   if (err) {
     wsError.value = err
+    // Remove optimistic update on error
+    messagesStore.activeConversationHistory.pop()
   } else {
     newMessage.value = ''
+    replyingTo.value = null
   }
   sending.value = false
   scrollToBottom()
+}
+
+const setReplyTo = (msg) => {
+  replyingTo.value = msg
+  nextTick(() => {
+    const input = document.querySelector('input[type="text"]')
+    if (input) input.focus()
+  })
+}
+
+const cancelReply = () => {
+  replyingTo.value = null
 }
 
 const scrollToBottom = () => {
@@ -264,7 +340,7 @@ onMounted(async () => {
   await waitForToken()
 
   messagesStore.initWebSocket(() => {
-    wsError.value = 'WebSocket disconnected — click Reconnect to restore the connection.'
+    wsError.value = 'Koneksi WebSocket terputus — klik Sambungkan ulang untuk memulihkan koneksi.'
   })
   await messagesStore.fetchConversations()
 

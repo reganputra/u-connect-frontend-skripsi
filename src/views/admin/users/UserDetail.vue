@@ -261,8 +261,8 @@
             </div>
           </div>
 
-          <!-- Career Interests -->
-          <div class="md:col-span-2">
+          <!-- Career Interests (students only) -->
+          <div v-if="user.Role === 'student'" class="md:col-span-2">
             <p class="font-medium text-gray-700 mb-1">Career Interests</p>
             <input
               v-if="editMode"
@@ -540,6 +540,11 @@ const toggleEditMode = async () => {
       // Filter out empty values and only send changed fields
       const changes = {}
       Object.keys(editableProfile.value).forEach((key) => {
+        // Skip career_interests for non-students
+        if (key === 'career_interests' && user.value.Role !== 'student') {
+          return
+        }
+
         const currentValue = editableProfile.value[key]
         const originalValue = user.value.Profile?.[key.charAt(0).toUpperCase() + key.slice(1)] || ''
 

@@ -10,7 +10,7 @@
       ></div>
       <div
         v-else
-        class="h-48 bg-gradient-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-4"
+        class="h-48 bg-linear-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-4"
       ></div>
 
       <div class="flex items-start justify-between">
@@ -40,7 +40,7 @@
                   d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-              <span>{{ group.memberCount ?? members.length }} members</span>
+              <span>{{ group.memberCount ?? members.length }} anggota</span>
             </div>
             <div class="flex items-center gap-1">
               <svg
@@ -56,7 +56,7 @@
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <span>{{ group.articleCount ?? articles.length }} articles</span>
+              <span>{{ group.articleCount ?? articles.length }} artikel</span>
             </div>
           </div>
 
@@ -65,7 +65,7 @@
             v-if="group.rules"
             class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm"
           >
-            <p class="font-medium text-yellow-900 mb-1">Group Rules:</p>
+            <p class="font-medium text-yellow-900 mb-1">Aturan Grup:</p>
             <p class="text-yellow-800">{{ group.rules }}</p>
           </div>
         </div>
@@ -78,7 +78,7 @@
             @click="handleJoinGroup"
             :loading="joining"
           >
-            Join Group
+            Gabung Grup
           </BaseButton>
           <BaseButton
             v-else-if="isMember && !isCreator"
@@ -86,7 +86,7 @@
             @click="handleLeaveGroup"
             :loading="leaving"
           >
-            Leave Group
+            Keluar Grup
           </BaseButton>
           <BaseButton v-if="isCreator" variant="outline" @click="showSettingsModal = true">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -111,7 +111,7 @@
     <!-- Navigation Tabs -->
     <div class="flex border-b border-gray-200">
       <button
-        v-for="tab in ['Articles', 'Members']"
+        v-for="tab in ['Artikel', 'Anggota']"
         :key="tab"
         class="px-6 py-3 text-sm font-medium border-b-2 transition-colors"
         :class="
@@ -126,7 +126,7 @@
     </div>
 
     <!-- Articles Tab -->
-    <div v-if="activeTab === 'Articles'" class="space-y-4">
+    <div v-if="activeTab === 'Artikel'" class="space-y-4">
       <!-- Search & Create Bar -->
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="relative flex-1">
@@ -144,7 +144,7 @@
             v-model="searchQuery"
             type="text"
             class="input w-full pl-10 h-10 text-sm"
-            placeholder="Search articles..."
+            placeholder="Cari artikel..."
           />
         </div>
         <BaseButton
@@ -154,7 +154,7 @@
           class="h-10 px-6 shrink-0"
           @click="showCreateModal = true"
         >
-          Create Article
+          Buat Artikel
         </BaseButton>
       </div>
 
@@ -248,7 +248,7 @@
                   d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                 />
               </svg>
-              <span>{{ article.commentCount ?? 0 }} comments</span>
+              <span>{{ article.commentCount ?? 0 }} komentar</span>
             </div>
           </div>
         </div>
@@ -257,20 +257,20 @@
       <!-- Empty -->
       <BaseCard v-else padding="tight">
         <EmptyState
-          :title="searchQuery ? 'No matching articles' : 'No articles yet'"
+          :title="searchQuery ? 'Tidak ada artikel yang cocok' : 'Belum ada artikel'"
           :message="
             searchQuery
-              ? 'Try adjusting your search keywords.'
+              ? 'Coba ubah kata kunci pencarian Anda.'
               : isMember || isCreator
-                ? 'Be the first to publish an article!'
-                : 'Join the group to post articles'
+                ? 'Jadilah yang pertama mempublikasikan artikel!'
+                : 'Gabung grup untuk memposting artikel'
           "
         />
       </BaseCard>
     </div>
 
     <!-- Members Tab -->
-    <div v-if="activeTab === 'Members'" class="space-y-3">
+    <div v-if="activeTab === 'Anggota'" class="space-y-3">
       <BaseCard padding="tight">
         <div class="space-y-1">
           <div
@@ -300,7 +300,7 @@
                   {{ member.name || 'Unknown' }}
                 </router-link>
                 <p class="text-xs text-gray-500">
-                  {{ member.id === group.ownerId ? 'Group Creator' : 'Member' }}
+                  {{ member.id === group.ownerId ? 'Pembuat Grup' : 'Anggota' }}
                 </p>
               </div>
             </div>
@@ -334,11 +334,11 @@
     </div>
 
     <!-- Create Article Modal -->
-    <BaseModal v-model="showCreateModal" title="Create Article" size="lg">
+    <BaseModal v-model="showCreateModal" title="Buat Artikel" size="lg">
       <form @submit.prevent="handleCreateArticle" class="space-y-4">
         <!-- Image Upload -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Images (Optional)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Gambar (Opsional)</label>
           <input
             ref="articleImageInput"
             type="file"
@@ -366,7 +366,7 @@
               />
             </svg>
             <span class="text-sm text-gray-600"
-              >Add images ({{ articleImages.length }} selected)</span
+              >Tambah gambar ({{ articleImages.length }} terpilih)</span
             >
           </button>
           <div
@@ -376,7 +376,7 @@
             <div v-for="(preview, idx) in articleImagePreviews" :key="idx" class="relative group">
               <img
                 :src="preview"
-                alt="Preview"
+                alt="Pratinjau"
                 class="w-full h-24 object-cover rounded-lg shadow-sm"
               />
               <div
@@ -386,7 +386,7 @@
                   type="button"
                   @click="triggerCropArticleImage(idx)"
                   class="p-1.5 bg-white text-gray-700 rounded-full hover:bg-gray-100 transition-colors shadow-sm"
-                  title="Crop Image"
+                  title="Potong gambar"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -401,7 +401,7 @@
                   type="button"
                   @click="removeArticleImage(idx)"
                   class="p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors shadow-sm"
-                  title="Remove Image"
+                  title="Hapus gambar"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -418,42 +418,42 @@
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Judul</label>
           <input
             v-model="newArticle.title"
             type="text"
             class="input w-full"
-            placeholder="Enter article title..."
+            placeholder="Masukkan judul artikel..."
             required
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Konten</label>
           <textarea
             v-model="newArticle.content"
             class="input w-full"
             rows="6"
-            placeholder="Write your article content..."
+            placeholder="Tulis konten artikel Anda..."
             required
           ></textarea>
         </div>
 
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">
-          <BaseButton variant="secondary" @click="cancelCreateArticle">Cancel</BaseButton>
+          <BaseButton variant="secondary" @click="cancelCreateArticle">Batal</BaseButton>
           <BaseButton variant="primary" type="submit" :loading="publishing"
-            >Publish Article</BaseButton
+            >Publikasikan Artikel</BaseButton
           >
         </div>
       </form>
     </BaseModal>
 
     <!-- Settings Modal (Creator only) -->
-    <BaseModal v-model="showSettingsModal" title="Group Settings" size="lg">
+    <BaseModal v-model="showSettingsModal" title="Pengaturan Grup" size="lg">
       <div class="flex flex-col h-[600px] -m-6">
         <!-- Sidebar Tabs -->
         <div class="flex border-b border-gray-200 bg-gray-50/50">
           <button
-            v-for="tab in ['General', 'Appearance', 'Members', 'Danger Zone']"
+            v-for="tab in ['Umum', 'Tampilan', 'Anggota', 'Zona Bahaya']"
             :key="tab"
             @click="settingTab = tab"
             class="px-5 py-3 text-sm font-medium transition-colors border-b-2"
@@ -470,49 +470,49 @@
         <!-- Content Area -->
         <div class="flex-1 overflow-y-auto p-6">
           <!-- Tab 1: General -->
-          <div v-if="settingTab === 'General'" class="space-y-4">
+          <div v-if="settingTab === 'Umum'" class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Group Name</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Nama Grup</label>
               <input
                 v-model="editGroup.title"
                 type="text"
                 class="input w-full"
-                placeholder="Group name"
+                placeholder="Nama grup"
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
               <textarea v-model="editGroup.description" class="input w-full" rows="4"></textarea>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
               <select v-model="editGroup.category" class="input w-full">
-                <option value="Career">Career</option>
-                <option value="Technology">Technology</option>
-                <option value="Education">Education</option>
-                <option value="General">General</option>
+                <option value="Career">Karier</option>
+                <option value="Technology">Teknologi</option>
+                <option value="Education">Pendidikan</option>
+                <option value="General">Umum</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Rules</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Aturan</label>
               <textarea
                 v-model="editGroup.rules"
                 class="input w-full"
                 rows="4"
-                placeholder="Enter group rules..."
+                placeholder="Masukkan aturan grup..."
               ></textarea>
             </div>
             <div class="pt-2">
               <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup"
-                >Save Changes</BaseButton
+                >Simpan Perubahan</BaseButton
               >
             </div>
           </div>
 
           <!-- Tab 2: Appearance -->
-          <div v-if="settingTab === 'Appearance'" class="space-y-4">
+          <div v-if="settingTab === 'Tampilan'" class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Cover Image</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Sampul</label>
               <input
                 ref="editCoverInput"
                 type="file"
@@ -530,15 +530,17 @@
                       d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                     />
                   </svg>
-                  {{ editCoverPreview ? 'Change Cover' : 'Upload Cover' }}
+                  {{ editCoverPreview ? 'Ganti Sampul' : 'Unggah Sampul' }}
                 </BaseButton>
 
                 <div v-if="editCoverPreview" class="space-y-2">
-                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Preview</p>
+                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Pratinjau
+                  </p>
                   <div class="relative group rounded-lg overflow-hidden border border-gray-200">
                     <img
                       :src="editCoverPreview"
-                      alt="Cover Preview"
+                      alt="Pratinjau sampul"
                       class="w-full h-48 object-cover"
                     />
                     <button
@@ -554,15 +556,15 @@
             </div>
             <div class="pt-2 border-t border-gray-100">
               <BaseButton variant="primary" @click="handleUpdateGroup" :loading="updatingGroup"
-                >Save Changes</BaseButton
+                >Simpan Perubahan</BaseButton
               >
             </div>
           </div>
 
           <!-- Tab 3: Members -->
-          <div v-if="settingTab === 'Members'" class="space-y-4">
+          <div v-if="settingTab === 'Anggota'" class="space-y-4">
             <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">
-              Members ({{ members.length }})
+              Anggota ({{ members.length }})
             </h3>
             <div class="divide-y divide-gray-100 border rounded-lg overflow-hidden">
               <div
@@ -581,7 +583,7 @@
                       {{ member.name || 'Unknown' }}
                     </p>
                     <p class="text-xs text-gray-500">
-                      {{ member.id === group.ownerId ? 'Creator' : 'Member' }}
+                      {{ member.id === group.ownerId ? 'Pembuat Grup' : 'Anggota' }}
                     </p>
                   </div>
                 </div>
@@ -607,7 +609,7 @@
                       @click="handleKickMember(member.id)"
                       class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
-                      Remove
+                      Hapus
                     </button>
                   </div>
                 </div>
@@ -616,12 +618,12 @@
           </div>
 
           <!-- Tab 4: Danger Zone -->
-          <div v-if="settingTab === 'Danger Zone'" class="space-y-6">
+          <div v-if="settingTab === 'Zona Bahaya'" class="space-y-6">
             <div class="bg-red-50 border border-red-100 rounded-xl p-6">
-              <h3 class="text-lg font-bold text-red-700 mb-2">Delete Group</h3>
+              <h3 class="text-lg font-bold text-red-700 mb-2">Hapus Grup</h3>
               <p class="text-sm text-red-600 mb-6">
-                Permanently remove this group, all of its articles, and members. This action cannot
-                be undone.
+                Hapus grup ini secara permanen, beserta semua artikel dan anggotanya. Tindakan ini
+                tidak dapat dibatalkan.
               </p>
               <BaseButton
                 variant="danger"
@@ -629,7 +631,7 @@
                 class="w-full sm:w-auto"
                 :loading="deleting"
               >
-                Delete Group
+                Hapus Grup
               </BaseButton>
             </div>
           </div>
@@ -640,7 +642,7 @@
 
   <!-- Loading -->
   <div v-else class="flex items-center justify-center h-64">
-    <div class="text-gray-500">Loading group...</div>
+    <div class="text-gray-500">Memuat grup...</div>
   </div>
 
   <!-- Image Cropper Modal -->
@@ -678,8 +680,8 @@ const publishing = ref(false)
 const updating = ref(false)
 const deleting = ref(false)
 const updatingGroup = ref(false)
-const settingTab = ref('General')
-const activeTab = ref('Articles')
+const settingTab = ref('Umum')
+const activeTab = ref('Artikel')
 const searchQuery = ref('')
 const showCreateModal = ref(false)
 const showSettingsModal = ref(false)

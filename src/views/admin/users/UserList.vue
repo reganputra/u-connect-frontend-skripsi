@@ -3,18 +3,18 @@
     <!-- Header -->
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">User Management</h1>
-        <p class="text-gray-500 text-sm mt-1">{{ adminStore.pagination.total }} total users</p>
+        <h1 class="text-3xl font-bold text-gray-900">Manajemen Pengguna</h1>
+        <p class="text-gray-500 text-sm mt-1">{{ adminStore.pagination.total }} total pengguna</p>
       </div>
     </div>
 
     <!-- Filters -->
     <div class="flex gap-3 flex-wrap">
       <select v-model="roleFilter" @change="onFilterChange" class="input py-2 px-3 w-40">
-        <option value="">All Roles</option>
-        <option value="student">Student</option>
+        <option value="">Semua Peran</option>
+        <option value="student">Mahasiswa</option>
         <option value="alumni">Alumni</option>
-        <option value="partner">Partner</option>
+        <option value="partner">Mitra</option>
         <option value="admin">Admin</option>
       </select>
       <div class="flex gap-2 flex-1 max-w-md">
@@ -23,7 +23,7 @@
           @keyup.enter="onFilterChange"
           @input="handleSearchInput"
           type="text"
-          placeholder="Search by name, email, skills, company…"
+          placeholder="Cari berdasarkan nama, email, keahlian, perusahaan…"
           class="input py-2 px-3 flex-1"
           :class="{
             'border-amber-300 bg-amber-50':
@@ -40,7 +40,7 @@
             />
           </svg>
         </BaseButton>
-        <BaseButton variant="outline" @click="clearSearch" v-if="search">Clear</BaseButton>
+        <BaseButton variant="outline" @click="clearSearch" v-if="search">Hapus</BaseButton>
       </div>
     </div>
 
@@ -57,8 +57,8 @@
       v-if="adminStore.error && adminStore.error.includes('column up.name does not exist')"
       class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm"
     >
-      ⚠️ Search functionality is temporarily unavailable due to a backend issue. You can still
-      filter users by role using the dropdown above.
+      ⚠️ Fungsi pencarian sementara tidak tersedia karena masalah backend. Anda masih dapat
+      memfilter pengguna berdasarkan peran menggunakan dropdown di atas.
     </div>
 
     <!-- Table -->
@@ -70,12 +70,12 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                User
+                Pengguna
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Role
+                Peran
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -85,12 +85,12 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Joined
+                Bergabung
               </th>
               <th
                 class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                Actions
+                Aksi
               </th>
             </tr>
           </thead>
@@ -115,7 +115,9 @@
             </template>
 
             <tr v-else-if="adminStore.users.length === 0">
-              <td colspan="5" class="px-6 py-12 text-center text-gray-400">No users found.</td>
+              <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                Tidak ada pengguna ditemukan.
+              </td>
             </tr>
 
             <tr
@@ -153,9 +155,9 @@
                   @change="handleRoleChange(user, $event.target.value)"
                   class="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-400"
                 >
-                  <option value="student">student</option>
+                  <option value="student">mahasiswa</option>
                   <option value="alumni">alumni</option>
-                  <option value="partner">partner</option>
+                  <option value="partner">mitra</option>
                   <option value="admin">admin</option>
                 </select>
               </td>
@@ -165,7 +167,7 @@
                 <span
                   :class="['badge', user.is_active !== false ? 'badge-success' : 'badge-danger']"
                 >
-                  {{ user.is_active !== false ? 'Active' : 'Inactive' }}
+                  {{ user.is_active !== false ? 'Aktif' : 'Nonaktif' }}
                 </span>
               </td>
 
@@ -180,35 +182,37 @@
                   :href="`/admin/users/${user.id}`"
                   @click="handleUserClick($event, user.id)"
                   class="text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer"
-                  >View</a
+                  >Lihat</a
                 >
-                <button
+                >
+                <!-- Quick Edit hidden for now -->
+                <!-- <button
                   @click="handleQuickEdit(user)"
                   class="text-purple-600 hover:text-purple-800 font-medium"
                   title="Quick edit profile"
                 >
                   Quick Edit
-                </button>
+                </button> -->
                 <button
                   v-if="user.is_active !== false"
                   @click="handleToggleStatus(user, false)"
                   class="text-red-600 hover:text-red-800 font-medium"
                 >
-                  Deactivate
+                  Nonaktifkan
                 </button>
                 <button
                   v-else
                   @click="handleToggleStatus(user, true)"
                   class="text-green-600 hover:text-green-800 font-medium"
                 >
-                  Activate
+                  Aktifkan
                 </button>
                 <button
                   @click="handleUnlockUser(user)"
                   class="text-amber-600 hover:text-amber-800 font-medium"
-                  title="Unlock account (reset failed password attempts)"
+                  title="Buka kunci akun (reset percobaan password gagal)"
                 >
-                  Unlock
+                  Buka Kunci
                 </button>
               </td>
             </tr>
@@ -221,280 +225,25 @@
         v-if="adminStore.pagination.total > adminStore.pagination.limit"
         class="flex items-center justify-between px-6 py-4 border-t border-gray-100"
       >
-        <p class="text-sm text-gray-500">Page {{ currentPage }} of {{ totalPages }}</p>
+        <p class="text-sm text-gray-500">Halaman {{ currentPage }} dari {{ totalPages }}</p>
         <div class="flex gap-2">
           <BaseButton
             size="sm"
             variant="secondary"
             :disabled="currentPage <= 1"
             @click="goToPage(currentPage - 1)"
-            >Previous</BaseButton
+            >Sebelumnya</BaseButton
           >
           <BaseButton
             size="sm"
             variant="secondary"
             :disabled="currentPage >= totalPages"
             @click="goToPage(currentPage + 1)"
-            >Next</BaseButton
+            >Berikutnya</BaseButton
           >
         </div>
       </div>
     </BaseCard>
-
-    <!-- Enhanced Quick Edit Modal -->
-    <div
-      v-if="showQuickEdit"
-      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-      @click="closeQuickEdit"
-    >
-      <div
-        class="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto mx-4"
-        @click.stop
-      >
-        <!-- Modal Header -->
-        <div class="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center">
-          <div>
-            <h3 class="text-xl font-semibold text-gray-900">Quick Edit: {{ editingUser?.name }}</h3>
-            <p class="text-sm text-gray-600">{{ editingUser?.email }}</p>
-          </div>
-          <button
-            @click="closeQuickEdit"
-            class="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Modal Body -->
-        <div class="px-6 py-6">
-          <form @submit.prevent="saveQuickEdit" class="space-y-6">
-            <!-- Profile Information Section -->
-            <div>
-              <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <svg
-                  class="w-5 h-5 mr-2 text-indigo-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
-                Profile Information
-              </h4>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Bio -->
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
-                  <textarea
-                    v-model="quickEditData.bio"
-                    rows="3"
-                    class="input w-full"
-                    placeholder="Add a brief bio..."
-                  />
-                </div>
-
-                <!-- Location -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
-                  <input
-                    v-model="quickEditData.location"
-                    type="text"
-                    class="input w-full"
-                    placeholder="City, Country"
-                  />
-                </div>
-
-                <!-- Position -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Position</label>
-                  <input
-                    v-model="quickEditData.position"
-                    type="text"
-                    class="input w-full"
-                    placeholder="Job title"
-                  />
-                </div>
-
-                <!-- Company -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Company</label>
-                  <input
-                    v-model="quickEditData.company_name"
-                    type="text"
-                    class="input w-full"
-                    placeholder="Company name"
-                  />
-                </div>
-
-                <!-- Industry -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Industry</label>
-                  <input
-                    v-model="quickEditData.industry_name"
-                    type="text"
-                    class="input w-full"
-                    placeholder="Industry name"
-                  />
-                </div>
-
-                <!-- Skills -->
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Skills</label>
-                  <input
-                    v-model="quickEditData.skills"
-                    type="text"
-                    class="input w-full"
-                    placeholder="Comma-separated skills (e.g., JavaScript, Python, Leadership)"
-                  />
-                  <p class="text-xs text-gray-500 mt-1">Separate multiple skills with commas</p>
-                </div>
-
-                <!-- Interests -->
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Interests</label>
-                  <input
-                    v-model="quickEditData.interests"
-                    type="text"
-                    class="input w-full"
-                    placeholder="Comma-separated interests (e.g., Web Development, AI, Mentoring)"
-                  />
-                  <p class="text-xs text-gray-500 mt-1">Separate multiple interests with commas</p>
-                </div>
-
-                <!-- Mentor Quota -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Mentor Quota</label>
-                  <input
-                    v-model.number="quickEditData.mentor_quota"
-                    type="number"
-                    min="0"
-                    class="input w-full"
-                    placeholder="Number of mentees"
-                  />
-                </div>
-
-                <!-- Mentor Description -->
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Mentor Bio</label>
-                  <textarea
-                    v-model="quickEditData.mentor_description"
-                    rows="3"
-                    class="input w-full"
-                    placeholder="Describe your mentoring approach..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- Experience Section -->
-            <div class="border-t pt-6">
-              <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-                <svg
-                  class="w-5 h-5 mr-2 text-indigo-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                Add Professional Experience
-              </h4>
-
-              <div class="bg-gray-50 p-4 rounded-lg">
-                <p class="text-sm text-gray-600 mb-4">
-                  Optional: Add a new professional experience (all fields are optional)
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
-                    <input
-                      v-model="quickEditData.exp_company"
-                      type="text"
-                      class="input w-full"
-                      placeholder="e.g., Google"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Position</label>
-                    <input
-                      v-model="quickEditData.exp_position"
-                      type="text"
-                      class="input w-full"
-                      placeholder="e.g., Software Engineer"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Start Year</label>
-                    <input
-                      v-model.number="quickEditData.exp_start_year"
-                      type="number"
-                      min="1950"
-                      :max="new Date().getFullYear()"
-                      class="input w-full"
-                      placeholder="e.g., 2020"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">End Year</label>
-                    <input
-                      v-model.number="quickEditData.exp_end_year"
-                      type="number"
-                      :min="quickEditData.exp_start_year || 1950"
-                      :max="new Date().getFullYear()"
-                      class="input w-full"
-                      placeholder="Leave empty if currently working here"
-                    />
-                    <p class="text-xs text-gray-500 mt-1">Leave empty if currently working here</p>
-                  </div>
-                </div>
-                <div class="mt-4">
-                  <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                  <textarea
-                    v-model="quickEditData.exp_description"
-                    rows="3"
-                    class="input w-full"
-                    placeholder="Brief description of role and responsibilities..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex justify-end gap-3 pt-6 border-t">
-              <BaseButton type="button" variant="outline" @click="closeQuickEdit">
-                Cancel
-              </BaseButton>
-              <BaseButton
-                type="submit"
-                variant="primary"
-                :disabled="quickEditLoading"
-                :loading="quickEditLoading"
-              >
-                Save Changes
-              </BaseButton>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -533,7 +282,7 @@ const load = (page = 1) => {
     search.value
   ) {
     showAlert(
-      'Search functionality is temporarily unavailable. Please try filtering by role instead.',
+      'Fungsi pencarian sementara tidak tersedia. Silakan coba filter berdasarkan peran.',
       'Warning',
     )
   }
@@ -547,7 +296,7 @@ const onFilterChange = () => {
     adminStore.error.includes('column up.name does not exist')
   ) {
     showAlert(
-      'Search functionality is temporarily unavailable. Please try filtering by role instead.',
+      'Fungsi pencarian sementara tidak tersedia. Silakan coba filter berdasarkan peran.',
       'Warning',
     )
     return
@@ -570,7 +319,7 @@ const handleSearchInput = () => {
     adminStore.error.includes('column up.name does not exist')
   ) {
     showAlert(
-      'Search functionality is temporarily unavailable. Please try filtering by role instead.',
+      'Fungsi pencarian sementara tidak tersedia. Silakan coba filter berdasarkan peran.',
       'Warning',
     )
     search.value = '' // Clear the search
@@ -578,32 +327,32 @@ const handleSearchInput = () => {
 }
 
 const handleToggleStatus = async (user, isActive) => {
-  const label = isActive ? 'activate' : 'deactivate'
-  if (!confirm(`Are you sure you want to ${label} ${user.name}?`)) return
+  const label = isActive ? 'aktifkan' : 'nonaktifkan'
+  if (!confirm(`Apakah Anda yakin ingin ${label} ${user.name}?`)) return
   try {
     await adminStore.updateUserStatus(user.id, isActive)
   } catch (e) {
-    showAlert(e.message || 'Failed to update user status', 'Error')
+    showAlert(e.message || 'Gagal memperbarui status pengguna', 'Error')
   }
 }
 
 const handleRoleChange = async (user, newRole) => {
   if (newRole === user.role) return
-  if (!confirm(`Change ${user.name}'s role to ${newRole}?`)) return
+  if (!confirm(`Ubah peran ${user.name} menjadi ${newRole}?`)) return
   try {
     await adminStore.updateUserRole(user.id, newRole)
   } catch (e) {
-    showAlert(e.message || 'Failed to update role', 'Error')
+    showAlert(e.message || 'Gagal memperbarui peran', 'Error')
   }
 }
 
 const handleUnlockUser = async (user) => {
-  if (!confirm(`Unlock ${user.name}'s account?`)) return
+  if (!confirm(`Buka kunci akun ${user.name}?`)) return
   try {
     await adminStore.unlockUser(user.id)
-    showAlert(`${user.name}'s account has been unlocked successfully.`, 'Success')
+    showAlert(`Akun ${user.name} berhasil dibuka kuncinya.`, 'Sukses')
   } catch (e) {
-    showAlert(e.message || 'Failed to unlock user account', 'Error')
+    showAlert(e.message || 'Gagal membuka kunci akun pengguna', 'Error')
   }
 }
 
@@ -691,24 +440,24 @@ const saveQuickEdit = async () => {
       }
 
       await adminStore.addUserExperience(editingUser.value.id, experienceData)
-      messages.push('Experience added')
+      messages.push('Pengalaman ditambahkan')
       hasExperienceChanges = true
     }
 
     // Execute changes
     if (hasProfileChanges) {
       await adminStore.updateUserProfile(editingUser.value.id, profileChanges)
-      messages.push('Profile updated')
+      messages.push('Profil diperbarui')
     }
 
     if (hasProfileChanges || hasExperienceChanges) {
-      showAlert(`${messages.join(' and ')} successfully.`, 'Success')
+      showAlert(`${messages.join(' dan ')} berhasil.`, 'Sukses')
       closeQuickEdit()
     } else {
-      showAlert('No changes to save.', 'Info')
+      showAlert('Tidak ada perubahan untuk disimpan.', 'Info')
     }
   } catch (e) {
-    showAlert(e.message || 'Failed to save changes', 'Error')
+    showAlert(e.message || 'Gagal menyimpan perubahan', 'Error')
   } finally {
     quickEditLoading.value = false
   }

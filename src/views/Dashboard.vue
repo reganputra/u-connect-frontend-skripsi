@@ -2,8 +2,8 @@
   <div class="space-y-6">
     <!-- Welcome Section -->
     <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-8 text-white">
-      <h1 class="text-3xl font-bold mb-2">My Activity</h1>
-      <p class="text-blue-100">Track your applications, posts, and engagement</p>
+      <h1 class="text-3xl font-bold mb-2">Aktivitas Saya</h1>
+      <p class="text-blue-100">Lacak aplikasi, postingan, dan engagement Anda</p>
     </div>
 
     <!-- Quick Stats (Hidden for now until we migrate to activity summary API) -->
@@ -28,7 +28,7 @@
             </svg>
           </div>
           <p class="text-2xl font-bold text-gray-900 mb-1">{{ forumStore.threads.length }}</p>
-          <p class="text-sm text-gray-600">Forum Threads</p>
+          <p class="text-sm text-gray-600">Thread Forum</p>
         </div>
       </BaseCard>
 
@@ -54,7 +54,7 @@
           <p class="text-2xl font-bold text-gray-900 mb-1">
             {{ jobsStore.jobs.filter((j) => j.status === 'active').length }}
           </p>
-          <p class="text-sm text-gray-600">Job Postings</p>
+          <p class="text-sm text-gray-600">Postingan Pekerjaan</p>
         </div>
       </BaseCard>
 
@@ -80,7 +80,7 @@
           <p class="text-2xl font-bold text-gray-900 mb-1">
             {{ eventsStore.upcomingEvents.length }}
           </p>
-          <p class="text-sm text-gray-600">Upcoming Events</p>
+          <p class="text-sm text-gray-600">Acara Mendatang</p>
         </div>
       </BaseCard>
 
@@ -104,7 +104,7 @@
             </svg>
           </div>
           <p class="text-2xl font-bold text-gray-900 mb-1">{{ notificationsStore.unreadCount }}</p>
-          <p class="text-sm text-gray-600">Notifications</p>
+          <p class="text-sm text-gray-600">Notifikasi</p>
         </div>
       </BaseCard>
     </div>
@@ -141,8 +141,12 @@
           @click="$router.push(`/jobs/${app.jobId}`)"
         >
           <div>
-            <h3 class="font-medium text-gray-900">{{ app.job?.title || 'Job #' + app.jobId }}</h3>
-            <p class="text-sm text-gray-600">{{ app.job?.companyName || 'Unknown Company' }}</p>
+            <h3 class="font-medium text-gray-900">
+              {{ app.job?.title || 'Pekerjaan #' + app.jobId }}
+            </h3>
+            <p class="text-sm text-gray-600">
+              {{ app.job?.companyName || 'Perusahaan Tidak Diketahui' }}
+            </p>
           </div>
           <div class="flex items-center gap-3">
             <!-- Withdraw button: only for pending applications -->
@@ -153,7 +157,7 @@
               :loading="withdrawingId === app.id"
               @click.stop="handleWithdraw(app)"
             >
-              Withdraw
+              Tarik Kembali
             </BaseButton>
             <div class="text-right">
               <span
@@ -168,17 +172,29 @@
                         : 'badge-primary',
                 ]"
               >
-                {{ app.status || 'Pending' }}
+                {{
+                  app.status === 'accepted'
+                    ? 'Diterima'
+                    : app.status === 'rejected'
+                      ? 'Ditolak'
+                      : app.status === 'withdrawn'
+                        ? 'Ditarik'
+                        : app.status === 'pending'
+                          ? 'Tertunda'
+                          : app.status || 'Tertunda'
+                }}
               </span>
               <p class="text-xs text-gray-500 mt-1">
-                Applied
-                {{ app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'Unknown' }}
+                Dilamar
+                {{
+                  app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'Tidak Diketahui'
+                }}
               </p>
             </div>
           </div>
         </div>
         <div v-if="myJobApplications.length === 0" class="text-center py-8 text-gray-500">
-          No active job applications.
+          Tidak ada aplikasi pekerjaan aktif.
         </div>
       </div>
 
@@ -197,31 +213,11 @@
             </div>
           </div>
           <router-link :to="`/jobs/${job.id}/applicants`" @click.stop>
-            <BaseButton size="sm" variant="secondary">Manage</BaseButton>
+            <BaseButton size="sm" variant="secondary">Kelola</BaseButton>
           </router-link>
         </div>
         <div v-if="myJobPostings.length === 0" class="text-center py-8 text-gray-500">
-          You haven't posted any jobs yet.
-        </div>
-      </div>
-
-      <!-- My Threads -->
-      <div v-if="activeTab === 'threads'" class="space-y-4">
-        <div
-          v-for="thread in myThreads"
-          :key="thread.id"
-          class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-gray-100"
-          @click="$router.push(`/forum/${thread.id}`)"
-        >
-          <h3 class="font-medium text-gray-900 mb-1">{{ thread.title }}</h3>
-          <div class="flex items-center gap-4 text-xs text-gray-500">
-            <span>{{ thread.category }}</span>
-            <span>{{ thread.votes }} votes</span>
-            <span>{{ thread.replyCount }} replies</span>
-          </div>
-        </div>
-        <div v-if="myThreads.length === 0" class="text-center py-8 text-gray-500">
-          You haven't created any discussion threads.
+          Anda belum memposting pekerjaan apa pun.
         </div>
       </div>
 
@@ -254,7 +250,7 @@
           </div>
         </div>
         <div v-if="myEvents.length === 0" class="text-center py-8 text-gray-500">
-          You haven't created any events.
+          Anda belum membuat acara apa pun.
         </div>
       </div>
 
@@ -287,7 +283,7 @@
           </div>
         </div>
         <div v-if="myRegisteredEvents.length === 0" class="text-center py-8 text-gray-500">
-          You haven't registered for any events.
+          Anda belum mendaftar acara apa pun.
         </div>
       </div>
 
@@ -301,15 +297,17 @@
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.title || 'Untitled Group' }}</h3>
+              <h3 class="font-medium text-gray-900 mb-1">
+                {{ group.title || 'Grup Tanpa Judul' }}
+              </h3>
               <p class="text-xs text-gray-500">
-                {{ group.category || 'General' }} • {{ group.memberCount || 0 }} members
+                {{ group.category || 'Umum' }} • {{ group.memberCount || 0 }} anggota
               </p>
             </div>
           </div>
         </div>
         <div v-if="myJoinedGroups.length === 0" class="text-center py-8 text-gray-500">
-          You haven't joined any groups yet.
+          Anda belum bergabung grup apa pun.
         </div>
       </div>
 
@@ -323,15 +321,17 @@
         >
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-medium text-gray-900 mb-1">{{ group.title || 'Untitled Group' }}</h3>
+              <h3 class="font-medium text-gray-900 mb-1">
+                {{ group.title || 'Grup Tanpa Judul' }}
+              </h3>
               <p class="text-xs text-gray-500">
-                {{ group.category || 'General' }} • {{ group.memberCount || 0 }} members
+                {{ group.category || 'Umum' }} • {{ group.memberCount || 0 }} anggota
               </p>
             </div>
           </div>
         </div>
         <div v-if="myOwnedGroups.length === 0" class="text-center py-8 text-gray-500">
-          You haven't created any groups yet.
+          Anda belum membuat grup apa pun.
         </div>
       </div>
     </BaseCard>
@@ -344,9 +344,9 @@
       <BaseCard>
         <template #header>
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">Recent Posts</h2>
+            <h2 class="text-xl font-semibold">Postingan Terbaru</h2>
             <router-link to="/feed" class="text-sm text-blue-600 hover:text-blue-700"
-              >View all</router-link
+              >Lihat semua</router-link
             >
           </div>
         </template>
@@ -371,7 +371,9 @@
               </div>
               <div class="flex-1 min-w-0">
                 <p class="font-medium text-gray-900 text-sm line-clamp-2">{{ post.content }}</p>
-                <p class="text-xs text-gray-500">{{ post.author?.name || 'Unknown User' }}</p>
+                <p class="text-xs text-gray-500">
+                  {{ post.author?.name || 'Pengguna Tidak Diketahui' }}
+                </p>
               </div>
             </div>
             <div class="flex items-center gap-4 ml-11 mt-1 text-xs text-gray-500">
@@ -406,9 +408,9 @@
       <BaseCard>
         <template #header>
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">Latest Jobs</h2>
+            <h2 class="text-xl font-semibold">Pekerjaan Terbaru</h2>
             <router-link to="/jobs" class="text-sm text-blue-600 hover:text-blue-700"
-              >View all</router-link
+              >Lihat semua</router-link
             >
           </div>
         </template>
@@ -435,7 +437,7 @@
             </div>
           </div>
           <div v-if="latestJobs.length === 0" class="text-center py-4 text-gray-500">
-            No active job postings found.
+            Tidak ada postingan pekerjaan aktif ditemukan.
           </div>
         </div>
       </BaseCard>
@@ -444,9 +446,9 @@
       <BaseCard>
         <template #header>
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">Upcoming Events</h2>
+            <h2 class="text-xl font-semibold">Acara Mendatang</h2>
             <router-link to="/events" class="text-sm text-blue-600 hover:text-blue-700"
-              >View all</router-link
+              >Lihat semua</router-link
             >
           </div>
         </template>
@@ -491,7 +493,7 @@
                     : 'badge-error',
                 ]"
               >
-                {{ eventsStore.getRemainingSeats(event.ID || event.id) }} seats left
+                {{ eventsStore.getRemainingSeats(event.ID || event.id) }} kursi tersisa
               </span>
             </div>
           </div>
@@ -499,7 +501,7 @@
             v-if="eventsStore.upcomingEvents.length === 0"
             class="text-center py-4 text-gray-500"
           >
-            No upcoming events found.
+            Tidak ada acara mendatang ditemukan.
           </div>
         </div>
       </BaseCard>
@@ -588,28 +590,31 @@ const tabs = computed(() => {
   if (role === 'student' || role === 'alumni') {
     t.push({
       id: 'applications',
-      label: 'My Applications',
+      label: 'Aplikasi Saya',
       count: myJobApplications.value?.length || 0,
     })
     t.push({
       id: 'registered_events',
-      label: 'Registered Events',
+      label: 'Acara Terdaftar',
       count: myRegisteredEvents.value?.length || 0,
     })
     t.push({
       id: 'joined_groups',
-      label: 'Joined Groups',
+      label: 'Grup Bergabung',
       count: myJoinedGroups.value?.length || 0,
     })
   }
   if (role === 'alumni' || role === 'partner') {
-    t.push({ id: 'jobs', label: 'My Job Postings', count: myJobPostings.value?.length || 0 })
-    t.push({ id: 'events', label: 'Owned Events', count: myEvents.value?.length || 0 })
+    t.push({
+      id: 'jobs',
+      label: 'Postingan Pekerjaan Saya',
+      count: myJobPostings.value?.length || 0,
+    })
+    t.push({ id: 'events', label: 'Acara Dimiliki', count: myEvents.value?.length || 0 })
   }
   if (role === 'alumni') {
-    t.push({ id: 'owned_groups', label: 'Owned Groups', count: myOwnedGroups.value?.length || 0 })
+    t.push({ id: 'owned_groups', label: 'Grup Dimiliki', count: myOwnedGroups.value?.length || 0 })
   }
-  t.push({ id: 'threads', label: 'My Threads', count: myThreads.value?.length || 0 })
   return t
 })
 
@@ -627,7 +632,7 @@ watch(
 const handleWithdraw = async (app) => {
   if (
     !confirm(
-      `Withdraw your application for "${app.job?.title || 'this job'}"? This cannot be undone.`,
+      `Tarik kembali aplikasi Anda untuk "${app.job?.title || 'pekerjaan ini'}"? Tindakan ini tidak dapat dibatalkan.`,
     )
   )
     return
@@ -637,20 +642,20 @@ const handleWithdraw = async (app) => {
     // Re-fetch to sync the updated status
     await jobsStore.fetchMyApplications()
   } catch (error) {
-    showAlert(error.message || 'Failed to withdraw application.', 'Error')
+    showAlert(error.message || 'Gagal menarik kembali aplikasi.', 'Error')
   } finally {
     withdrawingId.value = null
   }
 }
 
 const formatEventDate = (dateString) => {
-  if (!dateString) return 'Date TBD'
+  if (!dateString) return 'Tanggal TBD'
 
   const date = new Date(dateString)
 
   // Check if date is invalid
   if (Number.isNaN(date.getTime())) {
-    return 'Invalid Date'
+    return 'Tanggal Tidak Valid'
   }
 
   try {
@@ -661,7 +666,7 @@ const formatEventDate = (dateString) => {
       minute: '2-digit',
     })
   } catch (error) {
-    return 'Date Error'
+    return 'Error Tanggal'
   }
 }
 </script>

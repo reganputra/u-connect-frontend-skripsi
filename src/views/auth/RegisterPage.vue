@@ -9,8 +9,8 @@
         >
           <span class="text-white font-bold text-2xl">AC</span>
         </div>
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Create Account</h1>
-        <p class="text-gray-600">Join the Alumni Connect community</p>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Buat Akun</h1>
+        <p class="text-gray-600">Bergabung dengan komunitas Alumni Connect</p>
       </div>
 
       <BaseCard>
@@ -19,7 +19,7 @@
             id="name"
             v-model="form.name"
             type="text"
-            label="Full Name"
+            label="Nama Lengkap"
             placeholder="John Doe"
             required
             :error="errors.name"
@@ -39,7 +39,7 @@
             id="password"
             v-model="form.password"
             type="password"
-            label="Password"
+            label="Kata Sandi"
             placeholder="••••••••"
             required
             :error="errors.password"
@@ -49,18 +49,20 @@
             id="confirmPassword"
             v-model="form.confirmPassword"
             type="password"
-            label="Confirm Password"
+            label="Konfirmasi Kata Sandi"
             placeholder="••••••••"
             required
             :error="errors.confirmPassword"
           />
 
           <div class="mb-4">
-            <label for="role" class="block text-sm font-medium text-gray-700 mb-2"> Join as </label>
+            <label for="role" class="block text-sm font-medium text-gray-700 mb-2">
+              Daftar sebagai</label
+            >
             <select id="role" v-model="form.role" class="input">
-              <option value="student">Student</option>
+              <option value="student">Mahasiswa</option>
               <option value="alumni">Alumni</option>
-              <option value="partner">Company Recruiter / Partner</option>
+              <option value="partner">Perusahaan / Mitra</option>
             </select>
           </div>
 
@@ -70,22 +72,22 @@
               id="faculty"
               v-model="form.faculty"
               type="text"
-              label="Faculty"
-              placeholder="Engineering"
+              label="Fakultas"
+              placeholder="Teknik"
             />
             <div class="grid grid-cols-2 gap-4">
               <BaseInput
                 id="major"
                 v-model="form.major"
                 type="text"
-                label="Major"
-                placeholder="Computer Science"
+                label="Jurusan"
+                placeholder="Ilmu Komputer"
               />
               <BaseInput
                 id="year_enroll"
                 v-model="form.year_enroll"
                 type="number"
-                label="Year Enrolled"
+                label="Tahun Masuk"
                 placeholder="2020"
               />
             </div>
@@ -97,21 +99,21 @@
               id="company_name"
               v-model="form.company_name"
               type="text"
-              label="Company Name (Optional)"
-              placeholder="Tech Corp"
+              label="Nama Perusahaan (Opsional)"
+              placeholder="Tek Corp"
             />
           </div>
 
           <BaseButton type="submit" variant="primary" class="w-full" :loading="loading">
-            Register
+            Daftar
           </BaseButton>
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-600">
           <p>
-            Already have an account?
+            Sudah punya akun?
             <router-link to="/login" class="text-blue-600 hover:text-blue-700 font-medium">
-              Sign in
+              Masuk
             </router-link>
           </p>
         </div>
@@ -150,7 +152,7 @@ const handleRegister = async () => {
   errors.value = {}
 
   if (form.value.password !== form.value.confirmPassword) {
-    errors.value.confirmPassword = 'Passwords do not match'
+    errors.value.confirmPassword = 'Kata sandi tidak cocok'
     return
   }
 
@@ -170,7 +172,7 @@ const handleRegister = async () => {
     // After successful registration, usually redirect to login to sign in
     router.push('/login')
   } catch (error) {
-    errors.value.email = 'Registration failed. Please try again.'
+    errors.value.email = 'Registrasi gagal. Silakan coba lagi.'
   } finally {
     loading.value = false
   }
