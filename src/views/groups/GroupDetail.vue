@@ -5,27 +5,27 @@
       <!-- Cover Image -->
       <div
         v-if="group.bannerUrl"
-        class="h-48 bg-cover bg-center rounded-t-lg -mx-4 -mt-4 mb-4"
+        class="h-36 bg-cover bg-center rounded-t-lg -mx-4 -mt-4 mb-3"
         :style="{ backgroundImage: `url(${group.bannerUrl})` }"
       ></div>
       <div
         v-else
-        class="h-48 bg-linear-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-4"
+        class="h-36 bg-linear-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-3"
       ></div>
 
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-2 mb-1">
-            <h1 class="text-2xl font-bold text-gray-900 leading-tight">{{ group.title }}</h1>
+            <h1 class="text-xl font-bold text-gray-900 leading-tight">{{ group.title }}</h1>
             <span
               class="px-1.5 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700 rounded uppercase tracking-wider"
               >{{ group.category }}</span
             >
           </div>
-          <p class="text-gray-600 mb-3 text-sm">{{ group.description }}</p>
+          <p class="text-gray-600 mb-2 text-sm">{{ group.description }}</p>
 
           <!-- Stats -->
-          <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+          <div class="flex items-center gap-4 text-xs text-gray-500 mb-2">
             <div class="flex items-center gap-1">
               <svg
                 class="w-4 h-4 text-gray-400"
@@ -63,7 +63,7 @@
           <!-- Rules -->
           <div
             v-if="group.rules"
-            class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm"
+            class="bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-xs"
           >
             <p class="font-medium text-yellow-900 mb-1">Aturan Grup:</p>
             <p class="text-yellow-800">{{ group.rules }}</p>
@@ -75,6 +75,7 @@
           <BaseButton
             v-if="!isMember && !isCreator"
             variant="primary"
+            size="sm"
             @click="handleJoinGroup"
             :loading="joining"
           >
@@ -83,13 +84,19 @@
           <BaseButton
             v-else-if="isMember && !isCreator"
             variant="secondary"
+            size="sm"
             @click="handleLeaveGroup"
             :loading="leaving"
           >
             Keluar Grup
           </BaseButton>
-          <BaseButton v-if="isCreator" variant="outline" @click="showSettingsModal = true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <BaseButton
+            v-if="isCreator"
+            variant="outline"
+            size="sm"
+            @click="showSettingsModal = true"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -451,12 +458,12 @@
     <BaseModal v-model="showSettingsModal" title="Pengaturan Grup" size="lg">
       <div class="flex flex-col h-[600px] -m-6">
         <!-- Sidebar Tabs -->
-        <div class="flex border-b border-gray-200 bg-gray-50/50">
+        <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50/50 scrollbar-hide">
           <button
             v-for="tab in ['Umum', 'Tampilan', 'Anggota', 'Zona Bahaya']"
             :key="tab"
             @click="settingTab = tab"
-            class="px-5 py-3 text-sm font-medium transition-colors border-b-2"
+            class="px-5 py-3 text-sm font-medium transition-colors border-b-2 flex-shrink-0 whitespace-nowrap"
             :class="
               settingTab === tab
                 ? 'border-blue-600 text-blue-600'

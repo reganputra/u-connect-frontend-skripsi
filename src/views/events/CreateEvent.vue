@@ -89,7 +89,18 @@
 
         <!-- Date & Time -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput v-model="formData.startTime" label="Waktu Mulai" type="datetime-local" />
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+            <input v-model="formData.startDate" type="date" class="input" required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu</label>
+            <input v-model="formData.startTime" type="time" class="input" required />
+          </div>
+        </div>
+
+        <!-- Capacity -->
+        <div>
           <BaseInput
             v-model="formData.capacity"
             label="Kapasitas (0 = tidak terbatas)"
@@ -224,6 +235,7 @@ const formData = ref({
   title: '',
   organizer: '',
   description: '',
+  startDate: '',
   startTime: '',
   location: '',
   capacity: 0,
@@ -279,11 +291,20 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
+    // Combine date and time into a single datetime string
+    let startDateTime = null
+    if (formData.value.startDate && formData.value.startTime) {
+      const date = new Date(formData.value.startDate)
+      const [hours, minutes] = formData.value.startTime.split(':').map(Number)
+      date.setHours(hours, minutes, 0, 0)
+      startDateTime = date.toISOString()
+    }
+
     const payload = {
       title: formData.value.title,
       organizer: formData.value.organizer,
       description: formData.value.description,
-      startTime: formData.value.startTime ? new Date(formData.value.startTime).toISOString() : null,
+      startTime: startDateTime,
       location: formData.value.location,
       capacity: Number(formData.value.capacity || 0),
       photoFile: imageFile.value,

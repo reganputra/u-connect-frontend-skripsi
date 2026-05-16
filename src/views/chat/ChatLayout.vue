@@ -3,9 +3,28 @@
     class="h-[calc(100vh-6rem)] flex bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
   >
     <!-- Sidebar (Conversation List) -->
-    <div class="w-1/3 border-r border-gray-200 flex flex-col">
-      <div class="p-4 border-b border-gray-200">
+    <div
+      :class="[
+        'border-r border-gray-200 flex flex-col transition-all duration-300',
+        messagesStore.activePartnerId ? 'hidden md:flex md:w-1/3' : 'w-full md:w-1/3',
+      ]"
+    >
+      <div class="p-4 border-b border-gray-200 flex items-center justify-between">
         <h2 class="text-xl font-semibold text-gray-800">Pesan</h2>
+        <button
+          v-if="messagesStore.activePartnerId"
+          @click="messagesStore.activePartnerId = null"
+          class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        </button>
       </div>
       <div class="flex-1 overflow-y-auto">
         <div
@@ -58,10 +77,28 @@
     </div>
 
     <!-- Chat Window -->
-    <div class="flex-1 flex flex-col bg-gray-50">
+    <div
+      :class="[
+        'flex-1 flex flex-col bg-gray-50 transition-all duration-300',
+        messagesStore.activePartnerId ? 'flex' : 'hidden md:flex',
+      ]"
+    >
       <div v-if="messagesStore.activePartnerId" class="flex-1 flex flex-col h-full">
         <!-- Header -->
         <div class="p-4 bg-white border-b border-gray-200 flex items-center gap-3">
+          <button
+            @click="messagesStore.activePartnerId = null"
+            class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
           <img
             v-if="activePartnerProfile?.picture_url"
             :src="activePartnerProfile.picture_url"

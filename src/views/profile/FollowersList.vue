@@ -43,27 +43,29 @@
         :key="follower.ID || follower.id"
         class="hover:shadow-md transition-shadow"
       >
-        <div class="flex items-center justify-between p-6">
-          <div class="flex items-center gap-4">
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 sm:p-6 gap-4"
+        >
+          <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
             <!-- Profile Image -->
             <img
               v-if="follower.picture_url || follower.ProfilePicture"
               :src="follower.picture_url || follower.ProfilePicture"
               :alt="follower.Name || follower.name"
-              class="w-12 h-12 rounded-full object-cover border-2 border-gray-200"
+              class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-gray-200 shrink-0"
             />
             <div
               v-else
-              class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold"
+              class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shrink-0"
             >
               {{ (follower.Name || follower.name || '?').charAt(0).toUpperCase() }}
             </div>
 
             <!-- User Info -->
-            <div>
+            <div class="flex-1 min-w-0">
               <h3 class="font-semibold text-gray-900">{{ follower.Name || follower.name }}</h3>
               <p class="text-sm text-gray-600">{{ follower.Email || follower.email }}</p>
-              <div class="flex items-center gap-2 mt-1">
+              <div class="flex flex-wrap items-center gap-2 mt-1">
                 <span
                   class="badge badge-sm"
                   :class="getRoleBadgeClass(follower.Role || follower.role)"
@@ -87,7 +89,7 @@
           </div>
 
           <!-- Actions -->
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 w-full sm:w-auto justify-start sm:justify-end">
             <router-link
               :to="`/profile/${follower.ID || follower.id}`"
               class="text-blue-600 hover:text-blue-700 text-sm font-medium"

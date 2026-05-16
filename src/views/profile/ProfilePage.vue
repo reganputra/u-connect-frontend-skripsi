@@ -2,9 +2,9 @@
   <div class="max-w-4xl mx-auto space-y-6">
     <!-- Profile Header -->
     <BaseCard>
-      <div class="flex items-start gap-6 mb-6">
+      <div class="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 mb-6">
         <!-- Profile Image -->
-        <div class="flex-shrink-0">
+        <div class="flex-shrink-0 mx-auto sm:mx-0">
           <img
             v-if="
               userStore.profile.picture ||
@@ -19,21 +19,23 @@
               authStore.user?.picture
             "
             :alt="userStore.profile.name || authStore.user?.name"
-            class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white shadow-lg"
           />
           <div
             v-else
-            class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-white shadow-lg"
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-3xl sm:text-4xl font-bold border-4 border-white shadow-lg"
           >
             {{ (userStore.profile.name || authStore.user?.name || '?').charAt(0).toUpperCase() }}
           </div>
         </div>
 
         <!-- Profile Info -->
-        <div class="flex-1">
-          <div class="flex items-start justify-between mb-4">
+        <div class="flex-1 text-center sm:text-left">
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3"
+          >
             <div>
-              <h1 class="text-3xl font-bold text-gray-900">
+              <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
                 {{ userStore.profile.name || authStore.user?.name }}
               </h1>
               <p class="text-gray-600 mt-1">
@@ -43,7 +45,7 @@
                 {{ userStore.profile.currentPosition }} at {{ userStore.profile.currentEmployer }}
               </p>
             </div>
-            <router-link to="/profile/edit">
+            <router-link to="/profile/edit" class="self-center sm:self-auto">
               <BaseButton variant="primary">Edit Profil</BaseButton>
             </router-link>
           </div>
