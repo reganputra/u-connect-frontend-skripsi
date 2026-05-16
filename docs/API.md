@@ -21,10 +21,10 @@ Request body must include `Content-Type: application/json` for JSON endpoints or
 - [Jobs](#jobs)
 - [Content Reporting](#content-reporting)
 - [Notifications](#notifications)
-- [Admin Module](#admin-module)
 - [Categories](#categories)
 - [Mentoring Module](#mentoring-module)
 - [Message Module](#message-module)
+- [Follow Module](#follow-module)
 - [Cloudinary Upload Reference](#cloudinary-upload-reference)
 
 ---
@@ -286,6 +286,101 @@ Notes:
 > For backward compatibility, `user_id`, `email`, and `role` are still included at the top level of `data`.
 > For `partner` accounts, the nested `user` object also includes `company_name` so the frontend can detect company onboarding without an extra `/api/company` call.
 
+---
+
+### POST `/api/auth/change-password` — Change Password
+
+**Auth required.**
+
+Allows a logged-in user to change their account password. Requires the current (old) password for verification before setting a new one.
+
+**Body (JSON):**
+
+```json
+{
+  "old_password": "OldPassword123!",
+  "new_password": "NewPassword456!",
+  "confirm_password": "NewPassword456!"
+}
+```
+
+| Field              | Required | Notes                                     |
+| ------------------ | -------- | ----------------------------------------- |
+| `old_password`     | ✅       | Must match the account's current password |
+| `new_password`     | ✅       | Minimum 8 characters                      |
+| `confirm_password` | ✅       | Must exactly match `new_password`         |
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "password berhasil diperbarui"
+  }
+}
+```
+
+**Error cases:**
+
+| Status | Reason                                                       |
+| ------ | ------------------------------------------------------------ |
+| `400`  | Any field is empty                                           |
+| `400`  | `new_password` is less than 8 characters                     |
+| `400`  | `new_password` and `confirm_password` do not match           |
+| `400`  | `old_password` does not match the account's current password |
+| `401`  | Not authenticated                                            |
+
+### POST `/api/auth/forgot-password` — Forgot Password (Rate Limited)
+
+**No auth required.**
+
+Allows a user to reset their password without knowing the old password, verified using their registration data (`faculty`, `major`, `year_enroll`).
+If the data does not match, it counts as a failed attempt. The account is locked after 3 failed attempts, requiring an admin to unlock it.
+
+**Body (JSON):**
+
+```json
+{
+  "email": "regan@test.com",
+  "faculty": "Engineering",
+  "major": "Informatics",
+  "year_enroll": 2020,
+  "new_password": "NewPassword123!",
+  "confirm_password": "NewPassword123!"
+}
+```
+
+| Field              | Required | Notes                             |
+| ------------------ | -------- | --------------------------------- |
+| `email`            | ✅       | Case-insensitive                  |
+| `faculty`          | ✅       | Case-insensitive                  |
+| `major`            | ✅       | Case-insensitive                  |
+| `year_enroll`      | ✅       | Must match registration data      |
+| `new_password`     | ✅       | Minimum 8 characters              |
+| `confirm_password` | ✅       | Must exactly match `new_password` |
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "password berhasil direset, silakan login dengan password baru"
+  }
+}
+```
+
+**Error cases:**
+
+| Status | Reason                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------- |
+| `400`  | Any field is missing                                                                                                |
+| `400`  | `new_password` is less than 8 characters                                                                            |
+| `400`  | `new_password` and `confirm_password` do not match                                                                  |
+| `400`  | Registration data does not match (returns generic error message to prevent enumeration, increments attempt counter) |
+| `403`  | Account is locked due to too many failed reset attempts                                                             |
+
 ### GET `/api/me/activity/summary` — My Activity Summary
 
 **Auth required.**
@@ -339,17 +434,19 @@ Notes:
 
 | Field                      | Required                    | Notes                                                 |
 | -------------------------- | --------------------------- | ----------------------------------------------------- |
+| `name`                     | ❌                          | Update display name (also updates `users.name`)       |
 | `job_status`               | ✅                          | See status matrix below                               |
 | `bio`                      | ❌                          | Short profile bio                                     |
 | `location`                 | ❌                          | Free-text location                                    |
 | `picture`                  | ❌                          | Image file → Cloudinary                               |
 | `skills`                   | ❌                          | Comma-separated text (used by mentor recommendation)  |
 | `interests`                | ❌                          | Comma-separated text (used by mentor recommendation)  |
+| `career_interests`         | ❌                          | Comma-separated text (used by mentor recommendation)  |
 | `position`                 | if `employed`               | Current job title                                     |
 | `company_name`             | if `employed`               | Current company name                                  |
 | `company_location`         | ❌                          | Company/work location (relevant for `employed`)       |
 | `company_size`             | ❌                          | Integer (relevant for `entrepreneur` / self-employed) |
-| `industry_name`            | if `entrepreneur`           | Industry/business domain                              |
+| `industry_name`            | if `entrepreneur`           | Industry domain (also supported for `employed`)       |
 | `industry_type`            | ❌                          | Example: B2B, B2C, SaaS                               |
 | `year_founding`            | ❌                          | Integer year                                          |
 | `salary`                   | ❌                          | Integer                                               |
@@ -1818,16 +1915,30 @@ Returns summary counts for core platform objects and pending moderation workload
 
 Admins can inspect users, toggle account status, and change roles.
 
-| Method | Endpoint                      | Auth  | Description                                |
-| ------ | ----------------------------- | ----- | ------------------------------------------ |
-| GET    | `/api/admin/users`            | admin | List all users (paginated, filter by role) |
-| GET    | `/api/admin/users/:id`        | admin | User detail                                |
-| PATCH  | `/api/admin/users/:id/status` | admin | Activate or deactivate user                |
-| PATCH  | `/api/admin/users/:id/role`   | admin | Change user role                           |
+| Method | Endpoint                                 | Auth  | Description                                   |
+| ------ | ---------------------------------------- | ----- | --------------------------------------------- |
+| GET    | `/api/admin/users`                       | admin | List all users (paginated, filter by role)    |
+| GET    | `/api/admin/users/:id`                   | admin | User detail                                   |
+| PATCH  | `/api/admin/users/:id/status`            | admin | Activate or deactivate user                   |
+| PATCH  | `/api/admin/users/:id/role`              | ✅    | Change a user's role                          |
+| PATCH  | `/api/admin/users/:id/unlock-reset`      | ✅    | Unlock an account locked from forgot-password |
+| PATCH  | `/api/admin/users/:id/profile`           | ✅    | Partially update any user's profile fields    |
+| POST   | `/api/admin/users/:id/experience`        | ✅    | Add a new professional experience for a user  |
+| PUT    | `/api/admin/users/:id/experience/:expId` | ✅    | Update a user's professional experience       |
+| DELETE | `/api/admin/users/:id/experience/:expId` | ✅    | Delete a user's professional experience       |
 
-**GET `/api/admin/users` query params:** `?page=1&limit=20&role=alumni`
+**GET `/api/admin/users` query params:**
 
-**Response `200`:**
+| Param    | Type   | Keterangan                                     |
+| -------- | ------ | ---------------------------------------------- |
+| `page`   | int    | Halaman (default: 1)                           |
+| `limit`  | int    | Jumlah per halaman (default: 20, max: 100)     |
+| `role`   | string | Filter by role: `alumni`, `student`, `partner` |
+| `search` | string | Cari by nama atau email (case-insensitive)     |
+
+Contoh: `?page=1&limit=20&role=alumni&search=andry`
+
+**Response `200`** — setiap item sudah mengandung data profil sehingga frontend bisa menampilkan dan mengedit inline:
 
 ```json
 {
@@ -1838,16 +1949,27 @@ Admins can inspect users, toggle account status, and change roles.
     "limit": 20,
     "data": [
       {
-        "ID": 5,
-        "Name": "Siti Rahma",
-        "Email": "siti@test.com",
-        "Role": "alumni",
-        "IsActive": true
+        "id": 6,
+        "email": "andry@example.com",
+        "role": "alumni",
+        "is_active": true,
+        "created_at": "2025-01-15T08:00:00Z",
+        "name": "Andry Syva Maldini",
+        "profile_picture": "https://res.cloudinary.com/...",
+        "bio": "Data Science graduate...",
+        "skills": "Python, SQL, Machine Learning",
+        "interests": "Data Science, AI Research, Mentoring",
+        "position": "Data Analyst",
+        "industry_name": "Banking",
+        "mentor_quota": 3,
+        "mentor_description": "Ready to guide students"
       }
     ]
   }
 }
 ```
+
+> **Note:** Field profil (`skills`, `interests`, `bio`, dll) akan `null` jika pengguna belum membuat profil. Gunakan `PATCH /api/admin/users/:id/profile` untuk meng-update field tersebut secara langsung dari halaman daftar pengguna.
 
 **PATCH `/api/admin/users/:id/status`:**
 
@@ -1882,6 +2004,207 @@ Admins can inspect users, toggle account status, and change roles.
   }
 }
 ```
+
+#### PATCH `/api/admin/users/:id/unlock-reset` — Unlock Reset Password
+
+Unlocks an account that was locked out from too many failed forgot-password attempts, resetting the counter to 0.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "akun berhasil dibuka kuncinya"
+  }
+}
+```
+
+#### PATCH `/api/admin/users/:id/profile` — Patch User Profile
+
+Allows an admin to partially update any user's profile. Only the fields included in the request body will be updated; all other profile fields remain unchanged.
+
+**Request Body** (all fields optional, `Content-Type: application/json`):
+
+```json
+{
+  "bio": "Updated bio text",
+  "skills": "Python, SQL, Machine Learning",
+  "interests": "Data Science, AI Research, Mentoring",
+  "career_interests": "Data Scientist, AI Engineer",
+  "position": "Data Analyst",
+  "industry_name": "Banking",
+  "industry_type": "B2B",
+  "mentor_quota": 3,
+  "mentor_description": "Ready to guide students in data and analytics"
+}
+```
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "profil pengguna berhasil diperbarui"
+  }
+}
+```
+
+**Error cases:**
+| Status | Reason |
+|---|---|
+| `400` | Request body is empty or no fields provided |
+| `500` | Database error |
+
+#### POST `/api/admin/users/:id/experience` — Add User Experience
+
+Allows an admin to add a new professional experience for a user.
+
+**Request Body** (`Content-Type: application/json`):
+
+```json
+{
+  "company_name": "Google",
+  "position": "Software Engineer",
+  "start_year": 2020,
+  "end_year": 2023,
+  "description": "Developed backend systems in Go."
+}
+```
+
+_Note: `end_year` and `description` are optional. Omit `end_year` or set to `null` if the user is currently working there._
+
+**Response `201` Created:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "ID": 10,
+    "UserProfileID": 5,
+    "CompanyName": "Google",
+    "Position": "Software Engineer",
+    "StartYear": 2020,
+    "EndYear": 2023,
+    "Description": "Developed backend systems in Go."
+  }
+}
+```
+
+#### PUT `/api/admin/users/:id/experience/:expId` — Update User Experience
+
+Allows an admin to update an existing user experience.
+
+**Request Body** (`Content-Type: application/json`):
+
+```json
+{
+  "company_name": "Google Indonesia",
+  "position": "Senior Software Engineer",
+  "start_year": 2020,
+  "end_year": 2024,
+  "description": "Lead the backend systems team."
+}
+```
+
+**Response `200`:** Returns the updated experience object.
+
+#### DELETE `/api/admin/users/:id/experience/:expId` — Delete User Experience
+
+Allows an admin to delete a specific user experience.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "pengalaman berhasil dihapus"
+  }
+}
+```
+
+---
+
+### CBF Evaluation (MAP)
+
+Endpoint khusus admin untuk mengevaluasi performa sistem rekomendasi Content-Based Filtering menggunakan metrik **MAP (Mean Average Precision)**. Ground truth diambil dari data `mentor_requests` aktual — setiap mentor yang pernah di-request oleh mahasiswa dianggap sebagai mentor yang relevan.
+
+| Method | Endpoint                    | Auth  | Description                             |
+| ------ | --------------------------- | ----- | --------------------------------------- |
+| GET    | `/api/admin/evaluation/cbf` | admin | Hitung MAP untuk sistem rekomendasi CBF |
+
+**Query Params:**
+
+| Param         | Type   | Default            | Keterangan                                   |
+| ------------- | ------ | ------------------ | -------------------------------------------- |
+| `top_n`       | int    | `10`               | Evaluasi top-N rekomendasi (maks 50)         |
+| `student_ids` | string | _(kosong = semua)_ | Filter mahasiswa tertentu, contoh: `5,12,18` |
+
+Contoh: `?top_n=10&student_ids=5,12,18`
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "top_n": 10,
+    "total_students": 3,
+    "valid_test_cases": 3,
+    "map": 0.7222,
+    "precision_at_1": 0.6667,
+    "precision_at_3": 0.5556,
+    "precision_at_5": 0.4,
+    "per_student": [
+      {
+        "student_id": 5,
+        "student_name": "Budi Santoso",
+        "relevant_count": 1,
+        "relevant_in_pool": 1,
+        "found_in_top_n": 1,
+        "ap": 1.0,
+        "precision_at_1": 1.0,
+        "precision_at_3": 0.333,
+        "precision_at_5": 0.2,
+        "ranked_mentors": [
+          {
+            "rank": 1,
+            "mentor_id": 8,
+            "mentor_name": "Dr. Andry Syva",
+            "similarity_score": 0.4921,
+            "is_relevant": true
+          },
+          {
+            "rank": 2,
+            "mentor_id": 11,
+            "mentor_name": "Rizki Maulana",
+            "similarity_score": 0.3847,
+            "is_relevant": false
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**Penjelasan Field:**
+
+| Field                | Keterangan                                                                    |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `map`                | Mean Average Precision keseluruhan sistem                                     |
+| `precision_at_1/3/5` | Rata-rata presisi di posisi 1, 3, dan 5                                       |
+| `total_students`     | Jumlah mahasiswa yang punya riwayat request                                   |
+| `valid_test_cases`   | Mahasiswa yang diikutkan evaluasi (mentor relevannya ada di pool rekomendasi) |
+| `relevant_count`     | Jumlah mentor relevan di ground truth mahasiswa ini                           |
+| `relevant_in_pool`   | Dari `relevant_count`, berapa yang terdaftar sebagai mentor aktif             |
+| `found_in_top_n`     | Berapa mentor relevan yang muncul di top-N                                    |
+| `similarity_score`   | Skor cosine similarity CBF untuk mentor tersebut                              |
+| `is_relevant`        | `true` jika mentor ini ada di ground truth mahasiswa                          |
+
+> **Catatan Akademis:** Ground truth diambil dari semua `mentor_requests` yang pernah dibuat mahasiswa (semua status). Mahasiswa yang mentor relevannya sudah tidak terdaftar aktif sebagai mentor akan dilewati (`valid_test_cases < total_students`).
 
 ---
 
@@ -2422,15 +2745,9 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 
 **How it works:**
 
-1. Reads each mentor's `skills + interests + mentor_bio + position + company + industry + experiences`
-2. Parses lightweight constraints from free-text query, including:
-
-- `N years/tahun` minimum experience intent
-- `<keyword> industry` intent
-
-3. Applies matching filters (when detected) before scoring
-4. Builds TF-IDF corpus (mentors + student query)
-5. Computes hybrid score from text similarity + keyword overlap + experience/industry fit
+1. Reads each mentor's `skills + interests + career_interests + mentor_bio + position + company + industry + experiences`
+2. Builds TF-IDF corpus (mentors + student query)
+3. Computes Cosine Similarity based purely on text token vectors (Bag of Words)
 
 **NLP Pipeline:** case folding → special character removal → tokenization → Indonesian + English stopword removal → Indonesian suffix/prefix stemming
 
@@ -2447,19 +2764,17 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
       "mentor_bio": "5+ years in Python and ML.",
       "skills": "Python, Machine Learning, Docker",
       "interests": "AI, Data Science",
+      "career_interests": "Data Scientist",
       "position": "Senior Software Engineer",
       "company_name": "PT Tech Indonesia",
-      "industry_name": "",
+      "industry_name": "Tech",
+      "industry_type": "B2B",
       "years_experience": 5,
-      "matched_keywords": ["python", "cloud", "machine"],
       "score_breakdown": {
-        "text_similarity": 0.61,
-        "keyword_overlap": 0.5,
-        "experience_fit": 1,
-        "industry_fit": 0
+        "text_similarity": 0.61
       },
       "mentor_quota": 3,
-      "similarity_score": 0.5263
+      "similarity_score": 0.61
     }
   ]
 }
@@ -2770,6 +3085,16 @@ Returns paginated messages newest-first between the caller and `:userID`.
           "picture_url": "https://res.cloudinary.com/.../profiles/budi.jpg"
         },
         "Content": "Halo kak!",
+        "ReplyToID": 14,
+        "ReplyTo": {
+          "ID": 14,
+          "SenderID": 2,
+          "Content": "Halo Budi, silakan DM saya ya.",
+          "Sender": {
+            "ID": 2,
+            "Name": "Mentor Alumni"
+          }
+        },
         "IsRead": true,
         "CreatedAt": "2026-04-04T10:30:00Z"
       }
@@ -2820,9 +3145,12 @@ ws://localhost:8080/api/ws?token=<jwt>
 ```json
 {
   "receiver_id": 8,
-  "content": "Halo! Ada waktu untuk diskusi Python?"
+  "content": "Halo! Ada waktu untuk diskusi Python?",
+  "reply_to_id": 14
 }
 ```
+
+> `reply_to_id` is optional.
 
 #### Server → Client (new message received)
 
@@ -2834,6 +3162,7 @@ ws://localhost:8080/api/ws?token=<jwt>
     "SenderID": 2,
     "ReceiverID": 8,
     "Content": "Halo! Ada waktu untuk diskusi Python?",
+    "ReplyToID": 14,
     "IsRead": false,
     "CreatedAt": "2026-04-04T10:30:00Z"
   }
@@ -3199,6 +3528,101 @@ VITE_WS_URL=wss://api.yourapp.com
 | Message immutability       | Messages **cannot be edited or deleted**                                    |
 | Privacy                    | Users can only view their own conversation history                          |
 | Offline delivery           | Messages persisted to DB; fetched via REST when recipient comes back online |
+
+---
+
+## Follow Module
+
+> Allows `alumni` and `student` roles to follow and unfollow other users. Any authenticated user can view the followers and following lists.
+
+| Method | Endpoint                   | Auth | Description                          |
+| ------ | -------------------------- | ---- | ------------------------------------ |
+| POST   | `/api/users/:id/follow`    | ✅   | Follow a user                        |
+| DELETE | `/api/users/:id/follow`    | ✅   | Unfollow a user                      |
+| GET    | `/api/users/:id/followers` | ✅   | List users following the target user |
+| GET    | `/api/users/:id/following` | ✅   | List users the target user follows   |
+
+### POST `/api/users/:id/follow` — Follow User
+
+Starts following the user with the specified `id`.
+Only `student` and `alumni` roles are permitted to follow others.
+
+**Response `201`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "berhasil mengikuti pengguna"
+  }
+}
+```
+
+**Error cases:**
+| Status | Reason |
+|---|---|
+| `400` | Target ID is invalid or trying to follow yourself |
+| `401` | Not authenticated |
+| `403` | User role is not `alumni` or `student` |
+| `409` | Already following this user |
+
+### DELETE `/api/users/:id/follow` — Unfollow User
+
+Stops following the user with the specified `id`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "berhasil berhenti mengikuti pengguna"
+  }
+}
+```
+
+**Error cases:**
+| Status | Reason |
+|---|---|
+| `400` | Not currently following this user |
+
+### GET `/api/users/:id/followers` — Get Followers List
+
+Returns a list of users who are following the specified user `id`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "ID": 2,
+      "Name": "Student Budi",
+      "Email": "budi@test.com",
+      "Role": "student",
+      "IsActive": true,
+      "picture_url": "https://res.cloudinary.com/...",
+      "Faculty": "Engineering",
+      "Major": "Informatics",
+      "YearEnroll": 2020,
+      "CompanyName": null,
+      "Profile": {
+        "ID": 5,
+        "Bio": "Interested in backend",
+        "Position": null,
+        "CompanyName": null
+      }
+    }
+  ]
+}
+```
+
+### GET `/api/users/:id/following` — Get Following List
+
+Returns a list of users that the specified user `id` is currently following.
+
+**Response `200`:** (Same structure as `GET /api/users/:id/followers`)
 
 ---
 
