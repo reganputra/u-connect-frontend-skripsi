@@ -1,12 +1,12 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-    <!-- Total Views -->
+    <!-- Total Users -->
     <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600">Total Views</p>
+          <p class="text-sm font-medium text-gray-600">Total Pengguna</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">
-            {{ formatNumber(totalViews(overview)) }}
+            {{ formatNumber(overview?.total_users || 0) }}
           </p>
         </div>
         <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -15,20 +15,14 @@
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-            />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
             />
           </svg>
         </div>
       </div>
       <p class="text-xs text-gray-500 mt-2">
-        Post: {{ formatNumber(overview?.yesterday?.post_views || 0) }} • Group:
-        {{ formatNumber(overview?.yesterday?.group_views || 0) }}
+        Postingan: {{ formatNumber(overview?.total_posts || 0) }} • Acara:
+        {{ formatNumber(overview?.total_events || 0) }}
       </p>
     </div>
 
@@ -49,7 +43,7 @@
           </svg>
         </div>
       </div>
-      <p class="text-xs text-gray-500 mt-2">All content types</p>
+      <p class="text-xs text-gray-500 mt-2">Semua tipe konten</p>
     </div>
 
     <!-- Total Comments -->
@@ -72,7 +66,7 @@
           </svg>
         </div>
       </div>
-      <p class="text-xs text-green-600 mt-2">Inclusive of replies</p>
+      <p class="text-xs text-green-600 mt-2">Termasuk balasan</p>
     </div>
 
     <!-- New Users -->
@@ -100,7 +94,7 @@
           </svg>
         </div>
       </div>
-      <p class="text-xs text-gray-500 mt-2">Rolling 7-day count</p>
+      <p class="text-xs text-gray-500 mt-2">Hitungan 7 hari terakhir</p>
     </div>
   </div>
 </template>
@@ -122,10 +116,5 @@ const formatNumber = (num) => {
     return (num / 1000).toFixed(1) + 'k'
   }
   return num.toString()
-}
-
-const totalViews = (overview) => {
-  const yesterday = overview?.yesterday || {}
-  return (yesterday.post_views || 0) + (yesterday.group_views || 0)
 }
 </script>

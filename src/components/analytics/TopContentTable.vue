@@ -2,7 +2,7 @@
   <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
     <div class="p-6 border-b border-gray-200">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-gray-900">Top Content by Views</h3>
+        <h3 class="text-lg font-semibold text-gray-900">Konten Terpopuler Berdasarkan Tampilan</h3>
         <div class="flex gap-2">
           <button
             v-for="type in contentTypes"
@@ -25,10 +25,16 @@
       <table class="w-full">
         <thead class="bg-gray-50">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              Peringkat
+            </th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Views</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              Tampilan
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+              Tindakan
+            </th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
@@ -52,19 +58,21 @@
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
               <span class="font-medium">{{ formatNumber(item.view_count || 0) }}</span>
-              <span class="text-gray-400 text-xs ml-1">views</span>
+              <span class="text-gray-400 text-xs ml-1">tampilan</span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
               <router-link
                 :to="getItemLink(item)"
                 class="text-blue-600 hover:text-blue-800 hover:underline"
               >
-                View
+                Lihat
               </router-link>
             </td>
           </tr>
           <tr v-if="currentContent.length === 0">
-            <td colspan="4" class="px-6 py-8 text-center text-gray-500">No data available</td>
+            <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+              Tidak ada data yang tersedia
+            </td>
           </tr>
         </tbody>
       </table>
@@ -86,8 +94,8 @@ const props = defineProps({
 })
 
 const contentTypes = [
-  { key: 'post', label: 'Posts' },
-  { key: 'group', label: 'Groups' },
+  { key: 'post', label: 'Postingan' },
+  { key: 'group', label: 'Grup' },
 ]
 
 const activeType = ref('post')

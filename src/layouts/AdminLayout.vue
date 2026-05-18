@@ -29,7 +29,6 @@
             Dasbor
           </router-link>
 
-          <!-- Analytics tab hidden for now -->
           <!-- <router-link
             to="/admin/analytics"
             active-class="bg-purple-50 text-purple-700"

@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-gray-900">Activity Trends (30 Days)</h3>
+      <h3 class="text-lg font-semibold text-gray-900">Tren Aktivitas (30 Hari)</h3>
       <select
         :value="activeMetric"
         @change="activeMetric = $event.target.value"
@@ -51,7 +51,7 @@
       </svg>
 
       <div v-else class="h-full flex items-center justify-center text-gray-400">
-        No trend data available
+        Tidak ada data tren yang tersedia
       </div>
     </div>
 
@@ -77,10 +77,10 @@ const props = defineProps({
 })
 
 const metrics = [
-  { key: 'post_views', label: 'Post Views' },
-  { key: 'group_views', label: 'Group Views' },
-  { key: 'active_users', label: 'Active Users' },
-  { key: 'new_users', label: 'New Users' },
+  { key: 'post_views', label: 'Tampilan Postingan' },
+  { key: 'group_views', label: 'Tampilan Grup' },
+  { key: 'active_users', label: 'Pengguna Aktif' },
+  { key: 'new_users', label: 'Pengguna Baru' },
 ]
 
 const activeMetric = ref('post_views')
@@ -132,7 +132,7 @@ const endDate = computed(() => {
 const formatDate = (dateString) => {
   if (!dateString) return ''
   const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' })
 }
 
 const formatNumber = (num) => {

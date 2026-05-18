@@ -622,9 +622,15 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Topik *</label>
           <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu *</label>
-          <input v-model="sessionForm.date" type="datetime-local" class="input" required />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
+            <input v-model="sessionForm.date" type="date" class="input" required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu *</label>
+            <input v-model="sessionForm.time" type="time" class="input" required />
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Catatan</label>
@@ -650,9 +656,15 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">Topik *</label>
           <input v-model="sessionForm.topic" type="text" class="input" required />
         </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal & Waktu *</label>
-          <input v-model="sessionForm.date" type="datetime-local" class="input" required />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
+            <input v-model="sessionForm.date" type="date" class="input" required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu *</label>
+            <input v-model="sessionForm.time" type="time" class="input" required />
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Catatan</label>
@@ -809,7 +821,7 @@ const handleWithdrawRequest = async (id) => {
 const showStudentScheduleModal = ref(false)
 const scheduleTargetId = ref(null)
 const scheduleTargetName = ref('')
-const sessionForm = reactive({ topic: '', date: '', notes: '' })
+const sessionForm = reactive({ topic: '', date: '', time: '', notes: '' })
 const sessionSubmitting = ref(false)
 
 const openStudentScheduleModal = (mentorId, mentorName) => {
@@ -817,6 +829,7 @@ const openStudentScheduleModal = (mentorId, mentorName) => {
   scheduleTargetName.value = mentorName
   sessionForm.topic = ''
   sessionForm.date = ''
+  sessionForm.time = ''
   sessionForm.notes = ''
   showStudentScheduleModal.value = true
 }
@@ -824,10 +837,19 @@ const openStudentScheduleModal = (mentorId, mentorName) => {
 const submitStudentSession = async () => {
   sessionSubmitting.value = true
   try {
+    // Combine date and time into a single datetime string
+    let sessionDateTime = null
+    if (sessionForm.date && sessionForm.time) {
+      const date = new Date(sessionForm.date)
+      const [hours, minutes] = sessionForm.time.split(':').map(Number)
+      date.setHours(hours, minutes, 0, 0)
+      sessionDateTime = date.toISOString()
+    }
+
     await mentoringStore.createStudentSession({
       mentor_id: scheduleTargetId.value,
       topic: sessionForm.topic,
-      session_date: new Date(sessionForm.date).toISOString(),
+      session_date: sessionDateTime,
       notes: sessionForm.notes,
     })
     showStudentScheduleModal.value = false
@@ -945,6 +967,7 @@ const openMentorScheduleModal = (studentId, studentName) => {
   scheduleTargetName.value = studentName
   sessionForm.topic = ''
   sessionForm.date = ''
+  sessionForm.time = ''
   sessionForm.notes = ''
   showMentorScheduleModal.value = true
 }
@@ -952,10 +975,19 @@ const openMentorScheduleModal = (studentId, studentName) => {
 const submitMentorSession = async () => {
   sessionSubmitting.value = true
   try {
+    // Combine date and time into a single datetime string
+    let sessionDateTime = null
+    if (sessionForm.date && sessionForm.time) {
+      const date = new Date(sessionForm.date)
+      const [hours, minutes] = sessionForm.time.split(':').map(Number)
+      date.setHours(hours, minutes, 0, 0)
+      sessionDateTime = date.toISOString()
+    }
+
     await mentoringStore.createSession({
       student_id: scheduleTargetId.value,
       topic: sessionForm.topic,
-      session_date: new Date(sessionForm.date).toISOString(),
+      session_date: sessionDateTime,
       notes: sessionForm.notes,
     })
     showMentorScheduleModal.value = false

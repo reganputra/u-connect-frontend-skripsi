@@ -454,7 +454,17 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <BaseInput v-model="editForm.startTime" type="datetime-local" label="Waktu Mulai" />
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+            <input v-model="editForm.startDate" type="date" class="input" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu</label>
+            <input v-model="editForm.startTime" type="time" class="input" />
+          </div>
+        </div>
+
+        <div>
           <BaseInput v-model="editForm.capacity" type="number" min="0" label="Kapasitas" />
         </div>
 
@@ -751,11 +761,16 @@ const handleCancelRSVP = async () => {
 const openEditModal = () => {
   if (!event.value) return
 
+  const eventDate = new Date(event.value.startTime)
+  const startDate = eventDate.toISOString().split('T')[0]
+  const startTime = `${String(eventDate.getHours()).padStart(2, '0')}:${String(eventDate.getMinutes()).padStart(2, '0')}`
+
   editForm.value = {
     title: event.value.title || '',
     organizer: event.value.organizer || '',
     description: event.value.description || '',
-    startTime: toDatetimeLocal(event.value.startTime),
+    startDate: startDate,
+    startTime: startTime,
     location: event.value.location || '',
     capacity: event.value.capacity || 0,
     photoFile: null,
@@ -770,11 +785,20 @@ const handleEditImageUpload = (e) => {
 const handleUpdate = async () => {
   updating.value = true
   try {
+    // Combine date and time into a single datetime string
+    let startDateTime = null
+    if (editForm.value.startDate && editForm.value.startTime) {
+      const date = new Date(editForm.value.startDate)
+      const [hours, minutes] = editForm.value.startTime.split(':').map(Number)
+      date.setHours(hours, minutes, 0, 0)
+      startDateTime = date.toISOString()
+    }
+
     await eventsStore.updateEvent(route.params.id, {
       title: editForm.value.title,
       organizer: editForm.value.organizer,
       description: editForm.value.description,
-      startTime: editForm.value.startTime ? new Date(editForm.value.startTime).toISOString() : null,
+      startTime: startDateTime,
       location: editForm.value.location,
       capacity: Number(editForm.value.capacity || 0),
       photoFile: editForm.value.photoFile,
