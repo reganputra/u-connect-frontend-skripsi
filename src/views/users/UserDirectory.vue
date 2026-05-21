@@ -83,7 +83,7 @@
           />
           <div
             v-else
-            class="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold shrink-0 ring-2 ring-gray-100"
+            class="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold shrink-0 ring-2 ring-gray-100"
           >
             {{ user.name?.charAt(0).toUpperCase() }}
           </div>

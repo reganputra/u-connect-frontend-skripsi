@@ -27,7 +27,7 @@
             />
             <div
               v-else
-              class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold"
+              class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-4xl font-bold"
             >
               {{ userProfile.name.charAt(0).toUpperCase() }}
             </div>
@@ -258,7 +258,7 @@
       <!-- Bio & Location -->
       <BaseCard v-if="userProfile.bio || userProfile.location">
         <template #header>
-          <h2 class="text-xl font-semibold">Tentang</h2>
+          <h2 class="text-xl font-semibold">Tentang Saya</h2>
         </template>
         <div class="space-y-3">
           <p v-if="userProfile.bio" class="text-gray-700 leading-relaxed">{{ userProfile.bio }}</p>
@@ -456,7 +456,7 @@
       <!-- Mentor Info -->
       <BaseCard v-if="userProfile.mentorDescription">
         <template #header>
-          <h2 class="text-xl font-semibold">Mentoring</h2>
+          <h2 class="text-xl font-semibold">Bio Mentor</h2>
         </template>
         <div class="space-y-2">
           <p class="text-gray-700">{{ userProfile.mentorDescription }}</p>

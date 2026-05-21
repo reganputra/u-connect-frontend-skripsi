@@ -130,7 +130,7 @@
           class="h-32 bg-cover bg-center"
           :style="{ backgroundImage: `url(${group.bannerUrl})` }"
         ></div>
-        <div v-else class="h-32 bg-linear-to-r from-blue-500 to-purple-500"></div>
+        <div v-else class="h-32 bg-linear-to-r from-blue-500 to-blue-500"></div>
 
         <!-- Group Info -->
         <div class="p-4">

@@ -680,9 +680,17 @@ const isRegisterDisabled = computed(() => {
   return false
 })
 
-const prettyStatus = computed(() =>
-  currentStatus.value.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-)
+const formatEventStatus = (status) => {
+  const map = {
+    upcoming: 'Akan Datang',
+    ongoing: 'Sedang Berlangsung',
+    completed: 'Selesai',
+    cancelled: 'Dibatalkan'
+  }
+  return map[status] || status
+}
+
+const prettyStatus = computed(() => formatEventStatus(currentStatus.value))
 
 const statusBadgeClass = computed(() => {
   return (

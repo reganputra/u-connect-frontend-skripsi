@@ -431,6 +431,22 @@
       >
     </template>
   </BaseModal>
+
+  <!-- ── Delete Post Modal ── -->
+  <BaseModal v-model="showDeleteModal" @close="showDeleteModal = false" size="sm">
+    <template #title> Hapus Postingan </template>
+    <div class="py-4">
+      <p class="text-gray-600">
+        Apakah Anda yakin ingin menghapus postingan ini? Tindakan ini tidak dapat dibatalkan.
+      </p>
+    </div>
+    <template #actions>
+      <BaseButton variant="secondary" @click="showDeleteModal = false">Batal</BaseButton>
+      <BaseButton variant="danger" @click="confirmDeletePost" :loading="deletingPost"
+        >Hapus</BaseButton
+      >
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
@@ -458,11 +474,11 @@ const postsStore = usePostsStore()
 const reportsStore = useReportsStore()
 const categoriesStore = useCategoriesStore()
 
-// UI state
 const showMenu = ref(false)
 const showComments = ref(false)
 const showEditModal = ref(false)
 const showReportModal = ref(false)
+const showDeleteModal = ref(false)
 const isExpanded = ref(false)
 const editContent = ref('')
 const editCategory = ref(null)
@@ -470,6 +486,7 @@ const editImages = ref([])
 const reportReason = ref('')
 const reportDescription = ref('')
 const reportLoading = ref(false)
+const deletingPost = ref(false)
 
 // Computed: identity / reactions / votes
 const isAuthor = computed(() => authStore.user?.id === props.post.authorId)
@@ -566,9 +583,19 @@ const removeEditImage = (index) => {
 }
 
 const handleDelete = () => {
-  if (confirm('Apakah Anda yakin ingin menghapus postingan ini?')) {
-    postsStore.deletePost(props.post.id)
-    showMenu.value = false
+  showMenu.value = false
+  showDeleteModal.value = true
+}
+
+const confirmDeletePost = async () => {
+  deletingPost.value = true
+  try {
+    await postsStore.deletePost(props.post.id)
+    showDeleteModal.value = false
+  } catch (e) {
+    showAlert('Gagal menghapus postingan', 'Error')
+  } finally {
+    deletingPost.value = false
   }
 }
 

@@ -23,7 +23,7 @@
           />
           <div
             v-else
-            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-3xl sm:text-4xl font-bold border-4 border-white shadow-lg"
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-500 to-blue-500 flex items-center justify-center text-white text-3xl sm:text-4xl font-bold border-4 border-white shadow-lg"
           >
             {{ (userStore.profile.name || authStore.user?.name || '?').charAt(0).toUpperCase() }}
           </div>
@@ -42,7 +42,7 @@
                 {{ userStore.profile.email || authStore.user?.email }}
               </p>
               <p class="text-sm text-gray-500 mt-1">
-                {{ userStore.profile.currentPosition }} at {{ userStore.profile.currentEmployer }}
+                {{ userStore.profile.currentPosition }} di {{ userStore.profile.currentEmployer }}
               </p>
             </div>
             <router-link to="/profile/edit" class="self-center sm:self-auto">

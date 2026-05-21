@@ -1,8 +1,10 @@
 <template>
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h2 class="text-xl font-semibold">Experience</h2>
-      <BaseButton v-if="isOwner" type="button" size="sm" @click="openAddModal"> Add Experience </BaseButton>
+      <h2 class="text-xl font-semibold">Pengalaman Kerja</h2>
+      <BaseButton v-if="isOwner" type="button" size="sm" @click="openAddModal">
+        Tambah Pengalaman
+      </BaseButton>
     </div>
 
     <!-- Empty State -->
@@ -20,9 +22,9 @@
           />
         </svg>
       </div>
-      <p class="text-gray-600">No experiences added yet.</p>
+      <p class="text-gray-600">Belum ada Pengalaman Kerja.</p>
       <p v-if="isOwner" class="text-sm text-gray-500 mt-1">
-        Add your past work experiences to showcase your professional history.
+        Tambahkan pengalaman kerja Anda untuk menunjukkan rekam jejak profesional Anda.
       </p>
     </div>
 
@@ -38,7 +40,7 @@
             <h3 class="text-lg font-semibold text-gray-900">{{ exp.Position }}</h3>
             <p class="text-md font-medium text-blue-600">{{ exp.CompanyName }}</p>
             <p class="text-sm text-gray-500 mt-1">
-              {{ exp.StartYear }} - {{ exp.EndYear || 'Present' }}
+              {{ exp.StartYear }} - {{ exp.EndYear || 'Sekarang' }}
             </p>
             <p class="text-gray-700 mt-3 whitespace-pre-line">{{ exp.Description }}</p>
           </div>
@@ -62,7 +64,7 @@
             <button
               @click="confirmDelete(exp)"
               class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
-              title="Delete"
+              title="Hapus"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -81,20 +83,20 @@
     <!-- Add/Edit Modal -->
     <BaseModal v-model="showModal" @close="closeModal">
       <template #title>
-        {{ isEditing ? 'Edit Experience' : 'Add Experience' }}
+        {{ isEditing ? 'Edit Pengalaman' : 'Tambah Pengalaman' }}
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <BaseInput
           v-model="formData.company_name"
-          label="Company Name"
-          placeholder="e.g. PT Startup Indonesia"
+          label="Nama Perusahaan"
+          placeholder="mis. PT Startup Indonesia"
           required
         />
         <BaseInput
           v-model="formData.position"
-          label="Position"
-          placeholder="e.g. Backend Developer"
+          label="Posisi"
+          placeholder="mis. Backend Developer"
           required
         />
         
@@ -102,7 +104,7 @@
           <BaseInput
             v-model.number="formData.start_year"
             type="number"
-            label="Start Year"
+            label="Tahun Mulai"
             placeholder="YYYY"
             required
             :min="1980"
@@ -111,7 +113,7 @@
           <BaseInput
             v-model.number="formData.end_year"
             type="number"
-            label="End Year (Leave blank if current)"
+            label="Tahun Selesai (Kosongkan jika saat ini)"
             placeholder="YYYY"
             :min="formData.start_year || 1980"
             :max="new Date().getFullYear()"
@@ -119,12 +121,12 @@
         </div>
 
         <div class="space-y-1">
-          <label class="block text-sm font-medium text-gray-700">Description</label>
+          <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
           <textarea
             v-model="formData.description"
             rows="4"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 py-2 focus:border-blue-500 sm:text-sm resize-none"
-            placeholder="Describe your role and accomplishments..."
+            placeholder="Deskripsikan peran dan pencapaian Anda..."
             required
           ></textarea>
         </div>
@@ -136,7 +138,7 @@
 
         <div class="flex justify-end gap-3 pt-4">
           <BaseButton type="button" variant="secondary" @click="closeModal" :disabled="loading">
-            Cancel
+            Batal
           </BaseButton>
           <BaseButton type="submit" variant="primary" :disabled="loading || !isFormValid">
             <template v-if="loading">
@@ -159,10 +161,10 @@
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 ></path>
               </svg>
-              Saving...
+              Menyimpan...
             </template>
             <template v-else>
-              {{ isEditing ? 'Save Changes' : 'Add Experience' }}
+              {{ isEditing ? 'Simpan Perubahan' : 'Tambah Pengalaman' }}
             </template>
           </BaseButton>
         </div>
@@ -171,21 +173,20 @@
 
     <!-- Delete Confirmation Modal -->
     <BaseModal v-model="showDeleteModal" @close="closeDeleteModal">
-      <template #title> Delete Experience </template>
+      <template #title> Hapus Pengalaman </template>
       <div class="py-4">
         <p class="text-gray-600">
-          Are you sure you want to delete this experience at
-          <span class="font-semibold text-gray-900">{{ selectedItem?.CompanyName }}</span>? This
-          action cannot be undone.
+          Apakah Anda yakin ingin menghapus pengalaman di
+          <span class="font-semibold text-gray-900">{{ selectedItem?.CompanyName }}</span>? Tindakan ini tidak dapat dibatalkan.
         </p>
       </div>
       <div class="flex justify-end gap-3">
         <BaseButton variant="secondary" @click="closeDeleteModal" :disabled="loading">
-          Cancel
+          Batal
         </BaseButton>
         <BaseButton variant="danger" @click="handleDelete" :disabled="loading">
-          <template v-if="loading">Deleting...</template>
-          <template v-else>Delete</template>
+          <template v-if="loading">Menghapus...</template>
+          <template v-else>Hapus</template>
         </BaseButton>
       </div>
     </BaseModal>

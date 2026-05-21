@@ -124,7 +124,7 @@
             <span
               class="px-4 py-1.5 bg-white/95 text-gray-900 rounded-full font-bold text-sm shadow tracking-wide uppercase"
             >
-              {{ eventsStore.getEventStatus(event) }}
+              {{ formatEventStatus(eventsStore.getEventStatus(event)) }}
             </span>
           </div>
         </div>
@@ -316,6 +316,18 @@ const filteredEvents = computed(() => {
 
   return events
 })
+
+// --- Helpers ---
+
+const formatEventStatus = (status) => {
+  const map = {
+    upcoming: 'Akan Datang',
+    ongoing: 'Sedang Berlangsung',
+    completed: 'Selesai',
+    cancelled: 'Dibatalkan'
+  }
+  return map[status] || status
+}
 
 // --- Date Format Helpers ---
 

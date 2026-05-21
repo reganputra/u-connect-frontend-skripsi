@@ -122,7 +122,7 @@
     <main class="flex-1 space-y-6">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-bold text-gray-900">
-          Featured <span class="text-blue-500">lowongan</span>
+          Lowongan <span class="text-blue-500">Terkini</span>
         </h2>
         <router-link v-if="authStore.user?.role !== 'student'" to="/jobs/post">
           <button
@@ -292,6 +292,8 @@ const handlePageChange = (page) => {
 
 const formatType = (type) => {
   if (!type) return ''
+  if (type.toLowerCase() === 'internship') return 'Magang'
+  if (type.toLowerCase() === 'contract') return 'Kontrak'
   return type
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

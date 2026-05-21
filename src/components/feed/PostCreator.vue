@@ -3,7 +3,7 @@
     <!-- Row 1: Avatar + input trigger -->
     <div class="flex items-center gap-3">
       <div
-        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 text-sm"
+        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 text-sm"
       >
         {{ authStore.user?.name?.charAt(0) || 'U' }}
       </div>
@@ -46,7 +46,7 @@
       <!-- Author Info -->
       <div class="flex items-center gap-3">
         <div
-          class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold"
+          class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold"
         >
           {{ authStore.user?.name?.charAt(0) || 'U' }}
         </div>

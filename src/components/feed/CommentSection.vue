@@ -22,7 +22,7 @@
     <!-- Add Comment Form -->
     <div class="flex gap-3">
       <div
-        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+        class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
       >
         {{ authStore.user?.name?.charAt(0) || 'U' }}
       </div>

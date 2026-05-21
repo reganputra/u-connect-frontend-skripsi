@@ -10,7 +10,7 @@
       ></div>
       <div
         v-else
-        class="h-36 bg-linear-to-r from-blue-500 to-purple-500 rounded-t-lg -mx-4 -mt-4 mb-3"
+        class="h-36 bg-linear-to-r from-blue-500 to-blue-500 rounded-t-lg -mx-4 -mt-4 mb-3"
       ></div>
 
       <div class="flex items-start justify-between">

@@ -5,7 +5,7 @@
         <!-- Logo -->
         <router-link to="/" class="flex items-center gap-2">
           <div
-            class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center"
+            class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-600 rounded-lg flex items-center justify-center"
           >
             <span class="text-white font-bold text-xl">AC</span>
           </div>
@@ -19,7 +19,7 @@
             to="/feed"
             class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 transition-colors"
             active-class="bg-blue-100 text-blue-700"
-            >Feed</router-link
+            >Beranda</router-link
           >
           <router-link
             v-if="!authStore.isCompanyEmployee"
@@ -134,7 +134,7 @@
               />
               <div
                 v-else
-                class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-medium"
+                class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-medium"
               >
                 {{ authStore.user?.name?.charAt(0) || 'U' }}
               </div>
