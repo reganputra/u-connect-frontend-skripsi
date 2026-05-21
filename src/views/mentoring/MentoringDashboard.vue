@@ -109,7 +109,7 @@
               />
               <div
                 v-else
-                class="w-20 h-20 bg-linear-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3 shadow-sm"
+                class="w-20 h-20 bg-linear-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3 shadow-sm"
               >
                 {{ getMentorName(req).charAt(0) }}
               </div>
@@ -268,7 +268,7 @@
         <!-- Alumni Top Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            class="bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl p-6 text-white shadow-md"
+            class="bg-linear-to-br from-indigo-500 to-blue-600 rounded-xl p-6 text-white shadow-md"
           >
             <p class="text-indigo-100 font-medium mb-1">Kuota Mentee</p>
             <div class="flex items-end gap-2">
@@ -510,7 +510,7 @@
       <!-- Apply to become mentor -->
       <div
         v-else
-        class="text-center py-16 px-6 bg-linear-to-br from-indigo-50 via-white to-purple-50 rounded-2xl shadow-inner border border-purple-100/50"
+        class="text-center py-16 px-6 bg-linear-to-br from-indigo-50 via-white to-blue-50 rounded-2xl shadow-inner border border-purple-100/50"
       >
         <div class="max-w-3xl mx-auto">
           <div

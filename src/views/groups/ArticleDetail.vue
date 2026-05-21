@@ -240,6 +240,21 @@
       <BaseButton variant="primary" @click="handleUpdateArticle" :loading="updating"
         >Perbarui Artikel</BaseButton
       >
+    </template>
+  </BaseModal>
+
+  <!-- Delete Article Modal -->
+  <BaseModal v-model="showDeleteModal" @close="showDeleteModal = false">
+    <template #title> Hapus Artikel </template>
+    <div class="py-4">
+      <p class="text-gray-600">
+        Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.
+      </p>
+    </div>
+    <template #actions>
+      <BaseButton variant="secondary" @click="showDeleteModal = false">Batal</BaseButton>
+      <BaseButton variant="danger" @click="confirmDeleteArticle" :loading="deleting"
+        >Hapus</BaseButton
       >
     </template>
   </BaseModal>
@@ -267,7 +282,9 @@ const newComment = ref('')
 const commenting = ref(false)
 const showMenu = ref(false)
 const showEditModal = ref(false)
+const showDeleteModal = ref(false)
 const updating = ref(false)
+const deleting = ref(false)
 const editImageInput = ref(null)
 const editImages = ref([])
 const editImagePreviews = ref([])
@@ -445,11 +462,22 @@ const handleUpdateArticle = async () => {
   }
 }
 
-const handleDeleteArticle = async () => {
+const handleDeleteArticle = () => {
   showMenu.value = false
-  if (!confirm('Hapus artikel ini? Tindakan ini tidak dapat dibatalkan.')) return
-  await groupsStore.deleteArticle(articleId.value)
-  router.push(`/groups/${groupId.value}`)
+  showDeleteModal.value = true
+}
+
+const confirmDeleteArticle = async () => {
+  deleting.value = true
+  try {
+    await groupsStore.deleteArticle(articleId.value)
+    showDeleteModal.value = false
+    router.push(`/groups/${groupId.value}`)
+  } catch (e) {
+    showAlert('Gagal menghapus artikel.', 'Error')
+  } finally {
+    deleting.value = false
+  }
 }
 
 onMounted(async () => {

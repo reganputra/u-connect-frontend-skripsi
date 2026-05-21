@@ -24,7 +24,7 @@
         <div class="flex items-start justify-between">
           <div class="flex gap-4">
             <div
-              class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden"
+              class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xl overflow-hidden"
             >
               <img
                 v-if="applicant.applicant?.picture"
@@ -91,7 +91,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-gray-700">Set Status:</span>
+            <span class="text-sm font-medium text-gray-700">Atur Status:</span>
             <select
               :value="applicant.status"
               @change="(e) => updateStatus(applicant.id, e.target.value)"

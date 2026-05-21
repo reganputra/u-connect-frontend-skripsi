@@ -60,7 +60,7 @@
             <div class="flex items-center gap-4 text-sm text-gray-500">
               <div class="flex items-center gap-1">
                 <div
-                  class="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xs font-medium"
+                  class="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium"
                 >
                   {{ thread.author.name.charAt(0) }}
                 </div>

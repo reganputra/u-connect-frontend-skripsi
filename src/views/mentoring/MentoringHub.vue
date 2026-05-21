@@ -104,7 +104,7 @@
           @click="$router.push('/mentoring/mentors')"
         >
           <div
-            class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-medium flex-shrink-0"
+            class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-medium flex-shrink-0"
           >
             {{ mentor.name.charAt(0) }}
           </div>

@@ -4,7 +4,7 @@
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Cari Mentor</h1>
         <p class="text-gray-600 mt-1">
-          Dapatkan rekomendasi AI atau telusuri semua mentor yang tersedia.
+          Dapatkan rekomendasi atau telusuri semua mentor yang tersedia.
         </p>
       </div>
       <router-link to="/mentoring">
@@ -50,7 +50,7 @@
         <h2 class="text-xl font-bold text-gray-900">Rekomendasi untuk Anda</h2>
         <span
           class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-purple-200"
-          >Diperkuat AI</span
+          >Diperkuat Metode CBF</span
         >
       </div>
 
@@ -164,7 +164,7 @@
 
           <div class="flex-1 text-center mt-2">
             <div
-              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4"
+              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4"
             >
               {{ mentor.name?.charAt(0) || 'M' }}
             </div>
@@ -287,7 +287,7 @@
             </div>
             <div
               v-else
-              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm"
+              class="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-sm"
             >
               {{ getMentorName(mentor).charAt(0) }}
             </div>

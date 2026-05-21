@@ -5,7 +5,7 @@
     <div class="w-full max-w-md">
       <div class="text-center mb-8">
         <div
-          class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-4"
+          class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-600 rounded-2xl mb-4"
         >
           <span class="text-white font-bold text-2xl">AC</span>
         </div>

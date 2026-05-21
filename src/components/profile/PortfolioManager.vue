@@ -10,7 +10,7 @@
         type="button"
         @click="showModal = true"
       >
-        Add Project
+        Tambah Portofolio
       </BaseButton>
     </div>
 
@@ -197,25 +197,25 @@
           d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
         />
       </svg>
-      <p>No portfolio items yet</p>
+      <p>Belum ada portofolio</p>
     </div>
 
     <!-- Add/Edit Project Modal -->
     <BaseModal
       v-model="showModal"
-      :title="isEditing ? 'Edit Project' : 'Add Project'"
+      :title="isEditing ? 'Edit Portofolio' : 'Tambah Portofolio'"
       @close="closeModal"
     >
       <form @submit.prevent="submit" class="space-y-4">
         <!-- File Upload -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Project File/Image</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">File/Gambar Proyek</label>
           <div
             class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
           >
             <div class="space-y-1 text-center">
               <div v-if="newItem.fileUrl" class="mb-2">
-                <p class="text-sm text-green-600 font-medium">File Selected</p>
+                <p class="text-sm text-green-600 font-medium">File Dipilih</p>
                 <img
                   v-if="newItem.fileType === 'image'"
                   :src="newItem.fileUrl"
@@ -242,11 +242,11 @@
                   for="file-upload"
                   class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500"
                 >
-                  <span>Upload a file</span>
+                  <span>Unggah file</span>
                 </label>
-                <p class="pl-1">or drag and drop</p>
+                <p class="pl-1">atau seret dan lepas</p>
               </div>
-              <p class="text-xs text-gray-500">PNG, JPG, GIF, PDF up to 10MB</p>
+              <p class="text-xs text-gray-500">PNG, JPG, GIF, PDF hingga 10MB</p>
             </div>
             <input
               id="file-upload"
@@ -262,44 +262,44 @@
         <!-- Title & Category -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Project Title</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Judul Proyek</label>
             <input
               v-model="newItem.title"
               type="text"
               required
               class="input w-full"
-              placeholder="e.g. E-Commerce Website"
+              placeholder="mis. Website E-Commerce"
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
             <select v-model="newItem.category" class="input w-full">
-              <option value="">Select Category</option>
+              <option value="">Pilih Kategori</option>
               <option value="Web Development">Web Development</option>
               <option value="Mobile App">Mobile App</option>
               <option value="Data Science">Data Science</option>
               <option value="Design">Design</option>
               <option value="Research">Research</option>
-              <option value="Other">Other</option>
+              <option value="Other">Lainnya</option>
             </select>
           </div>
         </div>
 
         <!-- Description -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
           <textarea
             v-model="newItem.description"
             rows="3"
             required
             class="input w-full"
-            placeholder="Brief description of the project..."
+            placeholder="Deskripsi singkat proyek..."
           ></textarea>
         </div>
 
         <!-- Tags -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Tags (comma separated)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Tag (pisahkan dengan koma)</label>
           <input
             v-model="newItem.tagsInput"
             type="text"
@@ -311,28 +311,28 @@
         <!-- Dates -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
             <input v-model="newItem.startDate" type="date" class="input w-full" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Selesai</label>
             <input v-model="newItem.endDate" type="date" class="input w-full" />
-            <p class="text-xs text-gray-500 mt-1">Leave empty if ongoing</p>
+            <p class="text-xs text-gray-500 mt-1">Kosongkan jika masih berlangsung</p>
           </div>
         </div>
 
         <!-- External Link -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1"
-            >External Link (Optional)</label
+            >Tautan Eksternal (Opsional)</label
           >
           <input v-model="newItem.link" type="url" class="input w-full" placeholder="https://..." />
         </div>
 
         <div class="flex justify-end gap-3 pt-4">
-          <BaseButton type="button" variant="ghost" @click="closeModal">Cancel</BaseButton>
+          <BaseButton type="button" variant="ghost" @click="closeModal">Batal</BaseButton>
           <BaseButton type="submit" :loading="submitting">
-            {{ isEditing ? 'Update Project' : 'Add Project' }}
+            {{ isEditing ? 'Perbarui Portofolio' : 'Tambah Portofolio' }}
           </BaseButton>
         </div>
       </form>
@@ -340,23 +340,23 @@
 
     <!-- Delete Confirmation Modal -->
     <BaseModal v-model="showDeleteModal" @close="closeDeleteModal">
-      <template #title> Delete Project </template>
+      <template #title> Hapus Portofolio </template>
       <div class="py-4">
         <p class="text-gray-600">
-          Are you sure you want to delete
+          Apakah Anda yakin ingin menghapus
           <span class="font-semibold text-gray-900">{{
             itemToDelete?.title || itemToDelete?.Title
           }}</span
-          >? This action cannot be undone.
+          >? Tindakan ini tidak dapat dibatalkan.
         </p>
       </div>
       <div class="flex justify-end gap-3">
         <BaseButton variant="secondary" @click="closeDeleteModal" :disabled="submitting">
-          Cancel
+          Batal
         </BaseButton>
         <BaseButton variant="danger" @click="confirmDelete" :disabled="submitting">
-          <template v-if="submitting">Deleting...</template>
-          <template v-else>Delete</template>
+          <template v-if="submitting">Menghapus...</template>
+          <template v-else>Hapus</template>
         </BaseButton>
       </div>
     </BaseModal>

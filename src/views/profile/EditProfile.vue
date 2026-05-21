@@ -23,7 +23,7 @@
               />
               <div
                 v-else
-                class="w-32 h-32 rounded-full bg-linear-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-gray-200"
+                class="w-32 h-32 rounded-full bg-linear-to-br from-blue-500 to-blue-500 flex items-center justify-center text-white text-4xl font-bold border-4 border-gray-200"
               >
                 {{ (formData.name || '?').charAt(0).toUpperCase() }}
               </div>

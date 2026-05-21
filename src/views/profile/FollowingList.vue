@@ -56,7 +56,7 @@
             />
             <div
               v-else
-              class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold shrink-0"
+              class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-500 flex items-center justify-center text-white font-bold shrink-0"
             >
               {{ (user.Name || user.name || '?').charAt(0).toUpperCase() }}
             </div>

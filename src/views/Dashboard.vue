@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Welcome Section -->
-    <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-8 text-white">
+    <div class="bg-gradient-to-r from-blue-600 to-blue-600 rounded-xl p-8 text-white">
       <h1 class="text-3xl font-bold mb-2">Aktivitas Saya</h1>
       <p class="text-blue-100">Lacak aplikasi, postingan, dan engagement Anda</p>
     </div>
@@ -245,7 +245,7 @@
                   : 'badge-secondary',
               ]"
             >
-              {{ eventsStore.getEventStatus(event) }}
+              {{ formatEventStatus(eventsStore.getEventStatus(event)) }}
             </span>
           </div>
         </div>
@@ -278,7 +278,7 @@
                   : 'badge-secondary',
               ]"
             >
-              {{ eventsStore.getEventStatus(event) }}
+              {{ formatEventStatus(eventsStore.getEventStatus(event)) }}
             </span>
           </div>
         </div>
@@ -365,7 +365,7 @@
               />
               <div
                 v-else
-                class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0"
+                class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0"
               >
                 {{ post.author?.name?.charAt(0) || 'U' }}
               </div>
@@ -590,7 +590,7 @@ const tabs = computed(() => {
   if (role === 'student' || role === 'alumni') {
     t.push({
       id: 'applications',
-      label: 'Aplikasi Saya',
+      label: 'Lamaran Saya',
       count: myJobApplications.value?.length || 0,
     })
     t.push({
@@ -668,5 +668,14 @@ const formatEventDate = (dateString) => {
   } catch (error) {
     return 'Error Tanggal'
   }
+}
+const formatEventStatus = (status) => {
+  const map = {
+    upcoming: 'Akan Datang',
+    ongoing: 'Sedang Berlangsung',
+    completed: 'Selesai',
+    cancelled: 'Dibatalkan',
+  }
+  return map[status] || status
 }
 </script>

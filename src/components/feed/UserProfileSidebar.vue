@@ -4,7 +4,7 @@
     <BaseCard>
       <div class="text-center">
         <!-- Cover Background -->
-        <div class="h-16 bg-gradient-to-r from-blue-500 to-purple-500 -m-6 mb-0 rounded-t-lg"></div>
+        <div class="h-16 bg-gradient-to-r from-blue-500 to-blue-500 -m-6 mb-0 rounded-t-lg"></div>
 
         <!-- Profile Photo -->
         <div class="relative -mt-8 mb-3">
