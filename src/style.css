@@ -155,7 +155,7 @@
 
 @layer utilities {
   .text-gradient {
-    @apply bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent;
   }
 
   .animate-fade-in {
