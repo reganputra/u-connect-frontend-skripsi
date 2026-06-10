@@ -4,7 +4,7 @@
   >
     <div class="w-full max-w-md">
       <div class="text-center mb-8">
-        <img src="/logo-1.png" alt="U-Connect Logo" class="w-16 h-16 object-contain mb-4" />
+        <img src="/logo-1.png" alt="U-Connect Logo" class="mx-auto w-16 h-16 object-contain mb-4" />
         <h1 class="text-3xl font-bold text-gray-900 mb-2">Selamat Datang Kembali</h1>
         <p class="text-gray-600">Masuk ke akun U-Connect Anda</p>
       </div>
