@@ -4,12 +4,8 @@
       <div class="flex items-center justify-between h-16">
         <!-- Logo -->
         <router-link to="/" class="flex items-center gap-2">
-          <div
-            class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-600 rounded-lg flex items-center justify-center"
-          >
-            <span class="text-white font-bold text-xl">AC</span>
-          </div>
-          <span class="text-lg font-bold text-gray-900">Alumni Connect</span>
+          <img src="/logo-1.png" alt="U-Connect Logo" class="w-10 h-10 object-contain" />
+          <span class="text-lg font-bold text-gray-900">U-Connect</span>
         </router-link>
 
         <!-- Navigation -->
