@@ -4,13 +4,9 @@
   >
     <div class="w-full max-w-md">
       <div class="text-center mb-8">
-        <div
-          class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-600 rounded-2xl mb-4"
-        >
-          <span class="text-white font-bold text-2xl">AC</span>
-        </div>
+        <img src="/logo-1.png" alt="U-Connect Logo" class="w-16 h-16 object-contain mb-4" />
         <h1 class="text-3xl font-bold text-gray-900 mb-2">Selamat Datang Kembali</h1>
-        <p class="text-gray-600">Masuk ke akun Alumni Connect Anda</p>
+        <p class="text-gray-600">Masuk ke akun U-Connect Anda</p>
       </div>
 
       <BaseCard>
