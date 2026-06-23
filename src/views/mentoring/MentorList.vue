@@ -232,13 +232,103 @@
       />
     </section>
 
+    <!-- ⚗️ No-Lemma Comparison Section (hidden temporarily) -->
+    <section v-if="false">
+      <div class="flex items-center gap-2 mb-4">
+        <h2 class="text-xl font-bold text-gray-900">Rekomendasi (Tanpa Lemmatizer)</h2>
+        <span
+          class="bg-orange-100 text-orange-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-orange-200"
+          >Pembanding CBF</span
+        >
+      </div>
+      <p class="text-sm text-gray-500 mb-4">
+        Hasil rekomendasi menggunakan CBF <strong>tanpa</strong> preprocessing Bilingual Lemmatizer
+        — digunakan untuk perbandingan performa pada skripsi.
+      </p>
+
+      <div v-if="loadingNoLemma" class="text-center py-8">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"
+        ></div>
+        <p class="text-sm text-gray-500 mt-2">Memuat rekomendasi pembanding...</p>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <BaseCard
+          v-for="mentor in mentoringStore.recommendationsNoLemma"
+          :key="'nolm-' + mentor.user_id"
+          class="flex flex-col relative cursor-pointer hover:shadow-md transition-all border-orange-100"
+          @click="$router.push(`/mentoring/mentors/${mentor.user_id}`)"
+        >
+          <!-- Score Badge -->
+          <div class="absolute top-4 right-4 z-10">
+            <div class="badge" :class="scoreBadgeClassOrange(mentor.similarity_score)">
+              {{ (mentor.similarity_score * 100).toFixed(0) }}% Kecocokan
+            </div>
+          </div>
+
+          <div class="flex-1 text-center mt-2">
+            <div
+              class="w-20 h-20 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4"
+            >
+              {{ mentor.name?.charAt(0) || 'M' }}
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ mentor.name }}</h3>
+            <p class="text-sm text-gray-600 mb-2">
+              {{ mentor.position }}
+              <span v-if="mentor.company_name">at {{ mentor.company_name }}</span>
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-4">
+              <span
+                v-for="skill in mentor.skills ? mentor.skills.split(',').slice(0, 3) : []"
+                :key="skill"
+                class="bg-orange-50 text-orange-700 border border-orange-200 text-xs px-2 py-0.5 rounded-full"
+                >{{ skill.trim() }}</span
+              >
+              <span
+                v-if="mentor.skills && mentor.skills.split(',').length > 3"
+                class="text-xs text-gray-500"
+                >+{{ mentor.skills.split(',').length - 3 }}</span
+              >
+            </div>
+
+            <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ mentor.mentor_bio }}</p>
+          </div>
+
+          <div class="border-t border-orange-100 pt-4 mt-auto">
+            <BaseButton
+              v-if="getRequestState(mentor.user_id) === 'approved'"
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Sudah menjadi mentor Anda</BaseButton
+            >
+            <BaseButton
+              v-else-if="getRequestState(mentor.user_id) === 'pending'"
+              variant="secondary"
+              class="w-full"
+              disabled
+              >Permintaan Terkirim</BaseButton
+            >
+            <BaseButton
+              v-else
+              class="w-full bg-orange-500 hover:bg-orange-600 text-white border-0 transition-colors"
+              @click.stop="openRequestModal(mentor, true)"
+              >Minta Mentoring</BaseButton
+            >
+          </div>
+        </BaseCard>
+      </div>
+    </section>
+
     <hr class="border-gray-200" />
 
     <!-- 📋 Browse All Mentors Section -->
     <section>
       <h2 class="text-xl font-bold text-gray-900 mb-4">Telusuri Semua Mentor</h2>
 
-      <BaseCard class="mb-6">
+      <BaseCard v-if="false" class="mb-6">
         <div class="relative">
           <input
             v-model="searchQuery"
@@ -406,6 +496,7 @@ const authStore = useAuthStore()
 
 const cbfQuery = ref('')
 const loadingCbf = ref(false)
+const loadingNoLemma = ref(false)
 let cbfTimeout = null
 
 const searchQuery = ref('')
@@ -443,7 +534,12 @@ const getMentorPic = (mentor) => {
 }
 
 onMounted(async () => {
-  await Promise.all([mentoringStore.fetchMyRequests(), fetchRecommendations(), fetchAll()])
+  await Promise.all([
+    mentoringStore.fetchMyRequests(),
+    fetchRecommendations(),
+    fetchRecommendationsNoLemma(),
+    fetchAll(),
+  ])
 })
 
 const fetchRecommendations = async () => {
@@ -452,10 +548,22 @@ const fetchRecommendations = async () => {
   loadingCbf.value = false
 }
 
+const fetchRecommendationsNoLemma = async () => {
+  loadingNoLemma.value = true
+  await mentoringStore.fetchRecommendationsNoLemma({ q: cbfQuery.value, top: 6 })
+  loadingNoLemma.value = false
+}
+
 const scoreBadgeClass = (score) => {
   if (score >= 0.4) return 'bg-green-100 text-green-800 border-green-200'
   if (score >= 0.2) return 'bg-amber-100 text-amber-800 border-amber-200'
   return 'bg-gray-100 text-gray-800 border-gray-200'
+}
+
+const scoreBadgeClassOrange = (score) => {
+  if (score >= 0.4) return 'bg-orange-100 text-orange-800 border border-orange-200'
+  if (score >= 0.2) return 'bg-amber-100 text-amber-800 border border-amber-200'
+  return 'bg-gray-100 text-gray-800 border border-gray-200'
 }
 
 // --- Browse All Section ---

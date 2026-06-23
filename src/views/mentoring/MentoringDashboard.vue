@@ -43,13 +43,13 @@
         >
           <p class="text-blue-100 font-medium mb-1">Mentor Aktif</p>
           <div class="flex items-end gap-2">
-            <span class="text-4xl font-bold">{{ mentoringStore.myApprovedMentors.length }}</span>
-            <span class="text-xl text-blue-200 mb-1">/ 2</span>
+            <span class="text-4xl font-bold">{{ mentoringStore.myApprovedMentors.length > 0 ? 1 : 0 }}</span>
+            <span class="text-xl text-blue-200 mb-1">/ 1</span>
           </div>
           <div class="mt-4 w-full bg-blue-900/30 rounded-full h-1.5">
             <div
               class="bg-white h-1.5 rounded-full transition-all duration-1000 ease-out"
-              :style="{ width: `${(mentoringStore.myApprovedMentors.length / 2) * 100}%` }"
+              :style="{ width: `${(mentoringStore.myApprovedMentors.length > 0 ? 1 : 0) * 100}%` }"
             ></div>
           </div>
         </div>
