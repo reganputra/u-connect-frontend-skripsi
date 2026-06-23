@@ -12,6 +12,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
   const mentors = ref([]) // student: paginated mentor list
   const mentorsTotal = ref(0)
   const recommendations = ref([]) // student: CBF ranked list
+  const recommendationsNoLemma = ref([]) // student: CBF ranked list (no bilingual lemmatizer)
   const myRequests = ref([]) // student: all requests I sent
   const myApprovedMentors = ref([]) // student: approved mentors
   const studentSessions = ref([]) // student: sessions where I am student
@@ -202,6 +203,23 @@ export const useMentoringStore = defineStore('mentoring', () => {
     }
   }
 
+  /**
+   * Fetch mentor recommendations using the no-lemma CBF variant
+   * (endpoint: GET /api/mentors/recommend-no-lemma)
+   */
+  const fetchRecommendationsNoLemma = async ({ q = '', top = 6 } = {}) => {
+    clearError()
+    try {
+      const params = new URLSearchParams({ top })
+      if (q) params.set('q', q)
+      const res = await apiFetch(`/api/mentors/recommend-no-lemma?${params}`)
+      recommendationsNoLemma.value = Array.isArray(res?.data) ? res.data : []
+    } catch (e) {
+      setError(e)
+      recommendationsNoLemma.value = []
+    }
+  }
+
   const requestMentoring = async (mentorId, { message = '', similarity_score = null } = {}) => {
     clearError()
     const body = {}
@@ -274,6 +292,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
     mentors,
     mentorsTotal,
     recommendations,
+    recommendationsNoLemma,
     myRequests,
     myApprovedMentors,
     studentSessions,
@@ -296,6 +315,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
     fetchAvailableMentors,
     fetchMentorDetail,
     fetchRecommendations,
+    fetchRecommendationsNoLemma,
     requestMentoring,
     withdrawRequest,
     fetchMyApprovedMentors,
