@@ -215,6 +215,10 @@
             <p class="text-sm text-gray-600">Lokasi Perusahaan</p>
             <p class="font-medium text-gray-900">{{ userStore.profile.companyLocation }}</p>
           </div>
+          <div v-if="userStore.profile.industryType">
+            <p class="text-sm text-gray-600">Jenis Industri</p>
+            <p class="font-medium text-gray-900">{{ userStore.profile.industryType }}</p>
+          </div>
         </template>
 
         <!-- Self-Employed -->
