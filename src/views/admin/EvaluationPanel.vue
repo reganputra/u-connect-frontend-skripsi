@@ -21,6 +21,7 @@
           Jalankan Evaluasi
         </BaseButton>
         <button
+          v-if="false"
           @click="runComparison"
           :disabled="loading.compare"
           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -861,8 +862,6 @@ const activeExplainDetailTab = ref('tf')
 // ---- Tabs ----
 const tabs = [
   { key: 'main', label: '📊 Evaluasi Utama', activeClass: 'border-blue-600 text-blue-600' },
-  { key: 'compare', label: '🔬 Tanpa Lemmatizer', activeClass: 'border-orange-500 text-orange-600' },
-  { key: 'side-by-side', label: '⚖️ Perbandingan', activeClass: 'border-indigo-600 text-indigo-600' },
   { key: 'explain', label: '🔍 Audit & Pelacakan', activeClass: 'border-purple-600 text-purple-600' },
 ]
 
