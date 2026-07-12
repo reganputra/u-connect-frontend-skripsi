@@ -21,6 +21,7 @@
           Jalankan Evaluasi
         </BaseButton>
         <button
+          v-if="false"
           @click="runComparison"
           :disabled="loading.compare"
           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -183,7 +184,7 @@
             :key="student.student_id"
             class="border border-gray-200 rounded-lg p-4"
           >
-            <StudentDetail :student="student" />
+            <StudentDetail :student="student" @trace="handleTraceClick" />
           </div>
         </div>
       </BaseCard>
@@ -481,6 +482,352 @@
         </BaseCard>
       </template>
     </template>
+
+    <!-- ===================== TAB: AUDIT & PELACAKAN (EXPLAIN) ===================== -->
+    <template v-if="activeTab === 'explain'">
+      <!-- Explain Inputs -->
+      <BaseCard>
+        <template #header>
+          <h2 class="text-xl font-bold">Parameter Audit Rekomendasi</h2>
+        </template>
+        <form @submit.prevent="fetchTrace" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">ID Mahasiswa *</label>
+              <input v-model.number="explainParams.student_id" type="number" required class="input" placeholder="Masukkan ID User Mahasiswa" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">ID Mentor *</label>
+              <input v-model.number="explainParams.mentor_id" type="number" required class="input" placeholder="Masukkan ID User Mentor" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Kueri Kustom (Opsional)</label>
+            <textarea v-model="explainParams.q" rows="2" class="input" placeholder="Isi untuk mensimulasikan kueri pencarian kustom (meng-override profil mahasiswa)"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <BaseButton type="submit" variant="primary" :loading="loading.explain">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              Lacak Perhitungan
+            </BaseButton>
+          </div>
+        </form>
+      </BaseCard>
+
+      <!-- Error explain -->
+      <div
+        v-if="error.explain"
+        class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        {{ error.explain }}
+      </div>
+
+      <!-- No trace loaded -->
+      <BaseCard v-if="!explainData && !loading.explain">
+        <div class="text-center py-12">
+          <div class="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Pelacakan Berjalan</h3>
+          <p class="text-gray-500 text-sm">
+            Masukkan ID Mahasiswa dan ID Mentor di atas, atau klik tombol <strong>"Audit"</strong> pada daftar mahasiswa untuk melacak rincian perhitungan kemiripan secara matematis.
+          </p>
+        </div>
+      </BaseCard>
+
+      <!-- Skeleton loader explain -->
+      <div v-if="loading.explain" class="space-y-4 animate-pulse">
+        <div class="h-24 bg-gray-100 rounded-lg"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="h-48 bg-gray-100 rounded-lg"></div>
+          <div class="h-48 bg-gray-100 rounded-lg"></div>
+        </div>
+        <div class="h-64 bg-gray-100 rounded-lg"></div>
+      </div>
+
+      <!-- Trace Data Display -->
+      <div v-if="explainData && !loading.explain" class="space-y-6">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Score Card -->
+          <div class="bg-linear-to-br from-purple-50 to-indigo-50 border border-purple-100 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-semibold text-purple-600 uppercase tracking-wide mb-1">Skor Kemiripan (Cosine Similarity)</p>
+              <h3 class="text-4xl font-extrabold text-purple-900">{{ pct(explainData.similarity_score) }}</h3>
+            </div>
+            <p class="text-xs text-purple-700 mt-2 font-mono font-medium">Dot Product: {{ explainData.dot_product?.toFixed(4) || '0.0000' }}</p>
+          </div>
+          <!-- Student Card -->
+          <div class="bg-white border border-gray-200 rounded-xl p-5">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Profil Mahasiswa</p>
+            <h4 class="text-lg font-bold text-gray-900">{{ explainData.student_name }}</h4>
+            <p class="text-sm text-gray-500">ID User: {{ explainData.student_id }}</p>
+            <div class="mt-2 text-xs text-gray-400 line-clamp-2" :title="explainData.query_text">
+              Kueri: "{{ explainData.query_text }}"
+            </div>
+          </div>
+          <!-- Mentor Card -->
+          <div class="bg-white border border-gray-200 rounded-xl p-5">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Profil Mentor</p>
+            <h4 class="text-lg font-bold text-gray-900">{{ explainData.mentor_name }}</h4>
+            <p class="text-sm text-gray-500">ID User: {{ explainData.mentor_id }}</p>
+            <div class="mt-2 text-xs text-gray-400 line-clamp-2" :title="explainData.mentor_text">
+              Profil: "{{ explainData.mentor_text }}"
+            </div>
+          </div>
+        </div>
+
+        <!-- Preprocessing / Tokens -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Student Tokens -->
+          <BaseCard>
+            <template #header>
+              <h3 class="font-bold text-gray-900 text-sm">Hasil Preprocessing Kueri Mahasiswa</h3>
+            </template>
+            <div class="space-y-3">
+              <p class="text-sm text-gray-700 font-mono bg-gray-50 p-3 rounded-lg max-h-64 overflow-y-auto border border-gray-100">{{ explainData.query_text }}</p>
+              <div>
+                <p class="text-xs font-semibold text-gray-700 mb-2">Token Hasil Preprocessing ({{ explainData.query_tokens?.length || 0 }}):</p>
+                <div class="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-2 border border-gray-200 rounded-lg">
+                  <span v-for="(t, idx) in explainData.query_tokens" :key="idx" class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 rounded-md text-xs font-mono">
+                    {{ t }}
+                  </span>
+                  <span v-if="!explainData.query_tokens?.length" class="text-xs text-gray-400">Tidak ada token</span>
+                </div>
+              </div>
+            </div>
+          </BaseCard>
+          <!-- Mentor Tokens -->
+          <BaseCard>
+            <template #header>
+              <h3 class="font-bold text-gray-900 text-sm">Hasil Preprocessing Profil Mentor</h3>
+            </template>
+            <div class="space-y-3">
+              <p class="text-sm text-gray-700 font-mono bg-gray-50 p-3 rounded-lg max-h-64 overflow-y-auto border border-gray-100">{{ explainData.mentor_text }}</p>
+              <div>
+                <p class="text-xs font-semibold text-gray-700 mb-2">Token Hasil Preprocessing ({{ explainData.mentor_tokens?.length || 0 }}):</p>
+                <div class="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto p-2 border border-gray-200 rounded-lg">
+                  <span v-for="(t, idx) in explainData.mentor_tokens" :key="idx" class="px-2 py-0.5 bg-orange-50 text-orange-700 border border-orange-100 rounded-md text-xs font-mono">
+                    {{ t }}
+                  </span>
+                  <span v-if="!explainData.mentor_tokens?.length" class="text-xs text-gray-400">Tidak ada token</span>
+                </div>
+              </div>
+            </div>
+          </BaseCard>
+        </div>
+
+        <!-- Matching Terms & Mathematical Formula -->
+        <BaseCard>
+          <template #header>
+            <h3 class="font-bold text-gray-900">1. Analisis Term yang Cocok (Matching Terms)</h3>
+          </template>
+          <p class="text-xs text-gray-500 mb-4">
+            Daftar term (kata kunci) yang ditemukan pada kedua dokumen beserta bobot ternormalisasi dan hasil perkaliannya.
+            Formula Cosine Similarity: <code>Cosine(Q, D) = Q • D / (||Q|| × ||D||)</code>. Bobot di bawah ini adalah bobot TF-IDF yang sudah dinormalisasi (Unit Vector).
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200">
+                  <th class="px-3 py-2 text-left text-gray-600 font-medium">Term / Kata Kunci</th>
+                  <th class="px-3 py-2 text-center text-gray-600 font-medium">Bobot Mahasiswa (Q)</th>
+                  <th class="px-3 py-2 text-center text-gray-600 font-medium">Bobot Mentor (D)</th>
+                  <th class="px-3 py-2 text-right text-gray-600 font-medium">Hasil Perkalian (Q × D)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="m in explainData.matching_terms" :key="m.term" class="border-b border-gray-100 hover:bg-gray-50 font-mono">
+                  <td class="px-3 py-2.5 text-left font-sans font-semibold text-purple-700">{{ m.term }}</td>
+                  <td class="px-3 py-2.5 text-center">{{ m.query_weight?.toFixed(4) || '0.0000' }}</td>
+                  <td class="px-3 py-2.5 text-center">{{ m.mentor_weight?.toFixed(4) || '0.0000' }}</td>
+                  <td class="px-3 py-2.5 text-right font-bold text-green-700">{{ m.product?.toFixed(4) || '0.0000' }}</td>
+                </tr>
+                <tr v-if="!explainData.matching_terms?.length" class="border-b border-gray-100">
+                  <td colspan="4" class="px-3 py-6 text-center text-gray-400 text-xs font-sans">
+                    Tidak ada term yang cocok yang menghasilkan skor di atas nol.
+                  </td>
+                </tr>
+                <tr class="bg-purple-50 font-bold border-t border-purple-200">
+                  <td colspan="3" class="px-3 py-3 text-left text-purple-900 font-sans">Total Dot Product (Σ Perkalian Bobot)</td>
+                  <td class="px-3 py-3 text-right text-purple-900 font-mono">{{ explainData.dot_product?.toFixed(4) || '0.0000' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </BaseCard>
+
+        <!-- Collapsible Details for TF, IDF, TF-IDF Tables -->
+        <BaseCard>
+          <template #header>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-bold text-gray-900">2. Rincian Perhitungan Komponen Vektor Lengkap</h3>
+              <div class="flex bg-gray-100 p-0.5 rounded-lg text-xs">
+                <button
+                  v-for="subt in explainDetailTabs"
+                  :key="subt.key"
+                  @click="activeExplainDetailTab = subt.key"
+                  :class="[
+                    'px-2.5 py-1 font-medium rounded-md transition-colors',
+                    activeExplainDetailTab === subt.key ? 'bg-white shadow-xs text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-900'
+                  ]"
+                >
+                  {{ subt.label }}
+                </button>
+              </div>
+            </div>
+          </template>
+
+          <!-- TF Sub-tab -->
+          <div v-if="activeExplainDetailTab === 'tf'" class="space-y-4">
+            <p class="text-xs text-gray-500">
+              <strong>Term Frequency (TF)</strong>: Frekuensi kemunculan term dalam kueri mahasiswa (Q) dan profil mentor (D).
+              Rumus: <code>TF = count / total_tokens</code>.
+            </p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Student TF -->
+              <div>
+                <h4 class="text-xs font-bold text-blue-700 uppercase mb-2">TF Mahasiswa</h4>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-md">
+                  <table class="w-full text-xs font-mono">
+                    <thead class="bg-gray-50 sticky top-0 border-b border-gray-100">
+                      <tr>
+                        <th class="px-3 py-2 text-left">Term</th>
+                        <th class="px-3 py-2 text-center">Frekuensi</th>
+                        <th class="px-3 py-2 text-center">Total Token</th>
+                        <th class="px-3 py-2 text-right">Nilai TF</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="t in explainData.query_tf" :key="t.term" class="border-b border-gray-50 hover:bg-gray-50">
+                        <td class="px-3 py-1.5 text-left font-sans font-medium text-gray-700">{{ t.term }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ t.count }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ t.total }}</td>
+                        <td class="px-3 py-1.5 text-right">{{ t.tf?.toFixed(4) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Mentor TF -->
+              <div>
+                <h4 class="text-xs font-bold text-orange-700 uppercase mb-2">TF Mentor</h4>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-md">
+                  <table class="w-full text-xs font-mono">
+                    <thead class="bg-gray-50 sticky top-0 border-b border-gray-100">
+                      <tr>
+                        <th class="px-3 py-2 text-left">Term</th>
+                        <th class="px-3 py-2 text-center">Frekuensi</th>
+                        <th class="px-3 py-2 text-center">Total Token</th>
+                        <th class="px-3 py-2 text-right">Nilai TF</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="t in explainData.mentor_tf" :key="t.term" class="border-b border-gray-50 hover:bg-gray-50">
+                        <td class="px-3 py-1.5 text-left font-sans font-medium text-gray-700">{{ t.term }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ t.count }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ t.total }}</td>
+                        <td class="px-3 py-1.5 text-right">{{ t.tf?.toFixed(4) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IDF Sub-tab -->
+          <div v-if="activeExplainDetailTab === 'idf'" class="space-y-4">
+            <p class="text-xs text-gray-500">
+              <strong>Inverse Document Frequency (IDF)</strong>: Mengukur seberapa penting suatu term di seluruh korpus profil mentor.
+              Rumus: <code>IDF = ln(1 + (N - DF + 0.5) / (DF + 0.5))</code> atau rumus varian logaritmik lainnya dari korpus.
+            </p>
+            <div class="overflow-x-auto max-h-96 border border-gray-100 rounded-md font-mono text-xs">
+              <table class="w-full">
+                <thead class="bg-gray-50 sticky top-0 border-b border-gray-100">
+                  <tr>
+                    <th class="px-3 py-2 text-left">Term</th>
+                    <th class="px-3 py-2 text-center">Doc Freq (DF)</th>
+                    <th class="px-3 py-2 text-center">Total Doc (N)</th>
+                    <th class="px-3 py-2 text-right">Nilai IDF</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="t in explainData.idf" :key="t.term" class="border-b border-gray-50 hover:bg-gray-50">
+                    <td class="px-3 py-1.5 text-left font-sans font-medium text-gray-700">{{ t.term }}</td>
+                    <td class="px-3 py-1.5 text-center">{{ t.doc_freq }}</td>
+                    <td class="px-3 py-1.5 text-center">{{ t.total }}</td>
+                    <td class="px-3 py-1.5 text-right font-bold text-blue-900">{{ t.idf?.toFixed(4) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TF-IDF & Normalization Sub-tab -->
+          <div v-if="activeExplainDetailTab === 'tfidf'" class="space-y-4">
+            <p class="text-xs text-gray-500">
+              <strong>TF-IDF &amp; Normalization (Vektor Satuan)</strong>: Pembobotan akhir.
+              Pembobotan <code>TF-IDF = TF × IDF</code>. Vektor dinormalisasi menggunakan L2 Normalization (Unit Vector) agar panjang vektor = 1.
+              Rumus normalisasi: <code>V_norm = V / sqrt(Σ(V_i^2))</code>.
+            </p>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Student TF-IDF -->
+              <div>
+                <h4 class="text-xs font-bold text-blue-700 uppercase mb-2">Vektor Mahasiswa</h4>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-md">
+                  <table class="w-full text-xs font-mono">
+                    <thead class="bg-gray-50 sticky top-0 border-b border-gray-100">
+                      <tr>
+                        <th class="px-3 py-2 text-left">Term</th>
+                        <th class="px-3 py-2 text-center">TF-IDF</th>
+                        <th class="px-3 py-2 text-right">Ternormalisasi (Normalized L2)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="v in explainData.query_vector" :key="v.term" class="border-b border-gray-50 hover:bg-gray-50">
+                        <td class="px-3 py-1.5 text-left font-sans font-medium text-gray-700">{{ v.term }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ v.tf_idf?.toFixed(4) }}</td>
+                        <td class="px-3 py-1.5 text-right font-bold text-blue-700">{{ v.normalized?.toFixed(4) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!-- Mentor TF-IDF -->
+              <div>
+                <h4 class="text-xs font-bold text-orange-700 uppercase mb-2">Vektor Mentor</h4>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-md">
+                  <table class="w-full text-xs font-mono">
+                    <thead class="bg-gray-50 sticky top-0 border-b border-gray-100">
+                      <tr>
+                        <th class="px-3 py-2 text-left">Term</th>
+                        <th class="px-3 py-2 text-center">TF-IDF</th>
+                        <th class="px-3 py-2 text-right">Ternormalisasi (Normalized L2)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="v in explainData.mentor_vector" :key="v.term" class="border-b border-gray-50 hover:bg-gray-50">
+                        <td class="px-3 py-1.5 text-left font-sans font-medium text-gray-700">{{ v.term }}</td>
+                        <td class="px-3 py-1.5 text-center">{{ v.tf_idf?.toFixed(4) }}</td>
+                        <td class="px-3 py-1.5 text-right font-bold text-orange-700">{{ v.normalized?.toFixed(4) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </BaseCard>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -492,10 +839,11 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import StudentDetail from './EvaluationStudentDetail.vue'
 
 // ---- State ----
-const loading = ref({ main: false, compare: false })
-const error = ref({ main: null, compare: null })
+const loading = ref({ main: false, compare: false, explain: false })
+const error = ref({ main: null, compare: null, explain: null })
 const evaluationData = ref(null)
 const compareData = ref(null)
+const explainData = ref(null)
 const activeTab = ref('main')
 
 const config = ref({
@@ -503,11 +851,18 @@ const config = ref({
   student_ids: '',
 })
 
+const explainParams = ref({
+  student_id: '',
+  mentor_id: '',
+  q: '',
+})
+
+const activeExplainDetailTab = ref('tf')
+
 // ---- Tabs ----
 const tabs = [
   { key: 'main', label: '📊 Evaluasi Utama', activeClass: 'border-blue-600 text-blue-600' },
-  { key: 'compare', label: '🔬 Tanpa Lemmatizer', activeClass: 'border-orange-500 text-orange-600' },
-  { key: 'side-by-side', label: '⚖️ Perbandingan', activeClass: 'border-indigo-600 text-indigo-600' },
+  { key: 'explain', label: '🔍 Audit & Pelacakan', activeClass: 'border-purple-600 text-purple-600' },
 ]
 
 const comparisonMetrics = [
@@ -517,6 +872,12 @@ const comparisonMetrics = [
   { key: 'precision_at_5', label: 'Precision@5' },
   { key: 'recall_at_5', label: 'Recall@5' },
   { key: 'ndcg_at_5', label: 'NDCG@5' },
+]
+
+const explainDetailTabs = [
+  { key: 'tf', label: 'Frekuensi Kata (TF)' },
+  { key: 'idf', label: 'Kepentingan Kata (IDF)' },
+  { key: 'tfidf', label: 'Bobot Akhir (TF-IDF & Normalisasi)' },
 ]
 
 // ---- Helpers ----
@@ -580,6 +941,39 @@ const runComparison = async () => {
   } finally {
     loading.value.compare = false
   }
+}
+
+const fetchTrace = async () => {
+  if (!explainParams.value.student_id || !explainParams.value.mentor_id) {
+    error.value.explain = 'ID Mahasiswa dan ID Mentor wajib diisi'
+    return
+  }
+  loading.value.explain = true
+  error.value.explain = null
+  explainData.value = null
+  try {
+    const params = new URLSearchParams({
+      student_id: explainParams.value.student_id,
+      mentor_id: explainParams.value.mentor_id,
+    })
+    if (explainParams.value.q.trim()) {
+      params.append('q', explainParams.value.q.trim())
+    }
+    const res = await apiFetch(`/api/admin/evaluation/cbf-explain?${params.toString()}`)
+    explainData.value = res.data
+  } catch (err) {
+    error.value.explain = err.message || 'Gagal mengambil detail pelacakan CBF'
+  } finally {
+    loading.value.explain = false
+  }
+}
+
+const handleTraceClick = ({ studentId, mentorId }) => {
+  explainParams.value.student_id = studentId
+  explainParams.value.mentor_id = mentorId
+  explainParams.value.q = ''
+  activeTab.value = 'explain'
+  fetchTrace()
 }
 
 // ---- Side-by-side computed ----

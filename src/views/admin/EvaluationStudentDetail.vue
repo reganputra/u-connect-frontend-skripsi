@@ -48,6 +48,7 @@
           <th class="px-3 py-2 text-left text-gray-600">Mentor</th>
           <th class="px-3 py-2 text-left text-gray-600">Skor Kemiripan</th>
           <th class="px-3 py-2 text-left text-gray-600">Relevan</th>
+          <th v-if="accent !== 'orange'" class="px-3 py-2 text-center text-gray-600">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -71,6 +72,17 @@
             <span v-if="mentor.is_relevant" class="text-green-600 font-semibold">✓</span>
             <span v-else class="text-gray-400">-</span>
           </td>
+          <td v-if="accent !== 'orange'" class="px-3 py-2 text-center">
+            <button
+              @click="$emit('trace', { studentId: student.student_id, mentorId: mentor.mentor_id })"
+              class="inline-flex items-center gap-1 text-purple-600 hover:text-purple-800 font-medium text-xs border border-purple-200 hover:border-purple-300 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded transition-colors"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              Audit
+            </button>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -91,6 +103,8 @@ const props = defineProps({
     default: 'blue',
   },
 })
+
+const emit = defineEmits(['trace'])
 
 const pct = (v) => (v != null ? (v * 100).toFixed(2) + '%' : '—')
 

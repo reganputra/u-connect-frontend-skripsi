@@ -469,19 +469,18 @@ const handleSubmit = async () => {
 
     fd.append('job_status', formData.value.employmentStatus || 'student')
 
-    if (formData.value.name) fd.append('name', formData.value.name)
-    if (formData.value.bio) fd.append('bio', formData.value.bio)
+    fd.append('name', formData.value.name || '')
+    fd.append('bio', formData.value.bio || '')
 
     // File uploaded
     if (selectedFile.value) {
       fd.append('picture', selectedFile.value)
     }
 
-    if (formData.value.skills) fd.append('skills', formData.value.skills)
-    if (formData.value.interests) fd.append('interests', formData.value.interests)
-    if (formData.value.careerInterests && authStore.user?.role === 'student')
-      fd.append('career_interests', formData.value.careerInterests)
-    if (formData.value.location) fd.append('location', formData.value.location)
+    fd.append('skills', formData.value.skills || '')
+    fd.append('interests', formData.value.interests || '')
+    fd.append('career_interests', (authStore.user?.role === 'student' ? formData.value.careerInterests : '') || '')
+    fd.append('location', formData.value.location || '')
 
     if (formData.value.employmentStatus === 'employed') {
       fd.append('position', formData.value.jobTitle || '')
