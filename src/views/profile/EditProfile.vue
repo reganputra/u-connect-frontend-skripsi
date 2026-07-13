@@ -81,6 +81,16 @@
               label="Lokasi Pengguna"
               placeholder="contoh: Jakarta, Indonesia"
             />
+            <BaseInput
+              v-model="formData.linkedIn"
+              label="Tautan LinkedIn"
+              placeholder="contoh: https://linkedin.com/in/username"
+            />
+            <BaseInput
+              v-model="formData.github"
+              label="Tautan GitHub"
+              placeholder="contoh: https://github.com/username"
+            />
           </div>
         </div>
 
@@ -225,6 +235,12 @@
           <label class="block text-sm font-medium text-gray-700 mb-2"
             >Keahlian (pisahkan dengan koma)</label
           >
+          <div class="p-3 bg-purple-50 border border-purple-100 rounded-lg text-purple-800 text-xs mb-3 flex items-start gap-2 shadow-xs">
+            <span class="text-base leading-none">💡</span>
+            <div>
+              <strong>Tips Pengisian Keahlian:</strong> Tuliskan keahlian (skills) yang benar-benar Anda kuasai. Menuliskan keahlian secara akurat membantu sistem memberikan rekomendasi mentor/mentee yang sesuai dan kredibel.
+            </div>
+          </div>
           <input
             v-model="formData.skills"
             type="text"
@@ -481,6 +497,8 @@ const handleSubmit = async () => {
     fd.append('interests', formData.value.interests || '')
     fd.append('career_interests', (authStore.user?.role === 'student' ? formData.value.careerInterests : '') || '')
     fd.append('location', formData.value.location || '')
+    fd.append('linkedin_url', formData.value.linkedIn || '')
+    fd.append('github_url', formData.value.github || '')
 
     if (formData.value.employmentStatus === 'employed') {
       fd.append('position', formData.value.jobTitle || '')
