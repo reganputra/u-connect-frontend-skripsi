@@ -255,6 +255,11 @@ const router = createRouter({
           name: 'admin-evaluation',
           component: () => import('@/views/admin/EvaluationPanel.vue'),
         },
+        {
+          path: 'logs',
+          name: 'admin-logs',
+          component: () => import('@/views/admin/AdminActivityLogs.vue'),
+        },
       ],
     },
   ],
