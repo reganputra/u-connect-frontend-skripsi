@@ -847,7 +847,7 @@ const explainData = ref(null)
 const activeTab = ref('main')
 
 const config = ref({
-  top_n: 10,
+  top_n: 5,
   student_ids: '',
 })
 
