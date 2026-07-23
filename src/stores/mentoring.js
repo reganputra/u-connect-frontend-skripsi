@@ -207,7 +207,7 @@ export const useMentoringStore = defineStore('mentoring', () => {
    * Fetch mentor recommendations using the no-lemma CBF variant
    * (endpoint: GET /api/mentors/recommend-no-lemma)
    */
-  const fetchRecommendationsNoLemma = async ({ q = '', top = 6 } = {}) => {
+  const fetchRecommendationsNoLemma = async ({ q = '', top = 5 } = {}) => {
     clearError()
     try {
       const params = new URLSearchParams({ top })
