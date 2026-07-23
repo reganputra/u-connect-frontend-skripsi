@@ -544,13 +544,13 @@ onMounted(async () => {
 
 const fetchRecommendations = async () => {
   loadingCbf.value = true
-  await mentoringStore.fetchRecommendations({ q: cbfQuery.value, top: 6 })
+  await mentoringStore.fetchRecommendations({ q: cbfQuery.value, top: 5 })
   loadingCbf.value = false
 }
 
 const fetchRecommendationsNoLemma = async () => {
   loadingNoLemma.value = true
-  await mentoringStore.fetchRecommendationsNoLemma({ q: cbfQuery.value, top: 6 })
+  await mentoringStore.fetchRecommendationsNoLemma({ q: cbfQuery.value, top: 5 })
   loadingNoLemma.value = false
 }
 
