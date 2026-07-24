@@ -227,6 +227,35 @@ export const useAdminStore = defineStore('admin', () => {
     return res?.data
   }
 
+  // --- Admin Activity Logs ---
+  const logs = ref([])
+  const logsPagination = ref({ total: 0, page: 1, limit: 20 })
+
+  const fetchAdminLogs = async ({ page = 1, limit = 20, action = '', targetType = '' } = {}) => {
+    clearError()
+    loading.value = true
+    try {
+      const params = new URLSearchParams({ page, limit })
+      if (action) params.set('action', action)
+      if (targetType) params.set('target_type', targetType)
+      const res = await apiFetch(`/api/admin/logs?${params}`)
+      const data = res?.data
+      logs.value = data?.data || []
+      logsPagination.value = {
+        total: data?.total ?? 0,
+        page: data?.page ?? page,
+        limit: data?.limit ?? limit,
+      }
+      return data
+    } catch (e) {
+      setError(e)
+      logs.value = []
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
   // --- Direct Content Deletion ---
   const deleteContent = async (type, id) => {
     clearError()
@@ -245,12 +274,15 @@ export const useAdminStore = defineStore('admin', () => {
     stats,
     users,
     userDetail,
+    logs,
+    logsPagination,
     pagination,
     loading,
     error,
     fetchDashboardStats,
     fetchUsers,
     fetchUserDetail,
+    fetchAdminLogs,
     updateUserStatus,
     updateUserRole,
     updateUserProfile,
