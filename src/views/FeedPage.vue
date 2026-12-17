@@ -62,8 +62,20 @@
         </div>
 
         <!-- Posts List -->
-        <div v-if="loading" class="flex justify-center py-12">
-          <LoadingSpinner size="lg" />
+        <div v-if="loading" class="space-y-3 animate-pulse">
+          <div v-for="n in 3" :key="n" class="card p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-slate-200"></div>
+              <div class="space-y-2 flex-1">
+                <div class="h-3.5 w-36 bg-slate-200 rounded"></div>
+                <div class="h-3 w-24 bg-slate-100 rounded"></div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="h-3.5 w-full bg-slate-200 rounded"></div>
+              <div class="h-3.5 w-4/5 bg-slate-200 rounded"></div>
+            </div>
+          </div>
         </div>
         <div v-else-if="filteredPosts.length > 0" class="space-y-3">
           <PostCard v-for="post in filteredPosts" :key="post.id" :post="post" />

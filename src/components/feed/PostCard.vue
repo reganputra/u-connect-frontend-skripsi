@@ -5,19 +5,12 @@
       <!-- ── Post Header ── -->
       <div class="flex items-start justify-between mb-3">
         <div class="flex items-center gap-2.5">
-          <router-link :to="`/profile/${post.authorId}`" class="flex-shrink-0">
-            <img
-              v-if="post.author?.profileImage"
-              :src="post.author.profileImage"
-              :alt="post.author?.name"
-              class="w-10 h-10 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
+          <router-link :to="`/profile/${post.authorId}`" class="flex-shrink-0 hover:opacity-80 transition-opacity">
+            <UserAvatar
+              :src="post.author?.profileImage"
+              :name="post.author?.name || 'U'"
+              size="md"
             />
-            <div
-              v-else
-              class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-80 transition-opacity"
-            >
-              {{ post.author?.name?.charAt(0)?.toUpperCase() || 'U' }}
-            </div>
           </router-link>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -453,6 +446,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { useReportsStore } from '@/stores/reports'
 import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'

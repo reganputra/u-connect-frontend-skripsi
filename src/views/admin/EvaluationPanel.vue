@@ -861,8 +861,8 @@ const activeExplainDetailTab = ref('tf')
 
 // ---- Tabs ----
 const tabs = [
-  { key: 'main', label: '📊 Evaluasi Utama', activeClass: 'border-blue-600 text-blue-600' },
-  { key: 'explain', label: '🔍 Audit & Pelacakan', activeClass: 'border-purple-600 text-purple-600' },
+  { key: 'main', label: 'Evaluasi Utama', activeClass: 'border-blue-600 text-blue-600' },
+  { key: 'explain', label: 'Audit & Pelacakan', activeClass: 'border-blue-600 text-blue-600' },
 ]
 
 const comparisonMetrics = [

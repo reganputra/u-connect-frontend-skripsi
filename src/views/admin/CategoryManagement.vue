@@ -25,9 +25,10 @@
     <!-- Error -->
     <div
       v-if="categoriesStore.error"
-      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2"
     >
-      ⚠️ {{ categoriesStore.error }}
+      <PhWarning class="w-4 h-4 shrink-0" weight="bold" />
+      <span>{{ categoriesStore.error }}</span>
     </div>
 
     <!-- Skeleton -->
@@ -166,8 +167,9 @@
           <strong>{{ deletingCat?.Name || deletingCat?.name }}</strong
           >?
         </p>
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
-          ⚠️ Semua konten dalam kategori ini akan dialihkan ke <strong>Umum</strong>.
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm flex items-start gap-2">
+          <PhWarning class="w-4 h-4 shrink-0 mt-0.5" weight="bold" />
+          <span>Semua konten dalam kategori ini akan dialihkan ke <strong>Umum</strong>.</span>
         </div>
       </div>
       <template #actions>
@@ -187,6 +189,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { showAlert } from '@/utils/alert.js'
+import { PhWarning } from '@phosphor-icons/vue'
 
 const categoriesStore = useCategoriesStore()
 

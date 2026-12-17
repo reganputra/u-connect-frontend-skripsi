@@ -163,7 +163,10 @@
             v-if="wsError"
             class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center justify-between"
           >
-            <span>⚠️ {{ wsError }}</span>
+            <span class="inline-flex items-center gap-1.5">
+              <PhWarning class="w-4 h-4 shrink-0" weight="bold" />
+              {{ wsError }}
+            </span>
             <button
               @click="retryWs"
               class="ml-3 text-red-700 font-semibold hover:underline text-xs"
@@ -259,6 +262,7 @@ import { useUserStore } from '@/stores/user'
 import { useMessagesStore } from '@/stores/messages'
 import { linkify } from '@/utils/linkify.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import { PhWarning } from '@phosphor-icons/vue'
 
 const route = useRoute()
 const authStore = useAuthStore()

@@ -2,29 +2,29 @@
   <div class="max-w-md mx-auto">
     <BaseCard>
       <template #header>
-        <h3 class="text-lg font-semibold text-gray-900">Change Password</h3>
+        <h3 class="text-lg font-semibold text-slate-900">Ubah Kata Sandi</h3>
       </template>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <!-- Current Password -->
         <div>
-          <label for="currentPassword" class="block text-sm font-medium text-gray-700">
-            Current Password
+          <label for="currentPassword" class="block text-sm font-medium text-slate-700">
+            Kata Sandi Saat Ini
           </label>
           <input
             id="currentPassword"
             v-model="formData.oldPassword"
             type="password"
             required
-            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Enter your current password"
+            class="mt-1 block w-full border border-slate-300 rounded-lg shadow-xs py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Masukkan kata sandi saat ini"
           />
         </div>
 
         <!-- New Password -->
         <div>
-          <label for="newPassword" class="block text-sm font-medium text-gray-700">
-            New Password
+          <label for="newPassword" class="block text-sm font-medium text-slate-700">
+            Kata Sandi Baru
           </label>
           <input
             id="newPassword"
@@ -32,15 +32,15 @@
             type="password"
             required
             minlength="8"
-            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Minimum 8 characters"
+            class="mt-1 block w-full border border-slate-300 rounded-lg shadow-xs py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Minimal 8 karakter"
           />
         </div>
 
         <!-- Confirm New Password -->
         <div>
-          <label for="confirmPassword" class="block text-sm font-medium text-gray-700">
-            Confirm New Password
+          <label for="confirmPassword" class="block text-sm font-medium text-slate-700">
+            Konfirmasi Kata Sandi Baru
           </label>
           <input
             id="confirmPassword"
@@ -48,8 +48,8 @@
             type="password"
             required
             minlength="8"
-            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            placeholder="Re-enter new password"
+            class="mt-1 block w-full border border-slate-300 rounded-lg shadow-xs py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Masukkan ulang kata sandi baru"
           />
         </div>
 
@@ -96,7 +96,7 @@
         <!-- Submit Button -->
         <div>
           <BaseButton type="submit" :loading="loading" variant="primary" class="w-full">
-            Change Password
+            Ubah Kata Sandi
           </BaseButton>
         </div>
       </form>
@@ -124,17 +124,17 @@ const formData = ref({
 
 const validateForm = () => {
   if (formData.value.newPassword !== formData.value.confirmPassword) {
-    errorMessage.value = 'New password and confirmation do not match'
+    errorMessage.value = 'Kata sandi baru dan konfirmasi tidak cocok'
     return false
   }
 
   if (formData.value.newPassword.length < 8) {
-    errorMessage.value = 'Password must be at least 8 characters long'
+    errorMessage.value = 'Kata sandi minimal harus 8 karakter'
     return false
   }
 
   if (formData.value.oldPassword === formData.value.newPassword) {
-    errorMessage.value = 'New password must be different from current password'
+    errorMessage.value = 'Kata sandi baru harus berbeda dari kata sandi saat ini'
     return false
   }
 
@@ -164,7 +164,7 @@ const handleSubmit = async () => {
 
     if (response.success) {
       successMessage.value =
-        'Password changed successfully! All sessions were revoked — redirecting to login...'
+        'Kata sandi berhasil diubah. Semua sesi telah diakhiri — mengalihkan ke halaman masuk...'
 
       // Clear form
       formData.value = {
@@ -182,13 +182,13 @@ const handleSubmit = async () => {
 
     if (error.status === 400) {
       errorMessage.value =
-        error.message || 'Invalid input. Please check your current password and try again.'
+        error.message || 'Input tidak valid. Periksa kembali kata sandi saat ini.'
     } else if (error.status === 401) {
-      errorMessage.value = 'Your session has expired. Please log in again.'
+      errorMessage.value = 'Sesi Anda telah berakhir. Silakan masuk kembali.'
     } else if (error.status === 429 || error.code === 'TOO_MANY_REQUESTS') {
-      errorMessage.value = 'Too many attempts. Please wait a moment and try again.'
+      errorMessage.value = 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
     } else {
-      errorMessage.value = 'An error occurred. Please try again later.'
+      errorMessage.value = 'Terjadi kesalahan. Silakan coba lagi nanti.'
     }
   } finally {
     loading.value = false

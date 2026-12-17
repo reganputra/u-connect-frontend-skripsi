@@ -57,9 +57,23 @@
     </div>
 
     <!-- Users Grid -->
-    <div v-if="directoryStore.loading" class="text-center py-12">
-      <LoadingSpinner class="w-8 h-8 mx-auto" />
-      <p class="mt-2 text-gray-500">Memuat direktori...</p>
+    <div
+      v-if="directoryStore.loading"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse"
+    >
+      <div v-for="n in 6" :key="n" class="card p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-slate-200"></div>
+          <div class="space-y-2 flex-1">
+            <div class="h-3.5 w-32 bg-slate-200 rounded"></div>
+            <div class="h-3 w-20 bg-slate-100 rounded"></div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="h-3 w-3/4 bg-slate-200 rounded"></div>
+          <div class="h-3 w-1/2 bg-slate-100 rounded"></div>
+        </div>
+      </div>
     </div>
 
     <div
@@ -69,24 +83,13 @@
       <div
         v-for="user in directoryStore.profiles"
         :key="user.id"
-        class="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col cursor-pointer shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-200 ease-out group"
+        class="card card-hover flex flex-col cursor-pointer group"
         @click="handleCardClick($event, user.id)"
         @mousedown="handleCardMouseDown($event, user.id)"
       >
         <!-- Header: Avatar + Name + Badge inline -->
         <div class="flex items-center gap-3 px-5 pt-5 pb-4">
-          <img
-            v-if="user.photo"
-            :src="user.photo"
-            :alt="user.name"
-            class="w-10 h-10 rounded-full object-cover border-2 border-white ring-2 ring-gray-100 shrink-0"
-          />
-          <div
-            v-else
-            class="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold shrink-0 ring-2 ring-gray-100"
-          >
-            {{ user.name?.charAt(0).toUpperCase() }}
-          </div>
+          <UserAvatar :src="user.photo" :name="user.name" size="md" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-semibold text-gray-900 text-sm leading-tight truncate">{{
@@ -120,15 +123,15 @@
           <!-- Company (partner) -->
           <p
             v-if="user.role === 'partner' && user.company"
-            class="text-sm font-medium text-gray-800 truncate flex items-center gap-1.5"
+            class="text-sm font-medium text-slate-800 truncate flex items-center gap-1.5"
           >
-            <span>🏢</span>
+            <PhBuildings class="w-4 h-4 text-slate-400 shrink-0" />
             <span>{{ user.company }}</span>
           </p>
 
           <!-- Location -->
-          <p v-if="user.location" class="text-xs text-gray-500 flex items-center gap-1.5">
-            <span>📍</span>
+          <p v-if="user.location" class="text-xs text-slate-500 flex items-center gap-1.5">
+            <PhMapPin class="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>{{ user.location }}</span>
           </p>
 
@@ -213,6 +216,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
+import { PhBuildings, PhMapPin } from '@phosphor-icons/vue'
 import { useDirectoryStore } from '@/stores/directory'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'

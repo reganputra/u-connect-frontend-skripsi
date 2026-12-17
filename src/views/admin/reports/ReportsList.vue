@@ -21,9 +21,10 @@
     <!-- Error -->
     <div
       v-if="reportsStore.error"
-      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2"
     >
-      ⚠️ {{ reportsStore.error }}
+      <PhWarning class="w-4 h-4 shrink-0" weight="bold" />
+      <span>{{ reportsStore.error }}</span>
     </div>
 
     <!-- Table -->
@@ -283,6 +284,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import { showAlert } from '@/utils/alert.js'
+import { PhWarning } from '@phosphor-icons/vue'
 
 const reportsStore = useReportsStore()
 const filterStatus = ref('pending')
