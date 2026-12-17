@@ -110,8 +110,8 @@ export async function apiFetch(endpoint, options = {}) {
 
   const token = localStorage.getItem('token')
   const headers = {
-    ...fetchOptions.headers,
-    'ngrok-skip-browser-warning': 'true',
+    ...options.headers,
+    'ngrok-skip-browser-warning': '69420',
   }
 
   if (token) {
