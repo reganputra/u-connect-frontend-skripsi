@@ -20,14 +20,17 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import ChangePassword from '@/views/auth/ChangePassword.vue'
 
+const router = useRouter()
 const authStore = useAuthStore()
 
-const handlePasswordChangeSuccess = () => {
-  // Password changed successfully
-  console.log('Password changed successfully')
+const handlePasswordChangeSuccess = async () => {
+  // Backend already incremented token_version and cleared refresh_token cookie
+  await authStore.logout({ skipRemote: true })
+  router.push('/login')
 }
 </script>

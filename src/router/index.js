@@ -260,6 +260,11 @@ const router = createRouter({
           name: 'admin-logs',
           component: () => import('@/views/admin/AdminActivityLogs.vue'),
         },
+        {
+          path: 'announcements',
+          name: 'admin-announcements',
+          component: () => import('@/views/admin/BroadcastAnnouncements.vue'),
+        },
       ],
     },
   ],

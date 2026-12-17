@@ -27,6 +27,7 @@ Request body must include `Content-Type: application/json` for JSON endpoints or
 - [Follow Module](#follow-module)
 - [Engagement Analytics (Admin)](#engagement-analytics-admin)
 - [Cloudinary Upload Reference](#cloudinary-upload-reference)
+- [Health, Readiness & Metrics](#health-readiness--metrics)
 
 ---
 
@@ -48,11 +49,12 @@ Every response wraps data in a consistent envelope.
 ```json
 {
   "success": false,
+  "code": "BAD_REQUEST",
   "error": "error description"
 }
 ```
 
-> ⚠️ Error messages are currently in **Bahasa Indonesia**.
+> ⚠️ Error messages are currently in **Bahasa Indonesia**. Use the machine-readable `code` field (`BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`) and HTTP status code for client branching.
 
 **Paginated responses** include:
 
@@ -62,8 +64,8 @@ Every response wraps data in a consistent envelope.
   "data": {
     "total": 42,
     "page": 1,
-    "limit": 10,
-    "data": [ ... ]   // or "posts", "events", "jobs" depending on module
+    "limit": 20,
+    "data": [ ... ]   // legacy module aliases ("notifications", "reports", "messages") may also appear alongside "data"
   }
 }
 ```
@@ -79,7 +81,8 @@ This section defines the practical integration contract for frontend clients.
 - Success responses always use:
   - `{"success": true, "data": ...}`
 - Error responses always use:
-  - `{"success": false, "error": "..."}`
+  - `{"success": false, "code": "...", "error": "..."}`
+- Every HTTP response includes an `X-Request-ID` header and standard security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, plus `Strict-Transport-Security` in production).
 
 ### 2) Field Naming and Serialization
 
@@ -98,30 +101,35 @@ This section defines the practical integration contract for frontend clients.
 ### 4) Pagination and Sorting Defaults
 
 - Most paginated endpoints use `page` + `limit` query params.
-- If not provided, backend applies per-endpoint defaults (commonly `page=1`).
-- Notification list hard limits: `limit <= 100`, invalid/empty values are normalized server-side.
+- Canonical defaults: `page=1`, `limit=20`, hard cap `limit <= 100` (invalid/empty values are normalized server-side).
+- Feed detail (`GET /api/feed/:id`) paginates top-level comments via `?comment_page=1&comment_limit=20` (hard cap `50`).
 - Sort order is endpoint-specific. When building UI lists, rely on returned order from server.
 
 ### 5) Error Handling Contract
 
-- Use HTTP status as primary error classifier:
-  - `400`: validation/business rule
-  - `401`: auth missing/invalid/expired
-  - `403`: role/ownership forbidden
-  - `404`: resource not found
-  - `409`: conflict (for example duplicate follow)
+- Use HTTP status and `code` as primary error classifiers:
+  - `400` (`BAD_REQUEST`): validation/business rule or invalid upload MIME/size
+  - `401` (`UNAUTHORIZED`): auth missing/invalid/expired or revoked session
+  - `403` (`FORBIDDEN`): role/ownership forbidden
+  - `404` (`NOT_FOUND`): resource not found
+  - `409` (`CONFLICT`): conflict (for example duplicate follow or email)
+  - `413` (`PAYLOAD_TOO_LARGE`): request body exceeds 10 MB global limit
+  - `429` (`TOO_MANY_REQUESTS`): rate limit exceeded (`/api/auth/*` 60 req/min per IP) or forgot-password lockout (includes `Retry-After` header)
+  - `503` (`SERVICE_UNAVAILABLE`): readiness check failed (DB/Redis/schema unavailable)
 - Error message text is human-readable and currently in Bahasa Indonesia.
 - Frontend should not hardcode business logic using exact message text unless unavoidable.
 
 ### 6) Auth Lifecycle Contract
 
-- Auth uses Bearer JWT in `Authorization` header for HTTP endpoints.
-- No refresh-token endpoint is documented; frontend should handle `401` by redirecting to login or forcing re-auth.
-- WebSocket auth uses query token: `ws://localhost:8080/api/ws?token=<jwt>`.
+- **Access token (15 min):** Returned as `token` from `POST /api/auth/login` and `POST /api/auth/refresh`. Send as `Authorization: Bearer <token>` on protected HTTP requests.
+- **Refresh token (7 days):** Issued automatically as an `HttpOnly`, `SameSite=Strict`, `Path=/api/auth` cookie (`refresh_token`, `Secure` outside development). Frontend must send `credentials: "include"` on `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, and `/api/auth/change-password`.
+- **Token rotation & revocation:** `POST /api/auth/refresh` atomically rotates `token_version` (single-use refresh token). `POST /api/auth/logout`, `POST /api/auth/change-password`, and `POST /api/auth/forgot-password` bump `token_version`, immediately invalidating existing access/refresh tokens.
+- **Rate limiting:** All `/api/auth/*` routes are rate-limited to **60 requests / minute per IP** (`429 Too Many Requests`).
+- **WebSocket auth:** Browser clients must first call `POST /api/ws/ticket` (with Bearer access token) to obtain a single-use 30-second opaque ticket, then connect to `ws://localhost:8080/api/ws?ticket=<opaque>`. Query `?token=<jwt>` is **rejected with `401`**. After a token refresh (which bumps `token_version`), reconnect the WebSocket using a fresh ticket.
 
 ### 7) WebSocket Event Contract
 
-- WebSocket URL: `/api/ws?token=<jwt>`.
+- WebSocket URL: `/api/ws?ticket=<opaque>` (obtained from `POST /api/ws/ticket`).
 - Outgoing event envelope from server includes `type` and optional `data`/`message`.
 
 Server event types:
@@ -136,20 +144,23 @@ Server event types:
 Notes:
 
 - Sender receives a message echo confirmation after successful send.
-- Notifications are persisted first, then best-effort pushed over WebSocket.
-- If user is offline, frontend can fetch missed notifications/messages via REST.
+- Notifications are persisted first, then pushed over WebSocket via a bounded worker pool (marking `DeliveredAt` on live delivery).
+- If user is offline or WebSocket is disconnected, frontend can poll `GET /api/notifications/unread-count` and fetch missed notifications/messages via REST.
 
 ### 8) File Upload Constraints
 
-- Image uploads use Cloudinary with allowed formats:
-  - `jpg`, `jpeg`, `png`, `webp`
-- Resume/raw file upload uses Cloudinary raw upload with no app-level extension whitelist.
-- This backend does not define an explicit app-level max file size in docs; effective limits may come from Fiber, reverse proxy, or Cloudinary account policy.
+- **Global HTTP body limit:** `10 MB` (`413 Payload Too Large` if exceeded).
+- **Image uploads** (validated pre-upload via magic-byte MIME sniffing):
+  - Allowed MIME types: `image/jpeg`, `image/png`, `image/webp`
+  - Max size: `5 MB` per file (returns `400 Bad Request` on invalid MIME or oversized file)
+- **Resume / raw file uploads** (validated pre-upload):
+  - Allowed types: `application/pdf`, images (`jpeg`, `png`, `webp`), `doc`, `docx`, `zip`
+  - Max size: `10 MB` per file (returns `400 Bad Request` on invalid type or oversized file)
 
 ### 9) Event Reminder Preconditions
 
 - Event reminder notifications depend on event `start_time`.
-- To receive reminder notifications, frontend should provide `start_time` when creating/updating events.
+- To receive reminder notifications, frontend should provide `start_time` when creating/updating events. Cancelled and completed events are excluded from reminders.
 
 ---
 
@@ -240,7 +251,7 @@ Notes:
 }
 ```
 
-> `token` is returned on login only.
+> `token` is a short-lived **15-minute** access JWT. The response also sets a **7-day** `refresh_token` cookie (`HttpOnly; SameSite=Strict; Path=/api/auth`, with `Secure` enabled outside `APP_ENV=development` or over HTTPS) and returns `Cache-Control: no-store`.
 
 **JWT Payload (decoded):**
 
@@ -249,7 +260,59 @@ Notes:
   "user_id": 1,
   "email": "regan@test.com",
   "role": "alumni",
+  "token_type": "access",
+  "token_version": 1,
+  "jti": "9f3c...",
+  "iat": 1712344778,
   "exp": 1712345678
+}
+```
+
+---
+
+### POST `/api/auth/refresh` — Refresh Access Token
+
+**Cookie required (`refresh_token`, sent automatically with `credentials: "include"`).**
+
+Exchanges the `HttpOnly` `refresh_token` cookie for a new 15-minute access token and atomically rotates the refresh cookie (single-use via `token_version` compare-and-swap). Returns `Cache-Control: no-store`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+```
+
+> **Note:** Refreshing rotates `token_version`, which invalidates previously issued access tokens and requires reconnecting any active WebSocket with a fresh `/api/ws/ticket`.
+
+**Error cases:**
+
+| Status | Reason                                                           |
+| ------ | ---------------------------------------------------------------- |
+| `401`  | Missing, expired, invalid, or already-used `refresh_token` cookie |
+| `403`  | Account is deactivated                                           |
+| `429`  | Auth rate limit exceeded (60 req/min per IP)                     |
+
+---
+
+### POST `/api/auth/logout` — Logout
+
+**Auth required.**
+
+Increments the user's `token_version` (immediately revoking all active access and refresh tokens) and clears the `refresh_token` cookie (`Path=/api/auth`).
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "logout berhasil"
+  }
 }
 ```
 
@@ -293,7 +356,7 @@ Notes:
 
 **Auth required.**
 
-Allows a logged-in user to change their account password. Requires the current (old) password for verification before setting a new one.
+Allows a logged-in user to change their account password. Requires the current (old) password for verification before setting a new one. On success, increments `token_version` (revoking all existing sessions) and clears the `refresh_token` cookie (`Path=/api/auth`), requiring the user to log in again.
 
 **Body (JSON):**
 
@@ -337,7 +400,7 @@ Allows a logged-in user to change their account password. Requires the current (
 **No auth required.**
 
 Allows a user to reset their password without knowing the old password, verified using their registration data (`faculty`, `major`, `year_enroll`).
-If the data does not match, it counts as a failed attempt. The account is locked after 3 failed attempts, requiring an admin to unlock it.
+If the data does not match, it counts as a failed attempt. After 3 failed attempts, the account is locked for **30 minutes** (auto-expires, or an admin can unlock it earlier via `POST /api/admin/users/:id/unlock-reset`). On successful reset, `token_version` is incremented to revoke existing sessions.
 
 **Body (JSON):**
 
@@ -380,7 +443,7 @@ If the data does not match, it counts as a failed attempt. The account is locked
 | `400`  | `new_password` is less than 8 characters                                                                            |
 | `400`  | `new_password` and `confirm_password` do not match                                                                  |
 | `400`  | Registration data does not match (returns generic error message to prevent enumeration, increments attempt counter) |
-| `403`  | Account is locked due to too many failed reset attempts                                                             |
+| `429`  | Account is locked due to too many failed reset attempts (includes `Retry-After` and `X-Retry-After` in seconds) or auth IP rate limit exceeded |
 
 ### GET `/api/me/activity/summary` — My Activity Summary
 
@@ -443,6 +506,8 @@ Notes:
 | `skills`                   | ❌                          | Comma-separated text (used by mentor recommendation)  |
 | `interests`                | ❌                          | Comma-separated text (used by mentor recommendation)  |
 | `career_interests`         | ❌                          | Comma-separated text (used by mentor recommendation)  |
+| `linkedin_url`             | ❌                          | URL to user's LinkedIn profile                        |
+| `github_url`               | ❌                          | URL to user's GitHub profile                          |
 | `position`                 | if `employed`               | Current job title                                     |
 | `company_name`             | if `employed`               | Current company name                                  |
 | `company_location`         | ❌                          | Company/work location (relevant for `employed`)       |
@@ -942,6 +1007,13 @@ Behavior:
 
 ### GET `/api/feed/:id` — Post Detail
 
+**Query params (optional):**
+
+- `comment_page` (default `1`) — page of top-level comments
+- `comment_limit` (default `20`, max `50`) — top-level comments per page
+
+> **Bounded preloads:** Post-level `reactions` and `votes` are capped at 100 rows each (50 per comment). Use `reaction_count`, `vote_score`, and `comment_count` for accurate totals.
+
 **Response `200`:**
 
 ```json
@@ -964,6 +1036,9 @@ Behavior:
       "Role": "alumni",
       "picture_url": "https://res.cloudinary.com/.../profiles/regan.jpg"
     },
+    "reaction_count": 12,
+    "vote_score": 5,
+    "comment_count": 24,
     "reactions": [{ "ID": 1, "UserID": 2, "Type": "like" }],
     "votes": [{ "ID": 1, "UserID": 3, "Value": 1 }],
     "comments": [
@@ -987,6 +1062,14 @@ Behavior:
         ]
       }
     ],
+    "comment_pagination": {
+      "total": 24,
+      "page": 1,
+      "limit": 20,
+      "total_pages": 2,
+      "has_next": true,
+      "has_prev": false
+    },
     "created_at": "2026-03-04T19:25:24+07:00"
   }
 }
@@ -1446,12 +1529,13 @@ Returns paginated events where the authenticated user has an active registration
 
 ### Endpoints
 
-| Method | Endpoint                      | Auth | Description                    |
-| ------ | ----------------------------- | ---- | ------------------------------ |
-| GET    | `/api/notifications`          | ✅   | List my notifications          |
-| GET    | `/api/notifications/unread`   | ✅   | Count unread notifications     |
-| PATCH  | `/api/notifications/:id/read` | ✅   | Mark one notification as read  |
-| PATCH  | `/api/notifications/read-all` | ✅   | Mark all notifications as read |
+| Method | Endpoint                           | Auth | Description                                       |
+| ------ | ---------------------------------- | ---- | ------------------------------------------------- |
+| GET    | `/api/notifications`               | ✅   | List my notifications                             |
+| GET    | `/api/notifications/unread`        | ✅   | Count unread notifications                        |
+| GET    | `/api/notifications/unread-count`  | ✅   | Count unread notifications (polling fallback alias) |
+| PATCH  | `/api/notifications/:id/read`      | ✅   | Mark one notification as read                     |
+| PATCH  | `/api/notifications/read-all`      | ✅   | Mark all notifications as read                    |
 
 ### GET `/api/notifications` — List My Notifications
 
@@ -1471,7 +1555,7 @@ Returned notifications are sorted by newest first.
     "total": 12,
     "page": 1,
     "limit": 20,
-    "notifications": [
+    "data": [
       {
         "ID": 1,
         "UserID": 8,
@@ -1482,12 +1566,16 @@ Returned notifications are sorted by newest first.
         "ReferenceID": 5,
         "RedirectURL": "/directory/5",
         "IsRead": false,
+        "DeliveredAt": "2026-04-04T10:30:01Z",
         "CreatedAt": "2026-04-04T10:30:00Z"
       }
-    ]
+    ],
+    "notifications": [ ... ]
   }
 }
 ```
+
+> **Note:** Both `data` (canonical paginated key) and `notifications` (legacy alias) are returned with the same array.
 
 **Notification fields:**
 
@@ -1500,9 +1588,10 @@ Returned notifications are sorted by newest first.
 - `ReferenceID`: related resource ID
 - `RedirectURL`: frontend route hint generated by backend for click navigation
 - `IsRead`: read state scoped to the authenticated user
+- `DeliveredAt`: nullable timestamp set when pushed live over WebSocket
 - `CreatedAt`: creation timestamp
 
-### GET `/api/notifications/unread` — Count Unread
+### GET `/api/notifications/unread` (and `/api/notifications/unread-count`) — Count Unread
 
 **Response `200`:**
 
@@ -1544,7 +1633,7 @@ Returned notifications are sorted by newest first.
 
 ### Real-Time Delivery
 
-Connected clients receive notification events through the WebSocket channel at `/api/ws?token=<jwt>`.
+Connected clients receive notification events through the WebSocket channel at `/api/ws?ticket=<opaque>` (obtain a single-use 30-second ticket from `POST /api/ws/ticket`). If a client is disconnected, poll `GET /api/notifications/unread-count` and fetch missed notifications from `GET /api/notifications`.
 
 Server envelope:
 
@@ -1916,26 +2005,26 @@ Returns summary counts for core platform objects and pending moderation workload
 
 Admins can inspect users, toggle account status, and change roles.
 
-| Method | Endpoint                                 | Auth  | Description                                   |
-| ------ | ---------------------------------------- | ----- | --------------------------------------------- |
-| GET    | `/api/admin/users`                       | admin | List all users (paginated, filter by role)    |
-| GET    | `/api/admin/users/:id`                   | admin | User detail                                   |
-| PATCH  | `/api/admin/users/:id/status`            | admin | Activate or deactivate user                   |
-| PATCH  | `/api/admin/users/:id/role`              | ✅    | Change a user's role                          |
-| PATCH  | `/api/admin/users/:id/unlock-reset`      | ✅    | Unlock an account locked from forgot-password |
-| PATCH  | `/api/admin/users/:id/profile`           | ✅    | Partially update any user's profile fields    |
-| POST   | `/api/admin/users/:id/experience`        | ✅    | Add a new professional experience for a user  |
+| Method | Endpoint                            | Auth  | Description                                   |
+| ------ | ----------------------------------- | ----- | --------------------------------------------- |
+| GET    | `/api/admin/users`                  | admin | List all users (paginated, filter by role)    |
+| GET    | `/api/admin/users/:id`              | admin | User detail                                   |
+| PATCH  | `/api/admin/users/:id/status`       | admin | Activate or deactivate user                   |
+| PATCH  | `/api/admin/users/:id/role`         | ✅    | Change a user's role                          |
+| PATCH  | `/api/admin/users/:id/unlock-reset` | ✅    | Unlock an account locked from forgot-password |
+| PATCH  | `/api/admin/users/:id/profile`      | ✅    | Partially update any user's profile fields    |
+| POST   | `/api/admin/users/:id/experience`   | ✅    | Add a new professional experience for a user  |
 | PUT    | `/api/admin/users/:id/experience/:expId` | ✅    | Update a user's professional experience       |
 | DELETE | `/api/admin/users/:id/experience/:expId` | ✅    | Delete a user's professional experience       |
 
 **GET `/api/admin/users` query params:**
 
-| Param    | Type   | Keterangan                                     |
-| -------- | ------ | ---------------------------------------------- |
-| `page`   | int    | Halaman (default: 1)                           |
-| `limit`  | int    | Jumlah per halaman (default: 20, max: 100)     |
-| `role`   | string | Filter by role: `alumni`, `student`, `partner` |
-| `search` | string | Cari by nama atau email (case-insensitive)     |
+| Param | Type | Keterangan |
+|---|---|---|
+| `page` | int | Halaman (default: 1) |
+| `limit` | int | Jumlah per halaman (default: 20, max: 100) |
+| `role` | string | Filter by role: `alumni`, `student`, `partner` |
+| `search` | string | Cari by nama atau email (case-insensitive) |
 
 Contoh: `?page=1&limit=20&role=alumni&search=andry`
 
@@ -2029,14 +2118,14 @@ Allows an admin to partially update any user's profile. Only the fields included
 
 ```json
 {
-  "bio": "Updated bio text",
-  "skills": "Python, SQL, Machine Learning",
-  "interests": "Data Science, AI Research, Mentoring",
-  "career_interests": "Data Scientist, AI Engineer",
-  "position": "Data Analyst",
-  "industry_name": "Banking",
-  "industry_type": "B2B",
-  "mentor_quota": 3,
+  "bio":               "Updated bio text",
+  "skills":            "Python, SQL, Machine Learning",
+  "interests":         "Data Science, AI Research, Mentoring",
+  "career_interests":  "Data Scientist, AI Engineer",
+  "position":          "Data Analyst",
+  "industry_name":     "Banking",
+  "industry_type":     "B2B",
+  "mentor_quota":      3,
   "mentor_description": "Ready to guide students in data and analytics"
 }
 ```
@@ -2069,12 +2158,11 @@ Allows an admin to add a new professional experience for a user.
   "company_name": "Google",
   "position": "Software Engineer",
   "start_year": 2020,
-  "end_year": 2023,
+  "end_year": 2023, 
   "description": "Developed backend systems in Go."
 }
 ```
-
-_Note: `end_year` and `description` are optional. Omit `end_year` or set to `null` if the user is currently working there._
+*Note: `end_year` and `description` are optional. Omit `end_year` or set to `null` if the user is currently working there.*
 
 **Response `201` Created:**
 
@@ -2132,17 +2220,16 @@ Allows an admin to delete a specific user experience.
 
 Endpoint khusus admin untuk mengevaluasi performa sistem rekomendasi Content-Based Filtering menggunakan metrik **MAP (Mean Average Precision)**. Ground truth diambil dari data `mentor_requests` aktual — setiap mentor yang pernah di-request oleh mahasiswa dianggap sebagai mentor yang relevan.
 
-| Method | Endpoint                             | Auth  | Description                                                        |
-| ------ | ------------------------------------ | ----- | ------------------------------------------------------------------ |
-| GET    | `/api/admin/evaluation/cbf`          | admin | Hitung MAP untuk sistem rekomendasi CBF                            |
-| GET    | `/api/admin/evaluation/cbf-no-lemma` | admin | Hitung MAP untuk sistem rekomendasi CBF tanpa Bilingual Lemmatizer |
+| Method | Endpoint                      | Auth  | Description                              |
+| ------ | ----------------------------- | ----- | ---------------------------------------- |
+| GET    | `/api/admin/evaluation/cbf`   | admin | Hitung MAP untuk sistem rekomendasi CBF  |
 
 **Query Params:**
 
-| Param         | Type   | Default            | Keterangan                                   |
-| ------------- | ------ | ------------------ | -------------------------------------------- |
-| `top_n`       | int    | `10`               | Evaluasi top-N rekomendasi (maks 50)         |
-| `student_ids` | string | _(kosong = semua)_ | Filter mahasiswa tertentu, contoh: `5,12,18` |
+| Param | Type | Default | Keterangan |
+|---|---|---|---|
+| `top_n` | int | `10` | Evaluasi top-N rekomendasi (maks 50) |
+| `student_ids` | string | *(kosong = semua)* | Filter mahasiswa tertentu, contoh: `5,12,18` |
 
 Contoh: `?top_n=10&student_ids=5,12,18`
 
@@ -2158,7 +2245,7 @@ Contoh: `?top_n=10&student_ids=5,12,18`
     "map": 0.7222,
     "precision_at_1": 0.6667,
     "precision_at_3": 0.5556,
-    "precision_at_5": 0.4,
+    "precision_at_5": 0.4000,
     "recall_at_5": 0.6667,
     "ndcg_at_5": 0.7031,
     "per_student": [
@@ -2198,19 +2285,19 @@ Contoh: `?top_n=10&student_ids=5,12,18`
 
 **Penjelasan Field:**
 
-| Field                | Keterangan                                                                    |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `map`                | Mean Average Precision keseluruhan sistem                                     |
-| `precision_at_1/3/5` | Rata-rata presisi di posisi 1, 3, dan 5                                       |
-| `recall_at_5`        | Rata-rata Recall@5: proporsi mentor relevan yang berhasil ditemukan di top-5  |
-| `ndcg_at_5`          | Rata-rata NDCG@5: kualitas urutan hasil rekomendasi, mempertimbangkan posisi  |
-| `total_students`     | Jumlah mahasiswa yang punya riwayat request                                   |
-| `valid_test_cases`   | Mahasiswa yang diikutkan evaluasi (mentor relevannya ada di pool rekomendasi) |
-| `relevant_count`     | Jumlah mentor relevan di ground truth mahasiswa ini                           |
-| `relevant_in_pool`   | Dari `relevant_count`, berapa yang terdaftar sebagai mentor aktif             |
-| `found_in_top_n`     | Berapa mentor relevan yang muncul di top-N                                    |
-| `similarity_score`   | Skor cosine similarity CBF untuk mentor tersebut                              |
-| `is_relevant`        | `true` jika mentor ini ada di ground truth mahasiswa                          |
+| Field | Keterangan |
+|---|---|
+| `map` | Mean Average Precision keseluruhan sistem |
+| `precision_at_1/3/5` | Rata-rata presisi di posisi 1, 3, dan 5 |
+| `recall_at_5` | Rata-rata Recall@5: proporsi mentor relevan yang berhasil ditemukan di top-5 |
+| `ndcg_at_5` | Rata-rata NDCG@5: kualitas urutan hasil rekomendasi, mempertimbangkan posisi |
+| `total_students` | Jumlah mahasiswa yang punya riwayat request |
+| `valid_test_cases` | Mahasiswa yang diikutkan evaluasi (mentor relevannya ada di pool rekomendasi) |
+| `relevant_count` | Jumlah mentor relevan di ground truth mahasiswa ini |
+| `relevant_in_pool` | Dari `relevant_count`, berapa yang terdaftar sebagai mentor aktif |
+| `found_in_top_n` | Berapa mentor relevan yang muncul di top-N |
+| `similarity_score` | Skor cosine similarity CBF untuk mentor tersebut |
+| `is_relevant` | `true` jika mentor ini ada di ground truth mahasiswa |
 
 > **Catatan Akademis:** Ground truth diambil dari semua `mentor_requests` yang pernah dibuat mahasiswa (semua status). Mahasiswa yang mentor relevannya sudah tidak terdaftar aktif sebagai mentor akan dilewati (`valid_test_cases < total_students`).
 
@@ -2751,16 +2838,6 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
 | `q`   | Custom free-text query (e.g. `python machine learning cloud`) | Student's `skills + interests` from profile |
 | `top` | Number of results to return                                   | `10`                                        |
 
----
-
-#### GET `/api/mentors/recommend-no-lemma` — Auto Recommendations (No Bilingual Lemmatizer)
-
-> Sama seperti `/recommend` tetapi menonaktifkan Bilingual Lemmatizer (dictionary mapping & rules) pada pipeline pemrosesan teks. Berguna untuk membandingkan hasil rekomendasi secara langsung.
-
-**Query params & Response:** Sama seperti `/recommend`.
-
----
-
 **How it works:**
 
 1. Reads each mentor's `skills + interests + career_interests + mentor_bio + position + company + industry + experiences`
@@ -2792,7 +2869,7 @@ Returns the mentor's full profile including `User` and `Experiences`. Returns `4
         "text_similarity": 0.61
       },
       "mentor_quota": 3,
-      "similarity_score": 0.61
+      "similarity_score": 0.6100
     }
   ]
 }
@@ -3140,22 +3217,46 @@ Marks all messages **from `:userID` to the caller** as read.
 
 ### WebSocket — Real-time Messaging
 
+#### `POST /api/ws/ticket` — Issue Single-Use WebSocket Ticket
+
+**Auth required** (`student`, `alumni`, or `admin`).
+
+Issues a short-lived (**30-second**), single-use opaque ticket stored in Redis (or in-memory fallback) so browser clients never place JWTs in WebSocket query strings. Returns `Cache-Control: no-store`.
+
+**Response `200`:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "ticket": "e4a9f1c2...",
+    "ttl": 30
+  }
+}
+```
+
 #### `GET /api/ws` — Connect
 
-> Auth via query param (not header) because WebSocket upgrade is a GET request and browsers cannot set custom headers for it.
+> **Supported auth methods (before upgrade):**
+> 1. **Recommended for browsers:** `?ticket=<opaque>` from `POST /api/ws/ticket` (single-use, 30s TTL)
+> 2. **Non-browser clients:** `Authorization: Bearer <access_jwt>` header
+> 3. **Subprotocol fallback:** `Sec-WebSocket-Protocol: Bearer, <access_jwt>` (server echoes `Sec-WebSocket-Protocol: Bearer`)
+>
+> Passing `?token=<jwt>` in the query string is **explicitly rejected with `401 Unauthorized`** so JWTs are never leaked in server/proxy logs.
 
 ```
-ws://localhost:8080/api/ws?token=<jwt>
+ws://localhost:8080/api/ws?ticket=<opaque>
 ```
 
 **Connection flow:**
 
-1. Server validates JWT from `?token=` **before** the HTTP → WebSocket upgrade
-   - Missing or invalid token → `401 Unauthorized` HTTP response _(upgrade never attempted)_
-   - Role not `student` or `alumni` → `403 Forbidden` HTTP response _(upgrade never attempted)_
+1. Server validates the ticket (or Bearer JWT) **before** the HTTP → WebSocket upgrade
+   - Missing, invalid, expired, or reused ticket / `?token=` query param → `401 Unauthorized` HTTP response _(upgrade never attempted)_
+   - Role not `student`, `alumni`, or `admin` → `403 Forbidden` HTTP response _(upgrade never attempted)_
+   - Inactive user or mismatched `token_version` / `role` → `401 Unauthorized`
 2. Server upgrades the connection (`101 Switching Protocols`)
-3. Registers client in the Hub (one connection per user; existing connection is replaced)
-4. Keepalive starts: server sends a **Ping** frame every **30 s**; client must reply with a **Pong** within **60 s** or the connection is closed
+3. Registers client in the Hub (distributed across replicas via Redis Pub/Sub when `REDIS_URL` is configured; one active connection per user per replica)
+4. Keepalive starts: server sends a **Ping** frame every **30 s** (rechecking `IsActive`, `TokenVersion`, and `Role` on every ping and incoming message); client must reply with a **Pong** within **60 s** or the connection is closed
 5. Starts write pump (Hub → client) and read pump (client → Hub → DB → recipient)
 
 #### Client → Server (send message)
@@ -3167,7 +3268,6 @@ ws://localhost:8080/api/ws?token=<jwt>
   "reply_to_id": 14
 }
 ```
-
 > `reply_to_id` is optional.
 
 #### Server → Client (new message received)
@@ -3202,9 +3302,9 @@ ws://localhost:8080/api/ws?token=<jwt>
 
 | Cause                              | How it surfaces                                                                                         |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Missing token                      | `401 Unauthorized` HTTP response — before upgrade                                                       |
-| Invalid or expired token           | `401 Unauthorized` HTTP response — before upgrade                                                       |
-| Role not `student` or `alumni`     | `403 Forbidden` HTTP response — before upgrade                                                          |
+| Missing/expired/reused ticket or `?token=` | `401 Unauthorized` HTTP response — before upgrade                                               |
+| Invalid, expired, or revoked token | `401 Unauthorized` HTTP response — before upgrade                                                       |
+| Role not `student`, `alumni`, or `admin` | `403 Forbidden` HTTP response — before upgrade                                                    |
 | Not following recipient            | `{"type":"error","message":"anda harus mengikuti pengguna ini sebelum mengirim pesan"}` WebSocket frame |
 | Missing `receiver_id` or `content` | `{"type":"error","message":"receiver_id dan content wajib diisi"}` WebSocket frame                      |
 | Invalid JSON payload               | `{"type":"error","message":"format pesan tidak valid"}` WebSocket frame                                 |
@@ -3226,84 +3326,96 @@ ws://localhost:8080/api/ws?token=<jwt>
 // lib/chatSocket.js
 //
 // Wraps the native WebSocket API with:
-//   • JWT auth via ?token= query param (no custom headers needed)
+//   • Single-use opaque ticket auth via POST /api/ws/ticket -> ?ticket=
 //   • JSON message framing matching the server envelope
 //   • Automatic reconnect with exponential back-off (up to MAX_RETRIES)
 
-const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080'
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+const WS_BASE_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:8080";
 
-const MAX_RETRIES = 5
-const BASE_DELAY_MS = 1_000 // first reconnect delay; doubles each attempt
+const MAX_RETRIES = 5;
+const BASE_DELAY_MS = 1_000; // first reconnect delay; doubles each attempt
 
 export class ChatSocket {
-  #ws = null
-  #token
-  #retries = 0
-  #reconnectTimer = null
-  #intentionallyClosed = false
+  #ws = null;
+  #token;
+  #retries = 0;
+  #reconnectTimer = null;
+  #intentionallyClosed = false;
 
   // ── Callbacks (assign before calling connect()) ───────────────────────────
   /** Called with the persisted Message object when a new message arrives. */
-  onMessage = null // (msg)   => void
+  onMessage = null; // (msg)   => void
   /** Called with the persisted Notification object when a notification arrives. */
-  onNotification = null // (notif) => void
+  onNotification = null; // (notif) => void
   /** Called with the server error string when an error frame arrives. */
-  onError = null // (text)  => void
+  onError = null; // (text)  => void
   /** Called whenever the connection status changes. */
-  onStatusChange = null // ('connecting'|'open'|'closed'|'error') => void
+  onStatusChange = null; // ('connecting'|'open'|'closed'|'error') => void
 
   constructor(token) {
-    this.#token = token
+    this.#token = token;
   }
 
   // ── Public API ────────────────────────────────────────────────────────────
 
-  connect() {
-    if (this.#ws?.readyState === WebSocket.OPEN) return
+  async connect() {
+    if (this.#ws?.readyState === WebSocket.OPEN) return;
 
-    this.#intentionallyClosed = false
-    this.#notify('connecting')
+    this.#intentionallyClosed = false;
+    this.#notify("connecting");
 
-    const url = `${WS_BASE_URL}/api/ws?token=${encodeURIComponent(this.#token)}`
-    this.#ws = new WebSocket(url)
+    const res = await fetch(`${API_BASE_URL}/api/ws/ticket`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.#token}` },
+    });
+    if (!res.ok) {
+      this.#notify("error");
+      return;
+    }
+    const { data } = await res.json();
+    const url = `${WS_BASE_URL}/api/ws?ticket=${encodeURIComponent(data.ticket)}`;
+    this.#ws = new WebSocket(url);
 
     this.#ws.onopen = () => {
-      this.#retries = 0
-      this.#notify('open')
-    }
+      this.#retries = 0;
+      this.#notify("open");
+    };
 
     this.#ws.onmessage = ({ data }) => {
-      let envelope
+      let envelope;
       try {
-        envelope = JSON.parse(data)
+        envelope = JSON.parse(data);
       } catch {
-        console.error('[ChatSocket] Unparseable frame:', data)
-        return
+        console.error("[ChatSocket] Unparseable frame:", data);
+        return;
       }
 
       switch (envelope.type) {
-        case 'message':
-          this.onMessage?.(envelope.data)
-          break
-        case 'notification':
-          this.onNotification?.(envelope.data)
-          break
-        case 'error':
-          this.onError?.(envelope.message)
-          break
+        case "message":
+          this.onMessage?.(envelope.data);
+          break;
+        case "notification":
+          this.onNotification?.(envelope.data);
+          break;
+        case "error":
+          this.onError?.(envelope.message);
+          break;
         default:
-          console.warn('[ChatSocket] Unknown envelope type:', envelope.type)
+          console.warn("[ChatSocket] Unknown envelope type:", envelope.type);
       }
-    }
+    };
 
     // onerror always fires before onclose — notify status but let onclose drive reconnect.
-    this.#ws.onerror = () => this.#notify('error')
+    this.#ws.onerror = () => this.#notify("error");
 
     this.#ws.onclose = ({ code, reason, wasClean }) => {
-      console.log(`[ChatSocket] Closed — code: ${code}, clean: ${wasClean}, reason: "${reason}"`)
-      this.#notify('closed')
-      if (!this.#intentionallyClosed) this.#scheduleReconnect()
-    }
+      console.log(
+        `[ChatSocket] Closed — code: ${code}, clean: ${wasClean}, reason: "${reason}"`,
+      );
+      this.#notify("closed");
+      if (!this.#intentionallyClosed) this.#scheduleReconnect();
+    };
   }
 
   /**
@@ -3313,41 +3425,41 @@ export class ChatSocket {
    */
   send(receiverId, content) {
     if (this.#ws?.readyState !== WebSocket.OPEN) {
-      console.warn('[ChatSocket] Cannot send — socket is not open')
-      return
+      console.warn("[ChatSocket] Cannot send — socket is not open");
+      return;
     }
-    this.#ws.send(JSON.stringify({ receiver_id: receiverId, content }))
+    this.#ws.send(JSON.stringify({ receiver_id: receiverId, content }));
   }
 
   /** Permanently close the connection (no automatic reconnect). */
   disconnect() {
-    this.#intentionallyClosed = true
-    clearTimeout(this.#reconnectTimer)
-    this.#ws?.close()
-    this.#ws = null
+    this.#intentionallyClosed = true;
+    clearTimeout(this.#reconnectTimer);
+    this.#ws?.close();
+    this.#ws = null;
   }
 
   get isConnected() {
-    return this.#ws?.readyState === WebSocket.OPEN
+    return this.#ws?.readyState === WebSocket.OPEN;
   }
 
   // ── Private helpers ───────────────────────────────────────────────────────
 
   #scheduleReconnect() {
     if (this.#retries >= MAX_RETRIES) {
-      console.error('[ChatSocket] Max reconnect attempts reached — giving up')
-      return
+      console.error("[ChatSocket] Max reconnect attempts reached — giving up");
+      return;
     }
-    const delay = BASE_DELAY_MS * 2 ** this.#retries
-    this.#retries++
+    const delay = BASE_DELAY_MS * 2 ** this.#retries;
+    this.#retries++;
     console.log(
       `[ChatSocket] Reconnecting in ${delay} ms (attempt ${this.#retries}/${MAX_RETRIES})`,
-    )
-    this.#reconnectTimer = setTimeout(() => this.connect(), delay)
+    );
+    this.#reconnectTimer = setTimeout(() => this.connect(), delay);
   }
 
   #notify(status) {
-    this.onStatusChange?.(status)
+    this.onStatusChange?.(status);
   }
 }
 ```
@@ -3362,8 +3474,8 @@ export class ChatSocket {
 // Manages a single shared WebSocket connection for the logged-in user.
 // Pass `token = null` (e.g. when the user is not authenticated) to skip connecting.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChatSocket } from '../lib/chatSocket'
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChatSocket } from "../lib/chatSocket";
 
 /**
  * @param {string|null} token  JWT obtained after login.
@@ -3375,56 +3487,56 @@ import { ChatSocket } from '../lib/chatSocket'
  * }}
  */
 export function useChat(token) {
-  const socketRef = useRef(null)
-  const [messages, setMessages] = useState([])
-  const [connectionStatus, setStatus] = useState('closed')
+  const socketRef = useRef(null);
+  const [messages, setMessages] = useState([]);
+  const [connectionStatus, setStatus] = useState("closed");
 
   useEffect(() => {
-    if (!token) return
+    if (!token) return;
 
-    const socket = new ChatSocket(token)
-    socketRef.current = socket
+    const socket = new ChatSocket(token);
+    socketRef.current = socket;
 
     // Append every incoming message to local state.
     // Filter by partner in the component that renders the conversation.
     socket.onMessage = (msg) => {
       setMessages((prev) => {
         // Avoid duplicate echo frames (sender receives its own message back)
-        const exists = prev.some((m) => m.ID === msg.ID)
-        return exists ? prev : [...prev, msg]
-      })
-    }
+        const exists = prev.some((m) => m.ID === msg.ID);
+        return exists ? prev : [...prev, msg];
+      });
+    };
 
     // Route notifications to your global notification store / toast system.
     socket.onNotification = (notif) => {
-      console.log('[useChat] notification:', notif)
+      console.log("[useChat] notification:", notif);
       // e.g. notificationStore.add(notif);
-    }
+    };
 
     socket.onError = (errMsg) => {
-      console.error('[useChat] server error:', errMsg)
-    }
+      console.error("[useChat] server error:", errMsg);
+    };
 
-    socket.onStatusChange = setStatus
+    socket.onStatusChange = setStatus;
 
-    socket.connect()
+    socket.connect();
 
     return () => {
-      socket.disconnect()
-      socketRef.current = null
-    }
-  }, [token]) // reconnects automatically if the token changes (e.g. after refresh)
+      socket.disconnect();
+      socketRef.current = null;
+    };
+  }, [token]); // reconnects automatically if the token changes (e.g. after refresh)
 
   const send = useCallback((receiverId, content) => {
-    socketRef.current?.send(receiverId, content)
-  }, [])
+    socketRef.current?.send(receiverId, content);
+  }, []);
 
   return {
     messages,
     send,
-    isConnected: connectionStatus === 'open',
+    isConnected: connectionStatus === "open",
     connectionStatus,
-  }
+  };
 }
 ```
 
@@ -3438,38 +3550,38 @@ export function useChat(token) {
 // Renders a conversation with a single partner and lets the user send messages.
 // Assumes useAuthStore exposes the raw JWT string as `token`.
 
-import { useState } from 'react'
-import { useChat } from '../hooks/useChat'
-import { useAuthStore } from '../stores/authStore' // adjust to your auth solution
+import { useState } from "react";
+import { useChat } from "../hooks/useChat";
+import { useAuthStore } from "../stores/authStore"; // adjust to your auth solution
 
 /**
  * @param {{ partnerId: number }} props
  */
 export function ChatWindow({ partnerId }) {
-  const token = useAuthStore((s) => s.token)
-  const { messages, send, isConnected, connectionStatus } = useChat(token)
-  const [draft, setDraft] = useState('')
+  const token = useAuthStore((s) => s.token);
+  const { messages, send, isConnected, connectionStatus } = useChat(token);
+  const [draft, setDraft] = useState("");
 
   // Show only messages that belong to this conversation
   const conversation = messages.filter(
     (m) => m.SenderID === partnerId || m.ReceiverID === partnerId,
-  )
+  );
 
   const handleSend = () => {
-    const text = draft.trim()
-    if (!text || !isConnected) return
-    send(partnerId, text)
-    setDraft('')
-  }
+    const text = draft.trim();
+    if (!text || !isConnected) return;
+    send(partnerId, text);
+    setDraft("");
+  };
 
   return (
     <div className="chat-window">
       {/* ── Connection status badge ── */}
       <div className={`status status--${connectionStatus}`}>
-        {connectionStatus === 'open' && '🟢 Connected'}
-        {connectionStatus === 'connecting' && '🟡 Connecting…'}
-        {connectionStatus === 'closed' && '🔴 Disconnected'}
-        {connectionStatus === 'error' && '🔴 Connection error'}
+        {connectionStatus === "open" && "🟢 Connected"}
+        {connectionStatus === "connecting" && "🟡 Connecting…"}
+        {connectionStatus === "closed" && "🔴 Disconnected"}
+        {connectionStatus === "error" && "🔴 Connection error"}
       </div>
 
       {/* ── Message list ── */}
@@ -3477,10 +3589,16 @@ export function ChatWindow({ partnerId }) {
         {conversation.map((m) => (
           <li
             key={m.ID}
-            className={m.SenderID === partnerId ? 'message--incoming' : 'message--outgoing'}
+            className={
+              m.SenderID === partnerId
+                ? "message--incoming"
+                : "message--outgoing"
+            }
           >
             <span className="message__content">{m.Content}</span>
-            <span className="message__time">{new Date(m.CreatedAt).toLocaleTimeString()}</span>
+            <span className="message__time">
+              {new Date(m.CreatedAt).toLocaleTimeString()}
+            </span>
           </li>
         ))}
       </ul>
@@ -3490,8 +3608,8 @@ export function ChatWindow({ partnerId }) {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-          placeholder={isConnected ? 'Ketik pesan…' : 'Menghubungkan…'}
+          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+          placeholder={isConnected ? "Ketik pesan…" : "Menghubungkan…"}
           disabled={!isConnected}
         />
         <button onClick={handleSend} disabled={!isConnected || !draft.trim()}>
@@ -3499,7 +3617,7 @@ export function ChatWindow({ partnerId }) {
         </button>
       </div>
     </div>
-  )
+  );
 }
 ```
 
@@ -3685,15 +3803,15 @@ Returns a concise summary of platform-wide engagement counters.
 }
 ```
 
-| Field               | Description                             |
-| ------------------- | --------------------------------------- |
-| `total_users`       | Total registered user accounts          |
-| `total_posts`       | Total feed posts                        |
-| `total_groups`      | Total groups                            |
-| `total_events`      | Total events                            |
-| `total_jobs`        | Total job postings                      |
-| `total_reactions`   | Total reactions across all content      |
-| `total_comments`    | Total comments across all content       |
+| Field | Description |
+|---|---|
+| `total_users` | Total registered user accounts |
+| `total_posts` | Total feed posts |
+| `total_groups` | Total groups |
+| `total_events` | Total events |
+| `total_jobs` | Total job postings |
+| `total_reactions` | Total reactions across all content |
+| `total_comments` | Total comments across all content |
 | `new_users_last_7d` | Users who registered in the last 7 days |
 
 ---
@@ -3706,9 +3824,9 @@ Returns a time-series of daily engagement metrics read from pre-aggregated daily
 
 **Query Parameters:**
 
-| Parameter | Type    | Default | Max   | Description                             |
-| --------- | ------- | ------- | ----- | --------------------------------------- |
-| `days`    | integer | `30`    | `365` | Number of past calendar days to include |
+| Parameter | Type | Default | Max | Description |
+|---|---|---|---|---|
+| `days` | integer | `30` | `365` | Number of past calendar days to include |
 
 **Example:** `GET /api/admin/analytics/trends?days=7`
 
@@ -3739,13 +3857,13 @@ Returns a time-series of daily engagement metrics read from pre-aggregated daily
 }
 ```
 
-| Field          | Description                                                           |
-| -------------- | --------------------------------------------------------------------- |
-| `date`         | Calendar date (`YYYY-MM-DD`, UTC)                                     |
-| `active_users` | Distinct users who viewed any content page that day                   |
-| `new_users`    | Users whose account was created on that day                           |
-| `post_views`   | Total post detail page views that day (after cooldown deduplication)  |
-| `group_views`  | Total group detail page views that day (after cooldown deduplication) |
+| Field | Description |
+|---|---|
+| `date` | Calendar date (`YYYY-MM-DD`, UTC) |
+| `active_users` | Distinct users who viewed any content page that day |
+| `new_users` | Users whose account was created on that day |
+| `post_views` | Total post detail page views that day (after cooldown deduplication) |
+| `group_views` | Total group detail page views that day (after cooldown deduplication) |
 
 > **Note:** Days with no recorded activity (before the analytics feature was enabled, or when the scheduler had not yet run) will **not** appear in the array. The frontend should fill missing dates with zeros when rendering charts.
 
@@ -3759,11 +3877,11 @@ Returns the most-viewed content items within a time window, ranked by view count
 
 **Query Parameters:**
 
-| Parameter | Type    | Default | Allowed values  | Description                       |
-| --------- | ------- | ------- | --------------- | --------------------------------- |
-| `type`    | string  | `post`  | `post`, `group` | Content type to rank              |
-| `days`    | integer | `7`     | `1`–`365`       | Look-back window in days          |
-| `limit`   | integer | `10`    | `1`–`50`        | Maximum number of items to return |
+| Parameter | Type | Default | Allowed values | Description |
+|---|---|---|---|---|
+| `type` | string | `post` | `post`, `group` | Content type to rank |
+| `days` | integer | `7` | `1`–`365` | Look-back window in days |
+| `limit` | integer | `10` | `1`–`50` | Maximum number of items to return |
 
 **Example:** `GET /api/admin/analytics/top-content?type=post&days=7&limit=5`
 
@@ -3785,17 +3903,17 @@ Returns the most-viewed content items within a time window, ranked by view count
 }
 ```
 
-| Field        | Description                                                      |
-| ------------ | ---------------------------------------------------------------- |
-| `target_id`  | ID of the content item (post ID or group ID depending on `type`) |
-| `view_count` | Number of deduplicated view events in the requested window       |
+| Field | Description |
+|---|---|
+| `target_id` | ID of the content item (post ID or group ID depending on `type`) |
+| `view_count` | Number of deduplicated view events in the requested window |
 
 **Error cases:**
 
-| Status | Reason                             |
-| ------ | ---------------------------------- |
-| `401`  | Not authenticated                  |
-| `403`  | Authenticated user is not an admin |
+| Status | Reason |
+|---|---|
+| `401` | Not authenticated |
+| `403` | Authenticated user is not an admin |
 
 ---
 
@@ -3807,11 +3925,11 @@ Returns the most-viewed content items within a time window, ranked by view count
 
 **Query params:**
 
-| Param        | Description                                                         | Default          |
-| ------------ | ------------------------------------------------------------------- | ---------------- |
-| `student_id` | ID User mahasiswa yang ingin dicari kecocokannya (wajib)            | -                |
-| `mentor_id`  | ID User mentor target yang ingin dibandingkan (wajib)               | -                |
-| `q`          | Kueri pencarian kustom (jika diisi, meng-override profil mahasiswa) | profil mahasiswa |
+| Param | Description | Default |
+|---|---|---|
+| `student_id` | ID User mahasiswa yang ingin dicari kecocokannya (wajib) | - |
+| `mentor_id` | ID User mentor target yang ingin dibandingkan (wajib) | - |
+| `q` | Kueri pencarian kustom (jika diisi, meng-override profil mahasiswa) | profil mahasiswa |
 
 **Response `200`:**
 
@@ -3827,11 +3945,21 @@ Returns the most-viewed content items within a time window, ranked by view count
     "mentor_name": "Andry Syva Maldini",
     "mentor_text": "Experienced in handling large-scale datasets, predictive modeling...",
     "mentor_tokens": ["experience", "handle", "large", "scale", "dataset"],
-    "query_tf": [{ "term": "python", "count": 2, "total": 15, "tf": 0.1333 }],
-    "mentor_tf": [{ "term": "python", "count": 1, "total": 45, "tf": 0.0222 }],
-    "idf": [{ "term": "python", "doc_freq": 10, "total": 42, "idf": 2.358 }],
-    "query_vector": [{ "term": "python", "tf_idf": 0.3144, "normalized": 0.412 }],
-    "mentor_vector": [{ "term": "python", "tf_idf": 0.0523, "normalized": 0.089 }],
+    "query_tf": [
+      { "term": "python", "count": 2, "total": 15, "tf": 0.1333 }
+    ],
+    "mentor_tf": [
+      { "term": "python", "count": 1, "total": 45, "tf": 0.0222 }
+    ],
+    "idf": [
+      { "term": "python", "doc_freq": 10, "total": 42, "idf": 2.358 }
+    ],
+    "query_vector": [
+      { "term": "python", "tf_idf": 0.3144, "normalized": 0.412 }
+    ],
+    "mentor_vector": [
+      { "term": "python", "tf_idf": 0.0523, "normalized": 0.089 }
+    ],
     "matching_terms": [
       {
         "term": "python",
@@ -3850,12 +3978,16 @@ Returns the most-viewed content items within a time window, ranked by view count
 
 ## Cloudinary Upload Reference
 
-Every file field is **optional** — omit to skip upload. Accepted formats: `jpg` · `jpeg` · `png` · `webp`
+Every file field is **optional** — omit to skip upload. Files are validated pre-upload via magic-byte MIME sniffing:
+
+- **Images:** `image/jpeg`, `image/png`, `image/webp` — max **5 MB** (`400 Bad Request` on invalid MIME/size)
+- **Raw / Resume:** `application/pdf`, images, `doc`, `docx`, `zip` — max **10 MB** (`400 Bad Request` on invalid MIME/size)
+- **Global HTTP body limit:** **10 MB** (`413 Payload Too Large`)
 
 | Module           | Form field                           | Cloudinary folder                 | Endpoint                            |
 | ---------------- | ------------------------------------ | --------------------------------- | ----------------------------------- |
 | Profile picture  | `picture`                            | `alumni-platform/profiles`        | POST/PUT `/api/profile`             |
-| Feed post image  | `image`                              | `alumni-platform/feed`            | POST/PUT `/api/feed`                |
+| Feed post image  | `images` (array) or `image` (single) | `alumni-platform/feed`            | POST/PUT `/api/feed`                |
 | Group banner     | `banner`                             | `alumni-platform/groups/banners`  | POST/PUT `/api/groups`              |
 | Group article    | `medias` (array) or `media` (single) | `alumni-platform/groups/articles` | POST/PUT `/api/groups/articles/:id` |
 | Portfolio item   | `media`                              | `alumni-platform/portfolio`       | POST/PUT `/api/portfolio`           |
@@ -3867,29 +3999,45 @@ Every file field is **optional** — omit to skip upload. Accepted formats: `jpg
 
 ## HTTP Status Codes
 
-| Code | Meaning                                                         |
-| ---- | --------------------------------------------------------------- |
-| 200  | Success (read, update, delete)                                  |
-| 201  | Created (new resource created)                                  |
-| 400  | Bad request (validation failed, duplicate, business rule error) |
-| 401  | Unauthorized (missing or invalid token)                         |
-| 403  | Forbidden (authenticated but insufficient role/ownership)       |
-| 404  | Not found                                                       |
-| 500  | Internal server error                                           |
+| Code | Machine `code`        | Meaning                                                                  |
+| ---- | --------------------- | ------------------------------------------------------------------------ |
+| 200  | —                     | Success (read, update, delete)                                           |
+| 201  | —                     | Created (new resource created)                                           |
+| 400  | `BAD_REQUEST`         | Bad request (validation failed, business rule error, invalid file upload) |
+| 401  | `UNAUTHORIZED`        | Unauthorized (missing, invalid, expired, or revoked token/ticket)        |
+| 403  | `FORBIDDEN`           | Forbidden (authenticated but insufficient role/ownership)                |
+| 404  | `NOT_FOUND`           | Not found                                                                |
+| 409  | `CONFLICT`            | Conflict (duplicate email, follow, etc.)                                 |
+| 413  | `PAYLOAD_TOO_LARGE`   | Request body exceeds 10 MB limit                                         |
+| 429  | `TOO_MANY_REQUESTS`   | Rate limit exceeded (`/api/auth/*`) or forgot-password lockout           |
+| 500  | `INTERNAL_ERROR`      | Internal server error                                                    |
+| 503  | `SERVICE_UNAVAILABLE` | Service not ready (`/ready` check failed)                                |
 
 ---
 
-## CORS
+## CORS & Security Headers
 
-CORS is enabled globally. Configure allowed origins via `.env`:
+CORS is enabled globally with `AllowCredentials: true` so the `HttpOnly` `refresh_token` cookie works cross-origin. **Always set explicit origins** (do not use `*` when sending cookies):
 
 ```env
-# Development (allow all)
-CORS_ALLOWED_ORIGINS=*
+# Development
+CORS_ALLOWED_ORIGINS=http://localhost:5173
 
-# Production (restrict to your frontend domain)
+# Production (comma-separated frontend domains)
 CORS_ALLOWED_ORIGINS=https://yourapp.com,https://www.yourapp.com
 ```
 
 Allowed methods: `GET, POST, PUT, PATCH, DELETE, OPTIONS`  
-Allowed headers: `Origin, Content-Type, Accept, Authorization, Sec-WebSocket-Key, Sec-WebSocket-Version, Sec-WebSocket-Extensions, Connection, Upgrade`
+Allowed headers: `Origin, Content-Type, Accept, Authorization, Sec-WebSocket-Key, Sec-WebSocket-Version, Sec-WebSocket-Extensions, Sec-WebSocket-Protocol, Connection, Upgrade`
+
+All responses also include `X-Request-ID` and Helmet security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, plus `Strict-Transport-Security` when `APP_ENV=production`).
+
+---
+
+## Health, Readiness & Metrics
+
+| Method | Endpoint   | Auth                                      | Description                                                                 |
+| ------ | ---------- | ----------------------------------------- | --------------------------------------------------------------------------- |
+| GET    | `/health`  | No                                        | Liveness probe — returns `200` with `{"status":"ok"}`                       |
+| GET    | `/ready`   | No                                        | Readiness probe — checks PostgreSQL, `schema_migrations` version, and Redis (`200` or `503`) |
+| GET    | `/metrics` | Optional `Authorization: Bearer <METRICS_TOKEN>` | Prometheus exposition format (HTTP latency, WS connections, notification worker queue, DB pool) |

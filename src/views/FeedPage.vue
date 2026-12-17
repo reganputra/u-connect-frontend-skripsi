@@ -222,8 +222,8 @@ const filteredPosts = computed(() => {
   // Sort
   if (sortBy.value === 'popular') {
     posts = [...posts].sort((a, b) => {
-      const aScore = (a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)
-      const bScore = (b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)
+      const aScore = (a.reactionCount ?? a.reactions?.length ?? 0) + (a.voteCount ?? a.upvotes?.length ?? 0) + (a.commentCount || 0)
+      const bScore = (b.reactionCount ?? b.reactions?.length ?? 0) + (b.voteCount ?? b.upvotes?.length ?? 0) + (b.commentCount || 0)
       return bScore - aScore
     })
   } else if (sortBy.value === 'trending') {
@@ -232,9 +232,9 @@ const filteredPosts = computed(() => {
       const aAge = (now - new Date(a.createdAt)) / (1000 * 60 * 60)
       const bAge = (now - new Date(b.createdAt)) / (1000 * 60 * 60)
       const aScore =
-        ((a.reactions?.length || 0) + (a.upvotes?.length || 0) + (a.commentCount || 0)) / (aAge + 1)
+        ((a.reactionCount ?? a.reactions?.length ?? 0) + (a.voteCount ?? a.upvotes?.length ?? 0) + (a.commentCount || 0)) / (aAge + 1)
       const bScore =
-        ((b.reactions?.length || 0) + (b.upvotes?.length || 0) + (b.commentCount || 0)) / (bAge + 1)
+        ((b.reactionCount ?? b.reactions?.length ?? 0) + (b.voteCount ?? b.upvotes?.length ?? 0) + (b.commentCount || 0)) / (bAge + 1)
       return bScore - aScore
     })
   }

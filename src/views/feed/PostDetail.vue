@@ -21,7 +21,9 @@
 
     <!-- Comments Section -->
     <BaseCard>
-      <h2 class="text-lg font-semibold text-gray-900 mb-4">Comments ({{ comments.length }})</h2>
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">
+        Comments ({{ post.commentCount ?? comments.length }})
+      </h2>
 
       <!-- Add Comment -->
       <div class="mb-6">
@@ -69,6 +71,15 @@
         <div v-if="comments.length === 0" class="text-center py-8 text-gray-500">
           <p>No comments yet. Be the first to comment!</p>
         </div>
+        <div v-if="post.commentPagination?.has_next" class="pt-2 text-center">
+          <BaseButton
+            variant="secondary"
+            :loading="isLoadingMoreComments"
+            @click="handleLoadMoreComments"
+          >
+            Load more comments
+          </BaseButton>
+        </div>
       </div>
     </BaseCard>
   </div>
@@ -97,6 +108,7 @@ const authStore = useAuthStore()
 const post = computed(() => postsStore.posts.find((p) => p.id === parseInt(route.params.postId)))
 const newComment = ref('')
 const isCommenting = ref(false)
+const isLoadingMoreComments = ref(false)
 
 const comments = computed(() => {
   if (!post.value) return []
@@ -115,6 +127,20 @@ const handleAddComment = async () => {
     newComment.value = ''
   } finally {
     isCommenting.value = false
+  }
+}
+
+const handleLoadMoreComments = async () => {
+  if (!post.value?.commentPagination?.has_next || isLoadingMoreComments.value) return
+  isLoadingMoreComments.value = true
+  try {
+    await postsStore.getPostById(post.value.id, {
+      commentPage: (post.value.commentPagination.page || 1) + 1,
+      commentLimit: post.value.commentPagination.limit || 20,
+      appendComments: true,
+    })
+  } finally {
+    isLoadingMoreComments.value = false
   }
 }
 

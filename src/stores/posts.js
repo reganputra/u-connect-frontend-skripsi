@@ -106,21 +106,26 @@ export const usePostsStore = defineStore('posts', () => {
       })(),
       viewCount: p.ViewCount || p.view_count || 0,
       commentCount:
-        p.CommentCount ||
-        p.comment_count ||
+        p.CommentCount ??
+        p.comment_count ??
         (p.Comments || p.comments ? (p.Comments || p.comments).length : 0),
       reactionCount:
-        p.ReactionCount ||
-        p.reaction_count ||
+        p.ReactionCount ??
+        p.reaction_count ??
         (p.Reactions || p.reactions ? (p.Reactions || p.reactions).length : 0),
       voteCount:
-        p.VoteCount !== undefined
-          ? p.VoteCount
-          : p.vote_count !== undefined
-            ? p.vote_count
-            : p.Votes || p.votes
-              ? (p.Votes || p.votes).reduce((acc, v) => acc + (v.Value || v.value || 0), 0)
-              : 0,
+        p.vote_score !== undefined
+          ? p.vote_score
+          : p.VoteScore !== undefined
+            ? p.VoteScore
+            : p.VoteCount !== undefined
+              ? p.VoteCount
+              : p.vote_count !== undefined
+                ? p.vote_count
+                : p.Votes || p.votes
+                  ? (p.Votes || p.votes).reduce((acc, v) => acc + (v.Value || v.value || 0), 0)
+                  : 0,
+      commentPagination: p.comment_pagination || p.CommentPagination || null,
       reactions: (p.Reactions || p.reactions || []).map((r) => ({
         id: r.ID || r.id,
         userId: r.UserID || r.user_id,
@@ -140,7 +145,7 @@ export const usePostsStore = defineStore('posts', () => {
 
   const allPosts = computed(() => posts.value)
 
-  const fetchFeed = async (page = 1, limit = 10) => {
+  const fetchFeed = async (page = 1, limit = 20) => {
     try {
       const res = await apiFetch(`/api/feed?page=${page}&limit=${limit}`)
       const rawData =
@@ -175,13 +180,22 @@ export const usePostsStore = defineStore('posts', () => {
     }
   }
 
-  const getPostById = async (id) => {
+  const getPostById = async (id, { commentPage = 1, commentLimit = 20, appendComments = false } = {}) => {
     try {
-      const res = await apiFetch(`/api/feed/${id}`)
+      const params = new URLSearchParams({
+        comment_page: String(commentPage),
+        comment_limit: String(commentLimit),
+      })
+      const res = await apiFetch(`/api/feed/${id}?${params.toString()}`)
       const mapped = mapPost(res?.data)
       if (mapped) {
         const idx = posts.value.findIndex((p) => p.id === id)
         if (idx !== -1) {
+          if (appendComments && posts.value[idx].comments?.length) {
+            const existingIds = new Set(posts.value[idx].comments.map((c) => c.id))
+            const nextComments = mapped.comments.filter((c) => !existingIds.has(c.id))
+            mapped.comments = [...posts.value[idx].comments, ...nextComments]
+          }
           posts.value[idx] = mapped
         } else {
           posts.value.push(mapped)

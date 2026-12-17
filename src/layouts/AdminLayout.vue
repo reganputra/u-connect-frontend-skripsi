@@ -125,6 +125,22 @@
             Log Aktivitas
           </router-link>
 
+          <router-link
+            to="/admin/announcements"
+            active-class="bg-purple-50 text-purple-700"
+            class="flex items-center gap-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A2.501 2.501 0 013 11.2V8.8C3 7.475 4.075 6.4 5.4 6.4h.6"
+              />
+            </svg>
+            Pengumuman
+          </router-link>
+
           <!-- Mentoring tab hidden for now -->
           <!-- <router-link
             to="/admin/mentoring"
