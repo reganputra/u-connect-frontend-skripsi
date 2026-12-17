@@ -1,5 +1,7 @@
 <template>
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+  <div class="sticky top-0 z-40">
+    <AnnouncementBanner />
+    <header class="bg-white border-b border-gray-200">
     <div class="container-custom">
       <div class="flex items-center justify-between h-16">
         <!-- Logo -->
@@ -268,6 +270,7 @@
       </Transition>
     </div>
   </header>
+  </div>
 </template>
 
 <script setup>
@@ -275,6 +278,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
+import AnnouncementBanner from '@/components/common/AnnouncementBanner.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
