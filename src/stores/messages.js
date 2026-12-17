@@ -3,10 +3,12 @@ import { ref } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useAuthStore } from '@/stores/auth'
 import { showAlert } from '@/utils/alert.js'
-
-const WS_BASE_URL = import.meta.env.VITE_WS_URL || 'wss://localhost:8080'
-const MAX_RETRIES = 5
-const BASE_DELAY_MS = 1_000
+import {
+  connectSharedSocket,
+  onSharedSocketMessage,
+  onSharedSocketStatus,
+  sendSharedMessage,
+} from '@/utils/ws'
 
 export const useMessagesStore = defineStore('messages', () => {
   const conversationList = ref([])
@@ -14,11 +16,9 @@ export const useMessagesStore = defineStore('messages', () => {
   const unreadCountTotal = ref(0)
   const activePartnerId = ref(null)
 
-  let ws = null
-  let retries = 0
-  let reconnectTimer = null
-  let intentionallyClosed = false
   let _onDisconnect = null
+  let unsubMessage = null
+  let unsubStatus = null
 
   // ── REST endpoints ──────────────────────────────────────────────────────
 
@@ -39,7 +39,8 @@ export const useMessagesStore = defineStore('messages', () => {
   const fetchConversationByID = async (partnerID, page = 1) => {
     try {
       const res = await apiFetch(`/api/messages/${partnerID}?page=${page}&limit=50`)
-      activeConversationHistory.value = res?.data?.messages ? res.data.messages.reverse() : []
+      const list = res?.data?.data || res?.data?.messages
+      activeConversationHistory.value = Array.isArray(list) ? [...list].reverse() : []
     } catch (e) {
       activeConversationHistory.value = []
     } finally {
@@ -59,32 +60,14 @@ export const useMessagesStore = defineStore('messages', () => {
     } catch (e) {}
   }
 
-  // ── WebSocket ────────────────────────────────────────────────────────────
+  // ── WebSocket (shared ticket-authenticated connection) ───────────────────
 
-  const _scheduleReconnect = () => {
-    if (intentionallyClosed || retries >= MAX_RETRIES) {
-      if (retries >= MAX_RETRIES && _onDisconnect) _onDisconnect()
-      return
-    }
-    const delay = BASE_DELAY_MS * Math.pow(2, retries)
-    retries++
-    reconnectTimer = setTimeout(() => _openSocket(), delay)
-  }
+  const initWebSocket = (onDisconnect) => {
+    _onDisconnect = onDisconnect ?? null
 
-  const _openSocket = () => {
-    const authStore = useAuthStore()
-    if (!authStore.token) return
-
-    const wsUrl = `${WS_BASE_URL}/api/ws?token=${encodeURIComponent(authStore.token)}`
-    ws = new WebSocket(wsUrl)
-
-    ws.onopen = () => {
-      retries = 0
-    }
-
-    ws.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data)
+    if (!unsubMessage) {
+      unsubMessage = onSharedSocketMessage((payload) => {
+        const authStore = useAuthStore()
         const authId = authStore.user?.id
 
         if (payload.type === 'message') {
@@ -94,9 +77,7 @@ export const useMessagesStore = defineStore('messages', () => {
             (msg.SenderID === authId && msg.ReceiverID === activePartnerId.value)
 
           if (isRelevant) {
-            // Check if this is a message sent by the current user (optimistic update)
             if (msg.SenderID === authId) {
-              // Find and replace the temporary optimistic message
               const tempIndex = activeConversationHistory.value.findIndex(
                 (m) => m.SenderID === authId && m.Content === msg.Content && m.ID !== msg.ID,
               )
@@ -118,44 +99,38 @@ export const useMessagesStore = defineStore('messages', () => {
         } else if (payload.type === 'error') {
           showAlert('Kesalahan Chat: ' + payload.message, 'Error')
         }
-      } catch (e) {}
+      })
     }
 
-    ws.onerror = () => {}
-
-    ws.onclose = ({ code, wasClean }) => {
-      if (code === 1008 || (code === 1000 && wasClean)) {
-        if (_onDisconnect) _onDisconnect()
-        return
-      }
-      _scheduleReconnect()
+    if (!unsubStatus) {
+      unsubStatus = onSharedSocketStatus((status) => {
+        if (status === 'max-retries' && _onDisconnect) {
+          _onDisconnect()
+        }
+      })
     }
-  }
 
-  const initWebSocket = (onDisconnect) => {
-    intentionallyClosed = false
-    retries = 0
-    clearTimeout(reconnectTimer)
-    _onDisconnect = onDisconnect ?? null
-    if (ws) ws.close()
-    _openSocket()
+    connectSharedSocket()
   }
 
   const disconnectWebSocket = () => {
-    intentionallyClosed = true
-    clearTimeout(reconnectTimer)
-    if (ws) {
-      ws.close()
-      ws = null
+    // Only detach chat listeners; keep shared socket alive for notifications until logout
+    _onDisconnect = null
+    if (unsubMessage) {
+      unsubMessage()
+      unsubMessage = null
+    }
+    if (unsubStatus) {
+      unsubStatus()
+      unsubStatus = null
     }
   }
 
   // Returns null on success, error string on failure
   const sendMessage = (receiverID, content, replyToId = null) => {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      const payload = { receiver_id: parseInt(receiverID), content }
-      if (replyToId) payload.reply_to_id = replyToId
-      ws.send(JSON.stringify(payload))
+    const payload = { receiver_id: parseInt(receiverID), content }
+    if (replyToId) payload.reply_to_id = replyToId
+    if (sendSharedMessage(payload)) {
       return null
     }
     return 'Koneksi WebSocket terputus — klik Sambungkan ulang untuk memulihkan koneksi.'

@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { apiFetch } from '@/utils/api'
 import { useNotificationsStore } from './notifications'
 import { extractField, normalizeUser } from '@/utils/normalizers'
+import { disconnectSharedSocket, reconnectSharedSocket } from '@/utils/ws'
 
 export const useAuthStore = defineStore('auth', () => {
   const getLocalUser = () => {
@@ -25,6 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await apiFetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         body: JSON.stringify(credentials),
       })
 
@@ -40,7 +42,7 @@ export const useAuthStore = defineStore('auth', () => {
 
         // Block deactivated accounts
         if (user.value?.isActive === false) {
-          logout()
+          await logout()
           const err = new Error(
             'Your account has been deactivated. Please contact the administrator.',
           )
@@ -100,21 +102,46 @@ export const useAuthStore = defineStore('auth', () => {
 
         const notifStore = useNotificationsStore()
         notifStore.fetchUnreadCount()
-        notifStore.initWebSocket(localStorage.getItem('token'))
+        notifStore.initWebSocket()
       }
     } catch (error) {
       console.warn('Session expired or invalid', error)
-      logout()
+      await logout({ skipRemote: true })
     }
   }
 
-  function logout() {
+  async function logout({ skipRemote = false } = {}) {
+    if (!skipRemote && token.value) {
+      try {
+        await apiFetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'include',
+        })
+      } catch {
+        // Always clear local session even if backend revocation fails
+      }
+    }
     user.value = null
     token.value = null
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     const notifStore = useNotificationsStore()
     notifStore.disconnectWebSocket()
+    disconnectSharedSocket()
+  }
+
+  // Keep reactive token and WebSocket in sync after automatic token refresh
+  if (typeof window !== 'undefined') {
+    window.addEventListener('auth:token-refreshed', (e) => {
+      token.value = e.detail?.token || localStorage.getItem('token')
+      reconnectSharedSocket()
+    })
+    window.addEventListener('auth:session-expired', () => {
+      logout({ skipRemote: true })
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+    })
   }
 
   function initAuth() {

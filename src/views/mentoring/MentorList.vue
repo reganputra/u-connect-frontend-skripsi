@@ -537,7 +537,6 @@ onMounted(async () => {
   await Promise.all([
     mentoringStore.fetchMyRequests(),
     fetchRecommendations(),
-    fetchRecommendationsNoLemma(),
     fetchAll(),
   ])
 })

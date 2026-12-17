@@ -154,6 +154,7 @@ const handleSubmit = async () => {
   try {
     const response = await apiFetch('/api/auth/change-password', {
       method: 'POST',
+      credentials: 'include',
       body: JSON.stringify({
         old_password: formData.value.oldPassword,
         new_password: formData.value.newPassword,
@@ -162,7 +163,8 @@ const handleSubmit = async () => {
     })
 
     if (response.success) {
-      successMessage.value = 'Password changed successfully!'
+      successMessage.value =
+        'Password changed successfully! All sessions were revoked — redirecting to login...'
 
       // Clear form
       formData.value = {
@@ -171,10 +173,9 @@ const handleSubmit = async () => {
         confirmPassword: '',
       }
 
-      // Emit success event after 2 seconds
       setTimeout(() => {
         emit('success')
-      }, 2000)
+      }, 1500)
     }
   } catch (error) {
     console.error('Password change failed:', error)
@@ -184,6 +185,8 @@ const handleSubmit = async () => {
         error.message || 'Invalid input. Please check your current password and try again.'
     } else if (error.status === 401) {
       errorMessage.value = 'Your session has expired. Please log in again.'
+    } else if (error.status === 429 || error.code === 'TOO_MANY_REQUESTS') {
+      errorMessage.value = 'Too many attempts. Please wait a moment and try again.'
     } else {
       errorMessage.value = 'An error occurred. Please try again later.'
     }

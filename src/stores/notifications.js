@@ -1,16 +1,24 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { API_BASE_URL, apiFetch } from '@/utils/api'
+import { apiFetch } from '@/utils/api'
+import {
+  connectSharedSocket,
+  isSharedSocketOpen,
+  onSharedSocketMessage,
+  onSharedSocketStatus,
+} from '@/utils/ws'
 
 export const useNotificationsStore = defineStore('notifications', () => {
   const notifications = ref([])
   const unreadCount = ref(0)
   const loading = ref(false)
-  const ws = ref(null)
   const pagination = ref({ total: 0, page: 1, limit: 20 })
 
   const activeToast = ref(null)
   let toastTimer = null
+  let unsubMessage = null
+  let unsubStatus = null
+  let pollTimer = null
 
   const hasMore = computed(() => {
     const { total, page, limit } = pagination.value
@@ -22,7 +30,8 @@ export const useNotificationsStore = defineStore('notifications', () => {
     try {
       const res = await apiFetch(`/api/notifications?page=${page}&limit=${limit}`)
       const data = res?.data
-      const dataArray = data?.notifications || (Array.isArray(data) ? data : [])
+      const dataArray =
+        data?.data || data?.notifications || (Array.isArray(data) ? data : [])
       if (page === 1) {
         notifications.value = dataArray
       } else {
@@ -42,7 +51,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
   async function fetchUnreadCount() {
     try {
-      const res = await apiFetch('/api/notifications/unread')
+      const res = await apiFetch('/api/notifications/unread-count')
       if (res?.data?.unread_count !== undefined) {
         unreadCount.value = res.data.unread_count
       }
@@ -51,40 +60,51 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
-  function initWebSocket(token) {
-    if (ws.value) return // already connected
+  function startFallbackPolling() {
+    if (pollTimer) return
+    pollTimer = setInterval(() => {
+      if (!isSharedSocketOpen() && localStorage.getItem('token')) {
+        fetchUnreadCount()
+      }
+    }, 60_000)
+  }
 
-    const wsUrl = API_BASE_URL.replace(/^http/, 'ws') + `/api/ws?token=${token}`
-    const socket = new WebSocket(wsUrl)
-
-    socket.onopen = () => {
-      console.log('WebSocket connected')
+  function stopFallbackPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer)
+      pollTimer = null
     }
+  }
 
-    socket.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data)
+  function initWebSocket() {
+    if (!unsubMessage) {
+      unsubMessage = onSharedSocketMessage((msg) => {
         if (msg.type === 'notification' && msg.data) {
           handleIncomingNotification(msg.data)
         }
-      } catch (err) {
-        console.error('Gagal mem-parsing pesan WS:', err)
-      }
+      })
     }
-
-    socket.onclose = () => {
-      console.log('WebSocket disconnected')
-      ws.value = null
-      // Optional: implement backoff reconnect logic if needed
+    if (!unsubStatus) {
+      unsubStatus = onSharedSocketStatus((status) => {
+        if (status === 'open') {
+          stopFallbackPolling()
+        } else if (status === 'closed' || status === 'max-retries') {
+          startFallbackPolling()
+        }
+      })
     }
-
-    ws.value = socket
+    connectSharedSocket()
   }
 
   function disconnectWebSocket() {
-    if (ws.value) {
-      ws.value.close()
-      ws.value = null
+    stopFallbackPolling()
+    if (unsubMessage) {
+      unsubMessage()
+      unsubMessage = null
+    }
+    if (unsubStatus) {
+      unsubStatus()
+      unsubStatus = null
     }
   }
 

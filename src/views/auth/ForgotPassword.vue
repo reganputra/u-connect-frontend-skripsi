@@ -254,9 +254,10 @@ const handleSubmit = async () => {
       } else {
         errorMessage.value = 'Input tidak valid. Silakan periksa semua kolom dan coba lagi.'
       }
-    } else if (error.status === 403) {
-      errorMessage.value =
-        'Akun telah dikunci karena terlalu banyak percobaan gagal. Silakan hubungi administrator.'
+    } else if (error.status === 429 || error.code === 'TOO_MANY_REQUESTS') {
+      const minutes =
+        typeof error.retryAfter === 'number' ? Math.ceil(error.retryAfter / 60) : 30
+      errorMessage.value = `Terlalu banyak percobaan gagal. Coba lagi dalam sekitar ${minutes} menit atau hubungi administrator.`
     } else {
       errorMessage.value = 'Terjadi kesalahan. Silakan coba lagi nanti.'
     }
