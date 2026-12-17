@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4"
-  >
+  <div class="min-h-[100dvh] bg-slate-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md">
       <div class="text-center mb-8">
         <img src="/logo-1.png" alt="U-Connect Logo" class="mx-auto w-16 h-16 object-contain mb-4" />

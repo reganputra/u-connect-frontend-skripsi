@@ -47,18 +47,22 @@
     <!-- Error -->
     <div
       v-if="adminStore.error"
-      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+      class="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2"
     >
-      ⚠️ {{ adminStore.error }}
+      <PhWarning class="w-4 h-4 shrink-0" weight="bold" />
+      <span>{{ adminStore.error }}</span>
     </div>
 
     <!-- Search Warning -->
     <div
       v-if="adminStore.error && adminStore.error.includes('column up.name does not exist')"
-      class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm"
+      class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm flex items-start gap-2"
     >
-      ⚠️ Fungsi pencarian sementara tidak tersedia karena masalah backend. Anda masih dapat
-      memfilter pengguna berdasarkan peran menggunakan dropdown di atas.
+      <PhWarning class="w-4 h-4 shrink-0 mt-0.5" weight="bold" />
+      <span>
+        Fungsi pencarian sementara tidak tersedia karena masalah backend. Anda masih dapat memfilter
+        pengguna berdasarkan peran menggunakan dropdown di atas.
+      </span>
     </div>
 
     <!-- Table -->
@@ -254,6 +258,7 @@ import { useAdminStore } from '@/stores/admin'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { showAlert } from '@/utils/alert.js'
+import { PhWarning } from '@phosphor-icons/vue'
 
 const adminStore = useAdminStore()
 const router = useRouter()

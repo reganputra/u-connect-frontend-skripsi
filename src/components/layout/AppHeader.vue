@@ -60,8 +60,8 @@
           <router-link
             v-if="authStore.isAdmin"
             to="/admin"
-            class="px-3 py-2 rounded-md text-sm font-medium text-purple-600 hover:bg-purple-50 transition-colors"
-            active-class="bg-purple-100"
+            class="px-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+            active-class="bg-blue-100 text-blue-700"
             >Admin</router-link
           >
         </nav>
@@ -70,6 +70,8 @@
         <div class="flex items-center gap-4">
           <!-- Mobile Menu Button -->
           <button
+            type="button"
+            aria-label="Menu navigasi"
             @click="showMobileMenu = !showMobileMenu"
             class="md:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
           >
@@ -99,6 +101,8 @@
 
           <!-- Notifications -->
           <button
+            type="button"
+            aria-label="Notifikasi"
             class="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
             @click="$router.push('/notifications')"
           >
@@ -124,18 +128,11 @@
               @click="showUserMenu = !showUserMenu"
               class="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <img
-                v-if="authStore.user?.photo || authStore.user?.picture"
+              <UserAvatar
                 :src="authStore.user?.photo || authStore.user?.picture"
-                class="w-8 h-8 rounded-full object-cover"
-                alt="Profile"
+                :name="authStore.user?.name || 'U'"
+                size="sm"
               />
-              <div
-                v-else
-                class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-medium"
-              >
-                {{ authStore.user?.name?.charAt(0) || 'U' }}
-              </div>
               <svg
                 class="w-4 h-4 text-gray-600"
                 fill="none"
@@ -279,6 +276,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 import AnnouncementBanner from '@/components/common/AnnouncementBanner.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()

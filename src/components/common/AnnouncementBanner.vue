@@ -34,6 +34,8 @@
         </a>
 
         <button
+          type="button"
+          aria-label="Tutup pengumuman"
           @click="onDismiss(activeBanner.id)"
           class="p-1 hover:bg-black/20 rounded-full transition-colors text-white/80 hover:text-white"
           title="Tutup Pengumuman"
@@ -60,12 +62,12 @@ const activeBanner = computed(() => {
 const getPriorityBg = (priority) => {
   switch (priority) {
     case 'urgent':
-      return 'bg-gradient-to-r from-red-600 via-rose-600 to-red-700'
+      return 'bg-red-600'
     case 'warning':
-      return 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600'
+      return 'bg-amber-600'
     case 'info':
     default:
-      return 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700'
+      return 'bg-blue-600'
   }
 }
 

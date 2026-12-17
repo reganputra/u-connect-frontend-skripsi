@@ -2,11 +2,11 @@
   <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 space-y-3">
     <!-- Row 1: Avatar + input trigger -->
     <div class="flex items-center gap-3">
-      <div
-        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 text-sm"
-      >
-        {{ authStore.user?.name?.charAt(0) || 'U' }}
-      </div>
+      <UserAvatar
+        :src="authStore.user?.photo || authStore.user?.picture"
+        :name="authStore.user?.name || 'U'"
+        size="md"
+      />
       <button
         @click="showModal = true"
         class="flex-1 text-left px-4 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-500 transition-colors"
@@ -45,11 +45,11 @@
     <div class="space-y-4">
       <!-- Author Info -->
       <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold"
-        >
-          {{ authStore.user?.name?.charAt(0) || 'U' }}
-        </div>
+        <UserAvatar
+          :src="authStore.user?.photo || authStore.user?.picture"
+          :name="authStore.user?.name || 'U'"
+          size="md"
+        />
         <div>
           <p class="font-medium text-gray-900">{{ authStore.user?.name }}</p>
           <p class="text-xs text-gray-500">Postingan publik</p>
@@ -151,6 +151,7 @@ import { usePostsStore } from '@/stores/posts'
 import { useCategoriesStore } from '@/stores/categories'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 import ImageCropper from '@/components/ui/ImageCropper.vue'
 
 const authStore = useAuthStore()
