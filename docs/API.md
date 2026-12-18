@@ -21,12 +21,13 @@ Request body must include `Content-Type: application/json` for JSON endpoints or
 - [Jobs](#jobs)
 - [Content Reporting](#content-reporting)
 - [Notifications](#notifications)
+- [Announcements & Broadcasts](#announcements--broadcasts)
 - [Categories](#categories)
 - [Mentoring Module](#mentoring-module)
 - [Message Module](#message-module)
 - [Follow Module](#follow-module)
 - [Engagement Analytics (Admin)](#engagement-analytics-admin)
-- [Cloudinary Upload Reference](#cloudinary-upload-reference)
+- [Object Storage Upload Reference (Cloudflare R2)](#object-storage-upload-reference-cloudflare-r2)
 - [Health, Readiness & Metrics](#health-readiness--metrics)
 
 ---
@@ -1815,7 +1816,7 @@ Returns paginated jobs where `UserID` equals the authenticated user.
 
 ### GET `/api/jobs/:id/applicants` — Resume URL Contract
 
-- For Cloudinary-based resumes, `ResumeURL` is returned as a signed temporary download URL.
+- For R2-stored resumes, `ResumeURL` is returned as a 1-hour presigned download URL.
 - Signed URL validity is currently 1 hour from response time.
 - The URL may change on every request and should be opened immediately by frontend.
 - Frontend should not persist this signed URL for long-term reuse.
@@ -3976,15 +3977,15 @@ Returns the most-viewed content items within a time window, ranked by view count
 
 ---
 
-## Cloudinary Upload Reference
+## Object Storage Upload Reference (Cloudflare R2)
 
-Every file field is **optional** — omit to skip upload. Files are validated pre-upload via magic-byte MIME sniffing:
+Every file field is **optional** — omit to skip upload. Files are validated pre-upload via magic-byte MIME sniffing and uploaded to Cloudflare R2 (`R2_BUCKET_NAME`):
 
 - **Images:** `image/jpeg`, `image/png`, `image/webp` — max **5 MB** (`400 Bad Request` on invalid MIME/size)
 - **Raw / Resume:** `application/pdf`, images, `doc`, `docx`, `zip` — max **10 MB** (`400 Bad Request` on invalid MIME/size)
 - **Global HTTP body limit:** **10 MB** (`413 Payload Too Large`)
 
-| Module           | Form field                           | Cloudinary folder                 | Endpoint                            |
+| Module           | Form field                           | R2 key prefix                     | Endpoint                            |
 | ---------------- | ------------------------------------ | --------------------------------- | ----------------------------------- |
 | Profile picture  | `picture`                            | `alumni-platform/profiles`        | POST/PUT `/api/profile`             |
 | Feed post image  | `images` (array) or `image` (single) | `alumni-platform/feed`            | POST/PUT `/api/feed`                |
@@ -4031,6 +4032,49 @@ Allowed methods: `GET, POST, PUT, PATCH, DELETE, OPTIONS`
 Allowed headers: `Origin, Content-Type, Accept, Authorization, Sec-WebSocket-Key, Sec-WebSocket-Version, Sec-WebSocket-Extensions, Sec-WebSocket-Protocol, Connection, Upgrade`
 
 All responses also include `X-Request-ID` and Helmet security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, plus `Strict-Transport-Security` when `APP_ENV=production`).
+
+---
+
+## Announcements & Broadcasts
+
+| Method | Endpoint                        | Auth          | Description                                              |
+| ------ | ------------------------------- | ------------- | -------------------------------------------------------- |
+| GET    | `/api/announcements/active`     | ✅ (any role) | Active sticky banners for the current user's role        |
+| POST   | `/api/admin/announcements`      | ✅ (`admin`)  | Create announcement & broadcast notifications async      |
+| GET    | `/api/admin/announcements`      | ✅ (`admin`)  | Paginated list of all announcements                      |
+| PATCH  | `/api/admin/announcements/:id`  | ✅ (`admin`)  | Update text/banner/expiry without re-broadcasting        |
+| DELETE | `/api/admin/announcements/:id`  | ✅ (`admin`)  | Delete announcement                                      |
+
+### GET `/api/announcements/active` — Active Banners
+
+Returns non-expired announcements where `is_banner = true` and `target_role` is `"all"` or matches the authenticated user's role.
+
+### POST `/api/admin/announcements` — Create Broadcast
+
+**Body (JSON):**
+
+```json
+{
+  "title": "Campus Career Fair 2026",
+  "message": "Register before Friday!",
+  "action_url": "/events/42",
+  "action_text": "View Event",
+  "target_role": "all",
+  "priority": "info",
+  "is_banner": true,
+  "expires_at": "2026-12-31T23:59:59Z"
+}
+```
+
+- `title` (required, max 150 chars), `message` (required)
+- `target_role`: `all` (default) | `student` | `alumni` | `partner`
+- `priority`: `info` (default) | `warning` | `urgent`
+- `action_url` (optional, max 255 chars): must start with `/`, `http://`, or `https://` (also saved as `RedirectURL` on broadcast notifications)
+- `action_text` (optional, max 50 chars)
+
+### PATCH `/api/admin/announcements/:id` — Update Announcement
+
+Accepts any subset of `title`, `message`, `action_url`, `action_text`, `target_role`, `priority`, `is_banner`, `expires_at`, plus `"clear_expires_at": true` to remove expiry. Does **not** re-broadcast notifications.
 
 ---
 

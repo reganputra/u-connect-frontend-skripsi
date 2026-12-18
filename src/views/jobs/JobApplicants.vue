@@ -142,23 +142,10 @@ onMounted(() => {
 
 const downloadCV = (applicant) => {
   if (!applicant.resumeUrl) return
-  // If it's already a signed Cloudinary URL (contains cloudinary.com and signature/expires_at)
-  // or a full URL that's NOT the restricted raw URL pattern
-  const isSigned =
-    applicant.resumeUrl.includes('signature=') || applicant.resumeUrl.includes('expires_at=')
-
-  if (isSigned) {
-    window.open(applicant.resumeUrl, '_blank')
-  } else {
-    // Fallback/Safety: In case the URL is still the old raw one or if we want to ensure it works
-    // though the backend should now be sending signed URLs.
-    // If it's a relative path (unlikely given the issue description), prepend base URL
-    let url = applicant.resumeUrl
-    if (!url.startsWith('http')) {
-      url = `${import.meta.env.VITE_API_URL || 'http://localhost:8080'}${url}`
-    }
-    window.open(url, '_blank')
-  }
+  const url = applicant.resumeUrl.startsWith('http')
+    ? applicant.resumeUrl
+    : `${import.meta.env.VITE_API_URL || 'http://localhost:8080'}${applicant.resumeUrl}`
+  window.open(url, '_blank', 'noopener,noreferrer')
 }
 
 const getStatusBadge = (status) => {

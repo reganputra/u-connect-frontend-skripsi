@@ -24,10 +24,18 @@
 
       <!-- Action Button & Dismiss -->
       <div class="flex items-center gap-3 shrink-0">
+        <router-link
+          v-if="activeBanner.action_url && activeBanner.action_url.startsWith('/')"
+          :to="activeBanner.action_url"
+          class="px-3 py-1 bg-white/20 hover:bg-white/30 rounded text-xs font-semibold text-white underline transition-colors whitespace-nowrap"
+        >
+          {{ activeBanner.action_text || 'Lihat Detail' }} →
+        </router-link>
         <a
-          v-if="activeBanner.action_url"
+          v-else-if="activeBanner.action_url"
           :href="activeBanner.action_url"
           target="_blank"
+          rel="noopener noreferrer"
           class="px-3 py-1 bg-white/20 hover:bg-white/30 rounded text-xs font-semibold text-white underline transition-colors whitespace-nowrap"
         >
           {{ activeBanner.action_text || 'Lihat Detail' }} →
