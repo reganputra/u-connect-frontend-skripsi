@@ -97,15 +97,22 @@ const handleCrop = () => {
     const canvas = result.value.canvas
     const dataUrl = canvas.toDataURL()
 
-    // Convert to Blob for uploading if needed
-    canvas.toBlob((blob) => {
-      emit('crop', {
-        dataUrl,
-        blob,
-        file: new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' }),
-      })
-      internalValue.value = false
-    }, 'image/jpeg')
+    // Convert to WebP Blob for uploading
+    canvas.toBlob(
+      (blob) => {
+        const isWebp = blob?.type === 'image/webp'
+        emit('crop', {
+          dataUrl,
+          blob,
+          file: new File([blob], isWebp ? 'cropped-image.webp' : 'cropped-image.jpg', {
+            type: isWebp ? 'image/webp' : 'image/jpeg',
+          }),
+        })
+        internalValue.value = false
+      },
+      'image/webp',
+      0.82,
+    )
   }
 }
 

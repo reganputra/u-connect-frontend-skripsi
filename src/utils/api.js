@@ -1,3 +1,5 @@
+import { optimizeFormDataImages } from './imageToWebp.js'
+
 export const API_BASE_URL = import.meta.env?.VITE_API_URL || 'http://localhost:8080'
 
 const AUTH_COOKIE_PATHS = [
@@ -105,6 +107,9 @@ export async function apiFetch(endpoint, options = {}) {
   const { _retried = false, ...fetchOptions } = options
 
   if (fetchOptions.body instanceof FormData) {
+    if (!_retried) {
+      fetchOptions.body = await optimizeFormDataImages(fetchOptions.body)
+    }
     validateFormDataUploads(fetchOptions.body)
   }
 
