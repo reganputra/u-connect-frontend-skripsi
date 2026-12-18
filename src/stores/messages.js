@@ -77,19 +77,40 @@ export const useMessagesStore = defineStore('messages', () => {
             (msg.SenderID === authId && msg.ReceiverID === activePartnerId.value)
 
           if (isRelevant) {
+            // Hydrate ReplyTo for live WS frames (server WS payload only sends ReplyToID)
+            const hydrateReply = (incoming, fallbackReplyTo = null) => {
+              if (!incoming.ReplyToID || incoming.ReplyTo) return incoming
+              const target = activeConversationHistory.value.find(
+                (m) => m.ID === incoming.ReplyToID,
+              )
+              if (target) {
+                return {
+                  ...incoming,
+                  ReplyTo: {
+                    ID: target.ID,
+                    SenderID: target.SenderID,
+                    Content: target.Content,
+                    Sender: target.Sender || null,
+                  },
+                }
+              }
+              return fallbackReplyTo ? { ...incoming, ReplyTo: fallbackReplyTo } : incoming
+            }
+
             if (msg.SenderID === authId) {
               const tempIndex = activeConversationHistory.value.findIndex(
                 (m) => m.SenderID === authId && m.Content === msg.Content && m.ID !== msg.ID,
               )
               if (tempIndex !== -1) {
-                activeConversationHistory.value[tempIndex] = msg
+                const tempMsg = activeConversationHistory.value[tempIndex]
+                activeConversationHistory.value[tempIndex] = hydrateReply(msg, tempMsg.ReplyTo)
               } else {
                 const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
-                if (!exists) activeConversationHistory.value.push(msg)
+                if (!exists) activeConversationHistory.value.push(hydrateReply(msg))
               }
             } else {
               const exists = activeConversationHistory.value.some((m) => m.ID === msg.ID)
-              if (!exists) activeConversationHistory.value.push(msg)
+              if (!exists) activeConversationHistory.value.push(hydrateReply(msg))
             }
             if (msg.ReceiverID === authId) markAsRead(activePartnerId.value)
           }

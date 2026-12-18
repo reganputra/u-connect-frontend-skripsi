@@ -7,18 +7,13 @@
         <div class="h-16 bg-blue-600 -m-6 mb-0 rounded-t-lg"></div>
 
         <!-- Profile Photo -->
-        <div class="relative -mt-8 mb-3">
-          <div
-            v-if="authStore.user?.photo || authStore.user?.picture"
-            class="w-16 h-16 rounded-full mx-auto border-4 border-white bg-cover bg-center"
-            :style="{ backgroundImage: `url(${authStore.user?.photo || authStore.user?.picture})` }"
-          ></div>
-          <div
-            v-else
-            class="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center mx-auto border-4 border-white font-bold text-gray-600 text-xl"
-          >
-            {{ authStore.user?.name?.charAt(0) }}
-          </div>
+        <div class="relative -mt-8 mb-3 flex justify-center">
+          <UserAvatar
+            :src="authStore.user?.photo || authStore.user?.picture"
+            :name="authStore.user?.name || 'U'"
+            size="xl"
+            class="border-4 border-white shadow-xs"
+          />
         </div>
 
         <!-- User Info -->
@@ -116,6 +111,7 @@ import { useUserStore } from '@/stores/user'
 import { usePostsStore } from '@/stores/posts'
 import { useDiscussionGroupsStore } from '@/stores/discussionGroups'
 import BaseCard from '@/components/ui/BaseCard.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 
 const authStore = useAuthStore()
 const userStore = useUserStore()

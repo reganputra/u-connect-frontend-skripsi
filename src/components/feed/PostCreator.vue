@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 space-y-3">
+  <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs p-4 space-y-3">
     <!-- Row 1: Avatar + input trigger -->
     <div class="flex items-center gap-3">
       <UserAvatar
@@ -8,125 +8,122 @@
         size="md"
       />
       <button
-        @click="showModal = true"
-        class="flex-1 text-left px-4 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-full text-sm text-gray-500 transition-colors"
+        type="button"
+        @click="openModal()"
+        class="flex-1 text-left px-4 py-2.5 bg-slate-100/80 hover:bg-slate-200/70 rounded-full text-sm text-slate-500 transition-colors"
       >
-        Apa yang sedang Anda pikirkan, {{ authStore.user?.name?.split(' ')[0] }}?
+        Bagikan pemikiran atau kabar terbaru, {{ authStore.user?.name?.split(' ')[0] }}...
       </button>
     </div>
 
     <!-- Row 2: Photo | Post button -->
-    <div class="flex items-center gap-2 pt-1 border-t border-gray-100">
+    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
       <button
-        @click="showModal = true"
-        class="flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 text-sm font-medium"
+        type="button"
+        @click="openModalWithPhoto"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-600 text-sm font-medium"
       >
-        <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-          />
-        </svg>
+        <PhImage class="w-4 h-4 text-blue-600" weight="bold" />
         Foto
       </button>
-      <button
-        @click="showModal = true"
-        class="ml-auto px-5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-sm font-semibold rounded-full transition-all duration-150 shadow-sm"
-      >
-        Posting
-      </button>
+      <BaseButton size="sm" variant="primary" @click="openModal()" class="rounded-full px-4">
+        <PhPaperPlaneRight class="w-3.5 h-3.5" weight="fill" />
+        Buat Postingan
+      </BaseButton>
     </div>
   </div>
 
   <!-- Create Post Modal -->
   <BaseModal v-model="showModal" title="Buat Postingan" size="lg">
     <div class="space-y-4">
-      <!-- Author Info -->
-      <div class="flex items-center gap-3">
-        <UserAvatar
-          :src="authStore.user?.photo || authStore.user?.picture"
-          :name="authStore.user?.name || 'U'"
-          size="md"
-        />
-        <div>
-          <p class="font-medium text-gray-900">{{ authStore.user?.name }}</p>
-          <p class="text-xs text-gray-500">Postingan publik</p>
+      <!-- Author Info + Category -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <UserAvatar
+            :src="authStore.user?.photo || authStore.user?.picture"
+            :name="authStore.user?.name || 'U'"
+            size="md"
+          />
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-slate-900 truncate">{{ authStore.user?.name }}</p>
+            <p class="text-xs text-slate-500">Postingan publik</p>
+          </div>
         </div>
-      </div>
 
-      <!-- Image Upload -->
-      <div>
-        <input
-          ref="imageInput"
-          type="file"
-          accept="image/*"
-          multiple
-          @change="handleImageUpload"
-          class="hidden"
-        />
-        <button
-          @click="$refs.imageInput.click()"
-          class="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
-        >
-          <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-            />
-          </svg>
-          <span class="text-sm text-gray-600">Tambah foto ({{ images.length }} terpilih)</span>
-        </button>
-      </div>
-
-      <!-- Image Previews -->
-      <div v-if="images.length > 0" class="grid grid-cols-2 gap-2">
-        <div v-for="(image, index) in images" :key="index" class="relative group">
-          <img :src="image" alt="Preview" class="w-full h-32 object-cover rounded-lg" />
-          <button
-            @click="removeImage(index)"
-            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-          >
-            ×
-          </button>
-        </div>
-      </div>
-
-      <!-- Content Textarea -->
-      <textarea
-        v-model="content"
-        placeholder="Apa yang sedang Anda pikirkan?"
-        class="w-full min-h-[120px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-        :maxlength="maxLength"
-      ></textarea>
-
-      <!-- Character Count -->
-      <div class="flex justify-between items-center text-xs text-gray-500">
-        <span>{{ content.length }}/{{ maxLength }} karakter</span>
-        <span v-if="content.length >= maxLength" class="text-red-500">Batas karakter tercapai</span>
-      </div>
-
-      <!-- Category Selector -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">Kategori (Opsional)</label>
         <select
           v-model="selectedCategory"
-          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          aria-label="Kategori postingan"
+          class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
-          <option :value="null">Tidak ada kategori</option>
+          <option :value="null">Tanpa kategori</option>
           <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
             {{ cat }}
           </option>
         </select>
       </div>
+
+      <!-- Content Textarea (first, natural writing flow) -->
+      <div>
+        <textarea
+          ref="contentTextareaRef"
+          v-model="content"
+          placeholder="Apa yang ingin Anda bagikan hari ini?"
+          class="w-full min-h-[130px] p-3.5 text-sm text-slate-900 bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none leading-relaxed"
+          :maxlength="maxLength"
+        ></textarea>
+        <div class="flex justify-between items-center text-xs text-slate-400 mt-1.5">
+          <span>{{ content.length }}/{{ maxLength }} karakter</span>
+          <span v-if="content.length >= maxLength" class="text-red-600 font-medium">
+            Batas karakter tercapai
+          </span>
+        </div>
+      </div>
+
+      <!-- Image Previews -->
+      <div v-if="images.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div v-for="(image, index) in images" :key="index" class="relative">
+          <img
+            :src="image"
+            alt="Preview"
+            class="w-full h-28 object-cover rounded-xl border border-slate-200"
+          />
+          <button
+            type="button"
+            aria-label="Hapus foto"
+            @click="removeImage(index)"
+            class="absolute top-1.5 right-1.5 w-6 h-6 bg-slate-900/75 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-colors"
+          >
+            <PhX class="w-3.5 h-3.5" weight="bold" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Image Upload Trigger -->
+      <div>
+        <input
+          ref="imageInput"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          @change="handleImageUpload"
+          class="hidden"
+        />
+        <button
+          type="button"
+          @click="imageInput?.click()"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed border-slate-300 rounded-xl hover:border-blue-500 hover:bg-blue-50/50 text-slate-600 hover:text-blue-700 transition-colors"
+        >
+          <PhImage class="w-5 h-5" />
+          <span class="text-sm font-medium">
+            {{ images.length > 0 ? `Tambah foto lagi (${images.length} terpilih)` : 'Tambah foto (opsional)' }}
+          </span>
+        </button>
+      </div>
     </div>
 
     <template #actions>
-      <BaseButton variant="secondary" @click="closeModal">Batal</BaseButton>
-      <BaseButton variant="primary" @click="handleSubmit" :disabled="!canPost">
+      <BaseButton variant="secondary" @click="closeModal" :disabled="submitting">Batal</BaseButton>
+      <BaseButton variant="primary" @click="handleSubmit" :loading="submitting" :disabled="!canPost">
         Posting
       </BaseButton>
     </template>
@@ -145,7 +142,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
+import { PhImage, PhPaperPlaneRight, PhX } from '@phosphor-icons/vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
 import { useCategoriesStore } from '@/stores/categories'
@@ -161,6 +159,18 @@ const categoriesStore = useCategoriesStore()
 onMounted(() => categoriesStore.fetchCategories())
 
 const showModal = ref(false)
+const imageInput = ref(null)
+const contentTextareaRef = ref(null)
+
+const openModal = () => {
+  showModal.value = true
+  nextTick(() => contentTextareaRef.value?.focus())
+}
+
+const openModalWithPhoto = () => {
+  showModal.value = true
+  nextTick(() => imageInput.value?.click())
+}
 const content = ref('')
 const selectedCategory = ref(null)
 const images = ref([]) // base64 previews

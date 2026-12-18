@@ -1,64 +1,86 @@
 <template>
   <div class="space-y-4">
     <!-- Main Content with 3 Columns -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left Sidebar (hidden on mobile) — compact -->
-      <div class="hidden lg:block lg:col-span-2">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Sidebar (hidden on mobile) — sticky -->
+      <div class="hidden lg:block lg:col-span-3 sticky top-20">
         <UserProfileSidebar />
       </div>
 
-      <!-- Feed Column — wider -->
-      <div class="lg:col-span-7 space-y-3">
+      <!-- Feed Column — focused reading width -->
+      <div class="lg:col-span-6 space-y-4">
         <!-- Post Creator -->
         <PostCreator />
 
-        <!-- Search + Filter bar -->
-        <div
-          class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center gap-3 shadow-sm"
-        >
-          <!-- Search -->
-          <div class="flex-1 min-w-[180px] relative">
-            <svg
-              class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        <!-- Search + Sort + Category Filter Bar -->
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 space-y-3 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <!-- Search -->
+            <div class="flex-1 relative">
+              <PhMagnifyingGlass
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none"
               />
-            </svg>
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Cari postingan..."
-              class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition"
-            />
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Cari postingan..."
+                class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition"
+              />
+            </div>
+
+            <!-- Sort Segmented Pills -->
+            <div
+              class="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 self-start sm:self-auto shrink-0"
+            >
+              <button
+                v-for="opt in sortOptions"
+                :key="opt.value"
+                type="button"
+                @click="sortBy = opt.value"
+                :class="[
+                  'px-2.5 py-1 text-xs font-medium rounded-md transition-colors',
+                  sortBy === opt.value
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900',
+                ]"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
           </div>
 
-          <!-- Sort -->
-          <select
-            v-model="sortBy"
-            class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          <!-- 1-Click Category Pills -->
+          <div
+            v-if="categoriesStore.categoryNames.length > 0"
+            class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide"
           >
-            <option value="recent">Terbaru</option>
-            <option value="popular">Paling Populer</option>
-            <option value="trending">Trending</option>
-          </select>
-
-          <!-- Category -->
-          <select
-            v-model="selectedCategory"
-            class="px-3 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option :value="null">Semua Kategori</option>
-            <option v-for="cat in categoriesStore.categoryNames" :key="cat" :value="cat">
+            <button
+              type="button"
+              @click="selectedCategory = null"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors shrink-0',
+                selectedCategory === null
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+              ]"
+            >
+              Semua
+            </button>
+            <button
+              v-for="cat in categoriesStore.categoryNames"
+              :key="cat"
+              type="button"
+              @click="selectedCategory = selectedCategory === cat ? null : cat"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors shrink-0',
+                selectedCategory === cat
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+              ]"
+            >
               {{ cat }}
-            </option>
-          </select>
+            </button>
+          </div>
         </div>
 
         <!-- Posts List -->
@@ -103,8 +125,8 @@
         </BaseCard>
       </div>
 
-      <!-- Right Sidebar (hidden on mobile) — compact -->
-      <div class="hidden lg:block lg:col-span-3">
+      <!-- Right Sidebar (hidden on mobile) — sticky -->
+      <div class="hidden lg:block lg:col-span-3 sticky top-20">
         <ActivityWidgets />
       </div>
     </div>
@@ -113,6 +135,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
+import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { usePostsStore } from '@/stores/posts'
 import { useCategoriesStore } from '@/stores/categories'
 import { useRoute } from 'vue-router'
@@ -127,6 +150,12 @@ import ActivityWidgets from '@/components/feed/ActivityWidgets.vue'
 const postsStore = usePostsStore()
 const categoriesStore = useCategoriesStore()
 const route = useRoute()
+
+const sortOptions = [
+  { value: 'recent', label: 'Terbaru' },
+  { value: 'popular', label: 'Populer' },
+  { value: 'trending', label: 'Trending' },
+]
 
 const sortBy = ref('recent')
 const selectedCategory = ref(null)
