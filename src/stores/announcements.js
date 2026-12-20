@@ -85,6 +85,24 @@ export const useAnnouncementStore = defineStore('announcement', () => {
     }
   }
 
+  const updateAnnouncement = async (id, payload) => {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await apiFetch(`/api/admin/announcements/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      })
+      await fetchAdminAnnouncements({ page: adminPagination.value.page })
+      return res?.data
+    } catch (e) {
+      error.value = e?.message || 'Gagal memperbarui pengumuman'
+      throw e
+    } finally {
+      loading.value = false
+    }
+  }
+
   const deleteAnnouncement = async (id) => {
     loading.value = true
     error.value = null
@@ -112,6 +130,7 @@ export const useAnnouncementStore = defineStore('announcement', () => {
     fetchActiveBanners,
     fetchAdminAnnouncements,
     createBroadcast,
+    updateAnnouncement,
     deleteAnnouncement,
   }
 })

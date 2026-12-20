@@ -39,68 +39,43 @@
         <!-- 3-dot menu -->
         <div class="relative flex-shrink-0">
           <button
+            type="button"
+            aria-label="Menu postingan"
             @click.stop="showMenu = !showMenu"
-            class="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-400 hover:text-gray-600"
+            class="p-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-700"
           >
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"
-              />
-            </svg>
+            <PhDotsThree class="w-5 h-5" weight="bold" />
           </button>
           <div
             v-if="showMenu"
             v-click-outside="() => (showMenu = false)"
-            class="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-20 overflow-hidden"
+            class="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-slate-200/80 py-1 z-20 overflow-hidden"
           >
             <template v-if="isAuthor">
               <button
+                type="button"
                 @click="handleEdit"
-                class="w-full text-left px-4 py-2.5 hover:bg-gray-50 flex items-center gap-2.5 text-sm font-medium text-gray-700"
+                class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 text-sm font-medium text-slate-700"
               >
-                <svg
-                  class="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
+                <PhPencilSimple class="w-4 h-4 text-slate-400" />
                 Sunting Postingan
               </button>
               <button
+                type="button"
                 @click="handleDelete"
-                class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
+                class="w-full text-left px-3.5 py-2 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
-                </svg>
+                <PhTrash class="w-4 h-4" />
                 Hapus Postingan
               </button>
             </template>
             <template v-else>
               <button
+                type="button"
                 @click="handleReport"
-                class="w-full text-left px-4 py-2.5 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
+                class="w-full text-left px-3.5 py-2 hover:bg-red-50 flex items-center gap-2.5 text-sm font-medium text-red-600"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
-                  />
-                </svg>
+                <PhFlag class="w-4 h-4" />
                 Laporkan Postingan
               </button>
             </template>
@@ -136,169 +111,90 @@
       <ImageCarousel :images="post.images" class="w-full" />
     </div>
 
-    <!-- ── Engagement + Actions ── -->
-    <div class="px-4 sm:px-5 pb-2 pt-2">
-      <!-- Stats row -->
-      <div
-        v-if="
-          post.viewCount > 0 ||
-          likeCount > 0 ||
-          upvoteCount > 0 ||
-          downvoteCount > 0 ||
-          post.commentCount > 0
-        "
-        class="flex items-center justify-between py-1.5 text-xs text-gray-400 border-b border-gray-100 mb-1"
-      >
-        <div class="flex items-center gap-3">
-          <!-- View count -->
-          <span v-if="post.viewCount > 0" class="flex items-center gap-1">
-            <svg
-              class="w-4 h-4 text-blue-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-              />
-            </svg>
-            <span class="font-medium text-gray-500">{{ formatCount(post.viewCount) }}</span>
-          </span>
-          <!-- Like count -->
-          <span v-if="likeCount > 0" class="flex items-center gap-1">
-            <span class="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-              <svg class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z"
-                />
-              </svg>
-            </span>
-            <span class="font-medium text-gray-500">{{ likeCount }}</span>
-          </span>
-          <!-- Vote count -->
-          <span
-            v-if="upvoteCount > 0 || downvoteCount > 0"
-            class="flex items-center gap-1 font-medium text-gray-500"
+    <!-- ── Compact Engagement Footer ── -->
+    <div class="px-4 sm:px-5 py-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <!-- Segmented Vote Pill -->
+        <div class="inline-flex items-center bg-slate-100/80 rounded-lg p-0.5">
+          <button
+            type="button"
+            @click.stop="handleUpvote"
+            :aria-label="'Suara positif'"
+            title="Suara +"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition-colors active:scale-95"
+            :class="
+              hasUpvoted
+                ? 'bg-white text-emerald-600 shadow-2xs'
+                : 'text-slate-500 hover:text-emerald-600'
+            "
           >
-            <span class="text-green-500">↑{{ upvoteCount }}</span>
-            <span class="text-red-400">↓{{ downvoteCount }}</span>
+            <PhArrowFatUp class="w-4 h-4" :weight="hasUpvoted ? 'fill' : 'regular'" />
+          </button>
+          <span
+            class="px-1.5 text-xs font-semibold tabular-nums"
+            :class="
+              netVoteScore > 0
+                ? 'text-emerald-600'
+                : netVoteScore < 0
+                  ? 'text-red-500'
+                  : 'text-slate-600'
+            "
+          >
+            {{ netVoteScore }}
           </span>
+          <button
+            type="button"
+            @click.stop="handleDownvote"
+            :aria-label="'Suara negatif'"
+            title="Suara -"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold transition-colors active:scale-95"
+            :class="
+              hasDownvoted
+                ? 'bg-white text-red-500 shadow-2xs'
+                : 'text-slate-500 hover:text-red-500'
+            "
+          >
+            <PhArrowFatDown class="w-4 h-4" :weight="hasDownvoted ? 'fill' : 'regular'" />
+          </button>
         </div>
-        <!-- Comment count -->
-        <button
-          v-if="post.commentCount > 0"
-          @click="$router.push(`/feed/${post.id}`)"
-          class="hover:text-gray-600 hover:underline transition-colors"
-        >
-          {{ post.commentCount }} komentar
-        </button>
-      </div>
-
-      <!-- Action bar -->
-      <div class="flex items-center gap-0.5 -mx-1">
-        <!-- Upvote -->
-        <button
-          @click.stop="handleUpvote"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
-          :class="
-            hasUpvoted
-              ? 'text-green-600 bg-green-50'
-              : 'text-gray-500 hover:text-green-600 hover:bg-green-50'
-          "
-          title="Suara +"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              d="M5 15l7-7 7 7"
-            />
-          </svg>
-          <span class="hidden sm:inline">Suara +</span>
-        </button>
-
-        <!-- Downvote -->
-        <button
-          @click.stop="handleDownvote"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
-          :class="
-            hasDownvoted
-              ? 'text-red-500 bg-red-50'
-              : 'text-gray-500 hover:text-red-500 hover:bg-red-50'
-          "
-          title="Suara -"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.5"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-          <span class="hidden sm:inline">Suara -</span>
-        </button>
-
-        <!-- Divider -->
-        <div class="flex-1"></div>
 
         <!-- Like -->
         <button
+          type="button"
           @click.stop="handleLike"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-95"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors active:scale-95"
           :class="
             hasLiked
               ? 'text-blue-600 bg-blue-50'
-              : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+              : 'text-slate-500 hover:text-blue-600 hover:bg-blue-50/70'
           "
         >
-          <svg
-            class="w-4 h-4"
-            :fill="hasLiked ? 'currentColor' : 'none'"
-            stroke="currentColor"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
-            />
-          </svg>
-          <span>Suka</span>
+          <PhThumbsUp class="w-4 h-4" :weight="hasLiked ? 'fill' : 'regular'" />
+          <span class="tabular-nums">{{ likeCount > 0 ? likeCount : 'Suka' }}</span>
         </button>
 
         <!-- Comment -->
         <button
+          type="button"
           @click="$router.push(`/feed/${post.id}`)"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-all active:scale-95"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors active:scale-95"
         >
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-            />
-          </svg>
-          <span>Komentar</span>
+          <PhChatCircle class="w-4 h-4" />
+          <span class="tabular-nums">
+            {{ post.commentCount > 0 ? post.commentCount : 'Komentar' }}
+          </span>
         </button>
       </div>
+
+      <!-- Quiet View Count -->
+      <span
+        v-if="post.viewCount > 0"
+        class="inline-flex items-center gap-1 text-xs text-slate-400 tabular-nums"
+        title="Jumlah tayangan"
+      >
+        <PhEye class="w-3.5 h-3.5" />
+        {{ formatCount(post.viewCount) }}
+      </span>
     </div>
 
     <!-- ── Comments Section (inline, when opened from detail) ── -->
@@ -360,14 +256,16 @@
         </button>
       </div>
 
-      <div v-if="editImages.length > 0" class="grid grid-cols-2 gap-2">
-        <div v-for="(image, index) in editImages" :key="index" class="relative group">
-          <img :src="image" alt="Preview" class="w-full h-32 object-cover rounded-lg" />
+      <div v-if="editImages.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div v-for="(image, index) in editImages" :key="index" class="relative">
+          <img :src="image" alt="Preview" class="w-full h-28 object-cover rounded-xl border border-slate-200" />
           <button
+            type="button"
+            aria-label="Hapus foto"
             @click="removeEditImage(index)"
-            class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+            class="absolute top-1.5 right-1.5 w-6 h-6 bg-slate-900/75 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-colors"
           >
-            ×
+            <PhX class="w-3.5 h-3.5" weight="bold" />
           </button>
         </div>
       </div>
@@ -447,6 +345,18 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePostsStore } from '@/stores/posts'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
+import {
+  PhArrowFatDown,
+  PhArrowFatUp,
+  PhChatCircle,
+  PhDotsThree,
+  PhEye,
+  PhFlag,
+  PhPencilSimple,
+  PhThumbsUp,
+  PhTrash,
+  PhX,
+} from '@phosphor-icons/vue'
 import { useReportsStore } from '@/stores/reports'
 import { useCategoriesStore } from '@/stores/categories'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -495,6 +405,11 @@ const likeCount = computed(() => {
 })
 const upvoteCount = computed(() => props.post.upvotes?.length || 0)
 const downvoteCount = computed(() => props.post.downvotes?.length || 0)
+const netVoteScore = computed(() =>
+  props.post.voteCount !== undefined
+    ? props.post.voteCount
+    : upvoteCount.value - downvoteCount.value,
+)
 
 const comments = computed(() => props.post.comments || [])
 

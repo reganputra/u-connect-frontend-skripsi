@@ -1,256 +1,392 @@
 <template>
   <div
-    class="h-[calc(100vh-6rem)] flex bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden"
+    class="h-[calc(100dvh-6rem)] flex bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden"
   >
     <!-- Sidebar (Conversation List) -->
-    <div
+    <aside
       :class="[
-        'border-r border-gray-200 flex flex-col transition-all duration-300',
-        messagesStore.activePartnerId ? 'hidden md:flex md:w-1/3' : 'w-full md:w-1/3',
+        'border-r border-slate-200/80 flex flex-col bg-white shrink-0',
+        messagesStore.activePartnerId
+          ? 'hidden md:flex md:w-80 lg:w-88'
+          : 'w-full md:w-80 lg:w-88',
       ]"
     >
-      <div class="p-4 border-b border-gray-200 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-gray-800">Pesan</h2>
-        <button
-          v-if="messagesStore.activePartnerId"
-          @click="messagesStore.activePartnerId = null"
-          class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-        </button>
+      <div class="p-4 border-b border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Pesan</h2>
+          <span
+            v-if="messagesStore.unreadCountTotal > 0"
+            class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700"
+          >
+            {{ messagesStore.unreadCountTotal }} belum dibaca
+          </span>
+        </div>
+
+        <!-- Search Conversations -->
+        <div class="relative">
+          <PhMagnifyingGlass
+            class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Cari percakapan..."
+            class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          />
+        </div>
       </div>
-      <div class="flex-1 overflow-y-auto">
-        <div
-          v-for="conv in conversations"
+
+      <div class="flex-1 overflow-y-auto divide-y divide-slate-100">
+        <button
+          v-for="conv in filteredConversations"
           :key="conv.partner_id"
+          type="button"
           @click="selectConversation(conv.partner_id)"
           :class="[
-            'p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors',
-            messagesStore.activePartnerId === conv.partner_id ? 'bg-blue-50' : '',
+            'w-full text-left px-4 py-3.5 transition-colors flex items-center gap-3 border-l-2',
+            messagesStore.activePartnerId === conv.partner_id
+              ? 'bg-blue-50/70 border-l-blue-600'
+              : 'border-l-transparent hover:bg-slate-50',
           ]"
         >
-          <div class="flex items-center gap-3">
-            <img
-              v-if="conv.partner_picture"
-              :src="conv.partner_picture"
-              class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-100"
-            />
-            <div
-              v-else
-              class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500 shrink-0"
-            >
-              {{ conv.partner_name?.charAt(0) || '?' }}
+          <UserAvatar :src="conv.partner_picture" :name="conv.partner_name || '?'" size="md" />
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-baseline gap-2">
+              <h3
+                :class="[
+                  'text-sm truncate',
+                  conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id
+                    ? 'font-bold text-slate-900'
+                    : 'font-semibold text-slate-800',
+                ]"
+              >
+                {{ conv.partner_name }}
+              </h3>
+              <span
+                v-if="conv.last_message_at"
+                class="text-[11px] text-slate-400 whitespace-nowrap shrink-0"
+              >
+                {{ formatConversationTime(conv.last_message_at) }}
+              </span>
             </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex justify-between items-baseline">
-                <h3 class="font-medium text-gray-900 truncate">
-                  {{ conv.partner_name }}
-                </h3>
-                <span class="text-xs text-gray-400" v-if="conv.last_message_at">
-                  {{ formatTime(conv.last_message_at) }}
-                </span>
-              </div>
+            <div class="flex items-center justify-between gap-2 mt-0.5">
               <p
-                class="text-sm text-gray-500 truncate"
-                :class="{
-                  'font-semibold':
-                    conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id,
-                }"
+                :class="[
+                  'text-xs truncate',
+                  conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id
+                    ? 'font-semibold text-slate-800'
+                    : 'text-slate-500',
+                ]"
               >
                 {{ conv.last_message || 'Mulai percakapan' }}
               </p>
+              <span
+                v-if="conv.unread_count > 0 && messagesStore.activePartnerId !== conv.partner_id"
+                class="min-w-5 h-5 px-1.5 rounded-full bg-blue-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0"
+              >
+                {{ conv.unread_count > 99 ? '99+' : conv.unread_count }}
+              </span>
             </div>
           </div>
-        </div>
-        <!-- Empty State -->
-        <div v-if="conversations.length === 0" class="p-4 text-center text-gray-500">
-          Belum ada percakapan.
+        </button>
+
+        <!-- Empty Sidebar State -->
+        <div v-if="filteredConversations.length === 0" class="px-6 py-12 text-center">
+          <div
+            class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"
+          >
+            <PhChatsCircle class="w-5 h-5" />
+          </div>
+          <p class="text-sm font-medium text-slate-700">
+            {{ searchQuery.trim() ? 'Percakapan tidak ditemukan' : 'Belum ada percakapan' }}
+          </p>
+          <p class="text-xs text-slate-500 mt-1">
+            {{
+              searchQuery.trim()
+                ? 'Coba kata kunci lain.'
+                : 'Mulai obrolan baru dari halaman direktori pengguna.'
+            }}
+          </p>
+          <router-link
+            v-if="!searchQuery.trim()"
+            to="/directory"
+            class="inline-block mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700"
+          >
+            Jelajahi Direktori →
+          </router-link>
         </div>
       </div>
-    </div>
+    </aside>
 
     <!-- Chat Window -->
-    <div
+    <section
       :class="[
-        'flex-1 flex flex-col bg-gray-50 transition-all duration-300',
+        'flex-1 flex flex-col bg-slate-50/70 min-w-0',
         messagesStore.activePartnerId ? 'flex' : 'hidden md:flex',
       ]"
     >
-      <div v-if="messagesStore.activePartnerId" class="flex-1 flex flex-col h-full">
+      <div v-if="messagesStore.activePartnerId" class="flex-1 flex flex-col h-full min-h-0">
         <!-- Header -->
-        <div class="p-4 bg-white border-b border-gray-200 flex items-center gap-3">
-          <button
-            @click="messagesStore.activePartnerId = null"
-            class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 19l-7-7 7-7"
+        <div
+          class="px-4 py-3 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label="Kembali ke daftar pesan"
+              @click="messagesStore.activePartnerId = null"
+              class="md:hidden p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <PhArrowLeft class="w-5 h-5" />
+            </button>
+
+            <router-link
+              :to="`/profile/${messagesStore.activePartnerId}`"
+              class="flex items-center gap-3 min-w-0 group"
+            >
+              <UserAvatar
+                :src="activePartnerProfile?.picture_url"
+                :name="activePartnerProfile?.name || 'Pengguna'"
+                size="sm"
               />
-            </svg>
-          </button>
-          <img
-            v-if="activePartnerProfile?.picture_url"
-            :src="activePartnerProfile.picture_url"
-            class="w-8 h-8 rounded-full object-cover border border-gray-100"
-          />
-          <div
-            v-else
-            class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-bold text-gray-500"
-          >
-            {{ activePartnerProfile?.name?.charAt(0) || 'U' }}
+              <div class="min-w-0">
+                <h3
+                  class="text-sm font-semibold text-slate-900 truncate group-hover:text-blue-600 transition-colors"
+                >
+                  {{ activePartnerProfile?.name || 'Pengguna' }}
+                </h3>
+                <p class="text-[11px] text-slate-500">Lihat profil</p>
+              </div>
+            </router-link>
           </div>
-          <h3 class="font-semibold text-gray-900">
-            {{ activePartnerProfile?.name || 'Pengguna' }}
-          </h3>
+
+          <!-- Live WS Connection Pill -->
+          <span
+            :class="[
+              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0',
+              wsConnected
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-700',
+            ]"
+          >
+            <span
+              :class="[
+                'w-1.5 h-1.5 rounded-full',
+                wsConnected ? 'bg-emerald-500' : 'bg-amber-500',
+              ]"
+            ></span>
+            {{ wsConnected ? 'Terhubung' : 'Terputus' }}
+          </span>
         </div>
 
         <!-- Messages -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-4" ref="messagesContainer">
-          <div
-            v-for="msg in activeMessages"
-            :key="msg.ID"
-            :class="['flex', msg.SenderID === authStore.user?.id ? 'justify-end' : 'justify-start']"
-          >
+        <div class="flex-1 overflow-y-auto px-4 py-4 space-y-1.5" ref="messagesContainer">
+          <template v-for="entry in timelineItems" :key="entry.key">
+            <!-- Date Divider -->
+            <div v-if="entry.type === 'date'" class="flex justify-center py-2">
+              <span
+                class="px-3 py-1 rounded-full bg-white border border-slate-200/80 text-[11px] font-medium text-slate-500 shadow-2xs"
+              >
+                {{ entry.label }}
+              </span>
+            </div>
+
+            <!-- Message Bubble Row -->
             <div
+              v-else
+              :id="`msg-${entry.msg.ID}`"
               :class="[
-                'max-w-[70%] rounded-lg px-4 py-2',
-                msg.SenderID === authStore.user?.id
-                  ? 'bg-blue-600 text-white rounded-br-none'
-                  : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none',
+                'group flex items-end gap-1.5',
+                entry.isOwn ? 'justify-end' : 'justify-start',
+                entry.isGroupStart ? 'mt-3' : 'mt-1',
               ]"
             >
-              <!-- Reply Preview -->
-              <div
-                v-if="msg.ReplyTo"
-                class="mb-2 pb-2 border-b border-gray-200 dark:border-gray-600"
-                :class="msg.SenderID === authStore.user?.id ? 'border-blue-400' : 'border-gray-300'"
+              <!-- Reply Button (left of own message) -->
+              <button
+                v-if="entry.isOwn"
+                type="button"
+                aria-label="Balas pesan"
+                title="Balas"
+                @click="setReplyTo(entry.msg)"
+                class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
               >
-                <p class="text-xs opacity-75 mb-1">
-                  <span class="font-medium">{{ msg.ReplyTo.Sender?.Name || 'Unknown' }}</span>
-                </p>
-                <p class="text-xs opacity-60 truncate">{{ msg.ReplyTo.Content }}</p>
-              </div>
-              <p v-html="linkify(msg.Content)"></p>
-              <div class="flex items-center justify-between mt-1">
-                <p class="text-[10px] opacity-70 text-right">{{ formatTime(msg.CreatedAt) }}</p>
+                <PhArrowBendUpLeft class="w-4 h-4" />
+              </button>
+
+              <div
+                :class="[
+                  'max-w-[78%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed transition-all',
+                  entry.isOwn
+                    ? 'bg-blue-600 text-white rounded-br-sm'
+                    : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-sm shadow-2xs',
+                  highlightedMsgId === entry.msg.ID
+                    ? 'ring-2 ring-amber-400 ring-offset-2'
+                    : '',
+                ]"
+              >
+                <!-- Bound Reply Quote -->
                 <button
-                  @click="setReplyTo(msg)"
-                  class="text-[10px] opacity-70 hover:opacity-100 ml-2 underline"
-                  title="Balas"
+                  v-if="resolveReplyTo(entry.msg)"
+                  type="button"
+                  @click="scrollToMessage(resolveReplyTo(entry.msg).ID)"
+                  :class="[
+                    'w-full text-left mb-2 pl-2.5 pr-2 py-1.5 rounded-lg border-l-2 transition-opacity hover:opacity-90',
+                    entry.isOwn
+                      ? 'bg-white/15 border-white/70 text-white'
+                      : 'bg-slate-50 border-blue-500 text-slate-700',
+                  ]"
                 >
-                  Balas
+                  <p class="text-[11px] font-semibold truncate">
+                    {{ getReplySenderName(resolveReplyTo(entry.msg)) }}
+                  </p>
+                  <p class="text-xs opacity-80 truncate">
+                    {{ resolveReplyTo(entry.msg).Content }}
+                  </p>
                 </button>
+
+                <p class="break-words whitespace-pre-wrap" v-html="linkify(entry.msg.Content)"></p>
+
+                <div
+                  :class="[
+                    'flex items-center justify-end gap-1 mt-1 text-[10px]',
+                    entry.isOwn ? 'text-blue-100' : 'text-slate-400',
+                  ]"
+                >
+                  <span>{{ formatTime(entry.msg.CreatedAt) }}</span>
+                  <template v-if="entry.isOwn">
+                    <PhChecks v-if="entry.msg.IsRead" class="w-3.5 h-3.5 text-blue-100" weight="bold" />
+                    <PhCheck v-else class="w-3.5 h-3.5 text-blue-200/80" weight="bold" />
+                  </template>
+                </div>
               </div>
+
+              <!-- Reply Button (right of partner message) -->
+              <button
+                v-if="!entry.isOwn"
+                type="button"
+                aria-label="Balas pesan"
+                title="Balas"
+                @click="setReplyTo(entry.msg)"
+                class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+              >
+                <PhArrowBendUpLeft class="w-4 h-4" />
+              </button>
             </div>
+          </template>
+
+          <div
+            v-if="activeMessages.length === 0"
+            class="h-full flex items-center justify-center text-center text-slate-400 text-sm py-12"
+          >
+            Belum ada pesan. Kirim pesan pertama Anda!
           </div>
         </div>
 
-        <!-- Input -->
-        <div class="p-4 bg-white border-t border-gray-200">
+        <!-- Composer -->
+        <div class="p-3.5 bg-white border-t border-slate-200/80">
           <!-- WS error banner -->
           <div
             v-if="wsError"
-            class="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center justify-between"
+            class="mb-2.5 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 flex items-center justify-between gap-2"
           >
             <span class="inline-flex items-center gap-1.5">
               <PhWarning class="w-4 h-4 shrink-0" weight="bold" />
               {{ wsError }}
             </span>
             <button
+              type="button"
               @click="retryWs"
-              class="ml-3 text-red-700 font-semibold hover:underline text-xs"
+              class="text-red-700 font-semibold hover:underline shrink-0"
             >
               Sambungkan ulang
             </button>
           </div>
-          <!-- Reply preview -->
+
+          <!-- Active Reply Preview -->
           <div
             v-if="replyingTo"
-            class="mb-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between"
+            class="mb-2.5 px-3 py-2 bg-blue-50/80 border-l-2 border-l-blue-600 border border-blue-200/70 rounded-lg flex items-center justify-between gap-3"
           >
             <div class="flex-1 min-w-0">
-              <p class="text-xs text-blue-700 font-medium mb-1">
+              <p class="text-xs text-blue-700 font-semibold">
                 Membalas
-                <span>{{
+                {{
                   replyingTo.SenderID === authStore.user?.id
                     ? 'diri Anda'
                     : activePartnerProfile?.name || 'Pengguna'
-                }}</span>
+                }}
               </p>
-              <p class="text-xs text-blue-600 truncate">{{ replyingTo.Content }}</p>
+              <p class="text-xs text-slate-600 truncate mt-0.5">{{ replyingTo.Content }}</p>
             </div>
             <button
+              type="button"
+              aria-label="Batalkan balasan"
               @click="cancelReply"
-              class="ml-3 text-blue-700 hover:text-blue-900 text-sm font-medium"
+              class="p-1 text-slate-500 hover:text-slate-800 hover:bg-blue-100/70 rounded-md transition-colors"
             >
-              ✕
+              <PhX class="w-4 h-4" weight="bold" />
             </button>
           </div>
-          <form @submit.prevent="handleSendMessage" class="flex gap-2">
+
+          <form @submit.prevent="handleSendMessage" class="flex items-center gap-2">
             <input
+              ref="messageInputRef"
               v-model="newMessage"
               type="text"
-              :placeholder="replyingTo ? 'Ketik balasan...' : 'Ketik pesan...'"
-              class="input flex-1"
+              :placeholder="replyingTo ? 'Ketik balasan...' : 'Tulis pesan...'"
+              class="flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               required
             />
-            <BaseButton type="submit" :loading="sending" :disabled="!!wsError">Kirim</BaseButton>
+            <BaseButton
+              type="submit"
+              :loading="sending"
+              :disabled="!!wsError || !newMessage.trim()"
+              class="rounded-xl px-4 py-2.5"
+            >
+              <PhPaperPlaneRight class="w-4 h-4" weight="fill" />
+              <span class="hidden sm:inline">Kirim</span>
+            </BaseButton>
           </form>
         </div>
       </div>
 
       <!-- Follow Requirement Error State -->
-      <div v-else-if="followError" class="flex-1 flex items-center justify-center text-gray-500">
-        <div class="text-center max-w-md p-6">
+      <div v-else-if="followError" class="flex-1 flex items-center justify-center p-6">
+        <div class="text-center max-w-sm">
           <div
-            class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4"
+            class="w-14 h-14 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4"
           >
-            <svg
-              class="w-8 h-8 text-blue-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-              />
-            </svg>
+            <PhUserPlus class="w-7 h-7" />
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 mb-2">Follow Required</h3>
-          <p class="text-sm text-gray-600 mb-4">
-            You need to follow <span class="font-medium">{{ followError.userName }}</span> before
-            you can send them a message.
+          <h3 class="text-base font-semibold text-slate-900 mb-1.5">Perlu Mengikuti Pengguna</h3>
+          <p class="text-sm text-slate-600 mb-5">
+            Anda perlu mengikuti <span class="font-semibold">{{ followError.userName }}</span>
+            sebelum dapat mengirim pesan.
           </p>
-          <div class="flex gap-3 justify-center">
-            <BaseButton variant="secondary" @click="followError = null">Cancel</BaseButton>
+          <div class="flex gap-2.5 justify-center">
+            <BaseButton variant="secondary" @click="followError = null">Batal</BaseButton>
             <BaseButton variant="primary" @click="handleFollowAndMessage" :loading="sending">
-              Follow & Message
+              Ikuti & Kirim Pesan
             </BaseButton>
           </div>
         </div>
       </div>
 
-      <div v-else class="flex-1 flex items-center justify-center text-gray-500">
-        <div class="text-center">
-          <p class="text-lg font-medium mb-1">Select a conversation</p>
-          <p class="text-sm">or start a new one from a profile.</p>
+      <!-- Empty Right Pane -->
+      <div v-else class="flex-1 flex items-center justify-center p-6 text-center">
+        <div class="max-w-xs">
+          <div
+            class="w-14 h-14 rounded-full bg-white border border-slate-200/80 text-slate-400 flex items-center justify-center mx-auto mb-4 shadow-2xs"
+          >
+            <PhChatsCircle class="w-7 h-7" />
+          </div>
+          <p class="text-base font-semibold text-slate-800">Pilih percakapan</p>
+          <p class="text-sm text-slate-500 mt-1">
+            Pilih obrolan di sebelah kiri atau mulai percakapan baru dari profil pengguna.
+          </p>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -261,8 +397,21 @@ import { useAuthStore } from '@/stores/auth'
 import { useUserStore } from '@/stores/user'
 import { useMessagesStore } from '@/stores/messages'
 import { linkify } from '@/utils/linkify.js'
+import { isSharedSocketOpen, onSharedSocketStatus } from '@/utils/ws'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import { PhWarning } from '@phosphor-icons/vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
+import {
+  PhArrowBendUpLeft,
+  PhArrowLeft,
+  PhCheck,
+  PhChecks,
+  PhChatsCircle,
+  PhMagnifyingGlass,
+  PhPaperPlaneRight,
+  PhUserPlus,
+  PhWarning,
+  PhX,
+} from '@phosphor-icons/vue'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -270,35 +419,113 @@ const userStore = useUserStore()
 const messagesStore = useMessagesStore()
 
 const selectedConversationId = ref(null)
+const searchQuery = ref('')
 const newMessage = ref('')
 const sending = ref(false)
 const messagesContainer = ref(null)
+const messageInputRef = ref(null)
 const followError = ref(null)
 const wsError = ref('')
+const wsConnected = ref(isSharedSocketOpen())
 const replyingTo = ref(null)
+const highlightedMsgId = ref(null)
+let highlightTimer = null
+let unsubWsStatus = null
 
 const retryWs = () => {
   wsError.value = ''
-  messagesStore.initWebSocket()
+  messagesStore.initWebSocket(() => {
+    wsError.value = 'Koneksi WebSocket terputus — klik Sambungkan ulang untuk memulihkan koneksi.'
+  })
 }
 
 const conversations = computed(() => messagesStore.conversationList)
+const filteredConversations = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  if (!q) return conversations.value
+  return conversations.value.filter(
+    (c) =>
+      c.partner_name?.toLowerCase().includes(q) || c.last_message?.toLowerCase().includes(q),
+  )
+})
+
 const activeMessages = computed(() => messagesStore.activeConversationHistory)
 const partnerName = ref('')
 const partnerPicture = ref(null)
 
 const activePartnerProfile = computed(() => {
   if (!messagesStore.activePartnerId) return null
-  // First try conversation list (for existing chats)
   const fromList = conversations.value.find((c) => c.partner_id === messagesStore.activePartnerId)
   if (fromList?.partner_name)
     return { name: fromList.partner_name, picture_url: fromList.partner_picture }
-  // Fall back to name resolved from directory on mount
-  return { name: partnerName.value || 'User', picture_url: partnerPicture.value || null }
+  return { name: partnerName.value || 'Pengguna', picture_url: partnerPicture.value || null }
 })
 
+const formatDateDivider = (isoString) => {
+  const d = new Date(isoString)
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const startOfYesterday = new Date(startOfToday)
+  startOfYesterday.setDate(startOfYesterday.getDate() - 1)
+  const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+
+  if (msgDay.getTime() === startOfToday.getTime()) return 'Hari ini'
+  if (msgDay.getTime() === startOfYesterday.getTime()) return 'Kemarin'
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+const timelineItems = computed(() => {
+  const items = []
+  let lastDayKey = ''
+  let lastSenderId = null
+  const ownId = authStore.user?.id
+
+  for (const msg of activeMessages.value) {
+    const d = new Date(msg.CreatedAt)
+    const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+    if (dayKey !== lastDayKey) {
+      items.push({ type: 'date', key: `date-${dayKey}`, label: formatDateDivider(msg.CreatedAt) })
+      lastDayKey = dayKey
+      lastSenderId = null
+    }
+    const isGroupStart = msg.SenderID !== lastSenderId
+    items.push({
+      type: 'message',
+      key: `msg-${msg.ID}`,
+      msg,
+      isOwn: msg.SenderID === ownId,
+      isGroupStart,
+    })
+    lastSenderId = msg.SenderID
+  }
+  return items
+})
+
+const resolveReplyTo = (msg) => {
+  if (msg.ReplyTo) return msg.ReplyTo
+  if (!msg.ReplyToID) return null
+  return activeMessages.value.find((m) => m.ID === msg.ReplyToID) || null
+}
+
+const getReplySenderName = (reply) => {
+  if (!reply) return 'Pengguna'
+  if (reply.SenderID === authStore.user?.id) return 'Anda'
+  return reply.Sender?.Name || activePartnerProfile.value?.name || 'Pengguna'
+}
+
+const scrollToMessage = (msgId) => {
+  const el = document.getElementById(`msg-${msgId}`)
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  highlightedMsgId.value = msgId
+  clearTimeout(highlightTimer)
+  highlightTimer = setTimeout(() => {
+    highlightedMsgId.value = null
+  }, 1500)
+}
+
 const selectConversation = async (partnerId) => {
-  replyingTo.value = null // Clear reply state when switching conversations
+  replyingTo.value = null
   await messagesStore.fetchConversationByID(partnerId)
   await messagesStore.markAsRead(partnerId)
   scrollToBottom()
@@ -308,17 +535,33 @@ const handleSendMessage = () => {
   if (!newMessage.value.trim() || !messagesStore.activePartnerId) return
 
   sending.value = true
-  const messageContent = newMessage.value
-  const replyToId = replyingTo.value?.ID || null
+  const messageContent = newMessage.value.trim()
+  const targetReply = replyingTo.value
+  const replyToId = targetReply?.ID || null
 
-  // Optimistic update: add message immediately to UI
+  const optimisticReplyTo = targetReply
+    ? {
+        ID: targetReply.ID,
+        SenderID: targetReply.SenderID,
+        Content: targetReply.Content,
+        Sender: {
+          ID: targetReply.SenderID,
+          Name:
+            targetReply.SenderID === authStore.user?.id
+              ? authStore.user?.name || 'Anda'
+              : activePartnerProfile.value?.name || 'Pengguna',
+        },
+      }
+    : null
+
+  // Optimistic update: add message immediately to UI with bound ReplyTo
   const tempMessage = {
-    ID: Date.now(), // Temporary ID
+    ID: Date.now(),
     SenderID: authStore.user?.id,
     ReceiverID: messagesStore.activePartnerId,
     Content: messageContent,
     ReplyToID: replyToId,
-    ReplyTo: replyingTo.value?.ReplyTo || null,
+    ReplyTo: optimisticReplyTo,
     IsRead: false,
     CreatedAt: new Date().toISOString(),
   }
@@ -327,7 +570,6 @@ const handleSendMessage = () => {
   const err = messagesStore.sendMessage(messagesStore.activePartnerId, messageContent, replyToId)
   if (err) {
     wsError.value = err
-    // Remove optimistic update on error
     messagesStore.activeConversationHistory.pop()
   } else {
     newMessage.value = ''
@@ -340,8 +582,7 @@ const handleSendMessage = () => {
 const setReplyTo = (msg) => {
   replyingTo.value = msg
   nextTick(() => {
-    const input = document.querySelector('input[type="text"]')
-    if (input) input.focus()
+    messageInputRef.value?.focus()
   })
 }
 
@@ -359,12 +600,26 @@ const scrollToBottom = () => {
 
 const formatTime = (isoString) => {
   const date = new Date(isoString)
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
+const formatConversationTime = (isoString) => {
+  const d = new Date(isoString)
+  const now = new Date()
+  const isSameDay =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  if (isSameDay) return formatTime(isoString)
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 }
 
 onMounted(async () => {
-  // Wait until token is guaranteed available before opening WS
-  // (auth state is restored from localStorage, which may be async)
+  unsubWsStatus = onSharedSocketStatus((status) => {
+    wsConnected.value = status === 'open'
+    if (status === 'open') wsError.value = ''
+  })
+
   const waitForToken = () =>
     new Promise((resolve) => {
       if (authStore.token) return resolve()
@@ -383,13 +638,13 @@ onMounted(async () => {
   messagesStore.initWebSocket(() => {
     wsError.value = 'Koneksi WebSocket terputus — klik Sambungkan ulang untuk memulihkan koneksi.'
   })
+  wsConnected.value = isSharedSocketOpen()
   await messagesStore.fetchConversations()
 
   if (route.params.userId) {
     const targetUserId = parseInt(route.params.userId)
     if (targetUserId === authStore.user?.id) return
 
-    // Resolve partner display name from directory
     try {
       const { useDirectoryStore } = await import('@/stores/directory')
       const directoryStore = useDirectoryStore()
@@ -404,21 +659,19 @@ onMounted(async () => {
           u.picture_url ||
           null
       }
-    } catch (e) {
+    } catch {
       partnerName.value = `User ${targetUserId}`
     }
 
     await messagesStore.fetchConversationByID(targetUserId)
+    scrollToBottom()
   }
 })
 
 const handleFollowAndMessage = async () => {
   if (!followError.value) return
-
-  // Follow the user
   await userStore.followUser(authStore.user.id, followError.value.userId)
 
-  // Try creating conversation again
   const result = messagesStore.createConversation(
     authStore.user.id,
     followError.value.userId,
@@ -432,6 +685,8 @@ const handleFollowAndMessage = async () => {
 }
 
 onUnmounted(() => {
+  clearTimeout(highlightTimer)
+  if (unsubWsStatus) unsubWsStatus()
   messagesStore.disconnectWebSocket()
 })
 
@@ -440,6 +695,6 @@ watch(
   () => {
     scrollToBottom()
   },
-  { deep: true, flush: 'post' },
+  { flush: 'post' },
 )
 </script>
